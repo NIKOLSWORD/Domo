@@ -221,6 +221,25 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .btn.main{background:linear-gradient(180deg,var(--orange-l),var(--orange));color:#fff;box-shadow:0 6px 14px rgba(217,111,23,.35),inset 0 -3px 0 rgba(0,0,0,.12)}
 .btn.del{flex:0 0 56px;color:#B23A6A}
 .seg2{margin-bottom:10px}
+.seg3{grid-template-columns:repeat(3,1fr)!important}
+.seg3 button{font-size:13px}
+.mo .mo-left{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:2px 0 12px}
+.mo .mo-left span{font-size:14px;color:var(--plum-2)}.mo .mo-left b{font-size:28px;font-weight:900;letter-spacing:-.4px}.mo .mo-left b.neg{color:#B23A6A}
+.mo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mo-grid div{background:rgba(255,255,255,.6);border-radius:16px;padding:10px;box-shadow:inset 0 -2px 0 rgba(74,29,63,.05)}
+.mo-grid i{display:block;font-style:normal;font-size:12px;color:var(--mute);white-space:nowrap}.mo-grid b{display:block;font-size:17px;font-weight:900;margin-top:2px}
+.mo-grid small{display:block;font-size:11px;color:var(--mute)}
+button.dbox{text-align:left;font:inherit;color:inherit;border:3px solid transparent;transition:transform .3s cubic-bezier(.2,1.6,.4,1),border-color .2s,opacity .2s}
+button.dbox:not(.sel){opacity:.62}button.dbox.sel{border-color:rgba(255,255,255,.9)}
+.st{display:inline-block;margin-top:4px;font-size:11.5px;font-weight:900;border-radius:999px;padding:2px 9px}
+.st.ok{background:#DDF2E3;color:#2E7D4F}.st.wait{background:var(--cream-2);color:var(--plum-2)}.st.soon{background:#FFE3C6;color:var(--orange-d)}.st.late{background:#FBE1EA;color:#B23A6A}
+.pill-btn{flex:none;border-radius:14px;padding:9px 14px;font-weight:900;font-size:13px;color:#fff;background:linear-gradient(180deg,var(--orange-l),var(--orange));
+  box-shadow:0 4px 10px rgba(217,111,23,.3),inset 0 -3px 0 rgba(0,0,0,.1)}
+.paidrow .txt b{color:var(--mute)}
+.fld{display:block;margin:10px 0}.fld span{display:block;font-size:12px;font-weight:900;color:var(--plum-2);margin:0 4px 5px}
+.fld input{width:100%;border:0;border-radius:14px;padding:12px 14px;font:inherit;font-size:16px;background:var(--cream-2);color:var(--plum);box-shadow:inset 0 2px 5px rgba(74,29,63,.1);outline:none}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}.frow .fld{margin:6px 0}
+.pick button.on{color:#fff;background:linear-gradient(180deg,var(--orange-l),var(--orange))}
 .days{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 14px;padding:2px 16px 6px;scrollbar-width:none}
 .days::-webkit-scrollbar{display:none}
 .days button{flex:none;border-radius:14px;padding:9px 14px;font-weight:900;font-size:13px;color:var(--plum-2);background:var(--cream);box-shadow:var(--clay-s)}
@@ -432,7 +451,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 
 <nav class="tabs" id="tabs">
   <button class="tab on" data-t="list"><span>🛒</span>List</button>
-  <button class="tab" data-t="debts"><span>💳</span>Debts</button>
+  <button class="tab" data-t="debts"><span>💰</span>Money</button>
   <button class="tab" data-t="rem"><span>⏰</span>Reminders</button>
   <button class="tab" data-t="spent"><span>💸</span>Spent</button>
   <button class="tab" data-t="meals"><span>🍽</span>Meals</button>
@@ -488,12 +507,12 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
 const GOOGLE_CLIENT_ID = '';
-const APP_VERSION = 'app 2026.11.28-e';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.28-f';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
 const T = {
-  en: { say: 'Tell Domo… “buy milk & bread”', tabs: ['List', 'Debts', 'Remind', 'Spent', 'Meals', 'Diary'], hi: 'Hi {n} 👋', there: 'there',
+  en: { say: 'Tell Domo… “buy milk & bread”', tabs: ['List', 'Money', 'Remind', 'Spent', 'Meals', 'Diary'], hi: 'Hi {n} 👋', there: 'there',
     toBuy: '{n} to buy', allDone: 'All done! 🎉', inBasketN: '{n} already in the basket', tapHint: 'Tap an item when it’s in the basket',
     addedBy: 'added by {n}', by: 'by {n}', inBasket: '✅ In the basket', clear: 'Clear',
     emptyList: 'Your list is empty', emptyListHint: 'Say “Hey Domo”, use the mic, or type above ✨',
@@ -545,8 +564,16 @@ const T = {
     eatenToday: 'eaten', roughNote: 'Rough estimates · bars compare to a typical adult day', nothingEaten: 'Nothing logged', nothingEatenHint: 'Say “Hey Domo, we had chicken soup” or type it above',
     logMeal: '＋ Log what you ate', logPh: 'We had… (e.g. “we had khinkali and salad”)', each: 'each', perPerson: 'per person', foods: '🍽 Foods',
     meals: { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack' }, ate: 'Ate', delMeal: '🗑 Delete', loggedBy: 'logged by {n}',
-    mealPhoto: '📸 Photo of meal', logMealShort: '✍️ Type it', readingMeal: '📸 Domo is looking at your meal…', mealLogged: '🍽 Logged' },
-  ru: { say: 'Скажите Домо… «купить молоко и хлеб»', tabs: ['Покупки', 'Долги', 'Напом.', 'Расходы', 'Еда', 'Дневник'], hi: 'Привет, {n} 👋', there: 'друг',
+    mealPhoto: '📸 Photo of meal', logMealShort: '✍️ Type it', readingMeal: '📸 Domo is looking at your meal…', mealLogged: '🍽 Logged',
+    leftEst: '≈ Left this month', of: 'of {n}', income: 'Income', bills: 'Bills', spentShort: 'Spent', debtsTab: '💳 Debts', incomeTab: '💰 Income', billsTab: '🧾 Bills',
+    noOwe: 'We don’t owe anyone 🎉', noOwed: 'Nobody owes us', noIncome: 'No income added', noIncomeHint: 'Say “my salary is 2500 on the 5th” or add it below',
+    incomeTitle: 'Regular income', received: 'received', dueOn: 'comes on the {n}', notYet: 'not yet', gotIt: 'Got it ✓', addIncome: '＋ Add income',
+    noBills: 'No bills or payments yet', noBillsHint: 'Say “internet 50 lari every 10th” or add one below', billsTitle: 'Bills & payments',
+    paid: 'Paid', overdue: '{n} days late', dueToday: 'Due today', dueIn: 'in {n} days', every: 'every {n}', left: '{n} left', pay: 'Pay',
+    unpay: '↩️ Not paid', addBill: '＋ Add a bill', lastPaid: 'Last paid', fName: 'Name', billPh: 'e.g. Internet, Bank loan, Tax',
+    fAmount: 'Amount', fCur: 'Currency', fDay: 'Day of month', fMonths: 'Payments left', fPerson: 'Who', fIncName: 'What', salary: 'Salary', fDays: 'Pay days (e.g. 5, 20)',
+    k_bill: 'Bill', k_utility: 'Utility', k_tax: 'Tax', k_loan: 'Loan', k_rent: 'Rent', k_subscription: 'Subscription', k_insurance: 'Insurance', k_other: 'Other' },
+  ru: { say: 'Скажите Домо… «купить молоко и хлеб»', tabs: ['Покупки', 'Деньги', 'Напом.', 'Расходы', 'Еда', 'Дневник'], hi: 'Привет, {n} 👋', there: 'друг',
     toBuy: 'Купить: {n}', allDone: 'Всё куплено! 🎉', inBasketN: 'Уже в корзине: {n}', tapHint: 'Нажмите на товар, когда он в корзине',
     addedBy: 'добавил(а) {n}', by: '{n}', inBasket: '✅ В корзине', clear: 'Очистить',
     emptyList: 'Список пуст', emptyListHint: 'Скажите «Эй, Домо», нажмите микрофон или напишите выше ✨',
@@ -598,7 +625,15 @@ const T = {
     eatenToday: 'съедено', roughNote: 'Примерные оценки · шкалы сравнивают с обычным днём взрослого', nothingEaten: 'Ничего не записано', nothingEatenHint: 'Скажите «Эй, Домо, мы ели куриный суп» или напишите выше',
     logMeal: '＋ Записать, что ели', logPh: 'Мы ели… (например «мы ели хинкали и салат»)', each: 'на чел.', perPerson: 'на человека', foods: '🍽 Блюда',
     meals: { breakfast: 'Завтрак', lunch: 'Обед', dinner: 'Ужин', snack: 'Перекус' }, ate: 'Ели', delMeal: '🗑 Удалить', loggedBy: 'записал(а) {n}',
-    mealPhoto: '📸 Фото еды', logMealShort: '✍️ Написать', readingMeal: '📸 Домо смотрит на вашу еду…', mealLogged: '🍽 Записано' },
+    mealPhoto: '📸 Фото еды', logMealShort: '✍️ Написать', readingMeal: '📸 Домо смотрит на вашу еду…', mealLogged: '🍽 Записано',
+    leftEst: '≈ Останется в этом месяце', of: 'из {n}', income: 'Доход', bills: 'Платежи', spentShort: 'Траты', debtsTab: '💳 Долги', incomeTab: '💰 Доход', billsTab: '🧾 Платежи',
+    noOwe: 'Мы никому не должны 🎉', noOwed: 'Нам никто не должен', noIncome: 'Доход не добавлен', noIncomeHint: 'Скажите «моя зарплата 2500 пятого числа» или добавьте ниже',
+    incomeTitle: 'Регулярный доход', received: 'получено', dueOn: 'придёт {n}', notYet: 'ещё нет', gotIt: 'Получил ✓', addIncome: '＋ Добавить доход',
+    noBills: 'Платежей пока нет', noBillsHint: 'Скажите «интернет 50 лари каждое 10-е» или добавьте ниже', billsTitle: 'Счета и платежи',
+    paid: 'Оплачено', overdue: 'просрочено на {n} дн.', dueToday: 'Оплатить сегодня', dueIn: 'через {n} дн.', every: 'каждое {n}', left: 'осталось {n}', pay: 'Оплатить',
+    unpay: '↩️ Не оплачено', addBill: '＋ Добавить платёж', lastPaid: 'Последняя оплата', fName: 'Название', billPh: 'например Интернет, Кредит, Налог',
+    fAmount: 'Сумма', fCur: 'Валюта', fDay: 'День месяца', fMonths: 'Осталось платежей', fPerson: 'Кто', fIncName: 'Что', salary: 'Зарплата', fDays: 'Дни выплаты (например 5, 20)',
+    k_bill: 'Счёт', k_utility: 'Коммуналка', k_tax: 'Налог', k_loan: 'Кредит', k_rent: 'Аренда', k_subscription: 'Подписка', k_insurance: 'Страховка', k_other: 'Другое' },
 };
 let LANG = (() => { try { const v = localStorage.getItem('nest_lang'); if (v === 'en' || v === 'ru') return v; } catch (e) {}
   return /^ru/i.test(navigator.language || '') ? 'ru' : 'en'; })();
@@ -639,6 +674,13 @@ function goTab(name, quiet) {
 const PAGE = { list: 'list', debts: 'debts', reminders: 'rem', expenses: 'spent', food: 'diary' };
 function afterDomo(j) {
   if (!j || !j.go) return;
+  const [page, part] = String(j.go).split(':');
+  if (page === 'money' || page === 'debts') {
+    MONEY.sub = page === 'debts' ? 'debts' : part || 'bills';
+    if (page === 'debts' && part) MONEY.side = part;
+    try { localStorage.setItem('nest_money', MONEY.sub); } catch (e) {}
+    render.drawn = false; goTab('debts', true); render(); return;
+  }
   if (j.go === 'food') { FOOD.day = 0; if (tab === 'diary') loadDiary(); }
   goTab(PAGE[j.go], true);
 }
@@ -773,22 +815,127 @@ function viewList() {
   return h;
 }
 
+// ---------- Money: overview · debts · income · bills ----------
+const MONEY = { sub: (() => { try { return localStorage.getItem('nest_money') || 'debts'; } catch (e) { return 'debts'; } })(), side: 'owe' };
+const ord = d => LANG === 'ru' ? d + '-го' : d + (d % 10 === 1 && d !== 11 ? 'st' : d % 10 === 2 && d !== 12 ? 'nd' : d % 10 === 3 && d !== 13 ? 'rd' : 'th');
+function moneyOverview() {
+  const M = S.money; if (!M) return '';
+  const curs = Object.keys(M.totals || {}).sort((a, b) => (b === 'GEL') - (a === 'GEL'));
+  if (!curs.length) return '';
+  return `<div class="card hero mo"><div class="sub">${esc(M.month)}</div>` + curs.map(c => {
+    const x = M.totals[c], inc = Math.max(x.received, x.expected), left = inc - x.spent - (x.bills - x.billsPaid);
+    return `<div class="mo-left"><span>${t('leftEst')}</span><b class="${left < 0 ? 'neg' : ''}">${left < 0 ? '−' : ''}${num(Math.abs(left))} ${esc(c)}</b></div>
+      <div class="mo-grid">
+        <div><i>💰 ${t('income')}</i><b>${num(x.received)}</b><small>${t('of', num(x.expected))}</small></div>
+        <div><i>🧾 ${t('bills')}</i><b>${num(x.billsPaid)}</b><small>${t('of', num(x.bills))}</small></div>
+        <div><i>💸 ${t('spentShort')}</i><b>${num(x.spent)}</b><small>${esc(c)}</small></div>
+      </div>`; }).join('') + `</div>`;
+}
+function viewMoney() {
+  const sub = MONEY.sub;
+  let h = moneyOverview() + `<div class="seg seg3">
+    <button data-msub="debts" class="${sub === 'debts' ? 'on' : ''}">${t('debtsTab')}</button>
+    <button data-msub="income" class="${sub === 'income' ? 'on' : ''}">${t('incomeTab')}</button>
+    <button data-msub="bills" class="${sub === 'bills' ? 'on' : ''}">${t('billsTab')}</button></div>`;
+  if (sub === 'income') return h + viewIncome();
+  if (sub === 'bills') return h + viewBills();
+  return h + viewDebts();
+}
 function viewDebts() {
-  if (!S.debts.length) return empty(t('noDebts'), t('noDebtsHint'));
   const owe = S.debts.filter(d => d.amount < 0), owed = S.debts.filter(d => d.amount > 0);
   const sum = (arr, cur) => arr.filter(d => d.cur === cur).reduce((a, d) => a + Math.abs(d.amount), 0);
   const curs = [...new Set(S.debts.map(d => d.cur))];
+  const side = MONEY.side, list = side === 'owe' ? owe : owed, cls = side === 'owe' ? 'neg' : 'pos';
   let h = `<div class="dpair">
-    <div class="dbox owe"><small>🔻 ${t('weOwe')}</small>${curs.filter(c => sum(owe, c)).map(c => `<div>${num(sum(owe, c))} ${c}</div>`).join('') || '<div>0</div>'}</div>
-    <div class="dbox owed"><small>🔺 ${t('owedUs')}</small>${curs.filter(c => sum(owed, c)).map(c => `<div>${num(sum(owed, c))} ${c}</div>`).join('') || '<div>0</div>'}</div></div>`;
-  const block = (title, arr, cls) => !arr.length ? '' : `<div class="card"><h2>${title}<span class="count">${arr.length}</span></h2>` + arr.map(d => `
+    <button class="dbox owe${side === 'owe' ? ' sel' : ''}" data-side="owe"><small>🔻 ${t('weOwe')} · ${owe.length}</small>${curs.filter(c => sum(owe, c)).map(c => `<div>${num(sum(owe, c))} ${c}</div>`).join('') || '<div>0</div>'}</button>
+    <button class="dbox owed${side === 'owed' ? ' sel' : ''}" data-side="owed"><small>🔺 ${t('owedUs')} · ${owed.length}</small>${curs.filter(c => sum(owed, c)).map(c => `<div>${num(sum(owed, c))} ${c}</div>`).join('') || '<div>0</div>'}</button></div>`;
+  if (!list.length) return h + empty(side === 'owe' ? t('noOwe') : t('noOwed'), t('noDebtsHint'));
+  return h + `<div class="card"><h2>${side === 'owe' ? '🔻 ' + t('weOwe') : '🔺 ' + t('owedUs')}<span class="count">${list.length}</span></h2>` + list.map(d => `
     <div class="row info" data-person="${esc(d.key)}">
       <div class="ini" style="background:${colorFor(d.person)}">${esc(d.person.charAt(0).toUpperCase())}</div>
       <div class="txt"><b>${esc(d.person)}</b><i>${cls === 'neg' ? t('weOweThem') : t('owesUs')}</i></div>
       <div class="amt ${cls}">${num(Math.abs(d.amount))} ${esc(d.cur)}</div>
       <span class="chev">›</span>
     </div>`).join('') + `</div>`;
-  return h + block('🔻 ' + t('weOwe'), owe, 'neg') + block('🔺 ' + t('owedUs'), owed, 'pos');
+}
+function viewIncome() {
+  const M = S.money || { income: [], incomeLog: [] };
+  let h = '';
+  if (!M.income.length) h += empty(t('noIncome'), t('noIncomeHint'));
+  else h += `<div class="card"><h2>💰 ${t('incomeTitle')}<span class="count">${M.income.length}</span></h2>` + M.income.map(i => {
+    const done = i.amount && i.got >= i.amount;
+    return `<div class="row info" data-inc="${i.id}">
+      <div class="ini" style="background:${colorFor(i.person)}">${esc(i.person.charAt(0).toUpperCase())}</div>
+      <div class="txt"><b>${esc(i.person)}${i.name ? ' · ' + esc(i.name) : ''}</b>
+        <i>${num(i.amount)} ${esc(i.cur)}${i.days.length ? ' · ' + i.days.map(ord).join(', ') : ''}</i>
+        <span class="st ${done ? 'ok' : 'wait'}">${done ? '✅ ' + t('received') + ' ' + num(i.got) : i.got ? '⏳ ' + num(i.got) + ' / ' + num(i.amount) : '⏳ ' + (i.next ? t('dueOn', ord(i.next)) : t('notYet'))}</span></div>
+      ${done ? '<span class="chev">›</span>' : `<button class="pill-btn" data-incgot="${i.id}">${t('gotIt')}</button>`}</div>`; }).join('') + `</div>`;
+  h += `<button class="logbtn" data-incadd>${t('addIncome')}</button>`;
+  if (M.incomeLog.length) h += `<div class="card"><h2>${t('history')}</h2>` + M.incomeLog.map(e => `<div class="kv"><span>${esc(e.person)} · ${esc(when(e.ts))}</span><b>+${num(e.amount)} ${esc(e.cur)}</b></div>`).join('') + `</div>`;
+  return h;
+}
+function billStatus(b) {
+  if (b.paid) return ['ok', '✅ ' + t('paid')];
+  if (b.inDays < 0) return ['late', '⚠️ ' + t('overdue', -b.inDays)];
+  if (b.inDays === 0) return ['soon', '⏰ ' + t('dueToday')];
+  if (b.inDays <= 3) return ['soon', '⏳ ' + t('dueIn', b.inDays)];
+  return ['wait', '🗓 ' + t('dueIn', b.inDays)];
+}
+function viewBills() {
+  const M = S.money || { bills: [] };
+  let h = '';
+  if (!M.bills.length) h += empty(t('noBills'), t('noBillsHint'));
+  else h += `<div class="card"><h2>🧾 ${t('billsTitle')}<span class="count">${M.bills.filter(b => !b.paid).length}/${M.bills.length}</span></h2>` + M.bills.map(b => {
+    const [cls, txt] = billStatus(b);
+    return `<div class="row info${b.paid ? ' paidrow' : ''}" data-bill="${b.id}"><div class="emo">${esc(b.emoji)}</div>
+      <div class="txt"><b>${esc(b.name)}</b><i>${num(b.amount)} ${esc(b.cur)} · ${t('every', ord(b.day))}${b.months ? ' · ' + t('left', b.months) : ''}</i>
+        <span class="st ${cls}">${txt}</span></div>
+      ${b.paid ? '<span class="chev">›</span>' : `<button class="pill-btn" data-billpay="${b.id}">${t('pay')}</button>`}</div>`; }).join('') + `</div>`;
+  return h + `<button class="logbtn" data-billadd>${t('addBill')}</button>`;
+}
+
+// forms (in the details sheet)
+const KINDS = ['bill', 'utility', 'tax', 'loan', 'rent', 'subscription', 'insurance', 'other'];
+const KIND_E = { bill: '🧾', tax: '🏛', loan: '🏦', rent: '🏠', subscription: '📺', utility: '💡', insurance: '🛡', other: '📌' };
+const field = (id, label, val, ph, type) => `<label class="fld"><span>${label}</span><input id="${id}" ${type ? 'inputmode="' + type + '"' : ''} value="${esc(val == null ? '' : val)}" placeholder="${esc(ph || '')}"></label>`;
+function billForm(b) {
+  b = b || { kind: 'bill', cur: 'GEL' };
+  openInfo(`<div class="hd"><div class="big-ic">${esc(b.emoji || KIND_E[b.kind] || '🧾')}</div><h3>${b.id ? esc(b.name) : t('addBill').replace(/^\S+\s/, '')}</h3></div>
+    ${field('fName', t('fName'), b.name, t('billPh'))}
+    <div class="frow">${field('fAmt', t('fAmount'), b.amount, '50', 'decimal')}${field('fCur', t('fCur'), b.cur || 'GEL', 'GEL')}</div>
+    <div class="frow">${field('fDay', t('fDay'), b.day, '10', 'numeric')}${field('fMonths', t('fMonths'), b.months || '', '0', 'numeric')}</div>
+    <div class="pick" id="fKinds">${KINDS.map(k => `<button data-k="${k}" class="${(b.kind || 'bill') === k ? 'on' : ''}">${KIND_E[k]} ${t('k_' + k)}</button>`).join('')}</div>`,
+    [].concat(b.id ? [{ label: '🗑', fn: () => { closeInfo(); safe(call('fin', { op: 'bill_del', data: { id: b.id } })); } }] : [],
+      [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
+        const kind = (document.querySelector('#fKinds .on') || {}).dataset ? document.querySelector('#fKinds .on').dataset.k : 'bill';
+        const data = { id: b.id, name: $('fName').value.trim(), amount: $('fAmt').value.replace(',', '.'), currency: $('fCur').value.trim(), day: $('fDay').value, months: $('fMonths').value, kind: kind, emoji: KIND_E[kind] };
+        if (!data.name) return $('fName').focus();
+        closeInfo(); haptic('ok'); safe(call('fin', { op: 'bill_save', data }).then(() => toast(t('saved'))));
+      } }]));
+  $('fKinds').addEventListener('click', e => { const k = e.target.closest('[data-k]'); if (!k) return; document.querySelectorAll('#fKinds button').forEach(x => x.classList.toggle('on', x === k)); });
+}
+function openBill(id) {
+  const b = S.money.bills.find(x => x.id === id); if (!b) return;
+  const [cls, txt] = billStatus(b);
+  openInfo(`<div class="hd"><div class="big-ic">${esc(b.emoji)}</div><div><h3>${esc(b.name)}</h3><span class="st ${cls}">${txt}</span></div></div>
+    ${kv(t('fAmount'), num(b.amount) + ' ' + esc(b.cur))}${kv(t('fDay'), t('every', ord(b.day)))}${b.months ? kv(t('fMonths'), b.months) : ''}
+    ${kv(t('lastPaid'), b.lastPaid ? esc(when(b.lastPaid)) : '—')}`, [
+    { label: '✏️', fn: () => billForm(b) },
+    b.paid ? { label: t('unpay'), fn: () => { closeInfo(); safe(call('fin', { op: 'bill_unpaid', data: { id } })); } }
+           : { label: t('pay'), main: true, fn: () => { closeInfo(); haptic('ok'); safe(call('fin', { op: 'bill_paid', data: { id } })); } },
+  ]);
+}
+function incomeForm(i) {
+  i = i || { person: S.me, cur: 'GEL', days: [] };
+  openInfo(`<div class="hd"><div class="big-ic" style="background:${colorFor(i.person || '?')}">💰</div><h3>${i.id ? esc(i.person) : t('addIncome').replace(/^\S+\s/, '')}</h3></div>
+    <div class="frow">${field('fPerson', t('fPerson'), i.person, S.me)}${field('fName', t('fIncName'), i.name, t('salary'))}</div>
+    <div class="frow">${field('fAmt', t('fAmount'), i.amount, '2500', 'decimal')}${field('fCur', t('fCur'), i.cur || 'GEL', 'GEL')}</div>
+    ${field('fDays', t('fDays'), (i.days || []).join(', '), '5, 20')}`,
+    [].concat(i.id ? [{ label: '🗑', fn: () => { closeInfo(); safe(call('fin', { op: 'income_del', data: { id: i.id } })); } }] : [],
+      [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
+        const data = { id: i.id, person: $('fPerson').value.trim() || S.me, name: $('fName').value.trim(), amount: $('fAmt').value.replace(',', '.'), currency: $('fCur').value.trim(), days: $('fDays').value };
+        closeInfo(); haptic('ok'); safe(call('fin', { op: 'income_save', data }).then(() => toast(t('saved'))));
+      } }]));
 }
 
 function viewRem() {
@@ -1044,7 +1191,7 @@ function render() {
   const wait = holdUntil - Date.now();
   if (wait > 0) { clearTimeout(render.t); render.t = setTimeout(render, wait + 10); return; } // let animations finish
   $('hi').textContent = t('hi', S.me || t('there'));
-  const v = { list: viewList, debts: viewDebts, rem: viewRem, spent: viewSpent, meals: viewMeals, diary: viewDiary }[tab]();
+  const v = { list: viewList, debts: viewMoney, rem: viewRem, spent: viewSpent, meals: viewMeals, diary: viewDiary }[tab]();
   const order = ['list', 'debts', 'rem', 'spent', 'meals', 'diary'], dir = render.last && render.last !== tab
     ? (order.indexOf(tab) > order.indexOf(render.last) ? 'r' : 'l') : '';
   const fresh = render.last !== tab || !render.drawn;
@@ -1095,6 +1242,14 @@ document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.datase
 
 $('view').addEventListener('click', e => {
   if (e.target.closest('[data-install]')) return doInstall();
+  const ms = e.target.closest('[data-msub]'); if (ms) { MONEY.sub = ms.dataset.msub; try { localStorage.setItem('nest_money', MONEY.sub); } catch (x) {} haptic('light'); render.drawn = false; return render(); }
+  const sd = e.target.closest('[data-side]'); if (sd) { MONEY.side = sd.dataset.side; haptic('light'); return render(); }
+  const ig = e.target.closest('[data-incgot]'); if (ig) { e.stopPropagation(); haptic('ok'); return safe(call('fin', { op: 'income_got', data: { id: +ig.dataset.incgot } })); }
+  const bp = e.target.closest('[data-billpay]'); if (bp) { e.stopPropagation(); haptic('ok'); return safe(call('fin', { op: 'bill_paid', data: { id: +bp.dataset.billpay } })); }
+  if (e.target.closest('[data-billadd]')) return billForm();
+  if (e.target.closest('[data-incadd]')) return incomeForm();
+  const bl = e.target.closest('[data-bill]'); if (bl) return openBill(+bl.dataset.bill);
+  const ic = e.target.closest('[data-inc]'); if (ic) return incomeForm(S.money.income.find(x => x.id === +ic.dataset.inc));
   if (e.target.closest('[data-scan]')) { haptic('light'); return $('receiptIn').click(); }
   const scB = e.target.closest('[data-scope]');
   if (scB) { MEALS.scope = scB.dataset.scope; try { localStorage.setItem('nest_mealscope', MEALS.scope); } catch (x) {} MEALS.data = cacheGet(mealsKey()); haptic('light'); render();
