@@ -662,20 +662,20 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .sublbl{display:block;font-size:12px;font-weight:900;color:var(--plum-2);margin:10px 2px 0}
 .holdnote{text-align:center;opacity:.8;margin:14px 0 4px}
 /* 🌦 weather */
-.wx{position:fixed;left:0;right:0;top:0;z-index:16;pointer-events:none;overflow:hidden;display:none;opacity:0;transition:opacity 1s ease}
+.wx{position:fixed;left:0;right:0;top:0;z-index:16;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 calc(100% - 70px),transparent);mask-image:linear-gradient(#000 calc(100% - 70px),transparent);display:none;opacity:0;transition:opacity 1s ease}
 .wx.on{display:block;opacity:1;animation:wxin .8s ease}.wx.out{opacity:0}
 @keyframes wxin{from{opacity:0}}
 .wx canvas{position:absolute;inset:0;width:100%;height:100%}
 .wx.rain,.wx.storm{background:linear-gradient(rgba(70,70,110,.28),transparent)}
 .wx.storm{background:linear-gradient(rgba(40,30,70,.45),transparent)}
 .wx.night{background:linear-gradient(rgba(40,30,90,.35),transparent)}
-.wx .sun{position:absolute;right:-30px;top:-40px;width:190px;height:190px;animation:sunin 4.2s ease forwards}
+.wx .sun{position:absolute;left:50%;top:calc(env(safe-area-inset-top) - 8px);width:170px;height:170px;margin-left:-85px;animation:sunin 4.2s ease forwards}
 .wx .sun svg{width:100%;height:100%;animation:spin 14s linear infinite}
 .wx .sun .ray{fill:#FFD24A;opacity:.85;animation:rayp 1.6s ease-in-out infinite}
-@keyframes sunin{0%{transform:translate(40px,-40px) scale(.6);opacity:0}25%{transform:none;opacity:1}100%{transform:none}}
+@keyframes sunin{0%{transform:translateY(-30px) scale(.5);opacity:0}25%{transform:none;opacity:1}100%{transform:none}}
 @keyframes rayp{50%{opacity:.4}}
-.wx.sun,.wx.partly{background:radial-gradient(circle at 90% 0,rgba(255,220,120,.45),transparent 60%)}
-.wx .moon{position:absolute;right:28px;top:22px;width:56px;height:56px;border-radius:50%;box-shadow:-14px 6px 0 0 #FFF2C4;filter:drop-shadow(0 0 10px rgba(255,240,190,.7));animation:sunin 4.5s ease forwards}
+.wx.sun,.wx.partly{background:radial-gradient(circle at 50% 18%,rgba(255,220,120,.45),transparent 60%)}
+.wx .moon{position:absolute;left:50%;margin-left:-21px;top:calc(env(safe-area-inset-top) + 30px);width:56px;height:56px;border-radius:50%;box-shadow:-14px 6px 0 0 #FFF2C4;filter:drop-shadow(0 0 10px rgba(255,240,190,.7));animation:sunin 4.5s ease forwards}
 .wx .star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:0;animation:twk 1.4s ease-in-out infinite}
 @keyframes twk{50%{opacity:1;transform:scale(1.6)}}
 .wx .cl{position:absolute;filter:drop-shadow(0 6px 10px rgba(74,29,63,.15));animation:cldrift 6s ease-in-out both}
@@ -804,7 +804,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.11.29-u';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.29-v';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -2144,7 +2144,7 @@ function playWeather(kind) {
       <path d="M30 70 Q5 70 8 52 Q10 36 30 36 Q34 12 62 14 Q80 0 102 16 Q130 8 140 34 Q166 36 164 56 Q162 72 140 70 Z" fill="${dark ? '#8d87a6' : '#fff'}" opacity="${dark ? .95 : .92}"/></svg>`;
   if (kind === 'sun' || kind === 'partly') {
     L.innerHTML = `<div class="sun"><svg viewBox="-100 -100 200 200">${Array.from({ length: 12 }, (_, i) => `<rect class="ray" x="-3" y="-92" width="6" height="30" rx="3" transform="rotate(${i * 30})" style="animation-delay:${i * .08}s"/>`).join('')}<circle r="44" fill="url(#sg)"/><defs><radialGradient id="sg"><stop offset="0" stop-color="#FFF6B0"/><stop offset="1" stop-color="#FFC23A"/></radialGradient></defs></svg></div>`
-      + (kind === 'partly' ? cloud(W * .45, 40, .7, false, .6, 5) : '');
+      + (kind === 'partly' ? cloud(W / 2 - 60, 70, .75, false, .5, 5) + cloud(W / 2 - 150, 20, .6, false, .9, 5) : '');
     end(4200);
   } else if (kind === 'night') {
     L.innerHTML = `<div class="moon"></div>` + Array.from({ length: 22 }, () => `<i class="star" style="left:${R(0, W)}px;top:${R(8, top - 40)}px;animation-delay:${R(0, 1.6)}s"></i>`).join('');
@@ -2155,7 +2155,7 @@ function playWeather(kind) {
     end(5600);
   } else if (kind === 'rain' || kind === 'storm' || kind === 'snow' || kind === 'wind') {
     const dark = kind === 'storm';
-    if (kind !== 'wind') L.innerHTML = Array.from({ length: 5 }, (_, i) => cloud(i % 2 ? W - R(80, 200) : R(-60, W * .5), R(-30, 30), R(.9, 1.5), dark || kind === 'rain', i * .12, kind === 'snow' ? 9 : 8.5)).join('');
+    if (kind !== 'wind' && kind !== 'snow') L.innerHTML = Array.from({ length: 5 }, (_, i) => cloud(i % 2 ? W - R(80, 200) : R(-60, W * .5), R(-30, 30), R(.9, 1.5), dark || kind === 'rain', i * .12, kind === 'snow' ? 9 : 8.5)).join('');
     const cv = document.createElement('canvas'); L.appendChild(cv); const dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = top * dpr;
     const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
     const ask = $('ask').getBoundingClientRect(), pile = new Float32Array(Math.ceil(ask.width / 3)), sAsk = { x: ask.left, y: ask.top, w: ask.width, rad: ask.height / 2 };
