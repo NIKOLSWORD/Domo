@@ -640,7 +640,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
 const GOOGLE_CLIENT_ID = '';
-const APP_VERSION = 'app 2026.11.28-p';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.28-q';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1412,7 +1412,14 @@ $('notes').addEventListener('click', e => {
 });
 
 // ---------- ↔ swipe left on a row: ✏️ edit · 🗑 delete ----------
-const SWX = { open: null, swiped: 0, person: null, cat: null };
+const SWX = { open: null, swiped: 0, person: null, cat: null, gone: {} };
+// deleted rows stay hidden until the server has caught up, so stale data can't bring them back
+function swTomb(k) { SWX.gone[k] = Date.now() + 120000; }
+function swPrune(root) {
+  const now = Date.now(); Object.keys(SWX.gone).forEach(k => { if (SWX.gone[k] < now) delete SWX.gone[k]; });
+  if (!Object.keys(SWX.gone).length || !root) return;
+  root.querySelectorAll('[data-sw]').forEach(el => { if (SWX.gone[el.dataset.sw]) el.remove(); });
+}
 const swKinds = k => (k === 'item' || k === 'food') ? ['del'] : ['edit', 'del'];
 function swClose(el, now) {
   el = el || SWX.open; if (!el) return;
@@ -1472,17 +1479,23 @@ function swGone(row, then) { // fold the row away, then update
 }
 function swAct(what, kind, id, row) {
   const fin = (op, data) => safe(call('fin', { op, data }));
+  const key = kind + ':' + id;
+  if (what === 'del' && SWX.gone[key]) return; // already deleting this one
+  if (what === 'del') swTomb(key);
+  const go = p => safe(p.catch(e => { delete SWX.gone[key]; render(); throw e; })); // failed → show it again
   if (what === 'del') return swGone(row, () => {
-    if (kind === 'item') { S.items = S.items.filter(i => i.id != id); render(); safe(call('del_item', { id: +id })); }
-    else if (kind === 'rem') { S.reminders = S.reminders.filter(r => r.id != id); render(); safe(call('cancel_reminder', { id: +id })); }
-    else if (kind === 'person') { S.debts = S.debts.filter(d => d.key !== id); render(); safe(call('person_del', { key: id }).then(() => toast('🗑 ' + t('deleted')))); }
-    else if (kind === 'bill') fin('bill_del', { id: +id });
-    else if (kind === 'inc') fin('income_del', { id: +id });
-    else if (kind === 'exp') { row.remove(); safe(call('expense_del', { id: +id }).then(() => toast('🗑 ' + t('deleted')))); }
-    else if (kind === 'dent') safe(call('debt_entry_del', { row: +id }).then(j => { toast('🗑 ' + t('deleted'));
-      if (j && j.person && $('infoSheet').classList.contains('on')) { if (j.person.amount || j.person.history.length) showPerson(j.person); else closeInfo(); } }));
+    if (kind === 'item') { S.items = S.items.filter(i => i.id != id); render(); go(call('del_item', { id: +id })); }
+    else if (kind === 'rem') { S.reminders = S.reminders.filter(r => r.id != id); render(); go(call('cancel_reminder', { id: +id })); }
+    else if (kind === 'person') { S.debts = S.debts.filter(d => d.key !== id); render(); go(call('person_del', { key: id }).then(() => toast('🗑 ' + t('deleted')))); }
+    else if (kind === 'bill') { S.money.bills = S.money.bills.filter(b => b.id !== +id); render(); go(call('fin', { op: 'bill_del', data: { id: +id } })); }
+    else if (kind === 'inc') { S.money.income = S.money.income.filter(i => i.id !== +id); render(); go(call('fin', { op: 'income_del', data: { id: +id } })); }
+    else if (kind === 'exp') { row.remove(); if (S.spending) S.spending.recent = S.spending.recent.filter(r => r.id !== +id);
+      go(call('expense_del', { id: +id }).then(() => toast('🗑 ' + t('deleted')))); }
+    else if (kind === 'dent') { row.remove(); if (SWX.person) SWX.person.history = SWX.person.history.filter(h => h.ts !== +id);
+      go(call('debt_entry_del', { ts: +id, key: SWX.person && SWX.person.key }, { quiet: false }).then(j => { toast('🗑 ' + t('deleted'));
+      if (j && j.person && $('infoSheet').classList.contains('on')) { if (j.person.amount || j.person.history.length) showPerson(j.person); else closeInfo(); } })); }
     else if (kind === 'food') { const D = FOOD.data.days[FOOD.day]; D.entries = D.entries.filter(x => x.id !== id); render();
-      safe(call('food_del', { day: D.day, id }).then(j => { if (j && j.food) { FOOD.data = j.food; render(); } })); }
+      go(call('food_del', { day: D.day, id }).then(j => { if (j && j.food) { FOOD.data = j.food; render(); } })); }
   });
   swClose(row, true);
   if (kind === 'rem') return openSheet(+id);
@@ -1503,12 +1516,12 @@ function swAct(what, kind, id, row) {
     return;
   }
   if (kind === 'dent') {
-    const p = SWX.person, h = p && p.history.find(x => x.row === +id); if (!h) return;
+    const p = SWX.person, h = p && p.history.find(x => x.ts === +id); if (!h) return;
     openInfo(`<div class="hd"><div class="big-ic">✏️</div><h3>${t('editEntry')}</h3></div>
       <div class="frow">${field('eAmt', t('amountL') + ' (' + esc(h.cur) + ')', h.amount, '0', 'decimal')}</div>${field('eNote', t('noteL'), h.note, '')}`,
       [{ label: t('cancel'), fn: () => showPerson(p) }, { label: t('save'), main: true, fn: () => {
         const amount = parseFloat($('eAmt').value.replace(',', '.')); if (isNaN(amount)) return $('eAmt').focus();
-        haptic('ok'); safe(call('debt_entry_edit', { row: +id, amount, note: $('eNote').value }).then(j => { toast(t('saved')); if (j && j.person) showPerson(j.person); }));
+        haptic('ok'); safe(call('debt_entry_edit', { ts: +id, amount, note: $('eNote').value }).then(j => { toast(t('saved')); if (j && j.person) showPerson(j.person); }));
       } }]);
     return;
   }
@@ -1642,7 +1655,7 @@ function showPerson(p) {
   const keepScroll = $('infoSheet').classList.contains('on') ? $('infoSheet').scrollTop : 0;
   const hist = p.history.length ? p.history.map(h => {
     const plus = (h.dir === 'we_owe') === (h.amount > 0); // our debt grew
-    return `<div class="hrow${h.receipt ? ' tap" data-rc="' + h.receipt : ''}" data-sw="dent:${h.row}"><div class="emo">${h.receipt ? '🧾' : h.note.indexOf('✅') === 0 ? '🤝' : '💬'}</div>
+    return `<div class="hrow${h.receipt ? ' tap" data-rc="' + h.receipt : ''}" data-sw="dent:${h.ts}"><div class="emo">${h.receipt ? '🧾' : h.note.indexOf('✅') === 0 ? '🤝' : '💬'}</div>
       <div class="txt"><b>${(h.amount < 0 ? '−' : '+') + num(Math.abs(h.amount)) + ' ' + esc(h.cur)}</b><i>${esc(when(h.ts))}${h.who ? ' · ' + esc(h.who) : ''}${h.note ? '<br>' + esc(h.note) : ''}</i></div>
       ${h.receipt ? '<span class="chev">›</span>' : ''}</div>`; }).join('') : `<div class="kv"><span>${t('noHistory')}</span></div>`;
   openInfo(`<div class="hd"><div class="big-ic" style="background:${colorFor(p.name)}">${esc(p.name.charAt(0).toUpperCase())}</div>
@@ -1653,6 +1666,7 @@ function showPerson(p) {
     { label: t('settle'), main: true, fn: () => { if (!confirm(t('settleQ', p.name))) return; closeInfo(); haptic('ok');
         safe(call('settle', { key }).then(() => toast(t('settled')))); } },
   ]);
+  swPrune($('histList'));
   $('histList').addEventListener('click', e => { const r = e.target.closest('[data-rc]'); if (r) openReceipt(+r.dataset.rc); });
   if (keepScroll) $('infoSheet').scrollTop = keepScroll;
 }
@@ -1701,6 +1715,7 @@ function showCategory(x) {
     <div id="catList">${x.list.map(r => `<div class="hrow tap" data-rc="${r.id}" data-sw="exp:${r.id}"><div class="emo">${r.isReceipt ? '🧾' : '💸'}</div>
       <div class="txt"><b>${esc(r.note || x.name)}</b><i>${esc(when(r.ts))}${r.who ? ' · ' + esc(r.who) : ''}</i></div>
       <div class="amt">${num(r.amount)} ${esc(r.cur)}</div><span class="chev">›</span></div>`).join('')}</div>`);
+  swPrune($('catList'));
   $('catList').addEventListener('click', e => { const r = e.target.closest('[data-rc]'); if (r) openReceipt(+r.dataset.rc); });
 }
 
@@ -1732,7 +1747,7 @@ function render() {
   const typing = document.activeElement && document.activeElement.id === 'dietIn';
   if (typing && tab === 'meals') return; // don't wipe what you're typing
   $('view').innerHTML = `<div class="view ${render.swap ? 'swap' : fresh ? dir : ''}">${v}</div>`; render.swap = 0;
-  renderNotes(); showBalloon();
+  renderNotes(); showBalloon(); swPrune($('view'));
   const view = $('view').firstChild;
   if (!fresh) view.querySelectorAll('.card,.dpair,.row,.rem,.bar').forEach(el => el.style.animation = 'none');
   view.querySelectorAll(':scope>.card,:scope>.dpair').forEach((c, i) => {
