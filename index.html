@@ -64,6 +64,23 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   box-shadow:0 4px 10px rgba(217,111,23,.4),inset 0 -3px 0 rgba(0,0,0,.12),inset 0 2px 0 rgba(255,255,255,.45);display:grid;place-items:center;flex:none}
 .send:active{transform:scale(.92)}
 .send:disabled{opacity:.6}
+.send svg,.mic svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.mic{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:linear-gradient(180deg,#8E5FB8,var(--plum-2));box-shadow:0 4px 10px rgba(74,29,63,.35),inset 0 -3px 0 rgba(0,0,0,.15),inset 0 2px 0 rgba(255,255,255,.3)}
+.ask.typing .mic{display:none}.ask:not(.typing) .send{display:none}
+/* recording pill */
+.rec{display:none;align-items:center;gap:10px;background:var(--plum);color:var(--cream);border-radius:999px;padding:6px 6px 6px 16px;
+  box-shadow:0 10px 24px rgba(74,29,63,.35),inset 0 2px 0 rgba(255,255,255,.12);margin-bottom:18px;animation:rise .35s cubic-bezier(.2,1.3,.4,1)}
+.rec.on{display:flex}
+.rec .dot{width:12px;height:12px;border-radius:50%;background:#FF5A6E;box-shadow:0 0 0 0 rgba(255,90,110,.6);animation:pulse 1.2s infinite;flex:none}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(255,90,110,0)}100%{box-shadow:0 0 0 0 rgba(255,90,110,0)}}
+.rec .tm{font-variant-numeric:tabular-nums;font-weight:900;min-width:42px}
+.wave{flex:1;display:flex;align-items:center;gap:3px;height:28px;overflow:hidden}
+.wave i{flex:1;max-width:5px;border-radius:3px;background:var(--orange-l);height:4px;transition:height .08s}
+.rec .cx{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.12);color:var(--cream);font-size:16px;flex:none}
+.rec .ok{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:linear-gradient(180deg,var(--orange-l),var(--orange));box-shadow:0 4px 10px rgba(217,111,23,.45),inset 0 -3px 0 rgba(0,0,0,.12)}
+.rec .ok svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
 .toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-80px);background:var(--plum);color:var(--cream);padding:10px 18px;border-radius:999px;
   font-size:14px;box-shadow:0 8px 20px rgba(74,29,63,.35);transition:transform .3s cubic-bezier(.2,1.4,.4,1);z-index:50;max-width:90%;text-align:center}
 .toast.show{transform:translate(-50%,0)}
@@ -179,7 +196,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .count-up{counter-reset:n var(--n)}
 /* avatar */
 .avatar img{transition:transform .4s}
-.avatar.wave{animation:wave 1.2s cubic-bezier(.3,1.4,.5,1)}
+.avatar.hiwave{animation:wave 1.2s cubic-bezier(.3,1.4,.5,1)}
 @keyframes wave{25%{transform:scale(1.05) rotate(-10deg)}50%{transform:scale(1.05) rotate(8deg)}75%{transform:scale(1.05) rotate(-4deg)}}
 .empty video{width:120px;height:120px;border-radius:50%;box-shadow:var(--clay);margin-bottom:12px;object-fit:cover;background:#9C86C2;border:5px solid var(--cream)}
 .empty img{animation:float 3s ease-in-out infinite}
@@ -218,8 +235,17 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 
   <form class="ask" id="ask">
     <input id="say" autocomplete="off" placeholder="Tell Domo… “buy milk & bread”">
-    <button class="send" id="sendBtn" aria-label="Send">➜</button>
+    <button type="button" class="mic" id="micBtn" aria-label="Record voice">
+      <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+    <button class="send" id="sendBtn" aria-label="Send">
+      <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
   </form>
+  <div class="rec" id="rec">
+    <span class="dot"></span><span class="tm" id="recTime">0:00</span>
+    <div class="wave" id="wave"></div>
+    <button class="cx" id="recCancel" aria-label="Cancel">✕</button>
+    <button class="ok" id="recSend" aria-label="Send voice"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+  </div>
 
   <main id="view"><div class="skel"></div><div class="skel"></div><div class="skel"></div></main>
 </div>
@@ -454,7 +480,7 @@ $('view').addEventListener('click', e => {
 $('ask').addEventListener('submit', e => {
   e.preventDefault();
   const text = $('say').value.trim(); if (!text) return;
-  $('say').value = ''; $('say').blur(); $('sendBtn').disabled = true; haptic('light');
+  $('say').value = ''; $('say').blur(); $('ask').classList.remove('typing'); $('sendBtn').disabled = true; haptic('light');
   $('sendBtn').classList.remove('fly'); void $('sendBtn').offsetWidth; $('sendBtn').classList.add('fly');
   safe(call('say', { text }).then(j => { if (!j.note) { toast('✨ Done'); haptic('ok'); } }))
     .finally(() => { $('sendBtn').disabled = false; });
@@ -496,6 +522,80 @@ $('shDel').addEventListener('click', () => {
 });
 
 let turns = 0;
+$('say').addEventListener('input', () => $('ask').classList.toggle('typing', !!$('say').value.trim()));
+
+// ---------- voice recording → 16 kHz mono WAV (understood everywhere) ----------
+const REC = { ctx: null, stream: null, node: null, chunks: [], rate: 16000, t0: 0, timer: null, bars: [] };
+$('wave').innerHTML = Array.from({ length: 28 }, () => '<i></i>').join('');
+REC.bars = [...$('wave').children];
+async function startRec() {
+  try {
+    REC.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
+  } catch (e) {
+    toast('🎤 Microphone blocked — allow it for Telegram in phone settings'); haptic('heavy'); return;
+  }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  REC.ctx = new AC(); REC.chunks = [];
+  const src = REC.ctx.createMediaStreamSource(REC.stream);
+  REC.node = REC.ctx.createScriptProcessor(4096, 1, 1);
+  REC.node.onaudioprocess = e => {
+    const d = e.inputBuffer.getChannelData(0); REC.chunks.push(new Float32Array(d));
+    let peak = 0; for (let i = 0; i < d.length; i += 16) peak = Math.max(peak, Math.abs(d[i]));
+    REC.bars.push(REC.bars.shift()); const b = REC.bars[REC.bars.length - 1];
+    b.parentNode.appendChild(b); b.style.height = Math.max(4, Math.min(28, peak * 90)) + 'px';
+  };
+  src.connect(REC.node); REC.node.connect(REC.ctx.destination);
+  REC.t0 = Date.now();
+  REC.timer = setInterval(() => {
+    const s = Math.floor((Date.now() - REC.t0) / 1000);
+    $('recTime').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    if (s >= 90) finishRec(true);
+  }, 250);
+  $('ask').style.display = 'none'; $('rec').classList.add('on'); haptic('medium');
+}
+function stopRec() {
+  clearInterval(REC.timer);
+  try { REC.node.disconnect(); } catch (e) {}
+  try { REC.stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+  const rate = REC.ctx ? REC.ctx.sampleRate : 48000;
+  try { REC.ctx.close(); } catch (e) {}
+  $('rec').classList.remove('on'); $('ask').style.display = '';
+  REC.bars.forEach(b => b.style.height = '4px');
+  return rate;
+}
+function toWavBase64(chunks, inRate) {
+  const len = chunks.reduce((a, c) => a + c.length, 0), all = new Float32Array(len);
+  let o = 0; chunks.forEach(c => { all.set(c, o); o += c.length; });
+  const ratio = inRate / REC.rate, n = Math.floor(len / ratio), pcm = new DataView(new ArrayBuffer(44 + n * 2));
+  const w = (p, s) => [...s].forEach((ch, i) => pcm.setUint8(p + i, ch.charCodeAt(0)));
+  w(0, 'RIFF'); pcm.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); pcm.setUint32(16, 16, true);
+  pcm.setUint16(20, 1, true); pcm.setUint16(22, 1, true); pcm.setUint32(24, REC.rate, true); pcm.setUint32(28, REC.rate * 2, true);
+  pcm.setUint16(32, 2, true); pcm.setUint16(34, 16, true); w(36, 'data'); pcm.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) {
+    const a = Math.floor(i * ratio), b = Math.min(len, Math.floor((i + 1) * ratio)); let s = 0;
+    for (let k = a; k < b; k++) s += all[k];
+    const v = Math.max(-1, Math.min(1, s / Math.max(1, b - a)));
+    pcm.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7fff, true);
+  }
+  const bytes = new Uint8Array(pcm.buffer); let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+function finishRec(send) {
+  if (!REC.ctx) return;
+  const secs = (Date.now() - REC.t0) / 1000, rate = stopRec(), chunks = REC.chunks;
+  REC.ctx = null;
+  if (!send) { haptic('light'); return; }
+  if (secs < 0.8) { toast('Hold on — say a bit more 🙂'); return; }
+  haptic('ok');
+  safe(call('voice', { audio: toWavBase64(chunks, rate), mime: 'audio/wav' }).then(j => {
+    if (j.heard) toast('🎙 “' + (j.heard.length > 70 ? j.heard.slice(0, 68) + '…' : j.heard) + '”');
+  }));
+}
+$('micBtn').addEventListener('click', startRec);
+$('recSend').addEventListener('click', () => finishRec(true));
+$('recCancel').addEventListener('click', () => finishRec(false));
+
 $('refresh').addEventListener('click', () => {
   haptic('light'); turns++;
   const svg = $('refresh').querySelector('svg'); svg.style.transform = `rotate(${turns * 360}deg)`;
@@ -522,7 +622,7 @@ function setupHome() {
   } catch (e) {}
 }
 setupHome();
-setTimeout(() => $('av').classList.add('wave'), 300);
+setTimeout(() => $('av').classList.add('hiwave'), 300);
 
 if (!tg || !tg.initData) {
   $('view').innerHTML = empty('Open Nest from Telegram', 'Tap “📱 Open Nest” under the list in your group');
