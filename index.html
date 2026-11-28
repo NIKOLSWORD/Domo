@@ -584,8 +584,12 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .rpamt input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:30px;font-weight:900;color:var(--plum);outline:none;padding:6px 0}
 .rpamt span{font-weight:900;color:var(--mute)}
 .signin .connect{margin-top:max(24px,calc(50vh - 230px))}
-.mnrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 2px 10px;font-weight:900;color:var(--plum-2)}
-.mnrow .seg{margin:0;flex:none;grid-template-columns:repeat(3,52px)}.mnrow .seg button{padding:9px 0}
+.tgrow{display:flex;align-items:center;gap:12px}.tglogo{width:30px;height:30px;flex:none}
+.big-ic svg{width:100%;height:100%}
+.mrow.col{flex-direction:column;align-items:stretch;gap:8px}
+.mutechips{display:flex;gap:6px;flex-wrap:wrap}
+.mutechips button{flex:1;min-width:58px;padding:9px 6px;border-radius:12px;font-weight:900;font-size:13px;background:var(--cream-2);color:var(--plum-2);box-shadow:var(--clay-s)}
+.mutechips button:active{transform:scale(.95)}.mutechips .offc{background:#FBE3E4;color:#D9383E}
 .hblob{position:fixed;z-index:30;width:0;height:0;pointer-events:none}
 .hblob .neck{position:absolute;left:-8px;bottom:-6px;width:16px;height:70px;border-radius:8px;background:linear-gradient(0deg,var(--orange),var(--orange-l));
   transform-origin:50% 100%;transform:scaleY(0);transition:transform .28s cubic-bezier(.2,1.4,.4,1)}
@@ -729,10 +733,11 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
     <div class="mrow tap" id="mWake"><span><b data-i="wakeT"></b><i id="wakeSub"></i></span><span class="chev">›</span></div>
     <div class="mrow"><span><b data-i="fxSet"></b><i data-i="fxSetHint"></i></span><button class="switch" id="fxBtn" aria-label="Celebrations"><i></i></button></div>
     <div class="mrow"><span><b data-i="forecast"></b><i data-i="forecastHint"></i></span><button class="switch" id="fcBtn" aria-label="Weight forecast"><i></i></button></div>
+    <div class="mrow"><span><b data-i="mealsSet"></b><i data-i="mealsSetHint"></i></span><div class="mini-seg" id="mealNSeg"><button data-mn="6">6</button><button data-mn="8">8</button><button data-mn="10">10</button></div></div>
+    <div class="mrow tap" id="mTg" style="display:none"><span class="tgrow"><svg class="tglogo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2AABEE"/><path d="M17.6 7.4 15.8 16.3c-.1.6-.5.8-1 .5l-2.8-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-2.9 5.2-4.7c.2-.2-.1-.3-.4-.1l-6.4 4-2.8-.9c-.6-.2-.6-.6.1-.9l10.9-4.2c.5-.2 1 .1.8.8z" fill="#fff"/></svg><span><b data-i="tgT"></b><i id="tgSub"></i></span></span><span class="chev">›</span></div>
     <div class="mrow tap" id="mInstall"><span data-i="installApp"></span><span class="chev">›</span></div>
     <div class="mrow tap" id="mSignOut"><span data-i="signOut"></span><span class="chev">›</span></div>
   </div>
-  <div id="tgBox"></div>
   <div class="acts" style="display:none"><button class="btn" id="menuClose" data-i="close"></button></div>
 </div>
 <div class="sheet" id="acctSheet"><div class="grab"></div><h3 style="margin:0 4px 10px" data-i="accounts"></h3><div id="acctBody"></div><div id="adminBox"></div>
@@ -772,7 +777,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.11.29-l';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.29-m';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -857,7 +862,10 @@ const T = {
     wakeSaveN: 'Save ({n})', wakeSaved: 'Domo knows your voice now', heyNoSR: 'Voice isn’t supported in this browser',
     payBack: '💸 Pay back a debt', repayWho: 'Pick whose debt, then how much', repayWe: 'How much we pay back', repayThey: 'How much they paid us back',
     repayAll: 'All', repayGo: 'Done',
-    mealsHowMany: '🍽 How many ideas', tgT: 'Telegram group',
+    mealsSet: 'Meal ideas', mealsSetHint: 'How many Domo suggests each time', tgT: 'Telegram group', tgHint: 'What Domo posts in your group',
+    tgOffN: '{n} kinds of messages off', tgIntro: 'Choose what Domo posts in the family group', tgWhat: 'What Domo posts', muteAll: 'Silent for a while',
+    muteAllHint: 'Posts still arrive, just without sound', muteAsks: 'Pause kids’ requests', muteAsksHint: 'No “🙋 asks…” messages for a while',
+    hShort: 'h', unmute: 'Turn off', untilT: 'until {n}',
     tg_list: 'Shopping list', tgh_list: 'Post the list when it changes', tg_debts: 'Debts', tgh_debts: 'Post debts when they change',
     tg_reminders: 'Reminders list', tgh_reminders: 'Post the reminders list when it changes', tg_expenses: 'Spending', tgh_expenses: 'Post spending and receipts',
     tg_alerts: 'Reminder alerts', tgh_alerts: 'The “it’s time” message (off = only in the app)', tg_daily: 'Bills & dates', tgh_daily: 'Bills due and birthday heads-ups at 10:00',
@@ -977,7 +985,10 @@ const T = {
     wakeSaveN: 'Сохранить ({n})', wakeSaved: 'Домо запомнил ваш голос', heyNoSR: 'Голос не поддерживается в этом браузере',
     payBack: '💸 Вернуть долг', repayWho: 'Выберите, чей долг, и сколько', repayWe: 'Сколько мы возвращаем', repayThey: 'Сколько нам вернули',
     repayAll: 'Всё', repayGo: 'Готово',
-    mealsHowMany: '🍽 Сколько идей', tgT: 'Группа в Telegram',
+    mealsSet: 'Идеи блюд', mealsSetHint: 'Сколько вариантов предлагать', tgT: 'Группа в Telegram', tgHint: 'Что Домо пишет в группу',
+    tgOffN: 'Выключено видов сообщений: {n}', tgIntro: 'Выберите, что Домо пишет в семейную группу', tgWhat: 'Что пишет Домо', muteAll: 'Без звука на время',
+    muteAllHint: 'Сообщения приходят, но без звука', muteAsks: 'Пауза для просьб детей', muteAsksHint: 'Никаких «🙋 просит…» на время',
+    hShort: 'ч', unmute: 'Выключить', untilT: 'до {n}',
     tg_list: 'Список покупок', tgh_list: 'Отправлять список при изменениях', tg_debts: 'Долги', tgh_debts: 'Отправлять долги при изменениях',
     tg_reminders: 'Список напоминаний', tgh_reminders: 'Отправлять напоминания при изменениях', tg_expenses: 'Расходы', tgh_expenses: 'Отправлять расходы и чеки',
     tg_alerts: 'Сигналы напоминаний', tgh_alerts: 'Сообщение «пора» (выкл. — только в приложении)', tg_daily: 'Счета и даты', tgh_daily: 'Счета к оплате и дни рождения в 10:00',
@@ -1393,7 +1404,6 @@ function viewMeals() {
     <div class="fam"><div class="ini" style="background:${colorFor(f.name)}">${esc(f.name.charAt(0).toUpperCase())}</div>
     <div class="txt"><b>${esc(f.name)}</b><i>${esc(f.notes || t('noNotes'))}</i></div></div>`).join('') + `</div>`;
   h += viewStock(M);
-  h += `<div class="mnrow"><span>${t('mealsHowMany')}</span><div class="seg">${[4, 6, 8].map(n => `<button data-mn="${n}" class="${mealN() === n ? 'on' : ''}">${n}</button>`).join('')}</div></div>`;
   h += `<button class="gen${MEALS.gen ? ' busy' : ''}" data-gen><b>${MEALS.gen ? t('cooking') : t('suggest')}</b><i>${sc === 'family' ? t('suggestHint') : t('suggestMe')}</i></button>`;
   if (!M.list.length) return h + (MEALS.gen ? '<div class="skel"></div><div class="skel"></div>' : empty(t('noMeals'), t('noMealsHint')));
   h += `<div class="mgrid">` + M.list.map((m, i) => {
@@ -1795,22 +1805,39 @@ function repayForm(key) {
 }
 $('view').addEventListener('click', e => { if (e.target.closest('[data-repay]')) { e.stopPropagation(); haptic('light'); repayForm(); } }, true);
 
-// ---------- 🍽 how many meal ideas · 📣 what Domo posts in the Telegram group ----------
-const mealN = () => { const n = +store.get('nest_mealn'); return [4, 6, 8].indexOf(n) !== -1 ? n : 6; };
-$('view').addEventListener('click', e => { const b = e.target.closest('[data-mn]'); if (!b) return; e.stopPropagation();
-  store.set('nest_mealn', b.dataset.mn); haptic('light'); render(); }, true);
+// ---------- 🍽 how many meal ideas (☰ Settings) · 📣 Telegram group settings ----------
+const mealN = () => { const n = +store.get('nest_mealn'); return [6, 8, 10].indexOf(n) !== -1 ? n : 6; };
+function mealSeg() { document.querySelectorAll('#mealNSeg button').forEach(b => b.classList.toggle('on', +b.dataset.mn === mealN())); }
+$('mealNSeg').addEventListener('click', e => { const b = e.target.closest('[data-mn]'); if (!b) return; store.set('nest_mealn', b.dataset.mn); haptic('light'); mealSeg(); });
 const TGP_ROWS = [['list', '🛒'], ['debts', '💰'], ['reminders', '⏰'], ['expenses', '💸'], ['alerts', '🔔'], ['daily', '🗓'], ['asks', '🙋'], ['silent', '🔕']];
-function renderTgBox() {
-  const box = $('tgBox'), P = S && S.tgPrefs, h = S && S.household;
-  if (!P || !h || h.kind !== 'group' || (S.perm && S.perm.role !== 'adult')) { box.innerHTML = ''; return; }
-  box.innerHTML = `<h4 class="mh">📣 ${t('tgT')}</h4><div class="card mcard">${TGP_ROWS.map(([k, ic]) => `
-    <div class="mrow"><span><b>${ic} ${t('tg_' + k)}</b><i>${t('tgh_' + k)}</i></span><button class="switch${P[k] ? ' on' : ''}" data-tgp="${k}" aria-label="${t('tg_' + k)}"><i></i></button></div>`).join('')}</div>`;
+const tgOK = () => S && S.tgPrefs && S.household && S.household.kind === 'group' && (!S.perm || S.perm.role === 'adult');
+const untilTxt = ts => ts > Date.now() ? t('untilT', fmtParts(ts).time + (new Date(ts).toDateString() !== new Date().toDateString() ? ' ' + fmtParts(ts).date : '')) : '';
+function tgRow() {
+  $('mTg').style.display = tgOK() ? '' : 'none'; if (!tgOK()) return;
+  const P = S.tgPrefs, off = TGP_ROWS.filter(([k]) => k !== 'silent' && !P[k]).length;
+  $('tgSub').textContent = P.silentUntil > Date.now() ? '🔕 ' + untilTxt(P.silentUntil) : P.silent ? '🔕 ' + t('tg_silent') : off ? t('tgOffN', off) : t('tgHint');
 }
-$('tgBox').addEventListener('click', e => {
-  const b = e.target.closest('[data-tgp]'); if (!b || !S.tgPrefs) return;
-  const k = b.dataset.tgp, v = !S.tgPrefs[k]; S.tgPrefs[k] = v; b.classList.toggle('on', v); haptic('light');
-  safe(call('tg_prefs_save', { prefs: { [k]: v } }, { quiet: true }).then(j => { if (j && j.tgPrefs) S.tgPrefs = j.tgPrefs; }));
+function openTg() {
+  const P = S.tgPrefs, chips = (kind, now) => `<div class="mutechips">${[1, 8, 24].map(h => `<button data-mute="${kind}:${h}">${h} ${t('hShort')}</button>`).join('')}${now ? `<button data-mute="${kind}:0" class="offc">${t('unmute')}</button>` : ''}</div>`;
+  const keep = $('infoSheet').classList.contains('on') ? $('infoSheet').scrollTop : 0;
+  openInfo(`<div class="hd"><div class="big-ic" style="background:#2AABEE">${$('mTg').querySelector('svg').outerHTML}</div><div><h3>${t('tgT')}</h3><i style="font-style:normal;color:var(--mute)">${t('tgIntro')}</i></div></div>
+    <div class="card mcard tgcard">
+      <div class="mrow col"><span><b>🔕 ${t('muteAll')}</b><i>${P.silentUntil > Date.now() ? untilTxt(P.silentUntil) : t('muteAllHint')}</i></span>${chips('all', P.silentUntil > Date.now())}</div>
+      <div class="mrow col"><span><b>🙋 ${t('muteAsks')}</b><i>${P.asksUntil > Date.now() ? untilTxt(P.asksUntil) : t('muteAsksHint')}</i></span>${chips('asks', P.asksUntil > Date.now())}</div>
+    </div>
+    <h4 class="mh">${t('tgWhat')}</h4><div class="card mcard tgcard">${TGP_ROWS.map(([k, ic]) => `
+      <div class="mrow"><span><b>${ic} ${t('tg_' + k)}</b><i>${t('tgh_' + k)}</i></span><button class="switch${P[k] ? ' on' : ''}" data-tgp="${k}" aria-label="${t('tg_' + k)}"><i></i></button></div>`).join('')}</div>`, []);
+  if (keep) $('infoSheet').scrollTop = keep;
+}
+const tgSave = patch => safe(call('tg_prefs_save', { prefs: patch }, { quiet: true }).then(j => { if (j && j.tgPrefs) { S.tgPrefs = j.tgPrefs; tgRow(); if ($('infoSheet').classList.contains('on') && $('infoBody').querySelector('.tgcard')) openTg(); } }));
+$('infoBody').addEventListener('click', e => { // one handler for the Telegram page (attached once)
+  if (!$('infoBody').querySelector('.tgcard') || !S || !S.tgPrefs) return;
+  const sw = e.target.closest('[data-tgp]'), mu = e.target.closest('[data-mute]'), P = S.tgPrefs;
+  if (sw) { const k = sw.dataset.tgp, v = !P[k]; P[k] = v; sw.classList.toggle('on', v); haptic('light'); tgSave({ [k]: v }); }
+  if (mu) { const [kind, h] = mu.dataset.mute.split(':'); haptic(+h ? 'ok' : 'light'); tgSave(kind === 'all' ? { silentFor: +h } : { asksFor: +h });
+    if (+h) toast('🔕 ' + t(kind === 'all' ? 'muteAll' : 'muteAsks') + ' · ' + h + ' ' + t('hShort')); }
 });
+$('mTg').addEventListener('click', () => { haptic('light'); closeMenu(); setTimeout(openTg, 120); });
 
 // ---------- 🛒 smart shopping: running low · price tips · cheaper shop ----------
 function viewLow() {
@@ -2855,7 +2882,7 @@ const ago = ts => { if (!ts) return t('never'); const m = Math.round((Date.now()
 function openMenu() {
   try { wakeSub(); } catch (e) {}
   if (!S) return;
-  renderTgBox();
+  tgRow(); mealSeg();
   const h = S.household || { title: '', members: [] };
   $('meCard').innerHTML = `<div class="card"><div class="me-card"><div class="ini" style="background:${colorFor(S.me || '?')}">${esc((S.me || '?').charAt(0).toUpperCase())}</div>
     <div class="txt"><b>${esc(S.me || '')}${S.admin ? ' 👑' : ''}</b><i>${S.account === 'google' ? t('viaGoogle') : t('viaTg')}</i></div></div>
