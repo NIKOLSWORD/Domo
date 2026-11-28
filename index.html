@@ -12,9 +12,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Nest">
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<script>// Telegram's helper is only needed inside Telegram — the installed app skips that download and opens faster
+if (/tgWebApp/.test(location.hash + location.search) || window.TelegramWebviewProxy || /Telegram/i.test(navigator.userAgent) || sessionStorage.getItem('nest_tg')) { sessionStorage.setItem('nest_tg', '1');
+  document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>'); }</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* ====== Nest · Domo clay theme ====== */
 @property --n{syntax:'<number>';inherits:false;initial-value:0}
@@ -132,8 +134,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .sync.on{transform:translate(-50%,0)}
 .sync .ic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,var(--orange-l),var(--orange));box-shadow:inset 0 -2px 0 rgba(0,0,0,.1)}
 .sync svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;animation:spin .9s cubic-bezier(.45,.05,.55,.95) infinite}
-.sync.done .ic{background:linear-gradient(180deg,#7FD3A8,#3FA772)}.sync.done svg{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
-@keyframes pop{0%{transform:scale(.3)}100%{transform:scale(1)}}
+.sync.done .ic{background:linear-gradient(180deg,#7FD3A8,#3FA772)}.sync.done svg{animation:spop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes spop{0%{transform:scale(.3)}100%{transform:scale(1)}}
 .toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,calc(-100% - 40px - env(safe-area-inset-top)));opacity:0;visibility:hidden;transition:transform .3s cubic-bezier(.2,1.4,.4,1),opacity .25s,visibility 0s .3s;background:var(--plum);color:var(--cream);padding:10px 18px;border-radius:999px;
   font-size:14px;box-shadow:0 8px 20px rgba(74,29,63,.35);z-index:50;max-width:90%;text-align:center}
 .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .3s cubic-bezier(.2,1.4,.4,1),opacity .2s,visibility 0s}
@@ -387,7 +389,7 @@ button.dbox:not(.sel){opacity:.62}button.dbox.sel{border-color:rgba(255,255,255,
 .pick-in input{flex:1;min-width:0;border:0;border-radius:14px;padding:12px 14px;font:inherit;font-size:15px;background:var(--cream-2);color:var(--plum);
   box-shadow:inset 0 2px 5px rgba(74,29,63,.1);outline:none}
 #infoActs{display:flex;gap:10px;position:sticky;bottom:-20px;background:var(--cream);padding:12px 0 6px;margin-top:12px}
-#infoActs .btn{min-width:0}
+#infoActs .btn{min-width:0;flex:1}
 .view{--dx:0px}
 .view.l{--dx:-28px}.view.r{--dx:28px}
 .view>.card,.view>.dpair{animation:rise .5s cubic-bezier(.2,1.15,.35,1) both;animation-delay:calc(var(--i,0) * 55ms)}
@@ -497,11 +499,11 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .lights{position:fixed;left:0;right:0;top:env(safe-area-inset-top);height:34px;z-index:15;pointer-events:none;display:none}
 .festive .lights{display:block}
 .lights svg{width:100%;height:100%;display:block}
-.lights .b{animation:blink 1.6s ease-in-out infinite}
-@keyframes blink{0%,100%{opacity:1;filter:drop-shadow(0 0 5px currentColor)}50%{opacity:.35;filter:none}}
+.lights .b{animation:xblink 1.6s ease-in-out infinite}
+@keyframes xblink{0%,100%{opacity:1;filter:drop-shadow(0 0 5px currentColor)}50%{opacity:.35;filter:none}}
 .tree{display:none;width:30px;height:36px;margin-left:4px;vertical-align:-4px}
 .festive .tree{display:inline-block}
-.tree .o{animation:blink 1.2s ease-in-out infinite}
+.tree .o{animation:xblink 1.2s ease-in-out infinite}
 .snow{position:fixed;top:-12px;z-index:14;pointer-events:none;color:#fff;opacity:.85;animation:fall linear infinite;text-shadow:0 0 4px rgba(255,255,255,.8);font-style:normal}
 @keyframes fall{to{transform:translate(var(--dx,20px),105vh) rotate(240deg)}}
 .stock .grp{margin-top:8px}.stock .grp>small{display:block;font-size:12px;font-weight:900;color:var(--plum-2);margin:0 2px 6px}
@@ -526,6 +528,13 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .rvrow button{width:36px;height:36px;border-radius:11px;flex:none;font-size:16px;background:var(--cream-2);box-shadow:var(--clay-s)}
 .rvrow .rx{font-size:12px;font-weight:900;color:#D9383E;background:#FBE3E4;box-shadow:none}
 .addrow{width:100%;margin-top:8px;border-radius:14px;padding:11px;font-weight:900;color:var(--plum-2);border:2px dashed var(--cream-3);background:transparent}
+.seg.pill{position:relative}
+.seg.pill::before{content:'';position:absolute;top:var(--pt,5px);bottom:var(--pt,5px);left:0;width:var(--w,0);transform:translateX(var(--x,0));border-radius:var(--pr,14px);
+  background:linear-gradient(180deg,var(--orange-l),var(--orange));box-shadow:0 4px 10px rgba(217,111,23,.35),inset 0 -3px 0 rgba(0,0,0,.1);transition:transform .38s cubic-bezier(.3,1.25,.5,1),width .38s cubic-bezier(.3,1.25,.5,1)}
+.seg.pill.still::before{transition:none}
+.seg.pill button{position:relative;z-index:1;transition:color .25s}.seg.pill button.on{background:none!important;box-shadow:none!important}
+.drow .seg{--pt:4px;--pr:11px}
+.schip.out,.lowchip.out,.sticky.out{transition:transform .2s ease-in,opacity .2s;transform:scale(.5);opacity:0}
 .hblob{position:fixed;z-index:30;width:0;height:0;pointer-events:none}
 .hblob .neck{position:absolute;left:-8px;bottom:-6px;width:16px;height:70px;border-radius:8px;background:linear-gradient(0deg,var(--orange),var(--orange-l));
   transform-origin:50% 100%;transform:scaleY(0);transition:transform .28s cubic-bezier(.2,1.4,.4,1)}
@@ -542,8 +551,8 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .tab.holding span{transform:scale(.82)!important;transition:transform 1s ease}
 .tab.flip span{animation:tflip .6s cubic-bezier(.3,1.5,.5,1)}
 @keyframes tflip{0%{transform:perspective(200px) rotateY(0) scale(.82)}45%{transform:perspective(200px) rotateY(90deg) scale(1.25)}100%{transform:perspective(200px) rotateY(0) scale(1.08)}}
-.tab .burst{position:absolute;left:50%;top:20px;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--orange);pointer-events:none;animation:burst .55s ease-out forwards}
-@keyframes burst{to{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}}
+.tab .tb{position:absolute;left:50%;top:20px;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--orange);pointer-events:none;animation:tburst .55s ease-out forwards}
+@keyframes tburst{to{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}}
 .view.swap{animation:swap .5s cubic-bezier(.2,1.2,.4,1)}
 @keyframes swap{0%{opacity:0;transform:perspective(900px) rotateX(-14deg) translateY(30px) scale(.96)}100%{opacity:1;transform:none}}
 /* balloon hint */
@@ -672,13 +681,13 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
     <div class="mrow tap" id="mSignOut"><span data-i="signOut"></span><span class="chev">›</span></div>
   </div>
   <div id="adminBox"></div>
-  <div class="acts"><button class="btn" id="menuClose" data-i="close"></button></div>
+  <div class="acts" style="display:none"><button class="btn" id="menuClose" data-i="close"></button></div>
 </div>
 <div class="sheet" id="acctSheet"><div class="grab"></div><h3 style="margin:0 4px 10px" data-i="accounts"></h3><div id="acctBody"></div>
-  <div class="acts"><button class="btn" id="acctClose" data-i="close"></button></div></div>
+  <div class="acts" style="display:none"><button class="btn" id="acctClose" data-i="close"></button></div></div>
 <div class="sheet" id="infoSheet"><div class="grab"></div><div id="infoBody"></div><div id="infoActs"></div></div>
 <div class="sheet" id="mealSheet"><div class="grab"></div><div id="mealBody"></div>
-  <div class="acts"><button class="btn" id="mealClose"></button><button class="btn main" id="mealAdd"></button></div></div>
+  <div class="acts"><button class="btn" id="mealClose" style="display:none"></button><button class="btn main" id="mealAdd"></button></div></div>
 <div class="sheet" id="iosSheet">
   <div class="grab"></div>
   <h3 data-i="iosTitle"></h3>
@@ -711,7 +720,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
 const GOOGLE_CLIENT_ID = '';
-const APP_VERSION = 'app 2026.11.28-v';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.28-w';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -762,7 +771,7 @@ const T = {
     accessHint: 'Open: anyone with the link can create their own Nest. Invite only: new people need an invite link from you.',
     adminAccts: 'Admin accounts', googleOn: 'Google sign-in is on', googleOff: 'Google sign-in is not set up yet',
     gemini7: 'Gemini requests · last 7 days', botStatus: 'Telegram bot', pending: 'waiting messages: {n}', allGood: 'all good ✅',
-    joined: '🏠 You joined a household', moveTo: 'Move {n} to which household?', items: 'items', groupKind: 'Telegram group',
+    joined: '🏠 You joined a household', moveTo: 'Move {n} to which household?', itemsN: 'items', groupKind: 'Telegram group',
     privateKind: 'personal', googleKind: 'Google', members: 'Members',
     ideas: '💡 Ideas', diary: '📒 Diary', today: 'Today', yesterday: 'Yesterday', kcal: 'kcal', protein: 'Protein', carbs: 'Carbs', fat: 'Fat', fiber: 'Fiber',
     eatenToday: 'eaten', roughNote: 'Rough estimates · bars compare to a typical adult day', nothingEaten: 'Nothing logged', nothingEatenHint: 'Say “Hey Domo, we had chicken soup” or type it above',
@@ -781,7 +790,7 @@ const T = {
     hbd: 'Happy birthday, {n}! 🎂', hbdMe: 'Happy birthday, {n}! 🎉 The whole Nest is celebrating you', hAnniv: 'Happy anniversary! 💍', hny: 'Happy New Year! 🎆',
     fxSet: 'Celebrations', fxSetHint: 'Confetti, fireworks and festive lights',
     haveT: '🧊 What we have', haveN: '{n} items', haveEmpty: 'Snap your fridge and shelves — Domo lists what you have and plans meals around it',
-    scanHave: '📸 Scan fridge & shelves', addHave: '＋ Add', scanT: 'Scan what you have', scanHint: 'Start with the fridge, then add the freezer or cupboard — up to 5 photos',
+    scanHave: '📸 Scan fridge & shelves', addHave: '＋ Add', scanT: 'Scan what you have', stockHint: 'Start with the fridge, then add the freezer or cupboard — up to 5 photos',
     addPhoto: 'Add photo', scanN: 'Scan {n} photos', scan1: 'Scan photo', scanning: '🔍 Domo is looking at your photos…', foundN: '🧊 Found {n} items', place_fridge: '🧊 Fridge',
     place_freezer: '❄️ Freezer', place_pantry: '🥫 Cupboard', showAll: 'Show all ({n})', showLess: 'Show less', whereL: 'Where', scannedAgo: 'updated {n}', haveAdd: 'Add what you have',
     reviewT: 'Check what I found', reviewHint: 'Fix anything I got wrong — tap the icon to change where it’s kept', addItem: '＋ Add item',
@@ -866,7 +875,7 @@ const T = {
     accessHint: 'Открыто: любой со ссылкой создаст свой Nest. По приглашению: новым людям нужна ваша ссылка-приглашение.',
     adminAccts: 'Аккаунты админа', googleOn: 'Вход через Google включён', googleOff: 'Вход через Google ещё не настроен',
     gemini7: 'Запросы к Gemini · 7 дней', botStatus: 'Бот Telegram', pending: 'ожидают: {n}', allGood: 'всё хорошо ✅',
-    joined: '🏠 Вы присоединились к семье', moveTo: 'В какую семью перенести {n}?', items: 'товаров', groupKind: 'группа Telegram',
+    joined: '🏠 Вы присоединились к семье', moveTo: 'В какую семью перенести {n}?', itemsN: 'товаров', groupKind: 'группа Telegram',
     privateKind: 'личная', googleKind: 'Google', members: 'Участники',
     ideas: '💡 Идеи', diary: '📒 Дневник', today: 'Сегодня', yesterday: 'Вчера', kcal: 'ккал', protein: 'Белки', carbs: 'Углеводы', fat: 'Жиры', fiber: 'Клетчатка',
     eatenToday: 'съедено', roughNote: 'Примерные оценки · шкалы сравнивают с обычным днём взрослого', nothingEaten: 'Ничего не записано', nothingEatenHint: 'Скажите «Эй, Домо, мы ели куриный суп» или напишите выше',
@@ -885,7 +894,7 @@ const T = {
     hbd: 'С днём рождения, {n}! 🎂', hbdMe: 'С днём рождения, {n}! 🎉 Весь Nest празднует', hAnniv: 'С годовщиной! 💍', hny: 'С Новым годом! 🎆',
     fxSet: 'Праздники', fxSetHint: 'Конфетти, салют и гирлянды',
     haveT: '🧊 Что есть дома', haveN: '{n} шт.', haveEmpty: 'Сфотографируйте холодильник и полки — Домо запишет, что есть, и предложит блюда',
-    scanHave: '📸 Снять холодильник и полки', addHave: '＋ Добавить', scanT: 'Что есть дома', scanHint: 'Сначала холодильник, потом морозилка или шкаф — до 5 фото',
+    scanHave: '📸 Снять холодильник и полки', addHave: '＋ Добавить', scanT: 'Что есть дома', stockHint: 'Сначала холодильник, потом морозилка или шкаф — до 5 фото',
     addPhoto: 'Фото', scanN: 'Распознать {n} фото', scan1: 'Распознать фото', scanning: '🔍 Домо смотрит фото…', foundN: '🧊 Нашёл {n} продуктов', place_fridge: '🧊 Холодильник',
     place_freezer: '❄️ Морозилка', place_pantry: '🥫 Шкаф', showAll: 'Показать все ({n})', showLess: 'Свернуть', whereL: 'Где', scannedAgo: 'обновлено {n}', haveAdd: 'Добавить продукт',
     reviewT: 'Проверьте, что я нашёл', reviewHint: 'Исправьте, если я ошибся — нажмите значок, чтобы сменить место хранения', addItem: '＋ Добавить',
@@ -947,7 +956,10 @@ const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { 
 let updateReady = false;
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
-  navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'nest-updated') updateReady = true; });
+  // a new version arrived: if you only just opened the app and haven't touched anything, switch right away (it's already on the phone)
+  const bootAt = Date.now(); let touchedApp = false; addEventListener('pointerdown', () => { touchedApp = true; }, { once: true, capture: true });
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data !== 'nest-updated') return;
+    if (Date.now() - bootAt < 8000 && !touchedApp && !REC.ctx) location.reload(); else updateReady = true; });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && updateReady && !REC.ctx) location.reload(); });
 }
 let S = null, busy = 0, holdUntil = 0;
@@ -1419,7 +1431,7 @@ function diaryTab(flip) {
   const b = document.querySelector('[data-t="diary"]'); if (!b) return;
   b.innerHTML = `<span>${DIARY.mode === 'weight' ? '⚖️' : '📒'}</span>${DIARY.mode === 'weight' ? t('weightTab') : t('tabs')[5]}<i class="ring"></i>`;
   if (flip) { b.classList.remove('flip'); void b.offsetWidth; b.classList.add('flip');
-    for (let k = 0; k < 8; k++) { const d = document.createElement('i'); d.className = 'burst'; const a = k / 8 * Math.PI * 2;
+    for (let k = 0; k < 8; k++) { const d = document.createElement('i'); d.className = 'tb'; const a = k / 8 * Math.PI * 2;
       d.style.setProperty('--x', Math.cos(a) * 26 + 'px'); d.style.setProperty('--y', Math.sin(a) * 22 + 'px');
       d.style.background = k % 2 ? 'var(--orange)' : '#9C6BC9'; b.appendChild(d); setTimeout(() => d.remove(), 600); } }
 }
@@ -1653,6 +1665,22 @@ function swAct(what, kind, id, row) {
   }
 }
 
+// ---------- segmented controls: the orange pill slides to the chosen button ----------
+const SEGPOS = {};
+function segPills() {
+  document.querySelectorAll('#view .seg').forEach((seg, i) => {
+    const on = seg.querySelector('button.on'); if (!on) return;
+    const key = tab + i + ':' + seg.children.length, x = on.offsetLeft, w = on.offsetWidth, prev = SEGPOS[key];
+    seg.classList.add('pill');
+    const put = (xx, ww) => { seg.style.setProperty('--x', xx + 'px'); seg.style.setProperty('--w', ww + 'px'); };
+    if (prev && prev.x !== x) { seg.classList.add('still'); put(prev.x, prev.w); void seg.offsetWidth; seg.classList.remove('still');
+      requestAnimationFrame(() => put(x, w)); }
+    else { seg.classList.add('still'); put(x, w); requestAnimationFrame(() => seg.classList.remove('still')); }
+    SEGPOS[key] = { x, w };
+  });
+}
+addEventListener('resize', () => { for (const k in SEGPOS) delete SEGPOS[k]; segPills(); });
+
 // ---------- 🛒 smart shopping: running low · price tips · cheaper shop ----------
 function viewLow() {
   const L = (S.shop && S.shop.low) || []; if (!L.length) return '';
@@ -1672,7 +1700,8 @@ function viewDeals() {
 $('view').addEventListener('click', e => {
   const a = e.target.closest('[data-lowadd]'), n = e.target.closest('[data-lowno]'); if (!a && !n) return;
   e.stopPropagation(); const k = (a || n).dataset[a ? 'lowadd' : 'lowno'];
-  S.shop.low = S.shop.low.filter(x => x.k !== k); render(); haptic(a ? 'ok' : 'light');
+  (a || n).closest('.lowchip').classList.add('out'); haptic(a ? 'ok' : 'light');
+  setTimeout(() => { S.shop.low = S.shop.low.filter(x => x.k !== k); render(); }, 190);
   safe(call(a ? 'low_add' : 'low_snooze', { k }).then(() => a && toast('🛒 ' + t('lowAdded'))));
 }, true);
 
@@ -1802,7 +1831,7 @@ function viewStock(M) {
 }
 function scanSheet() {
   const P = STOCK.photos;
-  openInfo(`<div class="hd"><div class="big-ic">📸</div><h3>${t('scanT')}</h3></div><i class="fnote">${t('scanHint')}</i>
+  openInfo(`<div class="hd"><div class="big-ic">📸</div><h3>${t('scanT')}</h3></div><i class="fnote">${t('stockHint')}</i>
     <div class="shots" id="shots">${P.map((p, i) => `<div class="ph" style="background-image:url(${p.url})"><span>${i + 1}</span><button data-phdel="${i}">✕</button></div>`).join('')}
       ${P.length < 5 ? `<button class="addph" data-phadd><div><b>＋</b>${t('addPhoto')}</div></button>` : ''}</div>`,
     [{ label: t('cancel'), fn: () => { STOCK.photos = []; closeInfo(); } },
@@ -1895,7 +1924,8 @@ $('view').addEventListener('click', e => {
   if (e.target.closest('[data-stockadd]')) { haptic('light'); return stockAddForm(); }
   if (e.target.closest('[data-stmore]')) { STOCK.all = !STOCK.all; haptic('light'); render(); return; }
   const d = e.target.closest('[data-stdel]');
-  if (d && MEALS.data) { const id = d.dataset.stdel; MEALS.data.stock = MEALS.data.stock.filter(x => x.id !== id); haptic('medium'); render();
+  if (d && MEALS.data) { const id = d.dataset.stdel; d.closest('.schip').classList.add('out'); haptic('medium');
+    setTimeout(() => { MEALS.data.stock = MEALS.data.stock.filter(x => x.id !== id); render(); }, 190);
     safe(call('stock_del', { id }, { quiet: true }).then(j => { if (j && j.stock && MEALS.data) { MEALS.data.stock = j.stock; cacheSet(mealsKey(), MEALS.data); } })); }
 });
 
@@ -1981,7 +2011,9 @@ $('mealAdd').addEventListener('click', () => {
 function openInfo(html, acts) {
   $('infoBody').innerHTML = html;
   $('infoActs').innerHTML = '';
-  (acts || [{ label: t('close'), fn: closeInfo }]).forEach(a => {
+  acts = (acts || []).filter(a => a.label !== t('close')); // no Close buttons: swipe down or tap outside
+  $('infoActs').style.display = acts.length ? '' : 'none';
+  acts.forEach(a => {
     const b = document.createElement('button'); b.className = 'btn' + (a.main ? ' main' : ''); b.innerHTML = a.label;
     b.addEventListener('click', a.fn); $('infoActs').appendChild(b);
   });
@@ -2110,7 +2142,7 @@ function render() {
   const typing = document.activeElement && document.activeElement.id === 'dietIn';
   if (typing && tab === 'meals') return; // don't wipe what you're typing
   $('view').innerHTML = `<div class="view ${render.swap ? 'swap' : fresh ? dir : ''}">${v}</div>`; render.swap = 0;
-  renderNotes(); showBalloon(); swPrune($('view')); celebrate();
+  renderNotes(); showBalloon(); swPrune($('view')); celebrate(); segPills();
   const view = $('view').firstChild;
   if (!fresh) view.querySelectorAll('.card,.dpair,.row,.rem,.bar').forEach(el => el.style.animation = 'none');
   view.querySelectorAll(':scope>.card,:scope>.dpair').forEach((c, i) => {
