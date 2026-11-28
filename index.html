@@ -69,6 +69,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   border:3px solid var(--cream);box-shadow:0 2px 4px rgba(74,29,63,.2)}
 .avatar.think{animation:bob .9s ease-in-out infinite}
 .avatar.think::after{background:var(--orange);animation:blink .9s infinite}
+.avatar.hearing::after{background:#9B6BCB;animation:blink 2.4s infinite}
 @keyframes bob{50%{transform:translateY(-3px) rotate(-2deg)}}
 @keyframes blink{50%{opacity:.35}}
 .avatar.boing{animation:boing .6s cubic-bezier(.2,1.8,.4,1)}
@@ -246,6 +247,38 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .stp{display:flex;gap:10px;padding:6px 2px;font-size:15px;line-height:1.35}
 .stp .n{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:900;color:#fff;background:linear-gradient(180deg,var(--orange-l),var(--orange))}
 #mealSheet .acts{position:sticky;bottom:-20px;background:var(--cream);padding:12px 0 6px;margin-top:10px}
+/* menu */
+#menuSheet{max-height:92vh;overflow-y:auto;overscroll-behavior:contain}
+#menuSheet .mh{font-size:15px;font-weight:900;margin:16px 4px 8px}
+.mcard{padding:4px 16px}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;border-top:2px dashed rgba(74,29,63,.07)}
+.mrow:first-child{border-top:0}.mrow.tap{cursor:pointer}.mrow b{display:block;font-weight:800}.mrow i{display:block;font-style:normal;font-size:12px;color:var(--mute)}
+.mini-seg{display:flex;gap:4px;background:var(--cream-2);border-radius:12px;padding:3px}
+.mini-seg button{border-radius:10px;padding:7px 14px;font-weight:900;font-size:13px;color:var(--plum-2)}
+.mini-seg button.on{background:linear-gradient(180deg,var(--orange-l),var(--orange));color:#fff}
+.switch{width:52px;height:32px;border-radius:999px;background:var(--cream-3);position:relative;flex:none;transition:background .2s}
+.switch i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(74,29,63,.25);transition:transform .25s cubic-bezier(.2,1.4,.4,1)}
+.switch.on{background:linear-gradient(180deg,var(--orange-l),var(--orange))}.switch.on i{transform:translateX(20px)}
+.me-card{display:flex;align-items:center;gap:14px;margin-bottom:4px}
+.me-card .ini{width:56px;height:56px;font-size:22px}
+.me-card .txt b{font-size:18px}
+.hh{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.admin-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--cream);border-radius:16px;padding:4px;box-shadow:var(--clay-s);margin-bottom:12px}
+.admin-tabs button{border-radius:12px;padding:9px 2px;font-size:12px;font-weight:900;color:var(--plum-2)}
+.admin-tabs button.on{background:linear-gradient(180deg,var(--orange-l),var(--orange));color:#fff}
+.arow{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:2px dashed rgba(74,29,63,.07)}
+.arow:first-child{border-top:0}
+.arow .ini{width:40px;height:40px;font-size:16px}
+.arow .acts2{display:flex;gap:6px;flex:none}
+.tiny{border-radius:10px;padding:7px 10px;font-size:12px;font-weight:900;background:var(--cream-2);box-shadow:var(--clay-s)}
+.tiny.warn{color:#B23A6A}.tiny.go{color:#fff;background:linear-gradient(180deg,var(--orange-l),var(--orange))}
+.badge2{font-size:10px;font-weight:900;border-radius:999px;padding:2px 7px;margin-left:4px;vertical-align:1px;background:var(--cream-2);color:var(--plum-2)}
+.badge2.g{background:#E3ECFF;color:#2F5BD3}.badge2.t{background:#DDF1FB;color:#1C88BE}.badge2.x{background:#FBE1EA;color:#B23A6A}
+.ubars{display:flex;align-items:flex-end;gap:8px;height:110px;padding:6px 2px 0}
+.ubars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;font-size:10px;color:var(--mute)}
+.ubars i{display:block;width:100%;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,var(--orange-l),var(--orange));min-height:4px}
+.gbtn{display:flex;justify-content:center;margin-top:12px;min-height:44px}
+.or{font-size:12px;color:var(--mute);margin:14px 0 2px}
 /* info sheet (details for anything you tap) */
 #infoSheet{max-height:88vh;overflow-y:auto;overscroll-behavior:contain}
 #infoSheet .hd{display:flex;gap:14px;align-items:center;margin-bottom:10px}
@@ -333,13 +366,12 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
     </div>
     <div class="hello"><small id="hi">Hi there 👋</small><h1>Nest</h1></div>
     <div class="btns">
-      <button class="icon-btn lang-btn" id="langBtn" aria-label="Language"></button>
-      <button class="icon-btn hey-btn" id="heyBtn" aria-label="Voice commands on/off">
-        <svg viewBox="0 0 24 24"><path d="M3 10v4M7 7v10M11 4v16M15 8v8M19 10.5v3"/><path class="slash" d="M3 3l18 18"/></svg></button>
       <button class="icon-btn home-btn" id="homeBtn" aria-label="Add to Home Screen">
         <svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 8.5v6M9 11.5h6"/></svg></button>
       <button class="icon-btn" id="refresh" aria-label="Refresh">
         <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button>
+      <button class="icon-btn" id="menuBtn" aria-label="Menu">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </div>
 
@@ -370,6 +402,18 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 </nav>
 <div class="toast" id="toast"></div>
 <div class="shade" id="shade"></div>
+<div class="sheet" id="menuSheet"><div class="grab"></div>
+  <div id="meCard"></div>
+  <h4 class="mh" data-i="settings"></h4>
+  <div class="card mcard">
+    <div class="mrow"><span data-i="language"></span><div class="mini-seg"><button id="langEn">EN</button><button id="langRu">RU</button></div></div>
+    <div class="mrow"><span><b data-i="voice"></b><i data-i="voiceHint"></i></span><button class="switch" id="heyBtn" aria-label="Voice commands"><i></i></button></div>
+    <div class="mrow tap" id="mInstall"><span data-i="installApp"></span><span class="chev">›</span></div>
+    <div class="mrow tap" id="mSignOut"><span data-i="signOut"></span><span class="chev">›</span></div>
+  </div>
+  <div id="adminBox"></div>
+  <div class="acts"><button class="btn" id="menuClose" data-i="close"></button></div>
+</div>
 <div class="sheet" id="infoSheet"><div class="grab"></div><div id="infoBody"></div><div id="infoActs"></div></div>
 <div class="sheet" id="mealSheet"><div class="grab"></div><div id="mealBody"></div>
   <div class="acts"><button class="btn" id="mealClose"></button><button class="btn main" id="mealAdd"></button></div></div>
@@ -404,6 +448,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47EYvYroBAsh1lufenwIYIxcgaJny_0mYmrWieAb6cFVA/exec?api=1';
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
+const GOOGLE_CLIENT_ID = '';                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -444,7 +489,18 @@ const T = {
     noHistory: 'No history yet', settle: '🤝 Settle up', settled: '🤝 Settled', settleQ: 'Mark everything with {n} as paid?',
     receipt: '🧾 Receipt', items: '🛍 Items', total: 'Total', ticked: '✅ Ticked off the list', paidCard: '💳 Friend’s card',
     whoseCard: 'Whose card was it?', namePh: 'Name, e.g. Giorgi', add: 'Add', paidWith: '💳 Paid with {n}’s card',
-    expense: '💸 Expense', allIn: 'All in {n}', listening: '🎙 Listening…', loading: 'Loading…', open: 'Open' },
+    expense: '💸 Expense', allIn: 'All in {n}', listening: '🎙 Listening…', loading: 'Loading…', open: 'Open',
+    menu: 'Menu', settings: '⚙️ Settings', language: 'Language', voice: 'Voice commands', voiceHint: 'Say “Hey Domo” while Nest is open',
+    installApp: 'Install the app', signOut: 'Sign out', household: '🏠 Household', viaTg: 'Telegram account', viaGoogle: 'Google account',
+    google: 'Sign in with Google', or: 'or', admin: '👑 Admin', households: 'Households', people: 'People', access: 'Access', usage: 'Usage',
+    invite: '🔗 Invite link', copied: '🔗 Invite link copied', rename: 'Rename', newName: 'New name for this household:',
+    block: 'Block', unblock: 'Unblock', move: 'Move', ownHome: 'Own household', blockedTag: 'blocked', you: 'you',
+    lastSeen: 'seen {n}', never: 'never', openSignup: '🌍 Open', inviteOnly: '🔒 Invite only',
+    accessHint: 'Open: anyone with the link can create their own Nest. Invite only: new people need an invite link from you.',
+    adminAccts: 'Admin accounts', googleOn: 'Google sign-in is on', googleOff: 'Google sign-in is not set up yet',
+    gemini7: 'Gemini requests · last 7 days', botStatus: 'Telegram bot', pending: 'waiting messages: {n}', allGood: 'all good ✅',
+    joined: '🏠 You joined a household', moveTo: 'Move {n} to which household?', items: 'items', groupKind: 'Telegram group',
+    privateKind: 'personal', googleKind: 'Google', members: 'Members' },
   ru: { say: 'Скажите Домо… «купить молоко и хлеб»', tabs: ['Покупки', 'Долги', 'Напомин.', 'Расходы', 'Еда'], hi: 'Привет, {n} 👋', there: 'друг',
     toBuy: 'Купить: {n}', allDone: 'Всё куплено! 🎉', inBasketN: 'Уже в корзине: {n}', tapHint: 'Нажмите на товар, когда он в корзине',
     addedBy: 'добавил(а) {n}', by: '{n}', inBasket: '✅ В корзине', clear: 'Очистить',
@@ -481,7 +537,18 @@ const T = {
     noHistory: 'Истории пока нет', settle: '🤝 Рассчитаться', settled: '🤝 Рассчитались', settleQ: 'Отметить всё с {n} как оплаченное?',
     receipt: '🧾 Чек', items: '🛍 Товары', total: 'Итого', ticked: '✅ Отмечено в списке', paidCard: '💳 Чужая карта',
     whoseCard: 'Чья это была карта?', namePh: 'Имя, например Гиорги', add: 'Добавить', paidWith: '💳 Оплачено картой: {n}',
-    expense: '💸 Расход', allIn: 'Всё в «{n}»', listening: '🎙 Слушаю…', loading: 'Загрузка…', open: 'Открыть' },
+    expense: '💸 Расход', allIn: 'Всё в «{n}»', listening: '🎙 Слушаю…', loading: 'Загрузка…', open: 'Открыть',
+    menu: 'Меню', settings: '⚙️ Настройки', language: 'Язык', voice: 'Голосовые команды', voiceHint: 'Скажите «Эй, Домо», пока Nest открыт',
+    installApp: 'Установить приложение', signOut: 'Выйти', household: '🏠 Семья', viaTg: 'Аккаунт Telegram', viaGoogle: 'Аккаунт Google',
+    google: 'Войти через Google', or: 'или', admin: '👑 Админ', households: 'Семьи', people: 'Люди', access: 'Доступ', usage: 'Нагрузка',
+    invite: '🔗 Приглашение', copied: '🔗 Ссылка скопирована', rename: 'Переименовать', newName: 'Новое название семьи:',
+    block: 'Заблок.', unblock: 'Разблок.', move: 'Перенести', ownHome: 'Своя семья', blockedTag: 'заблокирован', you: 'вы',
+    lastSeen: 'был(а) {n}', never: 'никогда', openSignup: '🌍 Открыто', inviteOnly: '🔒 По приглашению',
+    accessHint: 'Открыто: любой со ссылкой создаст свой Nest. По приглашению: новым людям нужна ваша ссылка-приглашение.',
+    adminAccts: 'Аккаунты админа', googleOn: 'Вход через Google включён', googleOff: 'Вход через Google ещё не настроен',
+    gemini7: 'Запросы к Gemini · 7 дней', botStatus: 'Бот Telegram', pending: 'ожидают: {n}', allGood: 'всё хорошо ✅',
+    joined: '🏠 Вы присоединились к семье', moveTo: 'В какую семью перенести {n}?', items: 'товаров', groupKind: 'группа Telegram',
+    privateKind: 'личная', googleKind: 'Google', members: 'Участники' },
 };
 let LANG = (() => { try { const v = localStorage.getItem('nest_lang'); if (v === 'en' || v === 'ru') return v; } catch (e) {}
   return /^ru/i.test(navigator.language || '') ? 'ru' : 'en'; })();
@@ -825,19 +892,23 @@ function render() {
 // ---------- interactions ----------
 function applyLang() {
   document.documentElement.lang = LANG;
-  $('langBtn').textContent = LANG === 'ru' ? 'RU' : 'EN';
+  $('langEn').classList.toggle('on', LANG === 'en'); $('langRu').classList.toggle('on', LANG === 'ru');
   $('say').placeholder = t('say');
   document.querySelectorAll('[data-i]').forEach(el => { el.innerHTML = t(el.dataset.i); });
   const names = t('tabs');
   document.querySelectorAll('.tab').forEach((b, i) => { b.innerHTML = b.querySelector('span').outerHTML + names[i]; });
 }
 applyLang();
-$('langBtn').addEventListener('click', () => {
-  LANG = LANG === 'ru' ? 'en' : 'ru';
+function setLang(L) {
+  if (L === LANG) return;
+  LANG = L;
   try { localStorage.setItem('nest_lang', LANG); } catch (e) {}
   haptic('light'); applyLang(); toast(t('langSet'));
   if (S) { render.drawn = false; render(); safe(call('state')); }   // fetch content in the new language
-});
+  if ($('menuSheet').classList.contains('on')) openMenu();
+}
+$('langEn').addEventListener('click', () => setLang('en'));
+$('langRu').addEventListener('click', () => setLang('ru'));
 
 $('tabs').addEventListener('click', e => {
   const b = e.target.closest('.tab'); if (!b) return;
@@ -1086,7 +1157,7 @@ function heyWake() {
 }
 function heySet(on) {
   HEY.on = on; store.set('nest_hey_off', on ? null : '1');
-  $('heyBtn').classList.add('ok'); $('heyBtn').classList.toggle('on', on);
+  $('heyBtn').classList.toggle('on', on); $('av').classList.toggle('hearing', on);
   if (on) heyListen(); else heyPause();
 }
 $('heyBtn').addEventListener('click', () => {
@@ -1170,7 +1241,9 @@ function showConnect() {
       <source src="domo-360.webm" type="video/webm"><source src="domo-360.mp4" type="video/mp4"></video></div>
     <h2>${t('welcome')}</h2><p>${t('welcomeHint')}</p>
     <button class="tgbtn" id="connectBtn"><svg viewBox="0 0 24 24"><path d="M21.9 4.6 18.7 19.7c-.2 1-.9 1.3-1.7.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.4 13.4l-4.7-1.5c-1-.3-1-1 .2-1.5l18.4-7.1c.9-.3 1.6.2 1.6 1.3z"/></svg>${t('connect')}</button>
-    <div class="wait" id="waitTxt">${t('waiting')}</div></div>`;
+    <div class="wait" id="waitTxt">${t('waiting')}</div>
+    ${GOOGLE_CLIENT_ID ? `<div class="or">— ${t('or')} —</div><div class="gbtn" id="gBtn"></div>` : ''}</div>`;
+  googleButton($('gBtn'));
   $('connectBtn').addEventListener('click', () => {
     let code = store.get('nest_pair');
     if (!code) { code = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 56]).join(''); store.set('nest_pair', code); }
@@ -1193,7 +1266,7 @@ async function pollPair() {
         store.set('nest_token', j.token); store.set('nest_pair', null); polling = false;
         $('tabs').style.display = ''; $('ask').style.display = '';
         haptic('ok'); toast(t('connected'));
-        return safe(call('state')).then(() => { if (SR) heySet(!store.get('nest_hey_off')); });
+        return safe(call('state')).then(() => { if (SR) heySet(!store.get('nest_hey_off')); useInvite(); });
       }
     } catch (e) {}
     await new Promise(r => setTimeout(r, document.hidden ? 4000 : 2000));
@@ -1202,7 +1275,110 @@ async function pollPair() {
 }
 setTimeout(() => $('av').classList.add('hiwave'), 300);
 
-if (inTG || store.get('nest_token')) safe(call('state')).then(() => { if (SR && !inTG) heySet(!store.get('nest_hey_off')); });
+// ---------- ☰ menu (settings for everyone, admin tools only for the admin) ----------
+const ago = ts => { if (!ts) return t('never'); const m = Math.round((Date.now() - ts) / 60000);
+  return m < 60 ? m + ' min' : m < 1440 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + (LANG === 'ru' ? ' дн.' : ' d'); };
+function openMenu() {
+  if (!S) return;
+  const h = S.household || { title: '', members: [] };
+  $('meCard').innerHTML = `<div class="card"><div class="me-card"><div class="ini" style="background:${colorFor(S.me || '?')}">${esc((S.me || '?').charAt(0).toUpperCase())}</div>
+    <div class="txt"><b>${esc(S.me || '')}${S.admin ? ' 👑' : ''}</b><i>${S.account === 'google' ? t('viaGoogle') : t('viaTg')}</i></div></div>
+    <div class="hh"><span class="chip o">${t('household')} · ${esc(h.title)}</span>${h.members.map(m => `<span class="chip">${esc(m)}</span>`).join('')}</div></div>`;
+  $('mInstall').style.display = canInstall() || inTG ? '' : 'none';
+  $('mSignOut').style.display = inTG ? 'none' : '';
+  $('adminBox').innerHTML = S.admin ? `<h4 class="mh">${t('admin')}</h4><div class="admin-tabs">
+      ${['households', 'people', 'access', 'usage'].map(k => `<button data-at="${k}" class="${ADM.tab === k ? 'on' : ''}">${t(k)}</button>`).join('')}</div>
+      <div id="adminView"><div class="skel"></div></div>` : '';
+  applyLang();
+  $('shade').classList.add('on'); $('menuSheet').classList.add('on'); haptic('light');
+  if (S.admin) adminLoad();
+}
+function closeMenu() { $('menuSheet').classList.remove('on'); $('shade').classList.remove('on'); }
+$('menuBtn').addEventListener('click', openMenu);
+$('menuClose').addEventListener('click', closeMenu);
+$('shade').addEventListener('click', closeMenu);
+$('mInstall').addEventListener('click', () => { closeMenu(); doInstall(); });
+$('mSignOut').addEventListener('click', () => { store.set('nest_token', null); closeMenu(); S = null; showConnect(); });
+
+const ADM = { tab: 'households', data: null };
+async function adminLoad(action, extra) {
+  const j = await safe(call(action || 'admin_overview', extra || {}));
+  if (j && j.admin) { ADM.data = j.admin; adminRender();
+    if (j.admin.invite) { try { await navigator.clipboard.writeText(j.admin.invite); toast(t('copied')); } catch (e) {}
+      try { navigator.share && navigator.share({ title: 'Nest', url: j.admin.invite }); } catch (e) {} } }
+}
+function adminRender() {
+  const A = ADM.data, v = $('adminView'); if (!A || !v) return;
+  document.querySelectorAll('[data-at]').forEach(b => b.classList.toggle('on', b.dataset.at === ADM.tab));
+  const hhName = id => (A.households.find(h => h.id === id) || {}).title || id;
+  if (ADM.tab === 'households') v.innerHTML = `<div class="card">` + A.households.map(h => `<div class="arow">
+      <div class="emo">${h.kind === 'group' ? '👨‍👩‍👧' : h.kind === 'google' ? '🌐' : '👤'}</div>
+      <div class="txt"><b>${esc(h.title)}<span class="badge2 ${h.kind === 'group' ? 't' : h.kind === 'google' ? 'g' : ''}">${t(h.kind === 'group' ? 'groupKind' : h.kind === 'google' ? 'googleKind' : 'privateKind')}</span></b>
+        <i>${esc(h.members.join(', ') || '—')} · 🛒 ${h.items} · 💳 ${h.debts} · ⏰ ${h.reminders}</i></div>
+      <div class="acts2"><button class="tiny" data-ren="${esc(h.id)}">✏️</button><button class="tiny go" data-inv="${esc(h.id)}">🔗</button></div></div>`).join('') + `</div>`;
+  if (ADM.tab === 'people') v.innerHTML = `<div class="card">` + A.users.map(u => `<div class="arow">
+      <div class="ini" style="background:${colorFor(u.name)}">${esc(u.name.charAt(0).toUpperCase())}</div>
+      <div class="txt"><b>${esc(u.name)}${u.admin ? ' 👑' : ''}<span class="badge2 ${u.type === 'google' ? 'g' : 't'}">${u.type === 'google' ? 'G' : 'TG'}</span>${u.blocked ? `<span class="badge2 x">${t('blockedTag')}</span>` : ''}</b>
+        <i>${esc(u.email ? u.email + ' · ' : '')}🏠 ${esc(hhName(u.home))} · ${t('lastSeen', ago(u.seen))}</i></div>
+      ${u.admin ? '' : `<div class="acts2"><button class="tiny" data-mv="${esc(u.id)}">${t('move')}</button>
+        <button class="tiny warn" data-bl="${esc(u.id)}" data-on="${u.blocked ? 1 : 0}">${u.blocked ? t('unblock') : t('block')}</button></div>`}</div>`).join('') + `</div>`;
+  if (ADM.tab === 'access') v.innerHTML = `<div class="card"><div class="seg" style="box-shadow:none;margin:0 0 10px;background:var(--cream-2)">
+      <button data-su="open" class="${A.signups === 'open' ? 'on' : ''}">${t('openSignup')}</button><button data-su="invite" class="${A.signups === 'invite' ? 'on' : ''}">${t('inviteOnly')}</button></div>
+      <i style="font-style:normal;font-size:13px;color:var(--plum-2)">${t('accessHint')}</i></div>
+    <div class="card">${kv(t('adminAccts'), esc((A.adminEmail || '—') + (A.adminTelegram ? ' · Telegram ✓' : '')))}${kv('Google', A.google ? t('googleOn') : t('googleOff'))}</div>`;
+  if (ADM.tab === 'usage') { const mx = Math.max(1, ...A.usage.map(u => u.n));
+    v.innerHTML = `<div class="card"><h2>${t('gemini7')}</h2><div class="ubars">${A.usage.map(u => `<div><b style="color:var(--plum)">${u.n}</b><i style="height:${Math.max(4, u.n / mx * 80)}px"></i>${esc(u.day.slice(8))}</div>`).join('')}</div></div>
+      <div class="card">${kv(t('botStatus'), A.hook.error && Date.now() - A.hook.errorAt < 3600000 ? '⚠️ ' + esc(A.hook.error) : t('allGood'))}${kv('', t('pending', A.hook.pending || 0))}</div>`; }
+}
+$('adminBox').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset; haptic('light');
+  if (d.at) { ADM.tab = d.at; adminRender(); }
+  else if (d.inv) adminLoad('admin_invite', { chat: d.inv });
+  else if (d.ren) { const n = prompt(t('newName')); if (n) adminLoad('admin_rename', { chat: d.ren, title: n }); }
+  else if (d.su) adminLoad('admin_set', { signups: d.su });
+  else if (d.bl) adminLoad('admin_user', { id: d.bl, op: d.on === '1' ? 'unblock' : 'block' });
+  else if (d.mv) {
+    const u = ADM.data.users.find(x => x.id === d.mv), list = ADM.data.households;
+    const pick = prompt(t('moveTo', u.name) + '\n\n0 · ' + t('ownHome') + '\n' + list.map((h, i) => (i + 1) + ' · ' + h.title).join('\n'));
+    if (pick === null) return;
+    const i = Number(pick);
+    if (i === 0) adminLoad('admin_user', { id: d.mv, op: 'own' });
+    else if (list[i - 1]) adminLoad('admin_user', { id: d.mv, op: 'move', chat: list[i - 1].id });
+  }
+});
+
+// ---------- invites: #join=CODE ----------
+(() => { const m = location.hash.match(/join=([A-Za-z0-9]+)/); if (m) { store.set('nest_join', m[1]); history.replaceState(null, '', location.pathname + location.search); } })();
+async function useInvite() {
+  const code = store.get('nest_join'); if (!code) return;
+  store.set('nest_join', null);
+  const j = await safe(call('join', { code })); if (j) toast(t('joined'));
+}
+
+// ---------- Google sign-in ----------
+function googleButton(el) {
+  if (!GOOGLE_CLIENT_ID || !el) return;
+  const go = () => {
+    google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, ux_mode: 'popup', callback: async r => {
+      try {
+        const res = await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'google_login', credential: r.credential, join: store.get('nest_join') || '' }) });
+        const j = await res.json();
+        if (!j.ok) throw new Error(j.error);
+        store.set('nest_token', j.token); store.set('nest_join', null);
+        $('tabs').style.display = ''; $('ask').style.display = '';
+        haptic('ok'); toast(t('connected'));
+        safe(call('state')).then(() => { if (SR) heySet(!store.get('nest_hey_off')); });
+      } catch (e) { toast('⚠️ ' + e.message); }
+    } });
+    google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', width: 260, locale: LANG });
+  };
+  if (window.google && google.accounts) return go();
+  const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.onload = go;
+  document.head.appendChild(sc);
+}
+
+if (inTG || store.get('nest_token')) safe(call('state')).then(useInvite).then(() => { if (SR && !inTG) heySet(!store.get('nest_hey_off')); });
 else showConnect();
 </script>
 </body>
