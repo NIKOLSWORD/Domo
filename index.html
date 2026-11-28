@@ -437,6 +437,68 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .skel{height:64px;border-radius:20px;background:linear-gradient(90deg,var(--cream-2),var(--cream),var(--cream-2));background-size:200% 100%;animation:sh 1.2s infinite;margin-bottom:10px}
 @keyframes sh{to{background-position:-200% 0}}
+
+/* ---- hold Diary to switch to Weight ---- */
+.tab{position:relative;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tab .ring{position:absolute;left:50%;top:3px;width:34px;height:34px;margin-left:-17px;border-radius:50%;pointer-events:none;opacity:0;
+  background:conic-gradient(var(--plum) calc(var(--p,0)*360deg),rgba(74,29,63,.12) 0);
+  -webkit-mask:radial-gradient(circle,transparent 13px,#000 14px);mask:radial-gradient(circle,transparent 13px,#000 14px);transition:opacity .15s}
+.tab.on .ring{background:conic-gradient(#fff calc(var(--p,0)*360deg),rgba(255,255,255,.25) 0)}
+.tab.holding .ring{opacity:1}
+.tab.holding span{transform:scale(.82)!important;transition:transform 1s ease}
+.tab.flip span{animation:tflip .6s cubic-bezier(.3,1.5,.5,1)}
+@keyframes tflip{0%{transform:perspective(200px) rotateY(0) scale(.82)}45%{transform:perspective(200px) rotateY(90deg) scale(1.25)}100%{transform:perspective(200px) rotateY(0) scale(1.08)}}
+.tab .burst{position:absolute;left:50%;top:20px;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--orange);pointer-events:none;animation:burst .55s ease-out forwards}
+@keyframes burst{to{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}}
+.view.swap{animation:swap .5s cubic-bezier(.2,1.2,.4,1)}
+@keyframes swap{0%{opacity:0;transform:perspective(900px) rotateX(-14deg) translateY(30px) scale(.96)}100%{opacity:1;transform:none}}
+/* balloon hint */
+.balloon{position:fixed;z-index:25;bottom:calc(84px + env(safe-area-inset-bottom));right:max(14px,calc(50% - 264px + 4px));max-width:190px;
+  background:linear-gradient(170deg,#B892DC,#8E63BE);color:#fff;font-weight:800;font-size:13px;line-height:1.3;padding:11px 14px;border-radius:20px 20px 6px 20px;
+  box-shadow:0 10px 22px rgba(74,29,63,.3),inset 0 -3px 0 rgba(0,0,0,.12),inset 0 2px 0 rgba(255,255,255,.35);display:none;transform-origin:85% 110%;animation:bfloat 2.6s ease-in-out infinite}
+.balloon.on{display:block}
+.balloon::after{content:'';position:absolute;right:18px;bottom:-9px;border:6px solid transparent;border-top:8px solid #8E63BE}
+.balloon small{display:block;font-weight:700;opacity:.8;font-size:11px;margin-top:2px}
+@keyframes bfloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(1.5deg)}}
+.balloon.pop{animation:bpop .32s ease-in forwards}
+@keyframes bpop{40%{transform:scale(1.25)}100%{transform:scale(1.6);opacity:0}}
+.confetti{position:fixed;z-index:26;width:8px;height:8px;border-radius:2px;pointer-events:none;animation:conf .7s ease-out forwards}
+@keyframes conf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+/* weight page */
+.whead{display:flex;align-items:center;gap:10px;margin:0 2px 12px}
+.whead h2{font-size:20px;font-weight:900;flex:1}
+.whead i{font-style:normal;font-size:11px;font-weight:800;color:var(--mute);background:var(--cream);padding:6px 10px;border-radius:999px;box-shadow:var(--clay-s)}
+.share-row{display:flex;align-items:center;gap:12px}
+.share-row .txt{flex:1;min-width:0}.share-row b{display:block;font-weight:900}.share-row i{font-style:normal;font-size:12px;color:var(--mute);font-weight:700}
+.switch.on{background:linear-gradient(180deg,var(--orange-l),var(--orange))}.switch.on i{transform:translateX(20px)}
+.pgrow{display:flex;align-items:center;gap:12px;padding:10px 0}.pgrow+.pgrow{border-top:1.5px dashed var(--cream-3)}
+.pgrow .txt{flex:1;min-width:0}.pgrow b{font-weight:900}.pgrow i{display:block;font-style:normal;font-size:12px;color:var(--mute);font-weight:700}
+.pgrow .kc b{font-size:18px}
+/* sticky notes */
+.notes{display:flex;gap:10px;overflow-x:auto;margin:-8px -16px 10px;padding:8px 16px 8px;scrollbar-width:none}
+.notes::-webkit-scrollbar{display:none}
+.notes:empty{display:none}
+.sticky{flex:none;width:112px;min-height:64px;position:relative;text-align:left;padding:12px 10px 7px;border-radius:4px 4px 16px 4px;
+  background:var(--nc,#FFE59A);color:#4A1D3F;box-shadow:0 6px 12px rgba(74,29,63,.16),inset 0 -2px 0 rgba(0,0,0,.05);transform:rotate(var(--rot,-2deg));transition:transform .2s}
+.sticky:active{transform:rotate(0) scale(.96)}
+.sticky::before{content:'';position:absolute;top:-6px;left:50%;width:44px;height:14px;margin-left:-22px;background:rgba(255,255,255,.55);border-radius:2px;transform:rotate(-3deg);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sticky p{font-weight:800;font-size:12.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.sticky small{display:block;margin-top:4px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800;opacity:.6}
+.sticky.add{width:66px;display:grid;place-items:center;text-align:center;background:rgba(255,255,255,.5);border:2px dashed var(--cream-3);box-shadow:none;--rot:1.5deg;color:var(--plum-2)}
+.sticky.add b{font-size:20px;display:block;line-height:1}.sticky.add span{font-size:10px;font-weight:900;line-height:1.1;display:block}
+.sticky.new{animation:wiggle 1.2s ease-in-out 3}
+.sticky.new::after{content:'';position:absolute;top:6px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 2px var(--nc,#FFE59A)}
+@keyframes wiggle{0%,100%{transform:rotate(var(--rot))}25%{transform:rotate(calc(var(--rot) + 5deg))}75%{transform:rotate(calc(var(--rot) - 4deg))}}
+.sticky.prog{--nc:linear-gradient(160deg,#E9DBF6,#D4BDEB);width:138px}
+.notes .sticky{animation-delay:calc(var(--k,0)*.08s)}
+.ntext{width:100%;min-height:90px;border-radius:16px;padding:12px 14px;font:inherit;font-weight:700;background:#FFF6CF;color:var(--plum);border:none;box-shadow:inset 0 2px 6px rgba(74,29,63,.08);resize:none}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.quick button{border-radius:999px;padding:7px 11px;font-weight:800;font-size:12.5px;background:var(--cream-2);color:var(--plum-2)}
+.drow{display:flex;gap:8px;align-items:center;margin-bottom:14px}
+.drow .seg{margin:0;flex:none;grid-template-columns:auto auto;padding:4px;border-radius:15px}
+.drow .seg button{padding:8px 11px;font-size:12.5px;border-radius:11px}
+.drow .days{margin:0 -16px 0 0;padding:2px 16px 4px 2px;flex:1}
+.drow .days button{padding:8px 12px;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -458,6 +520,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
     </div>
   </div>
 
+  <div class="notes" id="notes"></div>
   <form class="ask" id="ask">
     <input id="say" autocomplete="off" placeholder="">
     <button type="button" class="mic" id="micBtn" aria-label="Record voice">
@@ -486,6 +549,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
   <button class="tab" data-t="diary"><span>📒</span>Diary</button>
 </nav>
 <div class="toast" id="toast"></div>
+<button class="balloon" id="balloon"></button>
 <div class="ptr" id="ptr"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></div>
 <div class="shade" id="shade"></div>
 <div class="sheet" id="menuSheet"><div class="grab"></div>
@@ -539,7 +603,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
 const GOOGLE_CLIENT_ID = '';
-const APP_VERSION = 'app 2026.11.28-i';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.28-k';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -599,6 +663,10 @@ const T = {
     mealPhoto: '📸 Photo of meal', logMealShort: '✍️ Type it', readingMeal: '📸 Domo is looking at your meal…', mealLogged: '🍽 Logged',
     leftEst: '≈ Left this month', of: 'of {n}',
     now: 'now', accounts: '👥 Accounts',
+    holdHint: 'Hold me 1 sec for ⚖️ weight', holdHint2: 'tap to pop 🎈', holdBack: 'hold 📒 to go back', weightTab: 'Weight',
+    shareProg: 'Share my progress', shareProgHint: 'Family sees your change and % to goal — never your weight', famProg: 'Family progress',
+    sinceStart: 'since start', thisWeek: 'this week', toGoalPct: '{n}% to goal', noteNew: 'Leave a note', noteFor: 'For', everyone: 'Everyone',
+    notePh: 'Write a little note…', noteSend: 'Stick it', noteDel: 'Remove', progShared: 'shared progress', quickNotes: ['Have a good day ☀️', 'Love you ❤️', 'Call me 📞', 'Miss you 🥰', 'Don’t forget 🛒'],
     weight: 'Weight', weighIn: '⚖️ Weigh in', bodyInfo: '🧍 Body info', trackWeight: 'Track your weight', trackWeightHint: 'Weigh in here or say “I weigh 82”',
     toGoal: 'to goal {n} kg', weightKg: 'Weight (kg)', heightCm: 'Height (cm)', birthYear: 'Birth year', goalKg: 'Goal weight (kg)', sex: 'Sex',
     sex_male: '♂ Male', sex_female: '♀ Female', activity: 'Activity', act_sedentary: '🪑 Mostly sitting', act_light: '🚶 Light', act_moderate: '🏃 Moderate', act_active: '🏋️ Very active',
@@ -681,6 +749,10 @@ const T = {
     mealPhoto: '📸 Фото еды', logMealShort: '✍️ Написать', readingMeal: '📸 Домо смотрит на вашу еду…', mealLogged: '🍽 Записано',
     leftEst: '≈ Останется в этом месяце', of: 'из {n}',
     now: 'сейчас', accounts: '👥 Аккаунты',
+    holdHint: 'Зажмите на 1 сек — ⚖️ вес', holdHint2: 'нажмите, чтобы лопнуть 🎈', holdBack: 'зажмите 📒, чтобы вернуться', weightTab: 'Вес',
+    shareProg: 'Делиться прогрессом', shareProgHint: 'Семья видит изменение и % до цели — но не ваш вес', famProg: 'Прогресс семьи',
+    sinceStart: 'с начала', thisWeek: 'за неделю', toGoalPct: '{n}% до цели', noteNew: 'Записка', noteFor: 'Кому', everyone: 'Всем',
+    notePh: 'Напишите записку…', noteSend: 'Приклеить', noteDel: 'Убрать', progShared: 'делится прогрессом', quickNotes: ['Хорошего дня ☀️', 'Люблю тебя ❤️', 'Позвони мне 📞', 'Скучаю 🥰', 'Не забудь 🛒'],
     weight: 'Вес', weighIn: '⚖️ Взвеситься', bodyInfo: '🧍 Параметры', trackWeight: 'Следите за весом', trackWeightHint: 'Запишите вес здесь или скажите «я вешу 82»',
     toGoal: 'до цели {n} кг', weightKg: 'Вес (кг)', heightCm: 'Рост (см)', birthYear: 'Год рождения', goalKg: 'Цель (кг)', sex: 'Пол',
     sex_male: '♂ Мужской', sex_female: '♀ Женский', activity: 'Активность', act_sedentary: '🪑 Сидячая', act_light: '🚶 Лёгкая', act_moderate: '🏃 Средняя', act_active: '🏋️ Высокая',
@@ -755,7 +827,9 @@ function afterDomo(j) {
     try { localStorage.setItem('nest_money', MONEY.sub); } catch (e) {}
     render.drawn = false; goTab('debts', true); render(); return;
   }
-  if (j.go === 'food') { FOOD.day = 0; if (tab === 'diary') loadDiary(); }
+  if (j.go === 'weight') return setDiaryMode('weight');
+  if (j.go === 'notes') { window.scrollTo({ top: 0, behavior: 'smooth' }); $('notes').scrollTo({ left: 0, behavior: 'smooth' }); return; }
+  if (j.go === 'food') { FOOD.day = 0; if (DIARY.mode === 'weight') { DIARY.mode = 'food'; store.set('nest_dmode', null); diaryTab(true); } if (tab === 'diary') loadDiary(); }
   goTab(PAGE[j.go], true);
 }
 const FOOD = { data: null, day: 0 };
@@ -1158,6 +1232,121 @@ function weightHistory() {
     safe(call('weight_del', { ts: +b.dataset.wdel }, { quiet: true }).then(j => { if (j && j.body) { BODY.data = j.body; render(); weightHistory(); } })); });
 }
 
+// ---------- ⚖️ weight page (hold the Diary tab 1 s) ----------
+const DIARY = { mode: store.get('nest_dmode') === 'weight' ? 'weight' : 'food' };
+function viewWeight() {
+  if (!BODY.data) { loadBody(); return '<div class="skel"></div><div class="skel"></div>'; }
+  const B = BODY.data, P = (S && S.progress) || [];
+  let h = `<div class="whead"><h2>⚖️ ${t('weightTab')}</h2><i>${t('holdBack')}</i></div>` + viewBody();
+  h += `<div class="card"><div class="share-row"><span style="font-size:26px">💜</span><div class="txt"><b>${t('shareProg')}</b><i>${t('shareProgHint')}</i></div>
+    <button class="switch${B.share ? ' on' : ''}" data-share aria-label="${t('shareProg')}"><i></i></button></div></div>`;
+  if (P.length) h += `<div class="card"><h2>👨‍👩‍👧 ${t('famProg')}</h2>` + P.map(p => `<div class="pgrow">
+      <div class="ini" style="background:${colorFor(p.name)}">${esc(p.name.charAt(0).toUpperCase())}</div>
+      <div class="txt"><b>${esc(p.name)}</b><i>${p.week ? sgn(p.week) + ' kg ' + t('thisWeek') + ' · ' : ''}${p.pct != null ? t('toGoalPct', p.pct) : esc(when(p.last))}</i>
+        ${p.pct != null ? `<div class="track mini"><div class="fill fiber" data-w="${Math.max(3, p.pct)}"></div></div>` : ''}</div>
+      <div class="kc"><b>${sgn(p.diff)}</b><small>kg</small></div></div>`).join('') + `</div>`;
+  return h;
+}
+const sgn = d => (d > 0 ? '+' : d < 0 ? '−' : '') + num(Math.abs(d));
+function setDiaryMode(m) {
+  DIARY.mode = m; store.set('nest_dmode', m === 'weight' ? 'weight' : null); diaryTab();
+  if (m === 'weight') loadBody();
+  render.drawn = false; render.swap = 1;
+  if (tab !== 'diary') goTab('diary', true); else render();
+}
+function diaryTab(flip) {
+  const b = document.querySelector('[data-t="diary"]'); if (!b) return;
+  b.innerHTML = `<span>${DIARY.mode === 'weight' ? '⚖️' : '📒'}</span>${DIARY.mode === 'weight' ? t('weightTab') : t('tabs')[5]}<i class="ring"></i>`;
+  if (flip) { b.classList.remove('flip'); void b.offsetWidth; b.classList.add('flip');
+    for (let k = 0; k < 8; k++) { const d = document.createElement('i'); d.className = 'burst'; const a = k / 8 * Math.PI * 2;
+      d.style.setProperty('--x', Math.cos(a) * 26 + 'px'); d.style.setProperty('--y', Math.sin(a) * 22 + 'px');
+      d.style.background = k % 2 ? 'var(--orange)' : '#9C6BC9'; b.appendChild(d); setTimeout(() => d.remove(), 600); } }
+}
+(() => { // press & hold animation on the Diary tab
+  const HOLD = 1000; let t0 = 0, raf = 0, done = false, b = null, sx = 0, sy = 0;
+  const stop = () => { cancelAnimationFrame(raf); if (b) { b.classList.remove('holding'); b.style.setProperty('--p', 0); } t0 = 0; };
+  const step = () => { const p = Math.min(1, (Date.now() - t0) / HOLD); b.style.setProperty('--p', p);
+    if (p < 1) { raf = requestAnimationFrame(step); return; }
+    done = true; stop(); haptic('ok'); popBalloon(true);
+    setDiaryMode(DIARY.mode === 'weight' ? 'food' : 'weight'); diaryTab(true); };
+  $('tabs').addEventListener('pointerdown', e => { b = e.target.closest('[data-t="diary"]'); if (!b) return;
+    done = false; sx = e.clientX; sy = e.clientY; t0 = Date.now(); b.classList.add('holding'); haptic('light'); raf = requestAnimationFrame(step); });
+  $('tabs').addEventListener('pointermove', e => { if (t0 && Math.hypot(e.clientX - sx, e.clientY - sy) > 14) stop(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => $('tabs').addEventListener(ev, stop));
+  $('tabs').addEventListener('contextmenu', e => { if (e.target.closest('[data-t="diary"]')) e.preventDefault(); });
+  $('tabs').addEventListener('click', e => { if (done && e.target.closest('[data-t="diary"]')) { done = false; e.stopImmediatePropagation(); } }, true);
+})();
+// 🎈 one-time hint
+function showBalloon() {
+  const on = tab === 'diary' && S && !S.needsSetup && store.get('nest_balloon') !== '1';
+  const el = $('balloon'); if (on && !el.classList.contains('on')) el.innerHTML = `${t('holdHint')}<small>${t('holdHint2')}</small>`;
+  el.classList.toggle('on', on);
+}
+function popBalloon(quiet) {
+  const el = $('balloon'); if (!el.classList.contains('on')) { store.set('nest_balloon', '1'); return; }
+  store.set('nest_balloon', '1'); const r = el.getBoundingClientRect();
+  if (!quiet) haptic('medium');
+  const cols = ['#F28A2E', '#FFB76E', '#9C6BC9', '#E0607E', '#FFE59A'];
+  for (let k = 0; k < 16; k++) { const c = document.createElement('i'); c.className = 'confetti';
+    c.style.left = r.left + r.width / 2 + 'px'; c.style.top = r.top + r.height / 2 + 'px'; c.style.background = cols[k % cols.length];
+    const a = Math.random() * Math.PI * 2, d = 50 + Math.random() * 70;
+    c.style.setProperty('--x', Math.cos(a) * d + 'px'); c.style.setProperty('--y', Math.sin(a) * d + 'px'); c.style.setProperty('--r', Math.random() * 540 + 'deg');
+    document.body.appendChild(c); setTimeout(() => c.remove(), 750); }
+  el.classList.add('pop'); setTimeout(() => el.classList.remove('on', 'pop'), 320);
+}
+$('balloon').addEventListener('click', () => popBalloon());
+
+// ---------- 📝 sticky notes (top of every page) ----------
+const NOTE_COLORS = ['#FFE59A', '#FFD3B5', '#D9F2D0', '#D6E6FF', '#F8D4E6'];
+const seenNotes = () => +store.get('nest_nseen') || 0;
+const seenProg = () => { try { return JSON.parse(store.get('nest_pseen') || '{}'); } catch (e) { return {}; } };
+function renderNotes() {
+  if (!S || S.needsSetup) { $('notes').innerHTML = ''; return; }
+  const N = (S.notes || []).slice().reverse(), seen = seenNotes(), ps = seenProg();
+  const prog = (S.progress || []).filter(p => !(ps[p.uid] >= p.last));
+  let h = `<button class="sticky add" data-note-new><div><b>＋</b><span>${t('noteNew')}</span></div></button>`;
+  h += prog.map(p => `<button class="sticky prog new" data-prog="${esc(p.uid)}" style="--rot:-1deg"><p>🎉 ${esc(p.name)} ${sgn(p.diff)} kg</p><small>${p.pct != null ? t('toGoalPct', p.pct) : t('progShared')}</small></button>`).join('');
+  h += N.map((n, i) => `<button class="sticky${n.ts > seen && !isMe(n.by) ? ' new' : ''}" data-note="${esc(n.id)}"
+      style="--nc:${NOTE_COLORS[[...n.id].reduce((a, c) => a + c.charCodeAt(0), 0) % NOTE_COLORS.length]};--rot:${(i % 3 - 1) * 2.2}deg;--k:${i}">
+      <p>${esc(n.text)}</p><small>— ${esc(n.by || '?')}${n.to ? ' → ' + esc(n.to) : ''} · ${esc(fmtParts(n.ts).time)}</small></button>`).join('');
+  if (renderNotes.last !== h) { $('notes').innerHTML = h; renderNotes.last = h; }
+}
+function openNote(id) {
+  const n = (S.notes || []).find(x => x.id === id); if (!n) return;
+  store.set('nest_nseen', String(Math.max(seenNotes(), n.ts))); renderNotes();
+  openInfo(`<div class="sticky" style="width:auto;transform:rotate(-1deg);--nc:#FFE59A;margin:8px 4px 14px;padding:22px 18px 14px"><p style="-webkit-line-clamp:unset;font-size:18px">${esc(n.text)}</p>
+      <small style="font-size:12px">— ${esc(n.by || '?')}${n.to ? ' → ' + esc(n.to) : ''} · ${esc(when(n.ts))}</small></div>`, [
+    { label: t('noteDel'), fn: () => { closeInfo(); haptic('medium'); S.notes = S.notes.filter(x => x.id !== id); renderNotes();
+        safe(call('note_del', { id }, { quiet: true }).then(j => { if (j && j.notes) { S.notes = j.notes; renderNotes(); } })); } },
+    { label: t('close'), main: true, fn: closeInfo }]);
+}
+function newNote() {
+  const mates = ((S.household && S.household.members) || []).filter(m => !isMe(m));
+  let to = '';
+  openInfo(`<div class="hd"><div class="big-ic">📝</div><h3>${t('noteNew')}</h3></div>
+    <textarea class="ntext" id="nIn" maxlength="200" placeholder="${t('notePh')}"></textarea>
+    <div class="quick" id="nQuick">${t('quickNotes').map(q => `<button>${esc(q)}</button>`).join('')}</div>
+    ${mates.length ? `<h4>${t('noteFor')}</h4><div class="pick" id="nTo"><button data-v="" class="on">${t('everyone')}</button>${mates.map(m => `<button data-v="${esc(m)}">${esc(m)}</button>`).join('')}</div>` : ''}`,
+    [{ label: t('cancel'), fn: closeInfo }, { label: t('noteSend'), main: true, fn: () => {
+      const text = $('nIn').value.trim(); if (!text) return $('nIn').focus();
+      closeInfo(); haptic('ok');
+      S.notes = (S.notes || []).concat({ id: 'tmp' + Date.now(), by: S.me, to, text, ts: Date.now() }); renderNotes();
+      safe(call('note_add', { text, to }, { quiet: true }).then(j => { if (j && j.notes) { S.notes = j.notes; renderNotes(); } }));
+    } }]);
+  $('nQuick').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('nIn').value = b.textContent; haptic('light'); } });
+  if ($('nTo')) $('nTo').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; to = b.dataset.v;
+    document.querySelectorAll('#nTo button').forEach(x => x.classList.toggle('on', x === b)); });
+  setTimeout(() => $('nIn') && $('nIn').focus(), 350);
+}
+$('notes').addEventListener('click', e => {
+  if (e.target.closest('[data-note-new]')) { haptic('light'); return newNote(); }
+  const n = e.target.closest('[data-note]'); if (n) { haptic('light'); return openNote(n.dataset.note); }
+  const p = e.target.closest('[data-prog]');
+  if (p) { const ps = seenProg(), x = (S.progress || []).find(q => q.uid === p.dataset.prog); if (x) ps[x.uid] = x.last;
+    store.set('nest_pseen', JSON.stringify(ps)); haptic('light'); p.style.transition = 'all .3s'; p.style.transform = 'scale(.6)'; p.style.opacity = 0;
+    setTimeout(() => { renderNotes(); setDiaryMode('weight'); }, 250); }
+});
+
 // ---------- food diary ----------
 const REF = { kcal: 2000, protein: 50, carbs: 260, fat: 70, fiber: 28 }; // typical adult day, for the bars only
 const dayLabel = (iso, i) => i === 0 ? t('today') : i === 1 ? t('yesterday')
@@ -1165,11 +1354,12 @@ const dayLabel = (iso, i) => i === 0 ? t('today') : i === 1 ? t('yesterday')
 const isMe = n => S && n && String(n).toLowerCase() === String(S.me || '').toLowerCase();
 function viewDiary() {
   const F = FOOD.data, sc = MEALS.scope;
-  let h = `<div class="seg"><button data-scope="me" class="${sc === 'me' ? 'on' : ''}">${t('me')}</button>
+  if (DIARY.mode === 'weight') return viewWeight();
+  const seg = `<div class="seg"><button data-scope="me" class="${sc === 'me' ? 'on' : ''}">${t('me')}</button>
     <button data-scope="family" class="${sc === 'family' ? 'on' : ''}">${t('family')}</button></div>`;
-  if (!F) return h + '<div class="skel"></div><div class="skel"></div>';
+  if (!F) return `<div class="drow">${seg}</div><div class="skel"></div><div class="skel"></div>`;
   const D = F.days[FOOD.day] || F.days[0];
-  h += `<div class="days">${F.days.map((d, i) => `<button data-fday="${i}" class="${i === FOOD.day ? 'on' : ''}">${esc(dayLabel(d.day, i))}</button>`).join('')}</div>`;
+  let h = `<div class="drow">${seg}<div class="days">${F.days.map((d, i) => `<button data-fday="${i}" class="${i === FOOD.day ? 'on' : ''}">${esc(dayLabel(d.day, i))}</button>`).join('')}</div></div>`;
   const entries = sc === 'me' ? D.entries.filter(e => e.eaters.some(isMe)) : D.entries;
   if (sc === 'me') {
     const me = Object.keys(D.people).find(isMe), P = (me && D.people[me]) || { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 };
@@ -1177,7 +1367,6 @@ function viewDiary() {
       <div class="nbars">${['protein', 'carbs', 'fat', 'fiber'].map(k => `<div class="nb"><div class="l"><span>${t(k)}</span><b>${P[k]} g</b></div>
         <div class="track"><div class="fill ${k}" data-w="${Math.min(100, Math.max(3, P[k] / REF[k] * 100))}"></div></div></div>`).join('')}</div>
       <div class="fine" style="margin:10px 0 0;text-align:left">${t('roughNote')}</div></div>`;
-    if (FOOD.day === 0) h += viewBody();
   } else {
     const names = F.family.slice();
     Object.keys(D.people).forEach(n => { if (!names.some(x => x.toLowerCase() === n.toLowerCase())) names.push(n); });
@@ -1353,7 +1542,7 @@ function loadMeals() {
 function render() {
   if (!S) return;
   $('hi').textContent = t('hi', S.me || t('there'));
-  if (S.needsSetup) { $('tabs').style.display = 'none'; $('ask').style.display = 'none'; $('view').innerHTML = `<div class="view">${viewWelcome()}</div>`; return; }
+  if (S.needsSetup) { renderNotes(); $('tabs').style.display = 'none'; $('ask').style.display = 'none'; $('view').innerHTML = `<div class="view">${viewWelcome()}</div>`; return; }
   $('tabs').style.display = ''; $('ask').style.display = '';
   const wait = holdUntil - Date.now();
   if (wait > 0) { clearTimeout(render.t); render.t = setTimeout(render, wait + 10); return; } // let animations finish
@@ -1365,7 +1554,8 @@ function render() {
   render.last = tab; render.drawn = true;
   const typing = document.activeElement && document.activeElement.id === 'dietIn';
   if (typing && tab === 'meals') return; // don't wipe what you're typing
-  $('view').innerHTML = `<div class="view ${fresh ? dir : ''}">${v}</div>`;
+  $('view').innerHTML = `<div class="view ${render.swap ? 'swap' : fresh ? dir : ''}">${v}</div>`; render.swap = 0;
+  renderNotes(); showBalloon();
   const view = $('view').firstChild;
   if (!fresh) view.querySelectorAll('.card,.dpair,.row,.rem,.bar').forEach(el => el.style.animation = 'none');
   view.querySelectorAll(':scope>.card,:scope>.dpair').forEach((c, i) => {
@@ -1388,6 +1578,7 @@ function applyLang() {
   document.querySelectorAll('[data-i]').forEach(el => { el.innerHTML = t(el.dataset.i); });
   const names = t('tabs');
   document.querySelectorAll('.tab').forEach((b, i) => { b.innerHTML = b.querySelector('span').outerHTML + names[i]; });
+  diaryTab(); renderNotes.last = ''; if (S) renderNotes(); $('balloon').classList.remove('on');
 }
 applyLang();
 function setLang(L) {
@@ -1439,6 +1630,9 @@ $('view').addEventListener('click', e => {
   const mc = e.target.closest('[data-meal]'); if (mc) return openMeal(mc.dataset.meal);
   const fd = e.target.closest('[data-fday]'); if (fd) { FOOD.day = +fd.dataset.fday; haptic('light'); return render(); }
   const fc = e.target.closest('[data-food]'); if (fc) return openFood(fc.dataset.food);
+  const sh = e.target.closest('[data-share]');
+  if (sh) { const on = !sh.classList.contains('on'); sh.classList.toggle('on', on); haptic('light'); if (BODY.data) BODY.data.share = on;
+    return safe(call('body_share', { on }, { quiet: true }).then(j => { if (j && j.body) { BODY.data = j.body; toast(on ? '💜 ' + t('shareProg') : t('saved')); } })); }
   if (e.target.closest('[data-weigh]')) return weighForm();
   if (e.target.closest('[data-bodyinfo]')) return bodyForm();
   if (e.target.closest('[data-whist]')) return weightHistory();
