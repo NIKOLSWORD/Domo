@@ -465,6 +465,44 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .swa .ed{background:linear-gradient(180deg,#B892DC,#8E63BE)}
 .swa .dl{background:linear-gradient(180deg,#F2777A,#D9383E)}
 .gone{transition:height .25s ease,opacity .2s,padding .25s,margin .25s!important;opacity:0;overflow:hidden;padding-top:0!important;padding-bottom:0!important}
+.fld select{width:100%;border:0;border-radius:14px;padding:12px 14px;font:inherit;font-size:16px;background:var(--cream-2);color:var(--plum);box-shadow:inset 0 2px 5px rgba(74,29,63,.1);outline:none;-webkit-appearance:none;appearance:none}
+.tip{display:block;font-style:normal;font-size:11.5px;font-weight:800;color:#3FA772;margin-top:2px}
+.lowcard h2 small{font-size:12px;color:var(--mute);font-weight:800;margin-left:6px}
+.lowrow{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px 4px;scrollbar-width:none}
+.lowchip{flex:none;display:flex;align-items:center;gap:8px;background:var(--cream-2);border-radius:16px;padding:7px 7px 7px 12px;box-shadow:var(--clay-s)}
+.lowchip .txt b{display:block;font-size:13.5px;font-weight:900;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lowchip .txt i{font-style:normal;font-size:11px;font-weight:800;color:var(--mute)}
+.lowchip button{width:32px;height:32px;border-radius:11px;font-weight:900;font-size:16px;flex:none}
+.lowchip .add{color:#fff;background:linear-gradient(180deg,var(--orange-l),var(--orange));box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
+.lowchip .no{color:var(--mute);background:transparent}
+.deal{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:2px dashed rgba(74,29,63,.07)}.deal:first-of-type{border-top:0}
+.deal .txt{flex:1;min-width:0}.deal b{font-weight:900}.deal i{display:block;font-style:normal;font-size:12px;color:var(--mute);font-weight:700}
+.deal .save{font-weight:900;color:#3FA772;font-size:13px;background:#E3F5EA;border-radius:999px;padding:5px 9px;flex:none}
+.dt{display:flex;align-items:center;gap:12px;padding:10px 2px;border-top:2px dashed rgba(74,29,63,.07);position:relative}
+.dt:first-of-type{border-top:0}
+.dt .de{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:24px;background:var(--cream-2);flex:none}
+.dt .txt{flex:1;min-width:0}.dt b{font-weight:900}.dt i{display:block;font-style:normal;font-size:12px;color:var(--mute);font-weight:700}
+.dt .when{text-align:right;font-weight:900;font-size:12px;color:var(--plum-2);flex:none}
+.dt .when b{display:block;font-size:20px;color:var(--plum)}
+.dt.today .de{background:linear-gradient(160deg,#FFD07A,#F28A2E);animation:wiggle 1.4s ease-in-out infinite;--rot:0deg}
+.dt.today .when{color:var(--orange-d)}
+.lock{font-size:11px;margin-left:4px}
+.hat{position:absolute;left:50%;top:-30px;width:38px;height:46px;margin-left:-22px;transform:rotate(-14deg);transform-origin:50% 100%;pointer-events:none;z-index:3;display:none;
+  filter:drop-shadow(0 3px 3px rgba(74,29,63,.25));animation:hatbob 2.2s ease-in-out infinite}
+.party .hat{display:block}
+@keyframes hatbob{0%,100%{transform:rotate(-14deg) translateY(0)}50%{transform:rotate(-8deg) translateY(-3px)}}
+.fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:45}
+.sticky.bday{--nc:linear-gradient(160deg,#FFE0A3,#FFB0C8);width:150px}
+.lights{position:fixed;left:0;right:0;top:env(safe-area-inset-top);height:34px;z-index:15;pointer-events:none;display:none}
+.festive .lights{display:block}
+.lights svg{width:100%;height:100%;display:block}
+.lights .b{animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1;filter:drop-shadow(0 0 5px currentColor)}50%{opacity:.35;filter:none}}
+.tree{display:none;width:30px;height:36px;margin-left:4px;vertical-align:-4px}
+.festive .tree{display:inline-block}
+.tree .o{animation:blink 1.2s ease-in-out infinite}
+.snow{position:fixed;top:-12px;z-index:14;pointer-events:none;color:#fff;opacity:.85;animation:fall linear infinite;text-shadow:0 0 4px rgba(255,255,255,.8);font-style:normal}
+@keyframes fall{to{transform:translate(var(--dx,20px),105vh) rotate(240deg)}}
 .hblob{position:fixed;z-index:30;width:0;height:0;pointer-events:none}
 .hblob .neck{position:absolute;left:-8px;bottom:-6px;width:16px;height:70px;border-radius:8px;background:linear-gradient(0deg,var(--orange),var(--orange-l));
   transform-origin:50% 100%;transform:scaleY(0);transition:transform .28s cubic-bezier(.2,1.4,.4,1)}
@@ -538,11 +576,18 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 <div class="app">
   <div class="top">
     <div class="avatar" id="av" aria-label="Domo">
+      <svg class="hat" viewBox="0 0 38 46"><defs><linearGradient id="hg" x1="0" x2="1"><stop offset="0" stop-color="#FF8FB1"/><stop offset="1" stop-color="#F28A2E"/></linearGradient></defs>
+        <path d="M19 6 L35 42 Q19 47 3 42 Z" fill="url(#hg)"/><path d="M13 20 L25 20 M9 30 L29 30 M6 38 L32 38" stroke="#FFE59A" stroke-width="3" stroke-dasharray="3 4" stroke-linecap="round"/>
+        <circle cx="19" cy="5" r="5" fill="#FFE59A"/><circle cx="17" cy="3.5" r="1.6" fill="#fff" opacity=".8"/></svg>
       <video id="domoVid" autoplay muted loop playsinline disablepictureinpicture preload="auto" poster="domo-poster.jpg">
         <source src="domo-192.webm" type="video/webm"><source src="domo-192.mp4" type="video/mp4">
       </video>
     </div>
-    <div class="hello"><small id="hi">Hi there 👋</small><h1>Nest</h1></div>
+    <div class="hello"><small id="hi">Hi there 👋</small><h1>Nest<svg class="tree" viewBox="0 0 30 36"><path d="M15 2 L26 16 H20 L28 27 H2 L10 16 H4 Z" fill="#3FA772"/>
+      <rect x="12.5" y="27" width="5" height="6" rx="1" fill="#8B5A2B"/><path d="M15 0 l1.4 2.8 3 .4-2.2 2.1.5 3-2.7-1.4-2.7 1.4.5-3-2.2-2.1 3-.4z" fill="#FFD24A"/>
+      <circle class="o" cx="11" cy="14" r="1.7" fill="#E0607E"/><circle class="o" cx="18" cy="12" r="1.7" fill="#FFD24A" style="animation-delay:.4s"/>
+      <circle class="o" cx="8" cy="24" r="1.7" fill="#4A87D6" style="animation-delay:.8s"/><circle class="o" cx="16" cy="21" r="1.7" fill="#F28A2E" style="animation-delay:.2s"/>
+      <circle class="o" cx="22" cy="24" r="1.7" fill="#E0607E" style="animation-delay:.6s"/></svg></h1></div>
     <div class="btns">
       <button class="icon-btn home-btn" id="homeBtn" aria-label="Add to Home Screen">
         <svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 8.5v6M9 11.5h6"/></svg></button>
@@ -584,6 +629,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
   <button class="tab" data-t="diary"><span>📒</span>Diary</button>
 </nav>
 <div class="toast" id="toast"></div>
+<div class="lights" id="lights"></div>
 <div class="sync" id="sync"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></span><span id="syncTx"></span></div>
 <button class="balloon" id="balloon"></button>
 <div class="hblob" id="hblob"><i class="neck"></i><div class="bub"><b></b><small></small></div></div>
@@ -596,6 +642,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
     <div class="mrow tap" id="mAccounts"><span><b data-i="accounts"></b><i data-i="accountsHint"></i></span><span class="chev">›</span></div>
     <div class="mrow"><span data-i="language"></span><div class="mini-seg"><button id="langEn">EN</button><button id="langRu">RU</button></div></div>
     <div class="mrow"><span><b data-i="voice"></b><i data-i="voiceHint"></i></span><button class="switch" id="heyBtn" aria-label="Voice commands"><i></i></button></div>
+    <div class="mrow"><span><b data-i="fxSet"></b><i data-i="fxSetHint"></i></span><button class="switch" id="fxBtn" aria-label="Celebrations"><i></i></button></div>
     <div class="mrow"><span><b data-i="forecast"></b><i data-i="forecastHint"></i></span><button class="switch" id="fcBtn" aria-label="Weight forecast"><i></i></button></div>
     <div class="mrow tap" id="mInstall"><span data-i="installApp"></span><span class="chev">›</span></div>
     <div class="mrow tap" id="mSignOut"><span data-i="signOut"></span><span class="chev">›</span></div>
@@ -640,7 +687,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
 const GOOGLE_CLIENT_ID = '';
-const APP_VERSION = 'app 2026.11.28-q';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.28-r';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -700,6 +747,15 @@ const T = {
     mealPhoto: '📸 Photo of meal', logMealShort: '✍️ Type it', readingMeal: '📸 Domo is looking at your meal…', mealLogged: '🍽 Logged',
     leftEst: '≈ Left this month', of: 'of {n}',
     now: 'now', accounts: '👥 Accounts',
+    lowT: 'Running low?', lowSub: 'from your receipts', lowEvery: 'every ~{n} d', lowAgo: 'last {n} d ago', lowAdded: 'Added to the list',
+    cheaperAt: 'cheaper at', dealsT: 'Where it’s cheaper', dealsHint: 'from your receipts', usually: 'usually',
+    remTab: '⏰ Reminders', datesTab: '🎂 Dates', noDates: 'No dates yet', noDatesHint: 'Say “Nikka’s birthday is March 14” or add one here',
+    addDate: '＋ Add a date', dateT: 'Important date', kind_birthday: '🎂 Birthday', kind_anniversary: '💍 Anniversary', kind_nameday: '😇 Name day', kind_other: '⭐ Other',
+    dayL: 'Day', monthL: 'Month', yearL: 'Year (optional)', whoSees: 'Who sees it', seeFamily: '👨‍👩‍👧 Family', seeMe: '🔒 Only me', remindL: 'Remind',
+    lead0: 'On the day', lead1: '1 day before', lead3: '3 days before', lead7: '1 week before', lead14: '2 weeks before',
+    todayL: 'today', daysL: 'days', tomorrowL: 'tomorrow', turnsN: 'turns {n}', yearsN: '{n} years',
+    hbd: 'Happy birthday, {n}! 🎂', hbdMe: 'Happy birthday, {n}! 🎉 The whole Nest is celebrating you', hAnniv: 'Happy anniversary! 💍', hny: 'Happy New Year! 🎆',
+    fxSet: 'Celebrations', fxSetHint: 'Confetti, fireworks and festive lights',
     nameL: 'Name', swEdit: 'Edit', swDel: 'Delete', deleted: 'Deleted', amountL: 'Amount', noteL: 'Note', renameT: 'Rename or merge',
     mergeHint: 'Type another person’s name to join them into one', merged: 'Merged', editEntry: 'Edit entry', editSpend: 'Edit spending',
     syncing: 'Updating…', synced: 'Up to date',
@@ -789,6 +845,15 @@ const T = {
     mealPhoto: '📸 Фото еды', logMealShort: '✍️ Написать', readingMeal: '📸 Домо смотрит на вашу еду…', mealLogged: '🍽 Записано',
     leftEst: '≈ Останется в этом месяце', of: 'из {n}',
     now: 'сейчас', accounts: '👥 Аккаунты',
+    lowT: 'Заканчивается?', lowSub: 'по вашим чекам', lowEvery: 'раз в ~{n} дн.', lowAgo: 'было {n} дн. назад', lowAdded: 'Добавлено в список',
+    cheaperAt: 'дешевле в', dealsT: 'Где дешевле', dealsHint: 'по вашим чекам', usually: 'обычно',
+    remTab: '⏰ Напоминания', datesTab: '🎂 Даты', noDates: 'Дат пока нет', noDatesHint: 'Скажите «день рождения Никки 14 марта» или добавьте здесь',
+    addDate: '＋ Добавить дату', dateT: 'Важная дата', kind_birthday: '🎂 День рождения', kind_anniversary: '💍 Годовщина', kind_nameday: '😇 Именины', kind_other: '⭐ Другое',
+    dayL: 'День', monthL: 'Месяц', yearL: 'Год (необяз.)', whoSees: 'Кто видит', seeFamily: '👨‍👩‍👧 Семья', seeMe: '🔒 Только я', remindL: 'Напомнить',
+    lead0: 'В этот день', lead1: 'За 1 день', lead3: 'За 3 дня', lead7: 'За неделю', lead14: 'За 2 недели',
+    todayL: 'сегодня', daysL: 'дн.', tomorrowL: 'завтра', turnsN: 'исполнится {n}', yearsN: '{n} лет',
+    hbd: 'С днём рождения, {n}! 🎂', hbdMe: 'С днём рождения, {n}! 🎉 Весь Nest празднует', hAnniv: 'С годовщиной! 💍', hny: 'С Новым годом! 🎆',
+    fxSet: 'Праздники', fxSetHint: 'Конфетти, салют и гирлянды',
     nameL: 'Имя', swEdit: 'Изм.', swDel: 'Удалить', deleted: 'Удалено', amountL: 'Сумма', noteL: 'Заметка', renameT: 'Переименовать или объединить',
     mergeHint: 'Впишите имя другого человека, чтобы объединить их', merged: 'Объединено', editEntry: 'Изменить запись', editSpend: 'Изменить расход',
     syncing: 'Обновляю…', synced: 'Всё свежее',
@@ -871,6 +936,7 @@ function afterDomo(j) {
     render.drawn = false; goTab('debts', true); render(); return;
   }
   if (j.go === 'weight') return setDiaryMode('weight');
+  if (j.go === 'dates') { REMSUB.v = 'dates'; store.set('nest_remsub', 'dates'); render.drawn = false; if (tab === 'rem') render(); else goTab('rem', true); return; }
   if (j.go === 'notes') { window.scrollTo({ top: 0, behavior: 'smooth' }); $('notes').scrollTo({ left: 0, behavior: 'smooth' }); return; }
   if (j.go === 'food') { FOOD.day = 0; if (DIARY.mode === 'weight') { DIARY.mode = 'food'; store.set('nest_dmode', null); diaryTab(true); } if (tab === 'diary') loadDiary(); }
   goTab(PAGE[j.go], true);
@@ -994,16 +1060,16 @@ function empty(title, hint) {
 
 function viewList() {
   const todo = S.items.filter(i => !i.done), done = S.items.filter(i => i.done);
-  if (!S.items.length) return installBanner() + empty(t('emptyList'), t('emptyListHint'));
+  if (!S.items.length) return installBanner() + viewLow() + empty(t('emptyList'), t('emptyListHint'));
   let h = installBanner() + `<div class="card hero"><div class="big">${todo.length ? t('toBuy', todo.length) : t('allDone')}</div>
-    <div class="sub">${done.length ? t('inBasketN', done.length) : t('tapCheck')}</div></div>`;
+    <div class="sub">${done.length ? t('inBasketN', done.length) : t('tapCheck')}</div></div>` + viewLow();
   S.lists.forEach(g => {
     const its = todo.filter(i => i.g === g.key);
     if (!its.length) return;
     h += `<div class="card"><h2>${g.e} ${esc(g.name)}<span class="count">${its.length}</span></h2>` + its.map(i => `
       <div class="row info" data-item="${i.id}" data-sw="item:${i.id}">
         <div class="emo">${esc(i.e)}</div>
-        <div class="txt"><b>${esc(i.n)}</b>${i.by ? `<i>${esc(t('addedBy', i.by))}</i>` : ''}</div>
+        <div class="txt"><b>${esc(i.n)}</b>${i.by ? `<i>${esc(t('addedBy', i.by))}</i>` : ''}${tipLine(i.id)}</div>
         <button class="check" data-tick="${i.id}" aria-label="Bought"></button>
       </div>`).join('') + `</div>`;
   });
@@ -1142,8 +1208,11 @@ function incomeForm(i) {
 }
 
 function viewRem() {
-  if (!S.reminders.length) return empty(t('noRem'), t('noRemHint'));
-  return `<div class="card"><h2>⏰ ${t('comingUp')}<span class="count">${S.reminders.length}</span></h2>` + S.reminders.map(r => {
+  const sub = REMSUB.v, seg = `<div class="seg"><button data-remsub="rem" class="${sub === 'rem' ? 'on' : ''}">${t('remTab')}</button>
+    <button data-remsub="dates" class="${sub === 'dates' ? 'on' : ''}">${t('datesTab')}${(S.dates || []).some(d => d.inDays === 0) ? ' 🎉' : ''}</button></div>`;
+  if (sub === 'dates') return seg + viewDates();
+  if (!S.reminders.length) return seg + empty(t('noRem'), t('noRemHint'));
+  return seg + `<div class="card"><h2>⏰ ${t('comingUp')}<span class="count">${S.reminders.length}</span></h2>` + S.reminders.map(r => {
     const p = fmtParts(r.ts), m = [null, p.wd, p.day, p.mon, p.time];
     return `<div class="rem tap" data-open="${r.id}" data-sw="rem:${r.id}">
       <div class="date"><small>${esc(m[3] || '')}</small><b>${esc(m[2] || '•')}</b><small>${esc(m[1] || '')}</small></div>
@@ -1173,7 +1242,7 @@ function viewSpent() {
     <div class="card"><h2>${t('recent')}</h2>${sp.recent.map(x => `
       <div class="row info" data-exp="${x.id || ''}" data-sw="exp:${x.id || ''}"><div class="emo">${x.e}</div>
       <div class="txt"><b>${esc(x.note)}</b><i>${esc(x.ts ? fmtParts(x.ts).day + ' ' + fmtParts(x.ts).mon : '')}${x.who ? ' · ' + esc(x.who) : ''}</i></div>
-      <div class="amt">${num(x.amount)} ${esc(x.cur)}</div><span class="chev">›</span></div>`).join('')}</div>`;
+      <div class="amt">${num(x.amount)} ${esc(x.cur)}</div><span class="chev">›</span></div>`).join('')}</div>` + viewDeals();
 }
 
 function viewMeals() {
@@ -1369,7 +1438,8 @@ function renderNotes() {
   if (!S || S.needsSetup) { $('notes').innerHTML = ''; return; }
   const N = (S.notes || []).slice().reverse(), seen = seenNotes(), ps = seenProg();
   const prog = (S.progress || []).filter(p => !(ps[p.uid] >= p.last));
-  let h = prog.map(p => `<button class="sticky prog new" data-prog="${esc(p.uid)}" style="--rot:-1deg"><p>🎉 ${esc(p.name)} ${sgn(p.diff)} kg</p><small>${p.pct != null ? t('toGoalPct', p.pct) : t('progShared')}</small></button>`).join('');
+  let h = (fxOn() ? partyToday() : []).map(d => `<button class="sticky bday" data-party style="--rot:1.5deg"><p>${d.e} ${esc(d.kind === 'birthday' ? t('hbd', d.name) : d.name + ' · ' + t('hAnniv'))}</p><small>${d.turns ? (d.kind === 'birthday' ? t('turnsN', d.turns) : t('yearsN', d.turns)) : '🎉'}</small></button>`).join('');
+  h += prog.map(p => `<button class="sticky prog new" data-prog="${esc(p.uid)}" style="--rot:-1deg"><p>🎉 ${esc(p.name)} ${sgn(p.diff)} kg</p><small>${p.pct != null ? t('toGoalPct', p.pct) : t('progShared')}</small></button>`).join('');
   h += N.map((n, i) => `<button class="sticky${n.ts > seen && !isMe(n.by) ? ' new' : ''}" data-note="${esc(n.id)}"
       style="--nc:${NOTE_COLORS[[...n.id].reduce((a, c) => a + c.charCodeAt(0), 0) % NOTE_COLORS.length]};--rot:${(i % 3 - 1) * 2.2}deg;--k:${i}">
       <p>${esc(n.text)}</p><small>— ${esc(n.by || '?')}${n.to ? ' → ' + esc(n.to) : ''} · ${esc(fmtParts(n.ts).time)}</small></button>`).join('');
@@ -1404,6 +1474,7 @@ function newNote() {
 }
 $('noteBtn').addEventListener('click', () => { if (!S || S.needsSetup) return; haptic('light'); newNote(); });
 $('notes').addEventListener('click', e => {
+  if (e.target.closest('[data-party]')) { haptic('ok'); confettiRain(60); fireworks(2000); return; }
   const n = e.target.closest('[data-note]'); if (n) { haptic('light'); return openNote(n.dataset.note); }
   const p = e.target.closest('[data-prog]');
   if (p) { const ps = seenProg(), x = (S.progress || []).find(q => q.uid === p.dataset.prog); if (x) ps[x.uid] = x.last;
@@ -1486,6 +1557,7 @@ function swAct(what, kind, id, row) {
   if (what === 'del') return swGone(row, () => {
     if (kind === 'item') { S.items = S.items.filter(i => i.id != id); render(); go(call('del_item', { id: +id })); }
     else if (kind === 'rem') { S.reminders = S.reminders.filter(r => r.id != id); render(); go(call('cancel_reminder', { id: +id })); }
+    else if (kind === 'date') { S.dates = S.dates.filter(d => d.id !== id); render(); go(call('date_del', { id })); }
     else if (kind === 'person') { S.debts = S.debts.filter(d => d.key !== id); render(); go(call('person_del', { key: id }).then(() => toast('🗑 ' + t('deleted')))); }
     else if (kind === 'bill') { S.money.bills = S.money.bills.filter(b => b.id !== +id); render(); go(call('fin', { op: 'bill_del', data: { id: +id } })); }
     else if (kind === 'inc') { S.money.income = S.money.income.filter(i => i.id !== +id); render(); go(call('fin', { op: 'income_del', data: { id: +id } })); }
@@ -1499,6 +1571,7 @@ function swAct(what, kind, id, row) {
   });
   swClose(row, true);
   if (kind === 'rem') return openSheet(+id);
+  if (kind === 'date') return dateForm((S.dates || []).find(x => x.id === id));
   if (kind === 'bill') return billForm(S.money.bills.find(b => b.id === +id) || {});
   if (kind === 'inc') return incomeForm(S.money.income.find(i => i.id === +id) || {});
   if (kind === 'person') {
@@ -1535,6 +1608,137 @@ function swAct(what, kind, id, row) {
       } }]);
   }
 }
+
+// ---------- 🛒 smart shopping: running low · price tips · cheaper shop ----------
+function viewLow() {
+  const L = (S.shop && S.shop.low) || []; if (!L.length) return '';
+  return `<div class="card lowcard"><h2>🔁 ${t('lowT')}<small>${t('lowSub')}</small></h2><div class="lowrow">${L.map(x => `
+    <div class="lowchip"><div class="txt"><b>${esc(x.n)}</b><i>${t('lowEvery', x.every)} · ${t('lowAgo', x.ago)}</i></div>
+      <button class="add" data-lowadd="${esc(x.k)}" aria-label="Add">＋</button><button class="no" data-lowno="${esc(x.k)}" aria-label="Not now">✕</button></div>`).join('')}</div></div>`;
+}
+function tipLine(id) {
+  const x = S.shop && S.shop.tips && S.shop.tips[id]; if (!x || !x.last || !x.last.p) return '';
+  return `<span class="tip">💡 ${t('usually')} ${num(x.last.p)} ${esc(x.cur)} · ${esc(x.last.s)}${x.best ? ` — ${t('cheaperAt')} ${esc(x.best.s)} ${num(x.best.p)}` : ''}</span>`;
+}
+function viewDeals() {
+  const D = (S.shop && S.shop.deals) || []; if (!D.length) return '';
+  return `<div class="card"><h2>💡 ${t('dealsT')}<small style="font-size:12px;color:var(--mute);margin-left:6px">${t('dealsHint')}</small></h2>${D.map(d => `
+    <div class="deal"><div class="txt"><b>${esc(d.n)}</b><i>${esc(d.best.s)} ${num(d.best.p)} · ${esc(d.worst.s)} ${num(d.worst.p)} ${esc(d.cur)}</i></div><span class="save">−${d.save}%</span></div>`).join('')}</div>`;
+}
+$('view').addEventListener('click', e => {
+  const a = e.target.closest('[data-lowadd]'), n = e.target.closest('[data-lowno]'); if (!a && !n) return;
+  e.stopPropagation(); const k = (a || n).dataset[a ? 'lowadd' : 'lowno'];
+  S.shop.low = S.shop.low.filter(x => x.k !== k); render(); haptic(a ? 'ok' : 'light');
+  safe(call(a ? 'low_add' : 'low_snooze', { k }).then(() => a && toast('🛒 ' + t('lowAdded'))));
+}, true);
+
+// ---------- 🎂 important dates ----------
+const REMSUB = { v: store.get('nest_remsub') === 'dates' ? 'dates' : 'rem' };
+const monthName = m => new Date(2024, m - 1, 1).toLocaleDateString(LOCALE(), { month: 'long' });
+function viewDates() {
+  const D = S.dates || [];
+  let h = '';
+  if (!D.length) h += empty(t('noDates'), t('noDatesHint'));
+  else h += `<div class="card">` + D.map(d => {
+    const when = d.inDays === 0 ? `<b>🎉</b>${t('todayL')}` : d.inDays === 1 ? `<b>1</b>${t('tomorrowL')}` : `<b>${d.inDays}</b>${t('daysL')}`;
+    const age = d.turns && d.kind !== 'other' ? ' · ' + (d.kind === 'birthday' ? t('turnsN', d.turns) : t('yearsN', d.turns)) : '';
+    return `<div class="dt${d.inDays === 0 ? ' today' : ''}" data-date="${esc(d.id)}" data-sw="date:${esc(d.id)}"><div class="de">${d.e}</div>
+      <div class="txt"><b>${esc(d.name)}${d.scope === 'me' ? '<span class="lock">🔒</span>' : ''}</b><i>${d.d} ${esc(monthName(d.m))}${d.y ? ' ' + d.y : ''}${age}</i></div>
+      <div class="when">${when}</div></div>`; }).join('') + `</div>`;
+  return h + `<button class="logbtn" data-dateadd>${t('addDate')}</button>`;
+}
+function dateForm(d) {
+  d = d || { kind: 'birthday', scope: 'family', leads: [0, 3] };
+  let kind = d.kind, scope = d.scope, leads = (d.leads || [0]).slice();
+  openInfo(`<div class="hd"><div class="big-ic">${d.e || '🎂'}</div><h3>${t('dateT')}</h3></div>
+    ${field('dName', t('nameL'), d.name || '', 'Nikka')}
+    <div class="pick" id="dKind">${['birthday', 'anniversary', 'nameday', 'other'].map(k => `<button data-v="${k}" class="${kind === k ? 'on' : ''}">${t('kind_' + k)}</button>`).join('')}</div>
+    <div class="frow" style="grid-template-columns:.8fr 1.4fr 1fr">${field('dDay', t('dayL'), d.d || '', '14', 'numeric')}
+      <label class="fld"><span>${t('monthL')}</span><select id="dMon">${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}"${(d.m || new Date().getMonth() + 1) === i + 1 ? ' selected' : ''}>${esc(monthName(i + 1))}</option>`).join('')}</select></label>
+      ${field('dYear', t('yearL'), d.y || '', '1990', 'numeric')}</div>
+    <h4>${t('whoSees')}</h4><div class="pick" id="dScope"><button data-v="family" class="${scope === 'family' ? 'on' : ''}">${t('seeFamily')}</button><button data-v="me" class="${scope === 'me' ? 'on' : ''}">${t('seeMe')}</button></div>
+    <h4>${t('remindL')}</h4><div class="pick" id="dLeads">${[0, 1, 3, 7, 14].map(n => `<button data-v="${n}" class="${leads.indexOf(n) !== -1 ? 'on' : ''}">${t('lead' + n)}</button>`).join('')}</div>`,
+    [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
+      const name = $('dName').value.trim(), day = +$('dDay').value; if (!name) return $('dName').focus(); if (!(day >= 1 && day <= 31)) return $('dDay').focus();
+      const data = { id: d.id, name, kind, d: day, m: +$('dMon').value, y: +$('dYear').value || 0, scope, leads };
+      closeInfo(); haptic('ok'); safe(call('date_save', { data }).then(() => toast(t('saved'))));
+    } }]);
+  const one = (id, set) => $(id).addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return;
+    document.querySelectorAll('#' + id + ' button').forEach(x => x.classList.toggle('on', x === b)); set(b.dataset.v); haptic('light'); });
+  one('dKind', v => kind = v); one('dScope', v => scope = v);
+  $('dLeads').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; const n = +b.dataset.v;
+    leads = leads.indexOf(n) !== -1 ? leads.filter(x => x !== n) : leads.concat(n); b.classList.toggle('on'); haptic('light'); });
+}
+$('view').addEventListener('click', e => {
+  const sb = e.target.closest('[data-remsub]');
+  if (sb) { REMSUB.v = sb.dataset.remsub; store.set('nest_remsub', REMSUB.v === 'dates' ? 'dates' : null); haptic('light'); render.drawn = false; render(); return; }
+  if (e.target.closest('[data-dateadd]')) { haptic('light'); return dateForm(); }
+  const dt = e.target.closest('[data-date]'); if (dt) { haptic('light'); return dateForm((S.dates || []).find(x => x.id === dt.dataset.date)); }
+});
+
+// ---------- 🎉 birthdays, anniversaries & the festive season ----------
+const fxOn = () => store.get('nest_fx') !== 'off';
+const todayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+function festiveNow() { const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); return (m === 12 && day >= 25) || (m === 1 && day <= 5); }
+function newYearNow() { const d = new Date(); return (d.getMonth() === 11 && d.getDate() === 31 && d.getHours() >= 18) || (d.getMonth() === 0 && d.getDate() === 1); }
+function partyToday() { return ((S && S.dates) || []).filter(d => d.inDays === 0 && d.kind !== 'other'); }
+function lightsSVG() {
+  const n = Math.max(10, Math.round(innerWidth / 34)), cols = ['#FF5A6E', '#FFD24A', '#4FD18B', '#5AA9FF', '#FF9A3D', '#C98BFF'];
+  let s = `<svg viewBox="0 0 ${n * 34} 34" preserveAspectRatio="none"><path d="M0 4 ${Array.from({ length: n }, (_, i) => `Q${i * 34 + 17} 22 ${(i + 1) * 34} 4`).join(' ')}" fill="none" stroke="#3B5D3A" stroke-width="1.6"/>`;
+  for (let i = 0; i < n; i++) { const c = cols[i % cols.length];
+    s += `<g class="b" style="color:${c};animation-delay:${(i % 4) * .4}s"><rect x="${i * 34 + 15}" y="10" width="4" height="4" rx="1" fill="#556"/><ellipse cx="${i * 34 + 17}" cy="19" rx="4.2" ry="6" fill="${c}"/></g>`; }
+  return s + '</svg>';
+}
+function snowOn() {
+  if (document.querySelector('.snow')) return;
+  for (let i = 0; i < 14; i++) { const f = document.createElement('i'); f.className = 'snow'; f.textContent = i % 3 ? '•' : '❄';
+    f.style.left = Math.random() * 100 + 'vw'; f.style.fontSize = (8 + Math.random() * 10) + 'px'; f.style.setProperty('--dx', (Math.random() * 60 - 30) + 'px');
+    f.style.animationDuration = (9 + Math.random() * 9) + 's'; f.style.animationDelay = (-Math.random() * 15) + 's'; document.body.appendChild(f); }
+}
+function fireworks(ms) { // canvas rockets that burst into sparks
+  const cv = document.createElement('canvas'); cv.className = 'fx'; document.body.appendChild(cv);
+  const dpr = Math.min(2, devicePixelRatio || 1), W = cv.width = innerWidth * dpr, H = cv.height = innerHeight * dpr, c = cv.getContext('2d');
+  const cols = ['#FF5A6E', '#FFD24A', '#4FD18B', '#5AA9FF', '#FF9A3D', '#C98BFF', '#ffffff'], parts = [], rockets = []; const t0 = performance.now(); let last = 0;
+  const launch = () => rockets.push({ x: W * (.15 + Math.random() * .7), y: H, vy: -(H * (.0115 + Math.random() * .004)), tx: H * (.15 + Math.random() * .3), col: cols[Math.random() * cols.length | 0] });
+  const frame = now => {
+    const el = now - t0; c.globalCompositeOperation = 'destination-out'; c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'lighter';
+    if (el < ms && now - last > 380) { launch(); if (Math.random() < .5) launch(); last = now; }
+    for (let i = rockets.length - 1; i >= 0; i--) { const r = rockets[i]; r.y += r.vy; r.vy *= .985; c.fillStyle = '#FFE9B0'; c.beginPath(); c.arc(r.x, r.y, 2.2 * dpr, 0, 7); c.fill();
+      if (r.y <= r.tx || r.vy > -1) { rockets.splice(i, 1); for (let k = 0; k < 46; k++) { const a = Math.random() * 7, v = (1.5 + Math.random() * 3.2) * dpr;
+        parts.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, col: Math.random() < .2 ? '#fff' : r.col }); } } }
+    for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.x += p.vx; p.y += p.vy; p.vy += .045 * dpr; p.vx *= .985; p.life -= .012;
+      if (p.life <= 0) { parts.splice(i, 1); continue; } c.globalAlpha = Math.max(0, p.life); c.fillStyle = p.col; c.beginPath(); c.arc(p.x, p.y, 2 * dpr, 0, 7); c.fill(); }
+    c.globalAlpha = 1;
+    if (el < ms + 2500 || parts.length) requestAnimationFrame(frame); else cv.remove();
+  };
+  requestAnimationFrame(frame);
+}
+function confettiRain(n) {
+  const cols = ['#F28A2E', '#FFB76E', '#9C6BC9', '#E0607E', '#FFE59A', '#4FD18B', '#5AA9FF'];
+  for (let k = 0; k < (n || 70); k++) { const c = document.createElement('i'); c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw'; c.style.top = '-12px'; c.style.background = cols[k % cols.length];
+    c.style.width = (6 + Math.random() * 6) + 'px'; c.style.height = (8 + Math.random() * 8) + 'px';
+    c.style.setProperty('--x', (Math.random() * 120 - 60) + 'px'); c.style.setProperty('--y', (innerHeight * (.7 + Math.random() * .4)) + 'px'); c.style.setProperty('--r', (Math.random() * 900) + 'deg');
+    c.style.animationDuration = (1.8 + Math.random() * 1.6) + 's'; c.style.animationDelay = (Math.random() * .9) + 's'; c.style.animationTimingFunction = 'cubic-bezier(.2,.6,.4,1)';
+    document.body.appendChild(c); setTimeout(() => c.remove(), 4000); }
+}
+function celebrate(force) {
+  if (!S || S.needsSetup || !fxOn()) { document.body.classList.remove('festive'); $('av').classList.remove('party'); $('lights').innerHTML = ''; document.querySelectorAll('.snow').forEach(x => x.remove()); return; }
+  const fest = festiveNow(), party = partyToday();
+  document.body.classList.toggle('festive', fest);
+  if (fest && !$('lights').innerHTML) { $('lights').innerHTML = lightsSVG(); snowOn(); }
+  if (!fest && $('lights').innerHTML) { $('lights').innerHTML = ''; document.querySelectorAll('.snow').forEach(x => x.remove()); }
+  $('av').classList.toggle('party', party.some(d => d.kind === 'birthday'));
+  const key = 'nest_party_' + todayKey(), why = party.length ? 'party' : newYearNow() ? 'ny' : '';
+  if (!why || (!force && store.get(key))) return;
+  store.set(key, '1');
+  setTimeout(() => {
+    const b = party.find(d => d.kind === 'birthday'), me = b && isMe(b.name);
+    toast(b ? (me ? t('hbdMe', b.name) : t('hbd', b.name)) : party.length ? t('hAnniv') : t('hny'));
+    confettiRain(80); fireworks(why === 'ny' ? 6000 : 3500); haptic('ok');
+  }, 700);
+}
+$('av').addEventListener('click', () => { if (fxOn() && ($('av').classList.contains('party') || festiveNow())) { confettiRain(40); if (newYearNow() || partyToday().length) fireworks(1500); } }, true);
 
 // ---------- food diary ----------
 const REF = { kcal: 2000, protein: 50, carbs: 260, fat: 70, fiber: 28 }; // typical adult day, for the bars only
@@ -1747,7 +1951,7 @@ function render() {
   const typing = document.activeElement && document.activeElement.id === 'dietIn';
   if (typing && tab === 'meals') return; // don't wipe what you're typing
   $('view').innerHTML = `<div class="view ${render.swap ? 'swap' : fresh ? dir : ''}">${v}</div>`; render.swap = 0;
-  renderNotes(); showBalloon(); swPrune($('view'));
+  renderNotes(); showBalloon(); swPrune($('view')); celebrate();
   const view = $('view').firstChild;
   if (!fresh) view.querySelectorAll('.card,.dpair,.row,.rem,.bar').forEach(el => el.style.animation = 'none');
   view.querySelectorAll(':scope>.card,:scope>.dpair').forEach((c, i) => {
@@ -2218,6 +2422,8 @@ $('menuClose').addEventListener('click', closeMenu);
 $('shade').addEventListener('click', closeMenu);
 $('mInstall').addEventListener('click', () => { closeMenu(); doInstall(); });
 $('fcBtn').classList.toggle('on', fcOn());
+$('fxBtn').classList.toggle('on', fxOn());
+$('fxBtn').addEventListener('click', () => { store.set('nest_fx', fxOn() ? 'off' : null); $('fxBtn').classList.toggle('on', fxOn()); haptic('light'); renderNotes.last = ''; render(); if (fxOn()) celebrate(true); });
 $('fcBtn').addEventListener('click', () => { store.set('nest_forecast', fcOn() ? null : '1'); $('fcBtn').classList.toggle('on', fcOn()); haptic('light');
   toast(fcOn() ? t('fcOnToast') : t('fcOffToast')); if (S) render(); });
 $('mSignOut').addEventListener('click', () => { store.set('nest_token', null); cacheClear(); closeMenu(); S = null; showConnect(); });
