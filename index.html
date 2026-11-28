@@ -573,6 +573,8 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .traindots i{width:12px;height:12px;border-radius:50%;background:var(--cream-3);transition:all .3s}.traindots i.on{background:var(--orange);transform:scale(1.15)}
 .trainheard{text-align:center;min-height:30px}.trainheard .chip{animation:pin .3s ease}
 #infoActs .btn:disabled{opacity:.45}
+#adminView.pop>*{animation:fadeup .3s ease both}#adminView.pop>*:nth-child(2){animation-delay:.05s}#adminView.pop>*:nth-child(3){animation-delay:.1s}
+.admin-tabs button{transition:background .2s,color .2s}
 .hblob{position:fixed;z-index:30;width:0;height:0;pointer-events:none}
 .hblob .neck{position:absolute;left:-8px;bottom:-6px;width:16px;height:70px;border-radius:8px;background:linear-gradient(0deg,var(--orange),var(--orange-l));
   transform-origin:50% 100%;transform:scaleY(0);transition:transform .28s cubic-bezier(.2,1.4,.4,1)}
@@ -758,7 +760,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
 const GOOGLE_CLIENT_ID = '';
-const APP_VERSION = 'app 2026.11.29-d';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.29-e';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -2802,7 +2804,7 @@ $('fcBtn').addEventListener('click', () => { store.set('nest_forecast', fcOn() ?
   toast(fcOn() ? t('fcOnToast') : t('fcOffToast')); if (S) render(); });
 $('mSignOut').addEventListener('click', () => { store.set('nest_token', null); cacheClear(); closeMenu(); S = null; showConnect(); });
 
-const ADM = { tab: 'access', data: null };
+const ADM = { tab: null, data: null }; // nothing open until you tap Access or Usage
 async function adminLoad(action, extra) {
   const j = await safe(call(action || 'admin_overview', extra || {}));
   if (j && j.admin) { ADM.data = j.admin; adminRender();
@@ -2810,8 +2812,11 @@ async function adminLoad(action, extra) {
       try { navigator.share && navigator.share({ title: 'Nest', url: j.admin.invite }); } catch (e) {} } }
 }
 function adminRender() {
-  const A = ADM.data, v = $('adminView'); if (!A || !v) return;
+  const v = $('adminView'); if (!v) return;
   document.querySelectorAll('[data-at]').forEach(b => b.classList.toggle('on', b.dataset.at === ADM.tab));
+  v.classList.toggle('shut', !ADM.tab);
+  if (!ADM.tab) { v.innerHTML = ''; return; } // tapped again → folded away
+  const A = ADM.data; if (!A) { v.innerHTML = '<div class="skel"></div>'; return; }
   const hhName = id => (A.households.find(h => h.id === id) || {}).title || id;
   if (ADM.tab === 'households') v.innerHTML = `<div class="card">` + A.households.map(h => `<div class="arow">
       <div class="emo">${h.kind === 'group' ? '👨‍👩‍👧' : h.kind === 'google' ? '🌐' : '👤'}</div>
@@ -2836,7 +2841,7 @@ function adminRender() {
 $('adminBox').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset; haptic('light');
-  if (d.at) { ADM.tab = d.at; adminRender(); }
+  if (d.at) { ADM.tab = ADM.tab === d.at ? null : d.at; adminRender(); if (ADM.tab) { $('adminView').classList.remove('pop'); void $('adminView').offsetWidth; $('adminView').classList.add('pop'); } }
   else if (d.inv) adminLoad('admin_invite', { chat: d.inv });
   else if (d.ren) { const n = prompt(t('newName')); if (n) adminLoad('admin_rename', { chat: d.ren, title: n }); }
   else if (d.su) adminLoad('admin_set', { signups: d.su });
@@ -2975,7 +2980,7 @@ function openAccounts() {
   // 👑 admin tools (access & usage) live here, under the people they apply to
   $('adminBox').innerHTML = S && S.admin ? `<h4 class="mh">${t('admin')}</h4><div class="admin-tabs">
       ${['access', 'usage'].map(k => `<button data-at="${k}" class="${ADM.tab === k ? 'on' : ''}">${t(k)}</button>`).join('')}</div>
-      <div id="adminView"><div class="skel"></div></div>` : '';
+      <div id="adminView" class="shut"></div>` : '';
   if (S && S.admin) adminLoad();
   $('shade').classList.add('on'); $('acctSheet').classList.add('on'); haptic('light');
   loadAccounts();
