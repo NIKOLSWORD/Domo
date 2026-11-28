@@ -522,7 +522,8 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .seg.pill::before{content:'';position:absolute;top:var(--pt,5px);bottom:var(--pt,5px);left:0;width:var(--w,0);transform:translateX(var(--x,0));border-radius:var(--pr,14px);
   background:linear-gradient(180deg,var(--orange-l),var(--orange));box-shadow:0 4px 10px rgba(217,111,23,.35),inset 0 -3px 0 rgba(0,0,0,.1);transition:transform .38s cubic-bezier(.3,1.25,.5,1),width .38s cubic-bezier(.3,1.25,.5,1)}
 .seg.pill.still::before{transition:none}
-.seg.pill.grid::before{left:5px;width:calc((100% - 10px - (var(--segn,2) - 1) * 5px) / var(--segn,2));transform:translateX(calc(var(--segi,0) * (100% + 5px)))}
+.seg.pill.grid::before{left:var(--sp,5px);width:calc((100% - 2 * var(--sp,5px) - (var(--segn,2) - 1) * 5px) / var(--segn,2));transform:translateX(calc(var(--segi,0) * (100% + 5px)));transition-delay:var(--segd,0s)}
+.drow .seg.pill.grid{--sp:4px}
 .seg.pill button{position:relative;z-index:1;transition:color .25s}.seg.pill button.on{background:none!important;box-shadow:none!important}
 .drow .seg{--pt:4px;--pr:11px}
 .schip.out,.lowchip.out,.sticky.out{transition:transform .2s ease-in,opacity .2s;transform:scale(.5);opacity:0}
@@ -644,7 +645,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .quick button{border-radius:999px;padding:7px 11px;font-weight:800;font-size:12.5px;background:var(--cream-2);color:var(--plum-2)}
 .drow{display:flex;gap:8px;align-items:center;margin-bottom:14px}
-.drow .seg{margin:0;flex:none;grid-template-columns:auto auto;padding:4px;border-radius:15px}
+.drow .seg{margin:0;flex:none;grid-template-columns:1fr 1fr;padding:4px;border-radius:15px}
 .drow .seg button{padding:8px 11px;font-size:12.5px;border-radius:11px}
 .drow .days{margin:0 -16px 0 0;padding:2px 16px 4px 2px;flex:1}
 .drow .days button{padding:8px 12px;font-size:12.5px}
@@ -804,7 +805,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.11.29-v';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.29-x';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1807,16 +1808,19 @@ function swAct(what, kind, id, row) {
 
 // ---------- segmented controls: the orange pill slides to the chosen button ----------
 const SEGPOS = {};
-const SEGTAP = { at: 0 };
+const SEGTAP = { at: 0 }, SEGANIM = {};
 document.addEventListener('pointerdown', e => { if (e.target.closest('.seg button')) SEGTAP.at = Date.now(); }, true);
 function segPills() {
   document.querySelectorAll('#view .seg').forEach((seg, i) => {
     const on = seg.querySelector('button.on'); if (!on) return;
     seg.classList.add('pill'); // the bar is the reference point, so measure only after this
-    if (!seg.closest('.drow')) { // equal-width bars: position by index in CSS — nothing to measure, so nothing can glitch
-      const bs = [...seg.querySelectorAll(':scope>button')], idx = bs.indexOf(on), k = 'g' + tab + i + ':' + bs.length, was = SEGPOS[k];
+    { // equal-width bars: position by index in CSS — nothing to measure, so a refresh can't move it
+      const bs = [...seg.querySelectorAll(':scope>button')], idx = bs.indexOf(on), k = 'g' + tab + i + ':' + bs.length, was = SEGPOS[k], an = SEGANIM[k];
       seg.classList.add('grid'); seg.style.setProperty('--segn', bs.length);
-      if (was != null && was !== idx && Date.now() - SEGTAP.at < 1500) { seg.classList.add('still'); seg.style.setProperty('--segi', was); void seg.offsetWidth; seg.classList.remove('still'); requestAnimationFrame(() => seg.style.setProperty('--segi', idx)); }
+      const slide = (from, done) => { seg.classList.add('still'); seg.style.setProperty('--segi', from); seg.style.setProperty('--segd', -done + 'ms'); getComputedStyle(seg, '::before').transform; seg.classList.remove('still');
+        seg.style.setProperty('--segi', idx); }; // style was flushed at the start position, so this change animates right away
+      if (was != null && was !== idx && Date.now() - SEGTAP.at < 1500) { slide(was, 0); SEGANIM[k] = { from: was, to: idx, t0: Date.now() }; }
+      else if (an && an.to === idx && Date.now() - an.t0 < 380) slide(an.from, Date.now() - an.t0); // the page redrew mid-slide: carry on from where it was
       else { seg.classList.add('still'); seg.style.setProperty('--segi', idx); requestAnimationFrame(() => seg.classList.remove('still')); }
       SEGPOS[k] = idx; return;
     }
@@ -2017,11 +2021,21 @@ function fxDecor() { // the hanging lights along the top (style chosen in ☰ Se
       const a = c.animate([{ transform: 'translateY(-3px)', opacity: 0 }, { opacity: 1, offset: .25 }, { transform: `translateY(${R(8, 16)}px)`, opacity: 0 }],
         { duration: R(1400, 3600), delay: R(0, 2500), easing: 'ease-in' }); a.onfinish = go; }; go(); });
 }
-function snowSurfaces() { // where snow can settle: cards on this page, the "Tell Domo" bar and the tab bar
-  const els = [...document.querySelectorAll('#view .card'), $('ask'), $('tabs')].filter(el => el && el.offsetParent);
-  return els.map((el, i) => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
-    return { key: (el.id || tab + ':' + i), x: r.left, y: r.top, w: r.width, rad: Math.min(parseFloat(cs.borderTopLeftRadius) || 20, r.width / 2, r.height / 2) };
-  }).filter(s => s.y > 20 && s.y < innerHeight - 10 && s.w > 60);
+const hasBg = cs => cs.backgroundImage !== 'none' || (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') || cs.boxShadow !== 'none';
+function snowEls() { // where snow can settle: every block on the page that has its own surface (cards, bars, buttons), the "Tell Domo" bar and the tab bar
+  const out = [], seen = new Set(), view = document.querySelector('#view .view');
+  const add = (el, key, edge) => { if (!el || seen.has(el) || !el.getClientRects().length) return; const cs = getComputedStyle(el); seen.add(el); // getClientRects: offsetParent is null for the fixed tab bar
+    out.push({ el, key, edge, rad: parseFloat(cs.borderTopLeftRadius) || 0 }); };
+  add($('ask'), 'ask', 1); add($('tabs'), 'tabs', 1);
+  if (view) [...view.children].forEach((c, i) => { const cs = getComputedStyle(c);
+    if (hasBg(cs) && c.offsetHeight > 26) add(c, tab + ':' + i);
+    else [...c.children].forEach((g, j) => { if (g.offsetHeight > 26 && hasBg(getComputedStyle(g))) add(g, tab + ':' + i + '.' + j); }); });
+  return out;
+}
+function snowSurfaces() { // measured every frame, so the snow stays glued to its card while you scroll
+  return SNOW.els.map(o => { const r = o.el.getBoundingClientRect();
+    return { key: o.key, edge: o.edge, x: r.left, y: r.top, w: r.width, rad: Math.min(o.rad || 0, r.width / 2, r.height / 2) }; })
+    .filter(s => s.w > 50 && s.y > -20 && s.y < innerHeight);
 }
 // how far the card's own top edge drops at x (its rounded corners), so snow hugs the curve with no gap
 const edgeY = (s, x) => { const r = s.rad, u = x - s.x; if (u < r) return r - Math.sqrt(Math.max(0, r * r - (r - u) * (r - u))); if (u > s.w - r) { const v = s.w - u; return r - Math.sqrt(Math.max(0, r * r - (r - v) * (r - v))); } return 0; };
@@ -2032,11 +2046,12 @@ function snowFlake(spread) { const big = Math.random() < .15;
 function snowStart() {
   if (SNOW.on) return; SNOW.on = true; fxDecor();
   const cv = $('fxSnow'), dpr = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
-  SNOW.flakes = []; SNOW.surf = snowSurfaces(); SNOW.last = 0;
+  SNOW.flakes = []; SNOW.els = snowEls(); SNOW.surf = snowSurfaces(); SNOW.last = 0;
   const loop = t => {
     if (!SNOW.on) return; if (document.hidden) { SNOW.raf = requestAnimationFrame(loop); return; }
     const ctx = cv.getContext('2d'), W = innerWidth, H = innerHeight, dt = Math.min(40, t - SNOW.last || 16) / 16; SNOW.last = t;
-    if (++SNOW.tick % 12 === 0) SNOW.surf = snowSurfaces(); // cards move when you scroll
+    if (++SNOW.tick % 30 === 0 || SNOW.els.some(o => !o.el.isConnected)) SNOW.els = snowEls(); SNOW.surf = snowSurfaces();
+    const ab = $('ask').getBoundingClientRect(), tb = $('tabs').getBoundingClientRect(), clipT = ab.bottom + 2, clipB = tb.top; // page snow never draws over the sticky bars
     const want = [0, 28, 55, 95][FXS.amt()] || 55;
     while (SNOW.flakes.length < want) SNOW.flakes.push(snowFlake(SNOW.flakes.length < want * .7 && SNOW.tick < 3));
     if (SNOW.flakes.length > want) SNOW.flakes.length = want;
@@ -2044,16 +2059,18 @@ function snowStart() {
     // piles: filled down to the card's real (rounded) edge, thinning out around the corners
     ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(74,29,63,.16)'; ctx.shadowBlur = 3;
     for (const s of SNOW.surf) { const p = pileOf(s), n = p.h.length; if (!p.h.some(v => v > .3)) continue;
+      if (!s.edge && (s.y < clipT - 14 || s.y > clipB)) continue;
+      ctx.save(); if (!s.edge) { ctx.beginPath(); ctx.rect(0, clipT, W, clipB - clipT); ctx.clip(); }
       ctx.beginPath();
       for (let i = 0; i < n; i++) { const x = s.x + i * 3, u = i * 3, taper = Math.min(1, u / (s.rad * 1.1), (s.w - u) / (s.rad * 1.1));
         const y = s.y + edgeY(s, x) - p.h[i] * Math.max(.15, taper); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
       for (let i = n - 1; i >= 0; i--) { const x = s.x + i * 3; ctx.lineTo(x, s.y + edgeY(s, x) + Math.min(1.5, p.h[i])); } // back along the card's edge (slightly inside it)
-      ctx.closePath(); ctx.fill(); }
+      ctx.closePath(); ctx.fill(); ctx.restore(); }
     ctx.shadowBlur = 0;
     for (let i = SNOW.flakes.length - 1; i >= 0; i--) { const f = SNOW.flakes[i];
       f.ph += .02 * dt; f.y += f.vy * dt; f.x += Math.sin(f.ph) * .35 * f.sway * dt;
       const s = SNOW.surf.length ? SNOW.surf[f.t % SNOW.surf.length] : null;
-      if (s && f.x > s.x + 2 && f.x < s.x + s.w - 2) { const p = pileOf(s), k = Math.floor((f.x - s.x) / 3), top = s.y + edgeY(s, f.x) - (p.h[k] || 0);
+      if (s && f.x > s.x + 2 && f.x < s.x + s.w - 2 && (s.edge || (s.y > clipT && s.y < clipB))) { const p = pileOf(s), k = Math.floor((f.x - s.x) / 3), top = s.y + edgeY(s, f.x) - (p.h[k] || 0);
         if (f.y >= top - f.r && f.y <= top + 5) { for (let j = -3; j <= 3; j++) { const q = k + j; if (q >= 0 && q < p.h.length) p.h[q] = Math.min(13, p.h[q] + f.r * 1.9 * Math.exp(-j * j / 5)); }
           SNOW.flakes[i] = snowFlake(); continue; } }
       if (f.y > H + 6) { SNOW.flakes[i] = snowFlake(); continue; }
