@@ -256,6 +256,19 @@ button.dbox:not(.sel){opacity:.62}button.dbox.sel{border-color:rgba(255,255,255,
 .card h2+.prow{border-top:0}
 .track.mini{height:8px;margin-top:6px}
 .kc{flex:none;text-align:right;min-width:64px}.kc b{display:block;font-size:20px;font-weight:900}.kc small{font-size:11px;color:var(--mute)}
+.wcard{cursor:pointer}
+.wtop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.wtop .sub{font-size:14px;color:var(--mute)}.wtop .big{font-size:34px;font-weight:900;letter-spacing:-.5px}.wtop .big small{font-size:16px;color:var(--mute)}
+.wchips{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.wchips .chip{margin:0}
+.chip.good{background:#DDF2E3;color:#2E7D4F}
+.spark{display:block;width:100%;height:54px;margin:10px 0 4px}
+.wprog{margin-top:8px}.wprog .l{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.fcline{font-size:14px;color:var(--plum-2)}
+.fcrate{font-size:24px;font-weight:900;margin:4px 0 12px;color:#2E7D4F}.fcrate.up{color:#B23A6A}
+.fcgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.fcgrid div{background:var(--cream-2);border-radius:14px;padding:8px 4px;text-align:center;box-shadow:inset 0 -2px 0 rgba(74,29,63,.05)}
+.fcgrid i{display:block;font-style:normal;font-size:10.5px;color:var(--mute);white-space:nowrap}.fcgrid b{display:block;font-size:16px;font-weight:900}.fcgrid small{font-size:10px;color:var(--mute)}
+.fnote{display:block;font-style:normal;font-size:13px;color:var(--plum-2);margin-top:10px}.fnote.warn{color:#B23A6A}
 .logrow{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
 .logrow .logbtn{margin:0}
 .logbtn.photo{color:#fff;border:0;background:linear-gradient(180deg,var(--orange-l),var(--orange));box-shadow:0 6px 14px rgba(217,111,23,.35),inset 0 -3px 0 rgba(0,0,0,.1)}
@@ -482,6 +495,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
     <div class="mrow tap" id="mAccounts"><span><b data-i="accounts"></b><i data-i="accountsHint"></i></span><span class="chev">›</span></div>
     <div class="mrow"><span data-i="language"></span><div class="mini-seg"><button id="langEn">EN</button><button id="langRu">RU</button></div></div>
     <div class="mrow"><span><b data-i="voice"></b><i data-i="voiceHint"></i></span><button class="switch" id="heyBtn" aria-label="Voice commands"><i></i></button></div>
+    <div class="mrow"><span><b data-i="forecast"></b><i data-i="forecastHint"></i></span><button class="switch" id="fcBtn" aria-label="Weight forecast"><i></i></button></div>
     <div class="mrow tap" id="mInstall"><span data-i="installApp"></span><span class="chev">›</span></div>
     <div class="mrow tap" id="mSignOut"><span data-i="signOut"></span><span class="chev">›</span></div>
   </div>
@@ -525,7 +539,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
 const GOOGLE_CLIENT_ID = '';
-const APP_VERSION = 'app 2026.11.28-h';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.28-i';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -584,7 +598,19 @@ const T = {
     meals: { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack' }, ate: 'Ate', delMeal: '🗑 Delete', loggedBy: 'logged by {n}',
     mealPhoto: '📸 Photo of meal', logMealShort: '✍️ Type it', readingMeal: '📸 Domo is looking at your meal…', mealLogged: '🍽 Logged',
     leftEst: '≈ Left this month', of: 'of {n}',
-    now: 'now', accounts: '👥 Accounts', accountsHint: 'Household, members, invites', roleAdmin: 'Admin', roleMember: 'Member',
+    now: 'now', accounts: '👥 Accounts',
+    weight: 'Weight', weighIn: '⚖️ Weigh in', bodyInfo: '🧍 Body info', trackWeight: 'Track your weight', trackWeightHint: 'Weigh in here or say “I weigh 82”',
+    toGoal: 'to goal {n} kg', weightKg: 'Weight (kg)', heightCm: 'Height (cm)', birthYear: 'Birth year', goalKg: 'Goal weight (kg)', sex: 'Sex',
+    sex_male: '♂ Male', sex_female: '♀ Female', activity: 'Activity', act_sedentary: '🪑 Mostly sitting', act_light: '🚶 Light', act_moderate: '🏃 Moderate', act_active: '🏋️ Very active',
+    bmi_under: 'underweight range', bmi_normal: 'healthy range', bmi_over: 'overweight range', bmi_obese: 'obesity range',
+    forecast: 'Weight forecast', forecastHint: 'Diary ▸ Just me: where you’d be if you keep eating like this',
+    fcNeedInfo: 'Add height, birth year, sex and a weigh-in in 🧍 Body info to see a forecast.', fcNeedDays: 'Log your meals for at least 3 days for a forecast ({n} so far).',
+    fcEat: 'Eating ~{n} kcal/day', fcBurn: 'burning ~{n}', perWeek: 'per week',
+    fc_w1: '1 week', fc_w2: '2 weeks', fc_m1: '1 month', fc_m3: '3 months', fc_m6: '6 months',
+    fcFast: 'That’s faster than the ~0.5–1 kg a week usually recommended — check the diary is complete, and talk to your doctor about a safe pace.',
+    fcGain: 'At this pace weight goes up — fewer calories or more activity would turn it around.',
+    fcNote: 'Rough estimate from your diary and a standard formula. Unlogged meals, water and muscle change the real numbers.',
+    fcOnToast: '📈 Weight forecast on — see Diary ▸ Just me', fcOffToast: '📈 Weight forecast off', accountsHint: 'Household, members, invites', roleAdmin: 'Admin', roleMember: 'Member',
     inviteNew: 'Invite someone new', inviteNewHint: 'One-time link · works for 7 days', shareApp: 'Share the app link', shareAppHint: 'Anyone can join while Nest is Open',
     myHome: 'Your household', otherHomes: 'Households', personalAccts: 'Personal accounts', personalNest: 'Just you', membersN: 'members', noMembers: 'No members',
     k2_group: 'Telegram group', k2_household: 'Household', k2_personal: 'Personal', createHome: '🏠 Create a household', inviteTo: '🔗 Invite to {n}',
@@ -654,7 +680,19 @@ const T = {
     meals: { breakfast: 'Завтрак', lunch: 'Обед', dinner: 'Ужин', snack: 'Перекус' }, ate: 'Ели', delMeal: '🗑 Удалить', loggedBy: 'записал(а) {n}',
     mealPhoto: '📸 Фото еды', logMealShort: '✍️ Написать', readingMeal: '📸 Домо смотрит на вашу еду…', mealLogged: '🍽 Записано',
     leftEst: '≈ Останется в этом месяце', of: 'из {n}',
-    now: 'сейчас', accounts: '👥 Аккаунты', accountsHint: 'Семья, участники, приглашения', roleAdmin: 'Админ', roleMember: 'Участник',
+    now: 'сейчас', accounts: '👥 Аккаунты',
+    weight: 'Вес', weighIn: '⚖️ Взвеситься', bodyInfo: '🧍 Параметры', trackWeight: 'Следите за весом', trackWeightHint: 'Запишите вес здесь или скажите «я вешу 82»',
+    toGoal: 'до цели {n} кг', weightKg: 'Вес (кг)', heightCm: 'Рост (см)', birthYear: 'Год рождения', goalKg: 'Цель (кг)', sex: 'Пол',
+    sex_male: '♂ Мужской', sex_female: '♀ Женский', activity: 'Активность', act_sedentary: '🪑 Сидячая', act_light: '🚶 Лёгкая', act_moderate: '🏃 Средняя', act_active: '🏋️ Высокая',
+    bmi_under: 'ниже нормы', bmi_normal: 'норма', bmi_over: 'избыточный вес', bmi_obese: 'ожирение',
+    forecast: 'Прогноз веса', forecastHint: 'Дневник ▸ Только я: каким будет вес, если питаться так же',
+    fcNeedInfo: 'Укажите рост, год рождения, пол и вес в «🧍 Параметры», чтобы увидеть прогноз.', fcNeedDays: 'Записывайте еду хотя бы 3 дня для прогноза (пока {n}).',
+    fcEat: 'Едите ~{n} ккал/день', fcBurn: 'тратите ~{n}', perWeek: 'в неделю',
+    fc_w1: '1 неделя', fc_w2: '2 недели', fc_m1: '1 месяц', fc_m3: '3 месяца', fc_m6: '6 месяцев',
+    fcFast: 'Это быстрее обычно рекомендуемых ~0,5–1 кг в неделю — проверьте, всё ли записано, и обсудите безопасный темп с врачом.',
+    fcGain: 'При таком темпе вес растёт — меньше калорий или больше движения это изменят.',
+    fcNote: 'Примерная оценка по дневнику и стандартной формуле. Незаписанная еда, вода и мышцы меняют реальные цифры.',
+    fcOnToast: '📈 Прогноз веса включён — Дневник ▸ Только я', fcOffToast: '📈 Прогноз веса выключен', accountsHint: 'Семья, участники, приглашения', roleAdmin: 'Админ', roleMember: 'Участник',
     inviteNew: 'Пригласить нового человека', inviteNewHint: 'Одноразовая ссылка · действует 7 дней', shareApp: 'Поделиться ссылкой', shareAppHint: 'Пока Nest открыт, присоединиться может любой',
     myHome: 'Ваша семья', otherHomes: 'Семьи', personalAccts: 'Личные аккаунты', personalNest: 'Только вы', membersN: 'участн.', noMembers: 'Нет участников',
     k2_group: 'Группа Telegram', k2_household: 'Семья', k2_personal: 'Личный', createHome: '🏠 Создать семью', inviteTo: '🔗 Пригласить в «{n}»',
@@ -775,6 +813,7 @@ async function call(action, extra, opt) {
     if (j.receipt) cacheSet('r_' + j.receipt.id, j.receipt);
     if (j.expenses) cacheSet('c_' + j.expenses.cat + '_' + LANG, j.expenses);
     if (j.food) { cacheSet('food', j.food); if (!quiet) FOOD.data = j.food; }
+    if (j.body) { cacheSet('body', j.body); const was = BODY.data && BODY.data.current; BODY.data = j.body; if (was !== j.body.current && j.go === 'food') MEALS.scope = 'me'; }
     if (quiet) return j;
     if (j.note) toast(j.note);
     render();
@@ -1032,6 +1071,93 @@ function viewMeals() {
   }).join('') + `</div><div class="fine">${t('disclaimer')}</div>`;
   return h;
 }
+// ---------- ⚖️ weight, BMI, forecast (Diary ▸ Just me) ----------
+const BODY = { data: null };
+const fcOn = () => store.get('nest_forecast') === '1';
+function loadBody() {
+  const c = cacheGet('body'); if (c && !BODY.data) BODY.data = c;
+  return call('body_get', {}, { quiet: true }).then(j => { if (j && j.body) { BODY.data = j.body; if (tab === 'diary') render(); } }).catch(() => {});
+}
+const bmiCat = b => b < 18.5 ? 'under' : b < 25 ? 'normal' : b < 30 ? 'over' : 'obese';
+function spark(log) {
+  if (log.length < 2) return '';
+  const w = 300, h = 54, xs = log.map(e => e.ts), ys = log.map(e => e.kg);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs) || x0 + 1, y0 = Math.min(...ys) - .5, y1 = Math.max(...ys) + .5;
+  const pts = log.map(e => [((e.ts - x0) / Math.max(1, x1 - x0)) * (w - 12) + 6, h - 6 - ((e.kg - y0) / (y1 - y0)) * (h - 12)]);
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const last = pts[pts.length - 1];
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="url(#sg)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#C9A8E4"/><stop offset="1" stop-color="#F28A2E"/></linearGradient></defs>
+    <circle cx="${last[0]}" cy="${last[1]}" r="5" fill="#F28A2E" stroke="#fff" stroke-width="2"/></svg>`;
+}
+function viewBody() {
+  const B = BODY.data;
+  if (!B) return '';
+  const btns = `<div class="logrow"><button class="logbtn photo" data-weigh>${t('weighIn')}</button><button class="logbtn" data-bodyinfo>${t('bodyInfo')}</button></div>`;
+  if (!B.current) return `<div class="card wcard"><div class="hh-head"><span class="hh-ic">⚖️</span><div class="txt"><b>${t('trackWeight')}</b><i>${t('trackWeightHint')}</i></div></div></div>` + btns;
+  const diff = Math.round((B.current - B.start) * 10) / 10;
+  let prog = '';
+  if (B.goal && B.start !== B.goal) {
+    const total = B.start - B.goal, done = B.start - B.current, pct = Math.max(0, Math.min(100, done / total * 100));
+    prog = `<div class="wprog"><div class="l"><span>${t('toGoal', num(B.goal))}</span><b>${num(Math.round(Math.abs(done) * 10) / 10)} / ${num(Math.round(Math.abs(total) * 10) / 10)} kg</b></div>
+      <div class="track"><div class="fill fiber" data-w="${Math.max(3, pct)}"></div></div></div>`;
+  }
+  let h = `<div class="card wcard" data-whist><div class="wtop"><div><div class="sub">⚖️ ${t('weight')}</div><div class="big">${num(B.current)} <small>kg</small></div></div>
+      <div class="wchips">${diff ? `<span class="chip ${diff < 0 ? 'good' : 'o'}">${diff > 0 ? '+' : '−'}${num(Math.abs(diff))} kg</span>` : ''}
+        ${B.bmi ? `<span class="chip">BMI ${B.bmi} · ${t('bmi_' + bmiCat(B.bmi))}</span>` : ''}</div></div>
+    ${spark(B.log)}${prog}</div>` + btns;
+  if (fcOn()) h += viewForecast(B);
+  return h;
+}
+function viewForecast(B) {
+  const F = B.forecast;
+  let body;
+  if (!F) body = `<i class="fnote">${t('fcNeedInfo')}</i>`;
+  else if (F.daysLogged < 3) body = `<i class="fnote">${t('fcNeedDays', F.daysLogged)}</i>`;
+  else {
+    const fast = F.perWeek < -1, gain = F.perWeek > 0.05;
+    body = `<div class="fcline">${t('fcEat', num(F.intake))} · ${t('fcBurn', num(F.burn))}</div>
+      <div class="fcrate ${gain ? 'up' : ''}">≈ ${F.perWeek > 0 ? '+' : F.perWeek < 0 ? '−' : ''}${num(Math.abs(F.perWeek))} kg ${t('perWeek')}</div>
+      <div class="fcgrid">${F.at.map(a => `<div><i>${t('fc_' + a.k)}</i><b>${num(a.kg)}</b><small>kg</small></div>`).join('')}</div>
+      ${fast ? `<i class="fnote warn">${t('fcFast')}</i>` : ''}${gain ? `<i class="fnote">${t('fcGain')}</i>` : ''}`;
+  }
+  return `<div class="card fccard"><h2>📈 ${t('forecast')}</h2>${body}<div class="fine" style="margin:10px 0 0;text-align:left">${t('fcNote')}</div></div>`;
+}
+function weighForm() {
+  const B = BODY.data || {};
+  openInfo(`<div class="hd"><div class="big-ic">⚖️</div><h3>${t('weighIn').replace(/^\S+\s/, '')}</h3></div>
+    <label class="fld"><span>${t('weightKg')}</span><input id="wIn" inputmode="decimal" placeholder="${B.current || 80}" value=""></label>`,
+    [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
+      const kg = parseFloat($('wIn').value.replace(',', '.')); if (!kg) return $('wIn').focus();
+      closeInfo(); haptic('ok'); safe(call('weight_add', { kg }, { quiet: true }).then(j => { if (j && j.body) { BODY.data = j.body; render(); toast('⚖️ ' + num(kg) + ' kg'); } }));
+    } }]);
+  setTimeout(() => $('wIn') && $('wIn').focus(), 350);
+}
+function bodyForm() {
+  const B = BODY.data || {};
+  const acts = ['sedentary', 'light', 'moderate', 'active'];
+  openInfo(`<div class="hd"><div class="big-ic">🧍</div><h3>${t('bodyInfo').replace(/^\S+\s/, '')}</h3></div>
+    <div class="frow">${field('bH', t('heightCm'), B.height || '', '175', 'numeric')}${field('bBirth', t('birthYear'), B.birth || '', '1990', 'numeric')}</div>
+    <div class="frow">${field('bGoal', t('goalKg'), B.goal || '', '75', 'decimal')}${B.current ? '' : field('bW', t('weightKg'), '', '85', 'decimal')}</div>
+    <h4>${t('sex')}</h4><div class="pick" id="bSex">${['male', 'female'].map(x => `<button data-v="${x}" class="${B.sex === x ? 'on' : ''}">${t('sex_' + x)}</button>`).join('')}</div>
+    <h4>${t('activity')}</h4><div class="pick" id="bAct">${acts.map(x => `<button data-v="${x}" class="${(B.activity || 'light') === x ? 'on' : ''}">${t('act_' + x)}</button>`).join('')}</div>`,
+    [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
+      const pick = id => { const b = document.querySelector('#' + id + ' .on'); return b ? b.dataset.v : ''; };
+      const data = { height: $('bH').value, birth: $('bBirth').value, goal: $('bGoal').value.replace(',', '.'), sex: pick('bSex'), activity: pick('bAct'),
+        weight: $('bW') ? $('bW').value.replace(',', '.') : '' };
+      closeInfo(); haptic('ok'); safe(call('body_save', { data }, { quiet: true }).then(j => { if (j && j.body) { BODY.data = j.body; render(); toast(t('saved')); } }));
+    } }]);
+  ['bSex', 'bAct'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return;
+    document.querySelectorAll('#' + id + ' button').forEach(x => x.classList.toggle('on', x === b)); }));
+}
+function weightHistory() {
+  const B = BODY.data; if (!B || !B.log.length) return;
+  openInfo(`<div class="hd"><div class="big-ic">⚖️</div><h3>${t('weight')}</h3></div>${spark(B.log)}
+    <div id="wList">${B.log.slice().reverse().map(e => `<div class="kv"><span>${esc(when(e.ts))}</span><b>${num(e.kg)} kg <button class="tiny warn" data-wdel="${e.ts}">✕</button></b></div>`).join('')}</div>`);
+  $('wList').addEventListener('click', e => { const b = e.target.closest('[data-wdel]'); if (!b) return; haptic('medium');
+    safe(call('weight_del', { ts: +b.dataset.wdel }, { quiet: true }).then(j => { if (j && j.body) { BODY.data = j.body; render(); weightHistory(); } })); });
+}
+
 // ---------- food diary ----------
 const REF = { kcal: 2000, protein: 50, carbs: 260, fat: 70, fiber: 28 }; // typical adult day, for the bars only
 const dayLabel = (iso, i) => i === 0 ? t('today') : i === 1 ? t('yesterday')
@@ -1051,6 +1177,7 @@ function viewDiary() {
       <div class="nbars">${['protein', 'carbs', 'fat', 'fiber'].map(k => `<div class="nb"><div class="l"><span>${t(k)}</span><b>${P[k]} g</b></div>
         <div class="track"><div class="fill ${k}" data-w="${Math.min(100, Math.max(3, P[k] / REF[k] * 100))}"></div></div></div>`).join('')}</div>
       <div class="fine" style="margin:10px 0 0;text-align:left">${t('roughNote')}</div></div>`;
+    if (FOOD.day === 0) h += viewBody();
   } else {
     const names = F.family.slice();
     Object.keys(D.people).forEach(n => { if (!names.some(x => x.toLowerCase() === n.toLowerCase())) names.push(n); });
@@ -1212,6 +1339,7 @@ function showCategory(x) {
 }
 
 function loadDiary() {
+  loadBody();
   const c = cacheGet('food');
   if (c && !FOOD.data) { FOOD.data = c; render(); }
   return safe(call('food_get', {}, { quiet: !!c }).then(j => { if (j && j.food) { FOOD.data = j.food; if (tab === 'diary') render(); } }));
@@ -1311,6 +1439,9 @@ $('view').addEventListener('click', e => {
   const mc = e.target.closest('[data-meal]'); if (mc) return openMeal(mc.dataset.meal);
   const fd = e.target.closest('[data-fday]'); if (fd) { FOOD.day = +fd.dataset.fday; haptic('light'); return render(); }
   const fc = e.target.closest('[data-food]'); if (fc) return openFood(fc.dataset.food);
+  if (e.target.closest('[data-weigh]')) return weighForm();
+  if (e.target.closest('[data-bodyinfo]')) return bodyForm();
+  if (e.target.closest('[data-whist]')) return weightHistory();
   if (e.target.closest('[data-mealphoto]')) { haptic('light'); return $('mealIn').click(); }
   if (e.target.closest('[data-logmeal]')) { window.scrollTo({ top: 0, behavior: 'smooth' }); $('say').placeholder = t('logPh'); $('say').focus(); return; }
   if (e.target.closest('[data-nobanner]')) { store.set('nest_nobanner', '1'); return render(); }
@@ -1700,6 +1831,9 @@ $('menuBtn').addEventListener('click', openMenu);
 $('menuClose').addEventListener('click', closeMenu);
 $('shade').addEventListener('click', closeMenu);
 $('mInstall').addEventListener('click', () => { closeMenu(); doInstall(); });
+$('fcBtn').classList.toggle('on', fcOn());
+$('fcBtn').addEventListener('click', () => { store.set('nest_forecast', fcOn() ? null : '1'); $('fcBtn').classList.toggle('on', fcOn()); haptic('light');
+  toast(fcOn() ? t('fcOnToast') : t('fcOffToast')); if (S) render(); });
 $('mSignOut').addEventListener('click', () => { store.set('nest_token', null); cacheClear(); closeMenu(); S = null; showConnect(); });
 
 const ADM = { tab: 'access', data: null };
