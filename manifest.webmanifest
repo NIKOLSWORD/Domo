@@ -1,6 +1,6 @@
 {
-  "name": "Nest — family helper",
-  "short_name": "Nest",
+  "name": "Domo — family helper",
+  "short_name": "Domo",
   "description": "Your family's shopping list, debts, reminders and spending, run by Domo.",
   "start_url": "./?src=app",
   "scope": "./",

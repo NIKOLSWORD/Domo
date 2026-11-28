@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Nest</title>
+<title>Domo</title>
 <link rel="icon" href="nest.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Nest">
+<meta name="apple-mobile-web-app-title" content="Domo">
 <script>// Telegram's helper is only needed inside Telegram — the installed app skips that download and opens faster
 if (/tgWebApp/.test(location.hash + location.search) || window.TelegramWebviewProxy || /Telegram/i.test(navigator.userAgent) || sessionStorage.getItem('nest_tg')) { sessionStorage.setItem('nest_tg', '1');
   document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>'); }</script>
@@ -663,7 +663,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
         <source src="domo-192.webm" type="video/webm"><source src="domo-192.mp4" type="video/mp4">
       </video>
     </div>
-    <div class="hello"><small id="hi">Hi there 👋</small><h1>Nest<svg class="tree" viewBox="0 0 30 36"><path d="M15 2 L26 16 H20 L28 27 H2 L10 16 H4 Z" fill="#3FA772"/>
+    <div class="hello"><small id="hi">Hi there 👋</small><h1><span id="brand">Domo</span><svg class="tree" viewBox="0 0 30 36"><path d="M15 2 L26 16 H20 L28 27 H2 L10 16 H4 Z" fill="#3FA772"/>
       <rect x="12.5" y="27" width="5" height="6" rx="1" fill="#8B5A2B"/><path d="M15 0 l1.4 2.8 3 .4-2.2 2.1.5 3-2.7-1.4-2.7 1.4.5-3-2.2-2.1 3-.4z" fill="#FFD24A"/>
       <circle class="o" cx="11" cy="14" r="1.7" fill="#E0607E"/><circle class="o" cx="18" cy="12" r="1.7" fill="#FFD24A" style="animation-delay:.4s"/>
       <circle class="o" cx="8" cy="24" r="1.7" fill="#4A87D6" style="animation-delay:.8s"/><circle class="o" cx="16" cy="21" r="1.7" fill="#F28A2E" style="animation-delay:.2s"/>
@@ -768,7 +768,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
 const GOOGLE_CLIENT_ID = '';
-const APP_VERSION = 'app 2026.11.29-g';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.29-h';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -791,13 +791,13 @@ const T = {
     voiceOn: '👂 Voice commands on — say “Hey Domo”', voiceOff: '🔇 Voice commands off',
     readingReceipt: '🧾 Domo is reading the receipt…', badPhoto: '⚠️ Couldn’t open that photo',
     hiLines: ['Hi {n}! 💜', 'Need anything, {n}?', 'All under control 🏠', 'Tell me what to buy 🛒', 'I’m listening 🎧', 'You’re doing great, {n} ✨'],
-    friend: 'friend', installed: '📲 Nest installed — open it from your home screen', installNest: 'Install Nest',
-    installHint: 'Opens instantly, full screen', install: 'Install', iosTitle: 'Add Nest to your iPhone',
+    friend: 'friend', installed: '📲 Domo installed — open it from your home screen', installNest: 'Install Domo',
+    installHint: 'Opens instantly, full screen', install: 'Install', iosTitle: 'Add Domo to your iPhone',
     iosSub: 'Opens instantly, full screen — like a real app. Do this in <b>Safari</b>.',
-    ios1: 'Tap <b>Share</b> at the bottom of Safari', ios2: 'Scroll down, tap <b>Add to Home Screen</b>', ios3: 'Tap <b>Add</b> — then open Nest from your home screen',
-    welcome: 'Welcome to Nest', welcomeHint: 'Connect once with Telegram so Domo knows your family.', connect: 'Connect with Telegram',
+    ios1: 'Tap <b>Share</b> at the bottom of Safari', ios2: 'Scroll down, tap <b>Add to Home Screen</b>', ios3: 'Tap <b>Add</b> — then open Domo from your home screen',
+    welcome: 'Welcome to Domo', welcomeHint: 'Connect once with Telegram so Domo knows your family.', connect: 'Connect with Telegram',
     waiting: 'Waiting for Telegram… tap <b>Start</b> in Domo’s chat, then come back here.', connected: '✅ Connected — hi from Domo!',
-    connectFirst: 'Connect Nest first 🙂', langSet: '🇬🇧 English',
+    connectFirst: 'Connect Domo first 🙂', langSet: '🇬🇧 English',
     me: '👤 Just me', family: '👨‍👩‍👧 Family', myNeeds: '🥗 My food needs', needsPh: 'e.g. I have high cholesterol, no pork, I love spicy food',
     saved: '✅ Saved', famNeeds: '👨‍👩‍👧 Family needs', noNotes: 'no notes yet', suggest: '✨ Suggest meals', suggestHint: 'From what you have at home and everyone’s needs',
     suggestMe: 'From what you have at home and your needs', cooking: 'Domo is cooking up ideas…', noMeals: 'No meal ideas yet', noMealsHint: 'Tap “Suggest meals” — Domo uses what you bought',
@@ -810,13 +810,13 @@ const T = {
     receipt: '🧾 Receipt', items: '🛍 Items', total: 'Total', ticked: '✅ Ticked off the list', paidCard: '💳 Friend’s card',
     whoseCard: 'Whose card was it?', namePh: 'Name, e.g. Giorgi', add: 'Add', paidWith: '💳 Paid with {n}’s card',
     expense: '💸 Expense', allIn: 'All in {n}', listening: '🎙 Listening…', loading: 'Loading…', open: 'Open',
-    menu: 'Menu', settings: '⚙️ Settings', language: 'Language', voice: 'Voice commands', voiceHint: 'Say “Hey Domo” while Nest is open',
+    menu: 'Menu', settings: '⚙️ Settings', language: 'Language', voice: 'Voice commands', voiceHint: 'Say “Hey Domo” while the app is open',
     installApp: 'Install the app', signOut: 'Sign out', household: '🏠 Household', viaTg: 'Telegram account', viaGoogle: 'Google account',
     google: 'Sign in with Google', or: 'or', admin: '👑 Admin', households: 'Households', people: 'People', access: 'Access', usage: 'Usage',
     invite: '🔗 Invite link', copied: '🔗 Invite link copied', rename: 'Rename', newName: 'New name for this household:',
     block: 'Block', unblock: 'Unblock', move: 'Move', ownHome: 'Own household', blockedTag: 'blocked', you: 'you',
     lastSeen: 'seen {n}', never: 'never', openSignup: '🌍 Open', inviteOnly: '🔒 Invite only',
-    accessHint: 'Open: anyone with the link can create their own Nest. Invite only: new people need an invite link from you.',
+    accessHint: 'Open: anyone with the link can create their own Domo. Invite only: new people need an invite link from you.',
     adminAccts: 'Admin accounts', googleOn: 'Google sign-in is on', googleOff: 'Google sign-in is not set up yet',
     gemini7: 'Gemini requests · last 7 days', botStatus: 'Telegram bot', pending: 'waiting messages: {n}', allGood: 'all good ✅',
     joined: '🏠 You joined a household', moveTo: 'Move {n} to which household?', itemsN: 'items', groupKind: 'Telegram group',
@@ -835,7 +835,7 @@ const T = {
     dayL: 'Day', monthL: 'Month', yearL: 'Year (optional)', whoSees: 'Who sees it', seeFamily: '👨‍👩‍👧 Family', seeMe: '🔒 Only me', remindL: 'Remind',
     lead0: 'On the day', lead1: '1 day before', lead3: '3 days before', lead7: '1 week before', lead14: '2 weeks before',
     todayL: 'today', daysL: 'days', tomorrowL: 'tomorrow', turnsN: 'turns {n}', yearsN: '{n} years',
-    hbd: 'Happy birthday, {n}! 🎂', hbdMe: 'Happy birthday, {n}! 🎉 The whole Nest is celebrating you', hAnniv: 'Happy anniversary! 💍', hny: 'Happy New Year! 🎆',
+    hbd: 'Happy birthday, {n}! 🎂', hbdMe: 'Happy birthday, {n}! 🎉 The whole family is celebrating you', hAnniv: 'Happy anniversary! 💍', hny: 'Happy New Year! 🎆',
     fxSet: 'Celebrations', fxSetHint: 'Confetti, fireworks and festive lights',
     haveT: '🧊 What we have', haveN: '{n} items', haveEmpty: 'Snap your fridge and shelves — Domo lists what you have and plans meals around it',
     scanHave: '📸 Scan fridge & shelves', addHave: '＋ Add', scanT: 'Scan what you have', stockHint: 'Start with the fridge, then add the freezer or cupboard — up to 5 photos',
@@ -853,7 +853,7 @@ const T = {
     wakeSaveN: 'Save ({n})', wakeSaved: 'Domo knows your voice now', heyNoSR: 'Voice isn’t supported in this browser',
     payBack: '💸 Pay back a debt', repayWho: 'Pick whose debt, then how much', repayWe: 'How much we pay back', repayThey: 'How much they paid us back',
     repayAll: 'All', repayGo: 'Done',
-    backExit: 'Press back again to exit', inviteT: 'Invite to Nest', qrHint: 'Scan with the phone camera — or share the link', copyL: 'Copy', shareL: 'Share',
+    backExit: 'Press back again to exit', inviteT: 'Invite to Domo', qrHint: 'Scan with the phone camera — or share the link', copyL: 'Copy', shareL: 'Share',
     nameL: 'Name', swEdit: 'Edit', swDel: 'Delete', deleted: 'Deleted', amountL: 'Amount', noteL: 'Note', renameT: 'Rename or merge',
     mergeHint: 'Type another person’s name to join them into one', merged: 'Merged', editEntry: 'Edit entry', editSpend: 'Edit spending',
     syncing: 'Updating…', synced: 'Up to date',
@@ -873,13 +873,13 @@ const T = {
     fcGain: 'At this pace weight goes up — fewer calories or more activity would turn it around.',
     fcNote: 'Rough estimate from your diary and a standard formula. Unlogged meals, water and muscle change the real numbers.',
     fcOnToast: '📈 Weight forecast on — see Diary ▸ Just me', fcOffToast: '📈 Weight forecast off', accountsHint: 'Household, members, invites', roleAdmin: 'Admin', roleMember: 'Member',
-    inviteNew: 'Invite someone new', inviteNewHint: 'One-time link · works for 7 days', shareApp: 'Share the app link', shareAppHint: 'Anyone can join while Nest is Open',
+    inviteNew: 'Invite someone new', inviteNewHint: 'One-time link · works for 7 days', shareApp: 'Share the app link', shareAppHint: 'Anyone can join while sign-up is Open',
     myHome: 'Your household', otherHomes: 'Households', personalAccts: 'Personal accounts', personalNest: 'Just you', membersN: 'members', noMembers: 'No members',
     k2_group: 'Telegram group', k2_household: 'Household', k2_personal: 'Personal', createHome: '🏠 Create a household', inviteTo: '🔗 Invite to {n}',
     s_active: 'active', s_paused: '⏸ paused', s_revoked: '⛔ revoked', s_invited: '✉️ invited', statusL: 'Status', lastSeenL: 'Last seen', moveTo2: 'Household',
-    pause: '⏸ Pause', resume: '▶️ Resume', revoke: '⛔ Revoke', revokeQ: 'Remove {n}’s access to Nest?', delHomeQ: 'Delete “{n}” and its lists? Members become personal.',
-    homeName: 'Name your household:', shareText: 'Join me on Nest 🏠', copyThis: 'Copy this link:',
-    welcomeName: 'Welcome, {n}!', howUse: 'How will you use Nest?', justMe: '👤 Just me', justMeHint: 'Your own lists, money, reminders and meals',
+    pause: '⏸ Pause', resume: '▶️ Resume', revoke: '⛔ Revoke', revokeQ: 'Remove {n}’s access to Domo?', delHomeQ: 'Delete “{n}” and its lists? Members become personal.',
+    homeName: 'Name your household:', shareText: 'Join me on Domo 🏠', copyThis: 'Copy this link:',
+    welcomeName: 'Welcome, {n}!', howUse: 'How will you use Domo?', justMe: '👤 Just me', justMeHint: 'Your own lists, money, reminders and meals',
     createHome2: 'Create a household', createHomeHint: 'Share everything with your family', homeNamePh: 'e.g. Mom’s house', create: 'Create', income: 'Income', bills: 'Bills', spentShort: 'Spent', debtsTab: '💳 Debts', incomeTab: '💰 Income', billsTab: '🧾 Bills',
     noOwe: 'We don’t owe anyone 🎉', noOwed: 'Nobody owes us', noIncome: 'No income added', noIncomeHint: 'Say “my salary is 2500 on the 5th” or add it below',
     incomeTitle: 'Regular income', received: 'received', dueOn: 'comes on the {n}', notYet: 'not yet', gotIt: 'Got it ✓', addIncome: '＋ Add income',
@@ -906,13 +906,13 @@ const T = {
     voiceOn: '👂 Голосовые команды включены — скажите «Эй, Домо»', voiceOff: '🔇 Голосовые команды выключены',
     readingReceipt: '🧾 Домо читает чек…', badPhoto: '⚠️ Не удалось открыть фото',
     hiLines: ['Привет, {n}! 💜', 'Что-нибудь нужно, {n}?', 'Всё под контролем 🏠', 'Скажи, что купить 🛒', 'Я слушаю 🎧', 'Ты молодец, {n} ✨'],
-    friend: 'друг', installed: '📲 Nest установлен — откройте его с главного экрана', installNest: 'Установить Nest',
-    installHint: 'Открывается сразу, на весь экран', install: 'Установить', iosTitle: 'Добавьте Nest на iPhone',
+    friend: 'друг', installed: '📲 Домо установлен — откройте его с главного экрана', installNest: 'Установить Домо',
+    installHint: 'Открывается сразу, на весь экран', install: 'Установить', iosTitle: 'Добавьте Домо на iPhone',
     iosSub: 'Открывается сразу, на весь экран — как настоящее приложение. Сделайте это в <b>Safari</b>.',
-    ios1: 'Нажмите <b>Поделиться</b> внизу Safari', ios2: 'Прокрутите и нажмите <b>На экран «Домой»</b>', ios3: 'Нажмите <b>Добавить</b> — и открывайте Nest с главного экрана',
-    welcome: 'Добро пожаловать в Nest', welcomeHint: 'Подключитесь один раз через Telegram, чтобы Домо знал вашу семью.', connect: 'Подключить через Telegram',
+    ios1: 'Нажмите <b>Поделиться</b> внизу Safari', ios2: 'Прокрутите и нажмите <b>На экран «Домой»</b>', ios3: 'Нажмите <b>Добавить</b> — и открывайте Домо с главного экрана',
+    welcome: 'Добро пожаловать в Домо', welcomeHint: 'Подключитесь один раз через Telegram, чтобы Домо знал вашу семью.', connect: 'Подключить через Telegram',
     waiting: 'Ждём Telegram… нажмите <b>Start</b> в чате с Домо и вернитесь сюда.', connected: '✅ Подключено — привет от Домо!',
-    connectFirst: 'Сначала подключите Nest 🙂', langSet: '🇷🇺 Русский',
+    connectFirst: 'Сначала подключите Домо 🙂', langSet: '🇷🇺 Русский',
     me: '👤 Только я', family: '👨‍👩‍👧 Семья', myNeeds: '🥗 Мои пожелания к еде', needsPh: 'например: высокий холестерин, без свинины, люблю острое',
     saved: '✅ Сохранено', famNeeds: '👨‍👩‍👧 Пожелания семьи', noNotes: 'пока ничего', suggest: '✨ Предложить блюда', suggestHint: 'Из того, что есть дома, с учётом пожеланий всех',
     suggestMe: 'Из того, что есть дома, с учётом ваших пожеланий', cooking: 'Домо придумывает блюда…', noMeals: 'Пока нет идей', noMealsHint: 'Нажмите «Предложить блюда» — Домо учтёт покупки',
@@ -925,13 +925,13 @@ const T = {
     receipt: '🧾 Чек', items: '🛍 Товары', total: 'Итого', ticked: '✅ Отмечено в списке', paidCard: '💳 Чужая карта',
     whoseCard: 'Чья это была карта?', namePh: 'Имя, например Гиорги', add: 'Добавить', paidWith: '💳 Оплачено картой: {n}',
     expense: '💸 Расход', allIn: 'Всё в «{n}»', listening: '🎙 Слушаю…', loading: 'Загрузка…', open: 'Открыть',
-    menu: 'Меню', settings: '⚙️ Настройки', language: 'Язык', voice: 'Голосовые команды', voiceHint: 'Скажите «Эй, Домо», пока Nest открыт',
+    menu: 'Меню', settings: '⚙️ Настройки', language: 'Язык', voice: 'Голосовые команды', voiceHint: 'Скажите «Эй, Домо», пока приложение открыто',
     installApp: 'Установить приложение', signOut: 'Выйти', household: '🏠 Семья', viaTg: 'Аккаунт Telegram', viaGoogle: 'Аккаунт Google',
     google: 'Войти через Google', or: 'или', admin: '👑 Админ', households: 'Семьи', people: 'Люди', access: 'Доступ', usage: 'Нагрузка',
     invite: '🔗 Приглашение', copied: '🔗 Ссылка скопирована', rename: 'Переименовать', newName: 'Новое название семьи:',
     block: 'Заблок.', unblock: 'Разблок.', move: 'Перенести', ownHome: 'Своя семья', blockedTag: 'заблокирован', you: 'вы',
     lastSeen: 'был(а) {n}', never: 'никогда', openSignup: '🌍 Открыто', inviteOnly: '🔒 По приглашению',
-    accessHint: 'Открыто: любой со ссылкой создаст свой Nest. По приглашению: новым людям нужна ваша ссылка-приглашение.',
+    accessHint: 'Открыто: любой со ссылкой создаст свой Домо. По приглашению: новым людям нужна ваша ссылка-приглашение.',
     adminAccts: 'Аккаунты админа', googleOn: 'Вход через Google включён', googleOff: 'Вход через Google ещё не настроен',
     gemini7: 'Запросы к Gemini · 7 дней', botStatus: 'Бот Telegram', pending: 'ожидают: {n}', allGood: 'всё хорошо ✅',
     joined: '🏠 Вы присоединились к семье', moveTo: 'В какую семью перенести {n}?', itemsN: 'товаров', groupKind: 'группа Telegram',
@@ -950,7 +950,7 @@ const T = {
     dayL: 'День', monthL: 'Месяц', yearL: 'Год (необяз.)', whoSees: 'Кто видит', seeFamily: '👨‍👩‍👧 Семья', seeMe: '🔒 Только я', remindL: 'Напомнить',
     lead0: 'В этот день', lead1: 'За 1 день', lead3: 'За 3 дня', lead7: 'За неделю', lead14: 'За 2 недели',
     todayL: 'сегодня', daysL: 'дн.', tomorrowL: 'завтра', turnsN: 'исполнится {n}', yearsN: '{n} лет',
-    hbd: 'С днём рождения, {n}! 🎂', hbdMe: 'С днём рождения, {n}! 🎉 Весь Nest празднует', hAnniv: 'С годовщиной! 💍', hny: 'С Новым годом! 🎆',
+    hbd: 'С днём рождения, {n}! 🎂', hbdMe: 'С днём рождения, {n}! 🎉 Вся семья празднует', hAnniv: 'С годовщиной! 💍', hny: 'С Новым годом! 🎆',
     fxSet: 'Праздники', fxSetHint: 'Конфетти, салют и гирлянды',
     haveT: '🧊 Что есть дома', haveN: '{n} шт.', haveEmpty: 'Сфотографируйте холодильник и полки — Домо запишет, что есть, и предложит блюда',
     scanHave: '📸 Снять холодильник и полки', addHave: '＋ Добавить', scanT: 'Что есть дома', stockHint: 'Сначала холодильник, потом морозилка или шкаф — до 5 фото',
@@ -968,7 +968,7 @@ const T = {
     wakeSaveN: 'Сохранить ({n})', wakeSaved: 'Домо запомнил ваш голос', heyNoSR: 'Голос не поддерживается в этом браузере',
     payBack: '💸 Вернуть долг', repayWho: 'Выберите, чей долг, и сколько', repayWe: 'Сколько мы возвращаем', repayThey: 'Сколько нам вернули',
     repayAll: 'Всё', repayGo: 'Готово',
-    backExit: 'Нажмите «назад» ещё раз, чтобы выйти', inviteT: 'Пригласить в Nest', qrHint: 'Наведите камеру телефона — или отправьте ссылку', copyL: 'Копировать', shareL: 'Отправить',
+    backExit: 'Нажмите «назад» ещё раз, чтобы выйти', inviteT: 'Пригласить в Домо', qrHint: 'Наведите камеру телефона — или отправьте ссылку', copyL: 'Копировать', shareL: 'Отправить',
     nameL: 'Имя', swEdit: 'Изм.', swDel: 'Удалить', deleted: 'Удалено', amountL: 'Сумма', noteL: 'Заметка', renameT: 'Переименовать или объединить',
     mergeHint: 'Впишите имя другого человека, чтобы объединить их', merged: 'Объединено', editEntry: 'Изменить запись', editSpend: 'Изменить расход',
     syncing: 'Обновляю…', synced: 'Всё свежее',
@@ -988,13 +988,13 @@ const T = {
     fcGain: 'При таком темпе вес растёт — меньше калорий или больше движения это изменят.',
     fcNote: 'Примерная оценка по дневнику и стандартной формуле. Незаписанная еда, вода и мышцы меняют реальные цифры.',
     fcOnToast: '📈 Прогноз веса включён — Дневник ▸ Только я', fcOffToast: '📈 Прогноз веса выключен', accountsHint: 'Семья, участники, приглашения', roleAdmin: 'Админ', roleMember: 'Участник',
-    inviteNew: 'Пригласить нового человека', inviteNewHint: 'Одноразовая ссылка · действует 7 дней', shareApp: 'Поделиться ссылкой', shareAppHint: 'Пока Nest открыт, присоединиться может любой',
+    inviteNew: 'Пригласить нового человека', inviteNewHint: 'Одноразовая ссылка · действует 7 дней', shareApp: 'Поделиться ссылкой', shareAppHint: 'Пока вход открыт, присоединиться может любой',
     myHome: 'Ваша семья', otherHomes: 'Семьи', personalAccts: 'Личные аккаунты', personalNest: 'Только вы', membersN: 'участн.', noMembers: 'Нет участников',
     k2_group: 'Группа Telegram', k2_household: 'Семья', k2_personal: 'Личный', createHome: '🏠 Создать семью', inviteTo: '🔗 Пригласить в «{n}»',
     s_active: 'активен', s_paused: '⏸ на паузе', s_revoked: '⛔ доступ закрыт', s_invited: '✉️ приглашён', statusL: 'Статус', lastSeenL: 'Был(а)', moveTo2: 'Семья',
-    pause: '⏸ Пауза', resume: '▶️ Возобновить', revoke: '⛔ Закрыть доступ', revokeQ: 'Закрыть доступ к Nest для {n}?', delHomeQ: 'Удалить «{n}» и её списки? Участники станут личными.',
-    homeName: 'Название вашей семьи:', shareText: 'Присоединяйся ко мне в Nest 🏠', copyThis: 'Скопируйте ссылку:',
-    welcomeName: 'Добро пожаловать, {n}!', howUse: 'Как вы будете пользоваться Nest?', justMe: '👤 Только я', justMeHint: 'Свои списки, деньги, напоминания и еда',
+    pause: '⏸ Пауза', resume: '▶️ Возобновить', revoke: '⛔ Закрыть доступ', revokeQ: 'Закрыть доступ к Домо для {n}?', delHomeQ: 'Удалить «{n}» и её списки? Участники станут личными.',
+    homeName: 'Название вашей семьи:', shareText: 'Присоединяйся ко мне в Домо 🏠', copyThis: 'Скопируйте ссылку:',
+    welcomeName: 'Добро пожаловать, {n}!', howUse: 'Как вы будете пользоваться Домо?', justMe: '👤 Только я', justMeHint: 'Свои списки, деньги, напоминания и еда',
     createHome2: 'Создать семью', createHomeHint: 'Делитесь всем с семьёй', homeNamePh: 'например Мамин дом', create: 'Создать', income: 'Доход', bills: 'Платежи', spentShort: 'Траты', debtsTab: '💳 Долги', incomeTab: '💰 Доход', billsTab: '🧾 Платежи',
     noOwe: 'Мы никому не должны 🎉', noOwed: 'Нам никто не должен', noIncome: 'Доход не добавлен', noIncomeHint: 'Скажите «моя зарплата 2500 пятого числа» или добавьте ниже',
     incomeTitle: 'Регулярный доход', received: 'получено', dueOn: 'придёт {n}', notYet: 'ещё нет', gotIt: 'Получил ✓', addIncome: '＋ Добавить доход',
@@ -1117,7 +1117,7 @@ async function call(action, extra, opt) {
     const r = await fetch(API, { method: 'POST', body: JSON.stringify(Object.assign(auth, { action, lang: LANG }, extra || {})) });
     const j = await r.json();
     if (!j.ok) {
-      if (/connect Nest again/i.test(j.error || '') && !inTG) { store.set('nest_token', null); showConnect(); }
+      if (/connect (Nest|Domo) again/i.test(j.error || '') && !inTG) { store.set('nest_token', null); showConnect(); }
       throw new Error(j.error || 'Something went wrong');
     }
     if (j.state) { cacheSet(stateKey(), j.state); if (!quiet) S = j.state; }
@@ -2299,6 +2299,8 @@ function loadMeals() {
 function render() {
   if (!S) return;
   $('hi').textContent = t('hi', S.me || t('there'));
+  { const h = S.household || {}, name = h.title && !/^(Personal|Family|Личный|Семья)$/i.test(h.title) ? h.title : 'Domo'; // the app is Domo; the title is your household
+    if ($('brand').textContent !== name) $('brand').textContent = name; }
   if (S.needsSetup) { renderNotes(); $('tabs').style.display = 'none'; $('ask').style.display = 'none'; $('view').innerHTML = `<div class="view">${viewWelcome()}</div>`; return; }
   $('tabs').style.display = ''; $('ask').style.display = '';
   const wait = holdUntil - Date.now();
@@ -2845,7 +2847,7 @@ async function adminLoad(action, extra) {
   const j = await safe(call(action || 'admin_overview', extra || {}));
   if (j && j.admin) { ADM.data = j.admin; adminRender();
     if (j.admin.invite) { try { await navigator.clipboard.writeText(j.admin.invite); toast(t('copied')); } catch (e) {}
-      try { navigator.share && navigator.share({ title: 'Nest', url: j.admin.invite }); } catch (e) {} } }
+      try { navigator.share && navigator.share({ title: 'Domo', url: j.admin.invite }); } catch (e) {} } }
 }
 function adminRender() {
   const v = $('adminView'); if (!v) return;
@@ -3015,7 +3017,7 @@ async function shareLink(url, title) {
      { label: '📤 ' + t('shareL'), main: true, fn: () => shareLinkNow(url, title) }]);
 }
 async function shareLinkNow(url, title) {
-  try { if (navigator.share) { await navigator.share({ title: title || 'Nest', text: t('shareText'), url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { if (navigator.share) { await navigator.share({ title: title || 'Domo', text: t('shareText'), url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(url); toast(t('copied')); } catch (e) { prompt(t('copyThis'), url); }
 }
 function openAccounts() {
