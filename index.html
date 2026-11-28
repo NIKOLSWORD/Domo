@@ -563,6 +563,16 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .qrbox{margin:14px auto 8px;width:min(260px,72vw);aspect-ratio:1;border-radius:26px;padding:12px;background:#fff;box-shadow:var(--clay);animation:pin .4s cubic-bezier(.2,1.5,.4,1)}
 .qrbox svg{width:100%;height:100%;display:block}
 .qrurl{text-align:center;font-size:12px;font-weight:800;color:var(--mute);word-break:break-all;margin:0 10px 4px}
+.trainmic{width:116px;height:116px;margin:18px auto 10px;border-radius:50%;display:grid;place-items:center;font-size:44px;
+  background:linear-gradient(160deg,#FFFAF2,var(--cream-2));box-shadow:var(--clay);position:relative;transition:transform .3s}
+.trainmic.on{transform:scale(1.06)}.trainmic.on::before,.trainmic.on::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:3px solid var(--orange);animation:ring 1.4s ease-out infinite}
+.trainmic.on::after{animation-delay:.7s}
+.trainmic.done{background:linear-gradient(180deg,#7FD3A8,#3FA772);color:#fff;font-weight:900}
+.traincount{text-align:center;font-weight:900;font-size:18px}
+.traindots{display:flex;justify-content:center;gap:8px;margin:10px 0}
+.traindots i{width:12px;height:12px;border-radius:50%;background:var(--cream-3);transition:all .3s}.traindots i.on{background:var(--orange);transform:scale(1.15)}
+.trainheard{text-align:center;min-height:30px}.trainheard .chip{animation:pin .3s ease}
+#infoActs .btn:disabled{opacity:.45}
 .hblob{position:fixed;z-index:30;width:0;height:0;pointer-events:none}
 .hblob .neck{position:absolute;left:-8px;bottom:-6px;width:16px;height:70px;border-radius:8px;background:linear-gradient(0deg,var(--orange),var(--orange-l));
   transform-origin:50% 100%;transform:scaleY(0);transition:transform .28s cubic-bezier(.2,1.4,.4,1)}
@@ -703,15 +713,15 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
     <div class="mrow tap" id="mAccounts"><span><b data-i="accounts"></b><i data-i="accountsHint"></i></span><span class="chev">›</span></div>
     <div class="mrow"><span data-i="language"></span><div class="mini-seg"><button id="langEn">EN</button><button id="langRu">RU</button></div></div>
     <div class="mrow"><span><b data-i="voice"></b><i data-i="voiceHint"></i></span><button class="switch" id="heyBtn" aria-label="Voice commands"><i></i></button></div>
+    <div class="mrow tap" id="mWake"><span><b data-i="wakeT"></b><i id="wakeSub"></i></span><span class="chev">›</span></div>
     <div class="mrow"><span><b data-i="fxSet"></b><i data-i="fxSetHint"></i></span><button class="switch" id="fxBtn" aria-label="Celebrations"><i></i></button></div>
     <div class="mrow"><span><b data-i="forecast"></b><i data-i="forecastHint"></i></span><button class="switch" id="fcBtn" aria-label="Weight forecast"><i></i></button></div>
     <div class="mrow tap" id="mInstall"><span data-i="installApp"></span><span class="chev">›</span></div>
     <div class="mrow tap" id="mSignOut"><span data-i="signOut"></span><span class="chev">›</span></div>
   </div>
-  <div id="adminBox"></div>
   <div class="acts" style="display:none"><button class="btn" id="menuClose" data-i="close"></button></div>
 </div>
-<div class="sheet" id="acctSheet"><div class="grab"></div><h3 style="margin:0 4px 10px" data-i="accounts"></h3><div id="acctBody"></div>
+<div class="sheet" id="acctSheet"><div class="grab"></div><h3 style="margin:0 4px 10px" data-i="accounts"></h3><div id="acctBody"></div><div id="adminBox"></div>
   <div class="acts" style="display:none"><button class="btn" id="acctClose" data-i="close"></button></div></div>
 <div class="sheet" id="infoSheet"><div class="grab"></div><div id="infoBody"></div><div id="infoActs"></div></div>
 <div class="sheet" id="mealSheet"><div class="grab"></div><div id="mealBody"></div>
@@ -748,7 +758,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
 const GOOGLE_CLIENT_ID = '';
-const APP_VERSION = 'app 2026.11.29-b';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.29-d';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -828,6 +838,9 @@ const T = {
     b_mom: 'Mom', b_dad: 'Dad', b_daughter: 'Daughter', b_son: 'Son', b_grandma: 'Grandma', b_grandpa: 'Grandpa', b_partner: 'Partner', b_aunt: 'Aunt', b_uncle: 'Uncle', b_nanny: 'Nanny', b_none: 'No badge',
     area_list: 'Shopping', area_money: 'Money', area_reminders: 'Reminders', area_spent: 'Spending', area_meals: 'Meals', area_diary: 'Diary', area_notes: 'Notes',
     lv_full: 'Can change', lv_ask: 'Asks first', lv_view: 'Can only look', lv_off: 'Hidden', voiceL: 'Talk to Domo', voiceLHint: 'Voice and typing',
+    wakeT: 'Train “Hey Domo”', wakeHint: 'Teach Domo how you say it — works better for your voice', wakeTrained: 'Trained on your voice ✓ ({n} samples) · tap to redo',
+    wakeHow: 'Say “Hey Domo” the way you normally would, each time the mic glows', wakeSay: 'Say “Hey Domo” ({n})', wakeDone: 'All done — sounds like you!',
+    wakeSaveN: 'Save ({n})', wakeSaved: 'Domo knows your voice now', heyNoSR: 'Voice isn’t supported in this browser',
     backExit: 'Press back again to exit', inviteT: 'Invite to Nest', qrHint: 'Scan with the phone camera — or share the link', copyL: 'Copy', shareL: 'Share',
     nameL: 'Name', swEdit: 'Edit', swDel: 'Delete', deleted: 'Deleted', amountL: 'Amount', noteL: 'Note', renameT: 'Rename or merge',
     mergeHint: 'Type another person’s name to join them into one', merged: 'Merged', editEntry: 'Edit entry', editSpend: 'Edit spending',
@@ -938,6 +951,9 @@ const T = {
     b_mom: 'Мама', b_dad: 'Папа', b_daughter: 'Дочь', b_son: 'Сын', b_grandma: 'Бабушка', b_grandpa: 'Дедушка', b_partner: 'Партнёр', b_aunt: 'Тётя', b_uncle: 'Дядя', b_nanny: 'Няня', b_none: 'Без значка',
     area_list: 'Покупки', area_money: 'Деньги', area_reminders: 'Напоминания', area_spent: 'Расходы', area_meals: 'Еда', area_diary: 'Дневник', area_notes: 'Записки',
     lv_full: 'Может менять', lv_ask: 'Спрашивает', lv_view: 'Только смотрит', lv_off: 'Скрыто', voiceL: 'Говорить с Домо', voiceLHint: 'Голос и текст',
+    wakeT: 'Обучить «Эй, Домо»', wakeHint: 'Научите Домо, как вы это говорите — будет лучше слышать вас', wakeTrained: 'Обучено на вашем голосе ✓ ({n}) · нажмите, чтобы повторить',
+    wakeHow: 'Говорите «Эй, Домо» как обычно, каждый раз когда светится микрофон', wakeSay: 'Скажите «Эй, Домо» ({n})', wakeDone: 'Готово — запомнил ваш голос!',
+    wakeSaveN: 'Сохранить ({n})', wakeSaved: 'Домо запомнил ваш голос', heyNoSR: 'Голос не поддерживается в этом браузере',
     backExit: 'Нажмите «назад» ещё раз, чтобы выйти', inviteT: 'Пригласить в Nest', qrHint: 'Наведите камеру телефона — или отправьте ссылку', copyL: 'Копировать', shareL: 'Отправить',
     nameL: 'Имя', swEdit: 'Изм.', swDel: 'Удалить', deleted: 'Удалено', amountL: 'Сумма', noteL: 'Заметка', renameT: 'Переименовать или объединить',
     mergeHint: 'Впишите имя другого человека, чтобы объединить их', merged: 'Объединено', editEntry: 'Изменить запись', editSpend: 'Изменить расход',
@@ -2535,7 +2551,22 @@ function lev(a, b) {
     d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
   return d[m][n];
 }
+// personal "Hey Domo": how the recognizer hears *this* person (learned in ☰ ▸ Train “Hey Domo”)
+const normWake = x => String(x).toLowerCase().replace(/[^\p{L}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+const myWake = () => { const srv = (S && S.wake) || []; if (srv.length) return srv; try { return JSON.parse(store.get('nest_wake') || '[]'); } catch (e) { return []; } };
+function isMyWake(text) {
+  const w = normWake(text).split(' ').filter(Boolean);
+  return myWake().some(p => {
+    const pw = p.split(' '), n = pw.length;
+    for (let i = 0; i + n <= w.length; i++) {
+      const win = w.slice(i, i + n).join(' ');
+      if (win === p || lev(win, p) <= Math.max(1, Math.floor(p.length * .2))) return true;
+    }
+    return false;
+  });
+}
 function isWake(text) {
+  if (isMyWake(text)) return true;
   const w = String(text).toLowerCase().replace(/[^\p{L}\s]/gu, ' ').split(/\s+/).filter(Boolean);
   for (let i = 0; i < w.length; i++) {
     const x = w[i], near = WAKE_ALT.has(x) || lev(x, 'domo') <= 1 || lev(x, 'домо') <= 1;
@@ -2574,6 +2605,42 @@ function heySet(on) {
   $('heyBtn').classList.toggle('on', on); $('av').classList.toggle('hearing', on);
   if (on) heyListen(); else heyPause();
 }
+// 🎯 train "Hey Domo" on your voice: say it 5 times, keep what the recognizer heard
+const TRAIN = { n: 5, heard: [], rec: null, on: false };
+function wakeSub() { const k = myWake().length; $('wakeSub').textContent = k ? t('wakeTrained', k) : t('wakeHint'); }
+function trainWake() {
+  if (!SR) return toast(t('heyNoSR'));
+  closeMenu(); heyPause(); TRAIN.heard = []; TRAIN.on = true; drawTrain(); listenTrain();
+}
+function drawTrain(state) {
+  const got = TRAIN.heard.length, done = got >= TRAIN.n;
+  openInfo(`<div class="hd"><div class="big-ic">🎯</div><div><h3>${t('wakeT')}</h3><i style="font-style:normal;color:var(--mute)">${t('wakeHow')}</i></div></div>
+    <div class="trainmic${state === 'listen' ? ' on' : ''}${done ? ' done' : ''}"><span>${done ? '✓' : '🎙'}</span></div>
+    <div class="traincount">${done ? t('wakeDone') : t('wakeSay', (got + 1) + '/' + TRAIN.n)}</div>
+    <div class="traindots">${Array.from({ length: TRAIN.n }, (_, i) => `<i class="${i < got ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="trainheard">${TRAIN.heard.map(h => `<span class="chip">“${esc(h)}”</span>`).join('')}</div>`,
+    [{ label: t('cancel'), fn: () => { stopTrain(); closeInfo(); } },
+     { label: done ? t('save') : t('wakeSaveN', got), main: true, fn: () => saveTrain() }]);
+  const b = $('infoActs').querySelector('.main'); if (b) b.disabled = got < 3;
+}
+function listenTrain() {
+  if (!TRAIN.on || TRAIN.heard.length >= TRAIN.n) return;
+  const r = new SR(); TRAIN.rec = r; let got = false;
+  r.lang = LANG === 'ru' ? 'ru-RU' : 'en-US'; r.interimResults = false; r.maxAlternatives = 3; r.continuous = false;
+  r.onresult = e => { const alts = [...e.results[0]].map(a => normWake(a.transcript)).filter(Boolean);
+    if (!alts.length) return; got = true; TRAIN.heard.push(alts[0]); TRAIN.alts = (TRAIN.alts || []).concat(alts.slice(1)); haptic('ok'); chime(true); };
+  r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { TRAIN.on = false; toast(t('heyBlocked')); } };
+  r.onend = () => { if (!TRAIN.on) return; drawTrain(); if (TRAIN.heard.length < TRAIN.n) setTimeout(() => { if (TRAIN.on) { drawTrain('listen'); listenTrain(); } }, got ? 650 : 250); };
+  try { r.start(); drawTrain('listen'); } catch (e) {}
+}
+function stopTrain() { TRAIN.on = false; try { TRAIN.rec && TRAIN.rec.abort(); } catch (e) {} if (HEY.on) setTimeout(heyListen, 400); }
+function saveTrain() {
+  const phrases = TRAIN.heard.concat(TRAIN.alts || []).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 24);
+  stopTrain(); closeInfo(); TRAIN.alts = []; if (!phrases.length) return;
+  store.set('nest_wake', JSON.stringify(phrases)); if (S) S.wake = phrases; wakeSub(); haptic('ok'); toast('🎯 ' + t('wakeSaved'));
+  safe(call('wake_save', { phrases }, { quiet: true }).then(j => { if (j && j.wake && S) S.wake = j.wake; }));
+}
+$('mWake').addEventListener('click', () => { haptic('light'); trainWake(); });
 $('heyBtn').addEventListener('click', () => {
   haptic('light'); heySet(!HEY.on);
   toast(HEY.on ? t('voiceOn') : t('voiceOff'));
@@ -2712,6 +2779,7 @@ const ago = ts => { if (!ts) return t('never'); const m = Math.round((Date.now()
   if (m < 2) return t('now');
   return m < 60 ? m + ' min' : m < 1440 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + (LANG === 'ru' ? ' дн.' : ' d'); };
 function openMenu() {
+  try { wakeSub(); } catch (e) {}
   if (!S) return;
   const h = S.household || { title: '', members: [] };
   $('meCard').innerHTML = `<div class="card"><div class="me-card"><div class="ini" style="background:${colorFor(S.me || '?')}">${esc((S.me || '?').charAt(0).toUpperCase())}</div>
@@ -2719,12 +2787,8 @@ function openMenu() {
     <div class="hh"><span class="chip o">${t('household')} · ${esc(h.title)}</span>${h.members.map(m => `<span class="chip">${esc(m)}</span>`).join('')}</div></div>`;
   $('mInstall').style.display = canInstall() || inTG ? '' : 'none';
   $('mSignOut').style.display = inTG ? 'none' : '';
-  $('adminBox').innerHTML = S.admin ? `<h4 class="mh">${t('admin')}</h4><div class="admin-tabs">
-      ${['access', 'usage'].map(k => `<button data-at="${k}" class="${ADM.tab === k ? 'on' : ''}">${t(k)}</button>`).join('')}</div>
-      <div id="adminView"><div class="skel"></div></div>` : '';
   applyLang();
   $('shade').classList.add('on'); $('menuSheet').classList.add('on'); haptic('light');
-  if (S.admin) adminLoad();
 }
 function closeMenu() { $('menuSheet').classList.remove('on'); $('shade').classList.remove('on'); }
 $('menuBtn').addEventListener('click', openMenu);
@@ -2908,6 +2972,11 @@ function openAccounts() {
   closeMenu();
   const c = cacheGet('acc'); if (c) ACC.data = c;
   renderAccounts();
+  // 👑 admin tools (access & usage) live here, under the people they apply to
+  $('adminBox').innerHTML = S && S.admin ? `<h4 class="mh">${t('admin')}</h4><div class="admin-tabs">
+      ${['access', 'usage'].map(k => `<button data-at="${k}" class="${ADM.tab === k ? 'on' : ''}">${t(k)}</button>`).join('')}</div>
+      <div id="adminView"><div class="skel"></div></div>` : '';
+  if (S && S.admin) adminLoad();
   $('shade').classList.add('on'); $('acctSheet').classList.add('on'); haptic('light');
   loadAccounts();
 }
