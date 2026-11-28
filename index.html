@@ -768,7 +768,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
 const GOOGLE_CLIENT_ID = '';
-const APP_VERSION = 'app 2026.11.29-f';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.29-g';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -2190,7 +2190,7 @@ function openInfo(html, acts) {
   });
   $('infoSheet').scrollTop = 0; $('shade').classList.add('on'); $('infoSheet').classList.add('on'); haptic('light');
 }
-function closeInfo() { $('infoSheet').classList.remove('on'); $('shade').classList.remove('on'); }
+function closeInfo() { $('infoSheet').classList.remove('on'); $('shade').classList.remove('on'); if (window.__training) stopTrain(); }
 $('shade').addEventListener('click', closeInfo);
 const when = ts => { if (!ts) return '—'; const p = fmtParts(ts); return p.wd + ' ' + p.day + ' ' + p.mon + ', ' + p.time; };
 const kv = (k, v) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`;
@@ -2615,19 +2615,20 @@ function isWake(text) {
 const HEY = { on: false, rec: null, running: false };
 
 function heyListen() {
-  if (!HEY.on || HEY.running || REC.ctx || document.hidden) return;
+  if (!HEY.on || HEY.running || REC.ctx || document.hidden || window.__training) return; // training owns the mic
   const r = new SR(); HEY.rec = r;
   r.continuous = true; r.interimResults = true; r.maxAlternatives = 2;
   r.lang = LANG === 'ru' ? 'ru-RU' : 'en-US';
   r.onresult = e => {
     for (let i = e.resultIndex; i < e.results.length; i++) for (let k = 0; k < e.results[i].length; k++) {
+      if (window.__training) return;
       if (isWake(e.results[i][k].transcript)) { heyWake(); return; }
     }
   };
   r.onerror = e => {
     if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { heySet(false); toast(t('heyBlocked')); }
   };
-  r.onend = () => { HEY.running = false; if (HEY.on && !REC.ctx) setTimeout(heyListen, 150); }; // restart quickly — browsers stop listening often
+  r.onend = () => { HEY.running = false; if (HEY.on && !REC.ctx && !window.__training) setTimeout(heyListen, 150); }; // restart quickly — browsers stop listening often
   try { r.start(); HEY.running = true; } catch (e) { HEY.running = false; }
 }
 function heyPause() { try { HEY.rec && HEY.rec.abort(); } catch (e) {} HEY.running = false; }
@@ -2646,7 +2647,8 @@ const TRAIN = { n: 5, heard: [], rec: null, on: false };
 function wakeSub() { const k = myWake().length; $('wakeSub').textContent = k ? t('wakeTrained', k) : t('wakeHint'); }
 function trainWake() {
   if (!SR) return toast(t('heyNoSR'));
-  closeMenu(); heyPause(); TRAIN.heard = []; TRAIN.on = true; drawTrain(); listenTrain();
+  window.__training = true; closeMenu(); heyPause(); TRAIN.heard = []; TRAIN.alts = []; TRAIN.on = true; drawTrain();
+  setTimeout(listenTrain, 600); // give the phone a moment to release the mic from the background listener
 }
 function drawTrain(state) {
   const got = TRAIN.heard.length, done = got >= TRAIN.n;
@@ -2665,11 +2667,11 @@ function listenTrain() {
   r.lang = LANG === 'ru' ? 'ru-RU' : 'en-US'; r.interimResults = false; r.maxAlternatives = 3; r.continuous = false;
   r.onresult = e => { const alts = [...e.results[0]].map(a => normWake(a.transcript)).filter(Boolean);
     if (!alts.length) return; got = true; TRAIN.heard.push(alts[0]); TRAIN.alts = (TRAIN.alts || []).concat(alts.slice(1)); haptic('ok'); chime(true); };
-  r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { TRAIN.on = false; toast(t('heyBlocked')); } };
+  r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { stopTrain(); toast(t('heyBlocked')); } };
   r.onend = () => { if (!TRAIN.on) return; drawTrain(); if (TRAIN.heard.length < TRAIN.n) setTimeout(() => { if (TRAIN.on) { drawTrain('listen'); listenTrain(); } }, got ? 650 : 250); };
   try { r.start(); drawTrain('listen'); } catch (e) {}
 }
-function stopTrain() { TRAIN.on = false; try { TRAIN.rec && TRAIN.rec.abort(); } catch (e) {} if (HEY.on) setTimeout(heyListen, 400); }
+function stopTrain() { TRAIN.on = false; window.__training = false; try { TRAIN.rec && TRAIN.rec.abort(); } catch (e) {} if (HEY.on) setTimeout(heyListen, 600); }
 function saveTrain() {
   const phrases = TRAIN.heard.concat(TRAIN.alts || []).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 24);
   stopTrain(); closeInfo(); TRAIN.alts = []; if (!phrases.length) return;
