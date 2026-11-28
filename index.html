@@ -700,8 +700,12 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .wx .tumble{position:absolute;left:0;width:56px;height:56px;animation:tumble 3.6s cubic-bezier(.45,.05,.8,1) .3s both}
 .wx .tumble img{width:100%;height:100%;display:block}
 @keyframes tumble{0%{transform:translateX(-70px)}100%{transform:translateX(calc(100vw + 20px))}}
-.wxcat{position:fixed;left:0;top:calc(env(safe-area-inset-top) + 18px);width:min(92vw,480px);z-index:16;pointer-events:none;transform:translateX(-45%);opacity:0;transition:transform .35s cubic-bezier(.2,1.3,.4,1),opacity .25s}
-.wxcat.in{transform:none;opacity:1}.wxcat.out{opacity:0;transition:opacity .5s}
+.wxcat{position:fixed;left:0;top:calc(env(safe-area-inset-top) + 64px);width:min(31vw,170px);z-index:16;pointer-events:none;opacity:0;transform:translateX(-115%)}
+.wxcat.in{opacity:1;transform:none;animation:catin .55s cubic-bezier(.3,.7,.4,1) both} /* blown in from off-screen, overshoots, grabs the edge */
+@keyframes catin{0%{transform:translate(-115%,-18px) rotate(-14deg)}60%{transform:translate(9%,4px) rotate(6deg)}80%{transform:translate(-3%,-2px) rotate(-2deg)}100%{transform:none}}
+.wxcat.fly{animation:catfly 2.9s cubic-bezier(.4,0,.8,.6) both} /* once it lets go the wind carries it across and away */
+@keyframes catfly{0%{transform:none}100%{transform:translate(78vw,-46px)}}
+.wxcat.out{opacity:0;transition:opacity .5s}
 .wxcat img{width:100%;display:block}
 @media (prefers-reduced-motion:reduce){.fxtop .bl,.fxtop .fl{animation:none}}
 </style>
@@ -822,7 +826,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.11.29-zf';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.29-zh';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -2218,7 +2222,7 @@ function playWeather(kind) {
       const go = new Image(); go.src = 'wx-cat-go.webp'; // load it now so the let-go starts on time
       const cat = document.createElement('div'); cat.className = 'wxcat'; cat.innerHTML = '<img src="wx-cat-hold.webp" alt="">';
       setTimeout(() => { document.body.appendChild(cat); requestAnimationFrame(() => cat.classList.add('in')); }, 500);
-      setTimeout(() => { const im = document.createElement('img'); im.src = 'wx-cat-go.webp?' + Date.now(); im.alt = ''; im.onload = () => { cat.replaceChildren(im); haptic('light'); }; }, 2700);
+      setTimeout(() => { const im = document.createElement('img'); im.src = 'wx-cat-go.webp?' + Date.now(); im.alt = ''; im.onload = () => { cat.replaceChildren(im); cat.classList.add('fly'); haptic('light'); }; }, 2700);
       setTimeout(() => { cat.classList.add('out'); setTimeout(() => cat.remove(), 600); }, 5500);
     }
     const frame = now => {
