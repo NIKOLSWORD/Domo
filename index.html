@@ -767,9 +767,9 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 // ====== CONFIG: your Apps Script web app URL (same as WEBAPP_URL in Code.gs) ======
 const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47EYvYroBAsh1lufenwIYIxcgaJny_0mYmrWieAb6cFVA/exec?api=1';
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
-const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
+const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.11.29-j';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.29-k';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
