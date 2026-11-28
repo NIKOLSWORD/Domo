@@ -745,7 +745,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
 const GOOGLE_CLIENT_ID = '';
-const APP_VERSION = 'app 2026.11.28-z2';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.29-a';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -825,6 +825,7 @@ const T = {
     b_mom: 'Mom', b_dad: 'Dad', b_daughter: 'Daughter', b_son: 'Son', b_grandma: 'Grandma', b_grandpa: 'Grandpa', b_partner: 'Partner', b_aunt: 'Aunt', b_uncle: 'Uncle', b_nanny: 'Nanny', b_none: 'No badge',
     area_list: 'Shopping', area_money: 'Money', area_reminders: 'Reminders', area_spent: 'Spending', area_meals: 'Meals', area_diary: 'Diary', area_notes: 'Notes',
     lv_full: 'Can change', lv_ask: 'Asks first', lv_view: 'Can only look', lv_off: 'Hidden', voiceL: 'Talk to Domo', voiceLHint: 'Voice and typing',
+    backExit: 'Press back again to exit',
     nameL: 'Name', swEdit: 'Edit', swDel: 'Delete', deleted: 'Deleted', amountL: 'Amount', noteL: 'Note', renameT: 'Rename or merge',
     mergeHint: 'Type another person’s name to join them into one', merged: 'Merged', editEntry: 'Edit entry', editSpend: 'Edit spending',
     syncing: 'Updating…', synced: 'Up to date',
@@ -934,6 +935,7 @@ const T = {
     b_mom: 'Мама', b_dad: 'Папа', b_daughter: 'Дочь', b_son: 'Сын', b_grandma: 'Бабушка', b_grandpa: 'Дедушка', b_partner: 'Партнёр', b_aunt: 'Тётя', b_uncle: 'Дядя', b_nanny: 'Няня', b_none: 'Без значка',
     area_list: 'Покупки', area_money: 'Деньги', area_reminders: 'Напоминания', area_spent: 'Расходы', area_meals: 'Еда', area_diary: 'Дневник', area_notes: 'Записки',
     lv_full: 'Может менять', lv_ask: 'Спрашивает', lv_view: 'Только смотрит', lv_off: 'Скрыто', voiceL: 'Говорить с Домо', voiceLHint: 'Голос и текст',
+    backExit: 'Нажмите «назад» ещё раз, чтобы выйти',
     nameL: 'Имя', swEdit: 'Изм.', swDel: 'Удалить', deleted: 'Удалено', amountL: 'Сумма', noteL: 'Заметка', renameT: 'Переименовать или объединить',
     mergeHint: 'Впишите имя другого человека, чтобы объединить их', merged: 'Объединено', editEntry: 'Изменить запись', editSpend: 'Изменить расход',
     syncing: 'Обновляю…', synced: 'Всё свежее',
@@ -999,8 +1001,9 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 }
 let S = null, busy = 0, holdUntil = 0;
 let tab = (() => { try { const v = localStorage.getItem('nest_tab'); return ['list', 'debts', 'rem', 'spent', 'meals', 'diary'].indexOf(v) !== -1 ? v : 'list'; } catch (e) { return 'list'; } })();
-function goTab(name, quiet) {
+function goTab(name, quiet, fromBack) {
   if (!name || name === tab) return;
+  if (!fromBack && NAV) { NAV.tabs = NAV.tabs.filter(x => x !== tab).concat(tab).slice(-10); navSync(); }
   tab = name; try { localStorage.setItem('nest_tab', tab); } catch (e) {}
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.t === tab));
   if (!quiet) haptic('light');
@@ -2818,6 +2821,34 @@ function closeSheetEl(sh) {
   ({ acctSheet: () => { $('acctSheet').classList.remove('on'); $('shade').classList.remove('on'); }, menuSheet: closeMenu, infoSheet: closeInfo, mealSheet: closeMeal, sheet: closeSheet,
      iosSheet: () => { $('iosSheet').classList.remove('on'); $('shade').classList.remove('on'); } }[sh.id] || (() => {}))();
 }
+// ---------- ◀ phone back button: close what's open, then go back a page, and only then leave the app ----------
+var NAV = { tabs: [], exitAt: 0 }; // var: goTab may run before this line
+const SHEET_ORDER = ['infoSheet', 'mealSheet', 'sheet', 'iosSheet', 'acctSheet', 'menuSheet']; // top-most first
+function closeTop() {
+  if (SWX.open) { swClose(); return true; }
+  for (const id of SHEET_ORDER) { const el = $(id); if (el && el.classList.contains('on')) { closeSheetEl(el); return true; } }
+  if (tab === 'diary' && DIARY.mode === 'weight') { setDiaryMode('food'); diaryTab(true); return true; }
+  return false;
+}
+function canGoBack() { return !!(SWX.open || SHEET_ORDER.some(id => $(id) && $(id).classList.contains('on')) || (tab === 'diary' && DIARY.mode === 'weight') || NAV.tabs.length); }
+function navBack() {
+  if (closeTop()) { haptic('light'); return true; }
+  while (NAV.tabs.length) { const prev = NAV.tabs.pop(); if (lvOf(TAB_AREA[prev]) !== 'off') { goTab(prev, false, true); navSync(); return true; } }
+  return false;
+}
+function navSync() { // Telegram shows its own ◀ button while there's somewhere to go back to
+  try { if (inTG && tg.BackButton) canGoBack() ? tg.BackButton.show() : tg.BackButton.hide(); } catch (e) {}
+}
+if (inTG && tg.BackButton) { try { tg.BackButton.onClick(() => { navBack(); navSync(); }); } catch (e) {} setInterval(navSync, 700); }
+else {
+  try { history.replaceState({ nest: 0 }, ''); history.pushState({ nest: 1 }, ''); } catch (e) {}
+  addEventListener('popstate', () => {
+    if (navBack()) { history.pushState({ nest: 1 }, ''); return; }
+    if (Date.now() - NAV.exitAt < 2200) { history.back(); return; } // second press: leave
+    NAV.exitAt = Date.now(); toast(t('backExit')); history.pushState({ nest: 1 }, '');
+  });
+}
+
 document.querySelectorAll('.sheet').forEach(sh => {
   let y0 = null, dy = 0, t0 = 0, drag = false;
   sh.addEventListener('touchstart', e => {
