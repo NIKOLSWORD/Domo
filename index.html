@@ -180,8 +180,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 /* tab bar */
 .tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(528px,calc(100% - 28px));
   background:var(--cream);border-radius:999px;box-shadow:0 14px 30px rgba(74,29,63,.28),inset 0 -4px 0 rgba(74,29,63,.06),inset 0 2px 0 #fff;
-  display:grid;grid-template-columns:repeat(4,1fr);padding:7px;z-index:20}
-.tab{border-radius:999px;padding:7px 0 6px;font-size:11px;font-weight:800;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:1px;transition:all .2s}
+  display:grid;grid-template-columns:repeat(5,1fr);padding:7px;z-index:20}
+.tab{border-radius:999px;padding:7px 0 6px;font-size:10.5px;white-space:nowrap;overflow:hidden;font-weight:800;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:1px;transition:all .2s}
 .tab span{font-size:21px;transition:transform .2s}
 .tab.on{background:linear-gradient(180deg,var(--orange-l),var(--orange));color:#fff;box-shadow:0 4px 10px rgba(217,111,23,.35),inset 0 -3px 0 rgba(0,0,0,.1)}
 .tab.on span{transform:translateY(-1px) scale(1.08)}
@@ -195,6 +195,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   padding:10px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(74,29,63,.25),inset 0 2px 0 #fff;
   transition:transform .35s cubic-bezier(.2,1.1,.3,1);z-index:41}
 .sheet.on{transform:translate(-50%,0)}
+.sheet:not(.on){visibility:hidden;transition:transform .35s cubic-bezier(.2,1.1,.3,1),visibility 0s .35s}
 .grab{width:44px;height:5px;border-radius:9px;background:var(--cream-3);margin:0 auto 14px}
 .sheet h3{font-size:19px;font-weight:900;line-height:1.2}
 .sheet .sub{color:var(--mute);font-size:13px;margin:4px 0 14px}
@@ -207,6 +208,42 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .btn{flex:1;border-radius:18px;padding:14px;font-weight:900;font-size:15px;background:var(--cream-2);box-shadow:var(--clay-s)}
 .btn.main{background:linear-gradient(180deg,var(--orange-l),var(--orange));color:#fff;box-shadow:0 6px 14px rgba(217,111,23,.35),inset 0 -3px 0 rgba(0,0,0,.12)}
 .btn.del{flex:0 0 56px;color:#B23A6A}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--cream);border-radius:18px;padding:5px;box-shadow:var(--clay);margin-bottom:14px}
+.seg button{border-radius:14px;padding:10px 4px;font-weight:900;font-size:14px;color:var(--plum-2)}
+.seg button.on{background:linear-gradient(180deg,var(--orange-l),var(--orange));color:#fff;box-shadow:0 4px 10px rgba(217,111,23,.35),inset 0 -3px 0 rgba(0,0,0,.1)}
+.diet textarea{width:100%;min-height:74px;border:0;border-radius:16px;padding:12px 14px;font:inherit;font-size:15px;color:var(--plum);resize:vertical;
+  background:var(--cream-2);box-shadow:inset 0 2px 5px rgba(74,29,63,.1);outline:none;margin-bottom:10px}
+.diet .rowb{display:flex;justify-content:flex-end;margin-bottom:6px}
+.small-btn{border-radius:14px;padding:9px 16px;font-weight:900;color:#fff;background:linear-gradient(180deg,var(--orange-l),var(--orange));box-shadow:0 4px 10px rgba(217,111,23,.3),inset 0 -3px 0 rgba(0,0,0,.1)}
+.fam{display:flex;gap:10px;align-items:flex-start;padding:8px 2px;border-top:2px dashed rgba(74,29,63,.07)}
+.card h2+.fam{border-top:0}
+.fam .ini{width:36px;height:36px;font-size:15px}
+.fam .txt i{white-space:normal}
+.gen{width:100%;border-radius:22px;padding:16px;margin-bottom:14px;color:#fff;text-align:center;
+  background:linear-gradient(160deg,#9B6BCB,var(--plum-2));box-shadow:0 10px 22px rgba(74,29,63,.3),inset 0 -4px 0 rgba(0,0,0,.15),inset 0 2px 0 rgba(255,255,255,.25)}
+.gen b{display:block;font-size:18px;font-weight:900}.gen i{font-style:normal;font-size:13px;opacity:.85}
+.gen.busy{pointer-events:none}.gen.busy b::after{content:'';display:inline-block;width:14px;height:14px;margin-left:8px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.meal{background:var(--cream);border-radius:24px;box-shadow:var(--clay);padding:14px;text-align:left;display:flex;flex-direction:column;gap:6px;
+  animation:rise .5s cubic-bezier(.2,1.15,.35,1) both;animation-delay:calc(var(--i,0) * 70ms)}
+.meal .me{width:56px;height:56px;border-radius:18px;background:linear-gradient(160deg,#FFE9D2,#FFD9B3);display:grid;place-items:center;font-size:30px;box-shadow:var(--clay-s)}
+.meal b{font-size:15px;font-weight:900;line-height:1.2}
+.meal i{font-style:normal;font-size:12px;color:var(--mute)}
+.meal .chip{font-size:11px;padding:2px 8px;margin:0 3px 0 0}
+.fine{font-size:11.5px;color:rgba(74,29,63,.6);text-align:center;margin:2px 10px 16px}
+#mealSheet{max-height:88vh;overflow-y:auto;overscroll-behavior:contain}
+#mealSheet .hd{display:flex;gap:14px;align-items:center;margin-bottom:8px}
+#mealSheet .hd .me{width:62px;height:62px;flex:none;border-radius:20px;background:linear-gradient(160deg,#FFE9D2,#FFD9B3);display:grid;place-items:center;font-size:34px;box-shadow:var(--clay-s)}
+#mealSheet .why{font-size:14px;color:var(--plum-2);margin:8px 0 6px}
+#mealSheet h4{font-size:15px;font-weight:900;margin:16px 2px 6px}
+.ing{display:flex;align-items:center;gap:10px;padding:7px 2px;border-top:2px dashed rgba(74,29,63,.07)}
+.ing .emo{width:36px;height:36px;font-size:19px;border-radius:12px}
+.ing .q{color:var(--mute);font-size:13px;margin-left:4px}
+.tagh{margin-left:auto;font-size:12px;font-weight:900;border-radius:999px;padding:3px 10px;flex:none}
+.tagh.y{background:#DDF2E3;color:#2E7D4F}.tagh.n{background:#FFE3C6;color:var(--orange-d)}
+.stp{display:flex;gap:10px;padding:6px 2px;font-size:15px;line-height:1.35}
+.stp .n{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:900;color:#fff;background:linear-gradient(180deg,var(--orange-l),var(--orange))}
+#mealSheet .acts{position:sticky;bottom:-20px;background:var(--cream);padding:12px 0 6px;margin-top:10px}
 .view{--dx:0px}
 .view.l{--dx:-28px}.view.r{--dx:28px}
 .view>.card,.view>.dpair{animation:rise .5s cubic-bezier(.2,1.15,.35,1) both;animation-delay:calc(var(--i,0) * 55ms)}
@@ -310,9 +347,12 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
   <button class="tab" data-t="debts"><span>💳</span>Debts</button>
   <button class="tab" data-t="rem"><span>⏰</span>Reminders</button>
   <button class="tab" data-t="spent"><span>💸</span>Spent</button>
+  <button class="tab" data-t="meals"><span>🍽</span>Meals</button>
 </nav>
 <div class="toast" id="toast"></div>
 <div class="shade" id="shade"></div>
+<div class="sheet" id="mealSheet"><div class="grab"></div><div id="mealBody"></div>
+  <div class="acts"><button class="btn" id="mealClose"></button><button class="btn main" id="mealAdd"></button></div></div>
 <div class="sheet" id="iosSheet">
   <div class="grab"></div>
   <h3 data-i="iosTitle"></h3>
@@ -348,7 +388,7 @@ const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
 
 // ---------- language (per phone) ----------
 const T = {
-  en: { say: 'Tell Domo… “buy milk & bread”', tabs: ['List', 'Debts', 'Reminders', 'Spent'], hi: 'Hi {n} 👋', there: 'there',
+  en: { say: 'Tell Domo… “buy milk & bread”', tabs: ['List', 'Debts', 'Reminders', 'Spent', 'Meals'], hi: 'Hi {n} 👋', there: 'there',
     toBuy: '{n} to buy', allDone: 'All done! 🎉', inBasketN: '{n} already in the basket', tapHint: 'Tap an item when it’s in the basket',
     addedBy: 'added by {n}', by: 'by {n}', inBasket: '✅ In the basket', clear: 'Clear',
     emptyList: 'Your list is empty', emptyListHint: 'Say “Hey Domo”, use the mic, or type above ✨',
@@ -372,8 +412,14 @@ const T = {
     ios1: 'Tap <b>Share</b> at the bottom of Safari', ios2: 'Scroll down, tap <b>Add to Home Screen</b>', ios3: 'Tap <b>Add</b> — then open Nest from your home screen',
     welcome: 'Welcome to Nest', welcomeHint: 'Connect once with Telegram so Domo knows your family.', connect: 'Connect with Telegram',
     waiting: 'Waiting for Telegram… tap <b>Start</b> in Domo’s chat, then come back here.', connected: '✅ Connected — hi from Domo!',
-    connectFirst: 'Connect Nest first 🙂', langSet: '🇬🇧 English' },
-  ru: { say: 'Скажите Домо… «купить молоко и хлеб»', tabs: ['Покупки', 'Долги', 'Напомин.', 'Расходы'], hi: 'Привет, {n} 👋', there: 'друг',
+    connectFirst: 'Connect Nest first 🙂', langSet: '🇬🇧 English',
+    me: '👤 Just me', family: '👨‍👩‍👧 Family', myNeeds: '🥗 My food needs', needsPh: 'e.g. I have high cholesterol, no pork, I love spicy food',
+    saved: '✅ Saved', famNeeds: '👨‍👩‍👧 Family needs', noNotes: 'no notes yet', suggest: '✨ Suggest meals', suggestHint: 'Based on what you buy and everyone’s needs',
+    suggestMe: 'Based on what you buy and your needs', cooking: 'Domo is cooking up ideas…', noMeals: 'No meal ideas yet', noMealsHint: 'Tap “Suggest meals” — Domo uses what you bought',
+    min: '{n} min', missing: '{n} to buy', allHave: 'all at home', ingredients: '🧺 Ingredients', steps: '👩‍🍳 Steps', have: 'have', need: 'buy',
+    addMissing: '🛒 Add {n} to the list', addedMissing: '🛒 Added to the list', close: 'Close', serves: 'serves {n}',
+    disclaimer: 'Meal ideas, not medical advice — check with your doctor for medical diets.' },
+  ru: { say: 'Скажите Домо… «купить молоко и хлеб»', tabs: ['Покупки', 'Долги', 'Напомин.', 'Расходы', 'Еда'], hi: 'Привет, {n} 👋', there: 'друг',
     toBuy: 'Купить: {n}', allDone: 'Всё куплено! 🎉', inBasketN: 'Уже в корзине: {n}', tapHint: 'Нажмите на товар, когда он в корзине',
     addedBy: 'добавил(а) {n}', by: '{n}', inBasket: '✅ В корзине', clear: 'Очистить',
     emptyList: 'Список пуст', emptyListHint: 'Скажите «Эй, Домо», нажмите микрофон или напишите выше ✨',
@@ -397,7 +443,13 @@ const T = {
     ios1: 'Нажмите <b>Поделиться</b> внизу Safari', ios2: 'Прокрутите и нажмите <b>На экран «Домой»</b>', ios3: 'Нажмите <b>Добавить</b> — и открывайте Nest с главного экрана',
     welcome: 'Добро пожаловать в Nest', welcomeHint: 'Подключитесь один раз через Telegram, чтобы Домо знал вашу семью.', connect: 'Подключить через Telegram',
     waiting: 'Ждём Telegram… нажмите <b>Start</b> в чате с Домо и вернитесь сюда.', connected: '✅ Подключено — привет от Домо!',
-    connectFirst: 'Сначала подключите Nest 🙂', langSet: '🇷🇺 Русский' },
+    connectFirst: 'Сначала подключите Nest 🙂', langSet: '🇷🇺 Русский',
+    me: '👤 Только я', family: '👨‍👩‍👧 Семья', myNeeds: '🥗 Мои пожелания к еде', needsPh: 'например: высокий холестерин, без свинины, люблю острое',
+    saved: '✅ Сохранено', famNeeds: '👨‍👩‍👧 Пожелания семьи', noNotes: 'пока ничего', suggest: '✨ Предложить блюда', suggestHint: 'По тому, что вы покупаете, и пожеланиям всех',
+    suggestMe: 'По тому, что вы покупаете, и вашим пожеланиям', cooking: 'Домо придумывает блюда…', noMeals: 'Пока нет идей', noMealsHint: 'Нажмите «Предложить блюда» — Домо учтёт покупки',
+    min: '{n} мин', missing: 'купить: {n}', allHave: 'всё есть дома', ingredients: '🧺 Ингредиенты', steps: '👩‍🍳 Приготовление', have: 'есть', need: 'купить',
+    addMissing: '🛒 Добавить в список: {n}', addedMissing: '🛒 Добавлено в список', close: 'Закрыть', serves: 'порций: {n}',
+    disclaimer: 'Это идеи блюд, а не медицинский совет — при лечебной диете уточните у врача.' },
 };
 let LANG = (() => { try { const v = localStorage.getItem('nest_lang'); if (v === 'en' || v === 'ru') return v; } catch (e) {}
   return /^ru/i.test(navigator.language || '') ? 'ru' : 'en'; })();
@@ -420,6 +472,7 @@ const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { 
 (() => { const m = location.hash.match(/t=([\w.-]+)/); if (m) { store.set('nest_token', m[1]); history.replaceState(null, '', location.pathname + location.search); } })();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 let S = null, tab = 'list', busy = 0, holdUntil = 0;
+const MEALS = { data: null, scope: (() => { try { return localStorage.getItem('nest_mealscope') || 'family'; } catch (e) { return 'family'; } })(), gen: false, openId: null };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const haptic = t => {
@@ -458,7 +511,8 @@ async function call(action, extra) {
       if (/connect Nest again/i.test(j.error || '') && !inTG) { store.set('nest_token', null); showConnect(); }
       throw new Error(j.error || 'Something went wrong');
     }
-    S = j.state;
+    if (j.state) S = j.state;
+    if (j.meals) MEALS.data = j.meals;
     if (j.note) toast(j.note);
     render();
     return j;
@@ -573,16 +627,64 @@ function viewSpent() {
       <div class="amt">${num(x.amount)} ${esc(x.cur)}</div></div>`).join('')}</div>`;
 }
 
+function viewMeals() {
+  const M = MEALS.data, sc = MEALS.scope;
+  let h = `<div class="seg"><button data-scope="me" class="${sc === 'me' ? 'on' : ''}">${t('me')}</button>
+    <button data-scope="family" class="${sc === 'family' ? 'on' : ''}">${t('family')}</button></div>`;
+  if (!M) return h + '<div class="skel"></div><div class="skel"></div>';
+  h += `<div class="card diet"><h2>${t('myNeeds')}</h2><textarea id="dietIn" placeholder="${esc(t('needsPh'))}">${esc(M.myNotes || '')}</textarea>
+    <div class="rowb"><button class="small-btn" data-dietsave>${t('save')}</button></div></div>`;
+  const others = (M.family || []).filter(f => !f.me);
+  if (sc === 'family' && others.length) h += `<div class="card"><h2>${t('famNeeds')}</h2>` + others.map(f => `
+    <div class="fam"><div class="ini" style="background:${colorFor(f.name)}">${esc(f.name.charAt(0).toUpperCase())}</div>
+    <div class="txt"><b>${esc(f.name)}</b><i>${esc(f.notes || t('noNotes'))}</i></div></div>`).join('') + `</div>`;
+  h += `<button class="gen${MEALS.gen ? ' busy' : ''}" data-gen><b>${MEALS.gen ? t('cooking') : t('suggest')}</b><i>${sc === 'family' ? t('suggestHint') : t('suggestMe')}</i></button>`;
+  if (!M.list.length) return h + (MEALS.gen ? '<div class="skel"></div><div class="skel"></div>' : empty(t('noMeals'), t('noMealsHint')));
+  h += `<div class="mgrid">` + M.list.map((m, i) => {
+    const miss = m.ingredients.filter(x => !x.have).length;
+    return `<button class="meal" data-meal="${esc(m.id)}" style="--i:${i}"><div class="me">${esc(m.emoji)}</div><b>${esc(m.title)}</b>
+      <i>⏱ ${t('min', m.minutes)} · ${miss ? '🛒 ' + t('missing', miss) : '✅ ' + t('allHave')}</i>
+      <div>${m.tags.slice(0, 2).map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div></button>`;
+  }).join('') + `</div><div class="fine">${t('disclaimer')}</div>`;
+  return h;
+}
+function openMeal(id) {
+  const m = MEALS.data && MEALS.data.list.find(x => x.id === id); if (!m) return;
+  MEALS.openId = id;
+  const miss = m.ingredients.filter(x => !x.have);
+  $('mealBody').innerHTML = `<div class="hd"><div class="me">${esc(m.emoji)}</div><h3>${esc(m.title)}</h3></div>
+    <div><span class="chip o">⏱ ${t('min', m.minutes)}</span>${m.servings ? `<span class="chip">🍽 ${t('serves', m.servings)}</span>` : ''}
+    ${m.tags.map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div>
+    ${m.why ? `<div class="why">💜 ${esc(m.why)}</div>` : ''}
+    <h4>${t('ingredients')}</h4>${m.ingredients.map(x => `<div class="ing"><div class="emo">${esc(x.emoji || '▫️')}</div>
+      <div>${esc(x.name)}<span class="q">${esc(x.qty)}</span></div><span class="tagh ${x.have ? 'y' : 'n'}">${x.have ? '✓ ' + t('have') : '＋ ' + t('need')}</span></div>`).join('')}
+    <h4>${t('steps')}</h4>${m.steps.map((x, i) => `<div class="stp"><span class="n">${i + 1}</span><span>${esc(x)}</span></div>`).join('')}`;
+  $('mealClose').textContent = t('close');
+  $('mealAdd').textContent = t('addMissing', miss.length); $('mealAdd').style.display = miss.length ? '' : 'none';
+  $('mealSheet').scrollTop = 0;
+  $('shade').classList.add('on'); $('mealSheet').classList.add('on'); haptic('light');
+}
+function closeMeal() { $('mealSheet').classList.remove('on'); $('shade').classList.remove('on'); MEALS.openId = null; }
+$('mealClose').addEventListener('click', closeMeal);
+$('shade').addEventListener('click', closeMeal);
+$('mealAdd').addEventListener('click', () => {
+  const id = MEALS.openId; closeMeal(); haptic('ok');
+  safe(call('meal_add_missing', { scope: MEALS.scope, id }).then(() => toast(t('addedMissing'))));
+});
+function loadMeals() { safe(call('meals_get', { scope: MEALS.scope })); }
+
 function render() {
   if (!S) return;
   const wait = holdUntil - Date.now();
   if (wait > 0) { clearTimeout(render.t); render.t = setTimeout(render, wait + 10); return; } // let animations finish
   $('hi').textContent = t('hi', S.me || t('there'));
-  const v = { list: viewList, debts: viewDebts, rem: viewRem, spent: viewSpent }[tab]();
-  const order = ['list', 'debts', 'rem', 'spent'], dir = render.last && render.last !== tab
+  const v = { list: viewList, debts: viewDebts, rem: viewRem, spent: viewSpent, meals: viewMeals }[tab]();
+  const order = ['list', 'debts', 'rem', 'spent', 'meals'], dir = render.last && render.last !== tab
     ? (order.indexOf(tab) > order.indexOf(render.last) ? 'r' : 'l') : '';
   const fresh = render.last !== tab || !render.drawn;
   render.last = tab; render.drawn = true;
+  const typing = document.activeElement && document.activeElement.id === 'dietIn';
+  if (typing && tab === 'meals') return; // don't wipe what you're typing
   $('view').innerHTML = `<div class="view ${fresh ? dir : ''}">${v}</div>`;
   const view = $('view').firstChild;
   if (!fresh) view.querySelectorAll('.card,.dpair,.row,.rem,.bar').forEach(el => el.style.animation = 'none');
@@ -619,11 +721,23 @@ $('tabs').addEventListener('click', e => {
   const b = e.target.closest('.tab'); if (!b) return;
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b));
   tab = b.dataset.t; haptic('light'); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (tab === 'meals' && !MEALS.data) loadMeals();
 });
 
 $('view').addEventListener('click', e => {
   if (e.target.closest('[data-install]')) return doInstall();
   if (e.target.closest('[data-scan]')) { haptic('light'); return $('receiptIn').click(); }
+  const scB = e.target.closest('[data-scope]');
+  if (scB) { MEALS.scope = scB.dataset.scope; try { localStorage.setItem('nest_mealscope', MEALS.scope); } catch (x) {} MEALS.data = null; haptic('light'); render(); return loadMeals(); }
+  if (e.target.closest('[data-dietsave]')) {
+    const notes = $('dietIn').value; $('dietIn').blur(); haptic('ok');
+    return safe(call('diet_save', { notes, scope: MEALS.scope }).then(() => toast(t('saved'))));
+  }
+  if (e.target.closest('[data-gen]')) {
+    MEALS.gen = true; render(); haptic('medium');
+    return safe(call('meals_generate', { scope: MEALS.scope })).finally(() => { MEALS.gen = false; render(); });
+  }
+  const mc = e.target.closest('[data-meal]'); if (mc) return openMeal(mc.dataset.meal);
   if (e.target.closest('[data-nobanner]')) { store.set('nest_nobanner', '1'); return render(); }
   const t = e.target.closest('[data-del],[data-forget],[data-cancel],[data-clear],[data-tick],[data-untick],[data-open]');
   if (!t) return;
