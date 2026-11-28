@@ -503,6 +503,19 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .tree .o{animation:blink 1.2s ease-in-out infinite}
 .snow{position:fixed;top:-12px;z-index:14;pointer-events:none;color:#fff;opacity:.85;animation:fall linear infinite;text-shadow:0 0 4px rgba(255,255,255,.8);font-style:normal}
 @keyframes fall{to{transform:translate(var(--dx,20px),105vh) rotate(240deg)}}
+.stock .grp{margin-top:8px}.stock .grp>small{display:block;font-size:12px;font-weight:900;color:var(--plum-2);margin:0 2px 6px}
+.schip{display:inline-flex;align-items:center;gap:5px;background:var(--cream-2);border-radius:999px;padding:5px 5px 5px 10px;margin:0 6px 6px 0;font-weight:800;font-size:13px;box-shadow:var(--clay-s)}
+.schip i{font-style:normal;font-size:11px;color:var(--mute);font-weight:800}
+.schip button{width:22px;height:22px;border-radius:50%;font-size:10px;font-weight:900;color:var(--mute);background:rgba(74,29,63,.07);flex:none}
+.stock .more{font-weight:900;font-size:12.5px;color:var(--orange-d);padding:6px 4px}
+.stock .sub2{font-size:12px;color:var(--mute);font-weight:700;margin:-4px 0 6px}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 6px}
+.shots .ph{aspect-ratio:3/4;border-radius:16px;background-size:cover;background-position:center;position:relative;box-shadow:var(--clay-s);animation:pin .35s cubic-bezier(.2,1.5,.4,1)}
+.shots .ph span{position:absolute;left:6px;bottom:6px;font-size:11px;font-weight:900;color:#fff;background:rgba(74,29,63,.6);border-radius:999px;padding:2px 8px}
+.shots .ph button{position:absolute;top:5px;right:5px;width:26px;height:26px;border-radius:50%;background:rgba(74,29,63,.65);color:#fff;font-size:11px;font-weight:900}
+.shots .addph{aspect-ratio:3/4;border-radius:16px;border:2.5px dashed var(--cream-3);display:grid;place-items:center;text-align:center;font-weight:900;color:var(--plum-2);font-size:12px;background:rgba(255,255,255,.4)}
+.shots .addph b{display:block;font-size:28px;line-height:1.1}
+@keyframes pin{from{transform:scale(.6);opacity:0}}
 .hblob{position:fixed;z-index:30;width:0;height:0;pointer-events:none}
 .hblob .neck{position:absolute;left:-8px;bottom:-6px;width:16px;height:70px;border-radius:8px;background:linear-gradient(0deg,var(--orange),var(--orange-l));
   transform-origin:50% 100%;transform:scaleY(0);transition:transform .28s cubic-bezier(.2,1.4,.4,1)}
@@ -610,6 +623,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
   </form>
   <input type="file" id="receiptIn" accept="image/*" hidden>
   <input type="file" id="mealIn" accept="image/*" hidden>
+  <input type="file" id="stockIn" accept="image/*" multiple hidden>
   <div class="rec" id="rec">
     <span class="dot"></span><span class="tm" id="recTime">0:00</span>
     <div class="wave" id="wave"></div>
@@ -687,7 +701,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
 const GOOGLE_CLIENT_ID = '';
-const APP_VERSION = 'app 2026.11.28-r';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.28-s';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -718,8 +732,8 @@ const T = {
     waiting: 'Waiting for Telegram… tap <b>Start</b> in Domo’s chat, then come back here.', connected: '✅ Connected — hi from Domo!',
     connectFirst: 'Connect Nest first 🙂', langSet: '🇬🇧 English',
     me: '👤 Just me', family: '👨‍👩‍👧 Family', myNeeds: '🥗 My food needs', needsPh: 'e.g. I have high cholesterol, no pork, I love spicy food',
-    saved: '✅ Saved', famNeeds: '👨‍👩‍👧 Family needs', noNotes: 'no notes yet', suggest: '✨ Suggest meals', suggestHint: 'Based on what you buy and everyone’s needs',
-    suggestMe: 'Based on what you buy and your needs', cooking: 'Domo is cooking up ideas…', noMeals: 'No meal ideas yet', noMealsHint: 'Tap “Suggest meals” — Domo uses what you bought',
+    saved: '✅ Saved', famNeeds: '👨‍👩‍👧 Family needs', noNotes: 'no notes yet', suggest: '✨ Suggest meals', suggestHint: 'From what you have at home and everyone’s needs',
+    suggestMe: 'From what you have at home and your needs', cooking: 'Domo is cooking up ideas…', noMeals: 'No meal ideas yet', noMealsHint: 'Tap “Suggest meals” — Domo uses what you bought',
     min: '{n} min', missing: '{n} to buy', allHave: 'all at home', ingredients: '🧺 Ingredients', steps: '👩‍🍳 Steps', have: 'have', need: 'buy',
     addMissing: '🛒 Add {n} to the list', addedMissing: '🛒 Added to the list', close: 'Close', serves: 'serves {n}',
     disclaimer: 'Meal ideas, not medical advice — check with your doctor for medical diets.',
@@ -756,6 +770,10 @@ const T = {
     todayL: 'today', daysL: 'days', tomorrowL: 'tomorrow', turnsN: 'turns {n}', yearsN: '{n} years',
     hbd: 'Happy birthday, {n}! 🎂', hbdMe: 'Happy birthday, {n}! 🎉 The whole Nest is celebrating you', hAnniv: 'Happy anniversary! 💍', hny: 'Happy New Year! 🎆',
     fxSet: 'Celebrations', fxSetHint: 'Confetti, fireworks and festive lights',
+    haveT: '🧊 What we have', haveN: '{n} items', haveEmpty: 'Snap your fridge and shelves — Domo lists what you have and plans meals around it',
+    scanHave: '📸 Scan fridge & shelves', addHave: '＋ Add', scanT: 'Scan what you have', scanHint: 'Start with the fridge, then add the freezer or cupboard — up to 5 photos',
+    addPhoto: 'Add photo', scanN: 'Scan {n} photos', scan1: 'Scan photo', scanning: '🔍 Domo is looking at your photos…', foundN: '🧊 Found {n} items', place_fridge: '🧊 Fridge',
+    place_freezer: '❄️ Freezer', place_pantry: '🥫 Cupboard', showAll: 'Show all ({n})', showLess: 'Show less', whereL: 'Where', scannedAgo: 'updated {n}', haveAdd: 'Add what you have',
     nameL: 'Name', swEdit: 'Edit', swDel: 'Delete', deleted: 'Deleted', amountL: 'Amount', noteL: 'Note', renameT: 'Rename or merge',
     mergeHint: 'Type another person’s name to join them into one', merged: 'Merged', editEntry: 'Edit entry', editSpend: 'Edit spending',
     syncing: 'Updating…', synced: 'Up to date',
@@ -816,8 +834,8 @@ const T = {
     waiting: 'Ждём Telegram… нажмите <b>Start</b> в чате с Домо и вернитесь сюда.', connected: '✅ Подключено — привет от Домо!',
     connectFirst: 'Сначала подключите Nest 🙂', langSet: '🇷🇺 Русский',
     me: '👤 Только я', family: '👨‍👩‍👧 Семья', myNeeds: '🥗 Мои пожелания к еде', needsPh: 'например: высокий холестерин, без свинины, люблю острое',
-    saved: '✅ Сохранено', famNeeds: '👨‍👩‍👧 Пожелания семьи', noNotes: 'пока ничего', suggest: '✨ Предложить блюда', suggestHint: 'По тому, что вы покупаете, и пожеланиям всех',
-    suggestMe: 'По тому, что вы покупаете, и вашим пожеланиям', cooking: 'Домо придумывает блюда…', noMeals: 'Пока нет идей', noMealsHint: 'Нажмите «Предложить блюда» — Домо учтёт покупки',
+    saved: '✅ Сохранено', famNeeds: '👨‍👩‍👧 Пожелания семьи', noNotes: 'пока ничего', suggest: '✨ Предложить блюда', suggestHint: 'Из того, что есть дома, с учётом пожеланий всех',
+    suggestMe: 'Из того, что есть дома, с учётом ваших пожеланий', cooking: 'Домо придумывает блюда…', noMeals: 'Пока нет идей', noMealsHint: 'Нажмите «Предложить блюда» — Домо учтёт покупки',
     min: '{n} мин', missing: 'купить: {n}', allHave: 'всё есть дома', ingredients: '🧺 Ингредиенты', steps: '👩‍🍳 Приготовление', have: 'есть', need: 'купить',
     addMissing: '🛒 Добавить в список: {n}', addedMissing: '🛒 Добавлено в список', close: 'Закрыть', serves: 'порций: {n}',
     disclaimer: 'Это идеи блюд, а не медицинский совет — при лечебной диете уточните у врача.',
@@ -854,6 +872,10 @@ const T = {
     todayL: 'сегодня', daysL: 'дн.', tomorrowL: 'завтра', turnsN: 'исполнится {n}', yearsN: '{n} лет',
     hbd: 'С днём рождения, {n}! 🎂', hbdMe: 'С днём рождения, {n}! 🎉 Весь Nest празднует', hAnniv: 'С годовщиной! 💍', hny: 'С Новым годом! 🎆',
     fxSet: 'Праздники', fxSetHint: 'Конфетти, салют и гирлянды',
+    haveT: '🧊 Что есть дома', haveN: '{n} шт.', haveEmpty: 'Сфотографируйте холодильник и полки — Домо запишет, что есть, и предложит блюда',
+    scanHave: '📸 Снять холодильник и полки', addHave: '＋ Добавить', scanT: 'Что есть дома', scanHint: 'Сначала холодильник, потом морозилка или шкаф — до 5 фото',
+    addPhoto: 'Фото', scanN: 'Распознать {n} фото', scan1: 'Распознать фото', scanning: '🔍 Домо смотрит фото…', foundN: '🧊 Нашёл {n} продуктов', place_fridge: '🧊 Холодильник',
+    place_freezer: '❄️ Морозилка', place_pantry: '🥫 Шкаф', showAll: 'Показать все ({n})', showLess: 'Свернуть', whereL: 'Где', scannedAgo: 'обновлено {n}', haveAdd: 'Добавить продукт',
     nameL: 'Имя', swEdit: 'Изм.', swDel: 'Удалить', deleted: 'Удалено', amountL: 'Сумма', noteL: 'Заметка', renameT: 'Переименовать или объединить',
     mergeHint: 'Впишите имя другого человека, чтобы объединить их', merged: 'Объединено', editEntry: 'Изменить запись', editSpend: 'Изменить расход',
     syncing: 'Обновляю…', synced: 'Всё свежее',
@@ -925,7 +947,7 @@ function goTab(name, quiet) {
   if (tab === 'meals') loadMeals();
   if (tab === 'diary') loadDiary();
 }
-const PAGE = { list: 'list', debts: 'debts', reminders: 'rem', expenses: 'spent', food: 'diary' };
+const PAGE = { list: 'list', debts: 'debts', reminders: 'rem', expenses: 'spent', food: 'diary', meals: 'meals' };
 function afterDomo(j) {
   if (!j || !j.go) return;
   const [page, part] = String(j.go).split(':');
@@ -936,6 +958,7 @@ function afterDomo(j) {
     render.drawn = false; goTab('debts', true); render(); return;
   }
   if (j.go === 'weight') return setDiaryMode('weight');
+  if (j.go === 'meals') { if (tab === 'meals') loadMeals(); goTab('meals', true); return; }
   if (j.go === 'dates') { REMSUB.v = 'dates'; store.set('nest_remsub', 'dates'); render.drawn = false; if (tab === 'rem') render(); else goTab('rem', true); return; }
   if (j.go === 'notes') { window.scrollTo({ top: 0, behavior: 'smooth' }); $('notes').scrollTo({ left: 0, behavior: 'smooth' }); return; }
   if (j.go === 'food') { FOOD.day = 0; if (DIARY.mode === 'weight') { DIARY.mode = 'food'; store.set('nest_dmode', null); diaryTab(true); } if (tab === 'diary') loadDiary(); }
@@ -1258,6 +1281,7 @@ function viewMeals() {
   if (sc === 'family' && others.length) h += `<div class="card"><h2>${t('famNeeds')}</h2>` + others.map(f => `
     <div class="fam"><div class="ini" style="background:${colorFor(f.name)}">${esc(f.name.charAt(0).toUpperCase())}</div>
     <div class="txt"><b>${esc(f.name)}</b><i>${esc(f.notes || t('noNotes'))}</i></div></div>`).join('') + `</div>`;
+  h += viewStock(M);
   h += `<button class="gen${MEALS.gen ? ' busy' : ''}" data-gen><b>${MEALS.gen ? t('cooking') : t('suggest')}</b><i>${sc === 'family' ? t('suggestHint') : t('suggestMe')}</i></button>`;
   if (!M.list.length) return h + (MEALS.gen ? '<div class="skel"></div><div class="skel"></div>' : empty(t('noMeals'), t('noMealsHint')));
   h += `<div class="mgrid">` + M.list.map((m, i) => {
@@ -1739,6 +1763,71 @@ function celebrate(force) {
   }, 700);
 }
 $('av').addEventListener('click', () => { if (fxOn() && ($('av').classList.contains('party') || festiveNow())) { confettiRain(40); if (newYearNow() || partyToday().length) fireworks(1500); } }, true);
+
+// ---------- 🧊 what we have at home (fridge photos, voice) ----------
+const STOCK = { all: false, photos: [] };
+function viewStock(M) {
+  const L = M.stock || [];
+  const btns = `<div class="logrow"><button class="logbtn photo" data-stockscan>${t('scanHave')}</button><button class="logbtn" data-stockadd>${t('addHave')}</button></div>`;
+  if (!L.length) return `<div class="card stock"><h2>${t('haveT')}</h2><div class="sub2">${t('haveEmpty')}</div></div>` + btns;
+  const newest = Math.max(...L.map(x => x.ts));
+  const order = ['fridge', 'freezer', 'pantry'], cap = STOCK.all ? 999 : 14; let shown = 0;
+  const groups = order.map(w => {
+    const its = L.filter(x => x.w === w); if (!its.length) return '';
+    const vis = its.slice(0, Math.max(0, cap - shown)); shown += vis.length; if (!vis.length) return '';
+    return `<div class="grp"><small>${t('place_' + w)} · ${its.length}</small>${vis.map(x => `<span class="schip">${esc(x.e)} ${esc(x.n)}${x.q ? ` <i>${esc(x.q)}</i>` : ''}<button data-stdel="${esc(x.id)}" aria-label="Remove">✕</button></span>`).join('')}</div>`;
+  }).join('');
+  const more = L.length > 14 ? `<button class="more" data-stmore>${STOCK.all ? t('showLess') : t('showAll', L.length)}</button>` : '';
+  return `<div class="card stock"><h2>${t('haveT')}<span class="count">${L.length}</span></h2><div class="sub2">${t('scannedAgo', esc(when(newest)))}</div>${groups}${more}</div>` + btns;
+}
+function scanSheet() {
+  const P = STOCK.photos;
+  openInfo(`<div class="hd"><div class="big-ic">📸</div><h3>${t('scanT')}</h3></div><i class="fnote">${t('scanHint')}</i>
+    <div class="shots" id="shots">${P.map((p, i) => `<div class="ph" style="background-image:url(${p.url})"><span>${i + 1}</span><button data-phdel="${i}">✕</button></div>`).join('')}
+      ${P.length < 5 ? `<button class="addph" data-phadd><div><b>＋</b>${t('addPhoto')}</div></button>` : ''}</div>`,
+    [{ label: t('cancel'), fn: () => { STOCK.photos = []; closeInfo(); } },
+     { label: P.length > 1 ? t('scanN', P.length) : t('scan1'), main: true, fn: () => { if (!P.length) return $('stockIn').click(); doScan(); } }]);
+  $('shots').addEventListener('click', e => {
+    if (e.target.closest('[data-phadd]')) { haptic('light'); return $('stockIn').click(); }
+    const d = e.target.closest('[data-phdel]'); if (d) { STOCK.photos.splice(+d.dataset.phdel, 1); haptic('light'); scanSheet(); }
+  });
+}
+$('stockIn').addEventListener('change', async () => {
+  const files = [...$('stockIn').files].slice(0, 5 - STOCK.photos.length); $('stockIn').value = '';
+  for (const f of files) { try { STOCK.photos.push({ b64: await photoB64(f), url: URL.createObjectURL(f) }); } catch (e) { toast(t('badPhoto')); } }
+  haptic('light'); scanSheet();
+});
+function doScan() {
+  const photos = STOCK.photos.map(p => ({ image: p.b64, mime: 'image/jpeg' })); STOCK.photos = [];
+  closeInfo(); toast(t('scanning')); haptic('ok');
+  safe(call('stock_scan', { photos }).then(j => {
+    if (!j) return;
+    if (MEALS.data && j.stock) { MEALS.data.stock = j.stock; cacheSet(mealsKey(), MEALS.data); }
+    if (j.found) toast(t('foundN', j.found));
+    if (tab === 'meals') render();
+  }));
+}
+function stockAddForm() {
+  let where = 'fridge';
+  openInfo(`<div class="hd"><div class="big-ic">🧊</div><h3>${t('haveAdd')}</h3></div>${field('stN', t('nameL'), '', 'Buckwheat')}
+    <h4>${t('whereL')}</h4><div class="pick" id="stW">${['fridge', 'freezer', 'pantry'].map(w => `<button data-v="${w}" class="${w === where ? 'on' : ''}">${t('place_' + w)}</button>`).join('')}</div>`,
+    [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
+      const name = $('stN').value.trim(); if (!name) return $('stN').focus();
+      closeInfo(); haptic('ok');
+      safe(call('stock_add', { name, where }, { quiet: true }).then(j => { if (j && j.stock && MEALS.data) { MEALS.data.stock = j.stock; render(); } }));
+    } }]);
+  $('stW').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; where = b.dataset.v;
+    document.querySelectorAll('#stW button').forEach(x => x.classList.toggle('on', x === b)); haptic('light'); });
+  setTimeout(() => $('stN') && $('stN').focus(), 350);
+}
+$('view').addEventListener('click', e => {
+  if (e.target.closest('[data-stockscan]')) { haptic('light'); STOCK.photos = []; return $('stockIn').click(); }
+  if (e.target.closest('[data-stockadd]')) { haptic('light'); return stockAddForm(); }
+  if (e.target.closest('[data-stmore]')) { STOCK.all = !STOCK.all; haptic('light'); render(); return; }
+  const d = e.target.closest('[data-stdel]');
+  if (d && MEALS.data) { const id = d.dataset.stdel; MEALS.data.stock = MEALS.data.stock.filter(x => x.id !== id); haptic('medium'); render();
+    safe(call('stock_del', { id }, { quiet: true }).then(j => { if (j && j.stock && MEALS.data) { MEALS.data.stock = j.stock; cacheSet(mealsKey(), MEALS.data); } })); }
+});
 
 // ---------- food diary ----------
 const REF = { kcal: 2000, protein: 50, carbs: 260, fat: 70, fiber: 28 }; // typical adult day, for the bars only
