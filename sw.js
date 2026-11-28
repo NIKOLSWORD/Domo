@@ -1,5 +1,5 @@
 // Nest service worker: the app opens instantly from the phone, and updates itself in the background.
-const CACHE = 'nest-v20';
+const CACHE = 'nest-v21';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'domo.png', 'nest.png', 'domo-poster.jpg',
   'domo-192.mp4', 'domo-192.webm', 'domo-360.mp4', 'domo-360.webm', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 

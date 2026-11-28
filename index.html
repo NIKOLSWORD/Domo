@@ -449,6 +449,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 
 /* ---- hold Diary to switch to Weight ---- */
 .tab{position:relative;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tabs,.tabs *,.hblob,.hblob *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent}
 .tab .ring{position:absolute;left:50%;top:3px;width:34px;height:34px;margin-left:-17px;border-radius:50%;pointer-events:none;opacity:0;
   background:conic-gradient(var(--plum) calc(var(--p,0)*360deg),rgba(74,29,63,.12) 0);
   -webkit-mask:radial-gradient(circle,transparent 13px,#000 14px);mask:radial-gradient(circle,transparent 13px,#000 14px);transition:opacity .15s}
@@ -710,7 +711,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
 const GOOGLE_CLIENT_ID = '';
-const APP_VERSION = 'app 2026.11.28-u';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.28-v';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1440,10 +1441,16 @@ function diaryTab(flip) {
     blob.classList.add('pop'); setTimeout(() => blob.classList.remove('on', 'pop'), 320); $('balloon').style.visibility = '';
     haptic('ok'); popBalloon(true);
     setDiaryMode(DIARY.mode === 'weight' ? 'food' : 'weight'); diaryTab(true); };
+  let touchTap = false; // on phones we own the touch (no text-selection / copy menu), so a short tap is handled here
+  $('tabs').addEventListener('touchstart', e => { if (e.target.closest('[data-t="diary"]')) { e.preventDefault(); touchTap = true; } }, { passive: false });
   $('tabs').addEventListener('pointerdown', e => { b = e.target.closest('[data-t="diary"]'); if (!b) return;
+    try { getSelection().removeAllRanges(); } catch (x) {}
     done = false; shown = false; sx = e.clientX; sy = e.clientY; t0 = Date.now(); b.classList.add('holding'); raf = requestAnimationFrame(step); });
   $('tabs').addEventListener('pointermove', e => { if (t0 && Math.hypot(e.clientX - sx, e.clientY - sy) > 14) stop(); });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => $('tabs').addEventListener(ev, stop));
+  $('tabs').addEventListener('pointerup', e => {
+    const quick = t0 && !done && Date.now() - t0 < WAIT && e.target.closest('[data-t="diary"]');
+    stop(); if (quick && touchTap) { touchTap = false; goTab('diary'); } });
+  ['pointercancel', 'pointerleave'].forEach(ev => $('tabs').addEventListener(ev, stop));
   $('tabs').addEventListener('contextmenu', e => { if (e.target.closest('[data-t="diary"]')) e.preventDefault(); });
   $('tabs').addEventListener('click', e => { if (done && e.target.closest('[data-t="diary"]')) { done = false; e.stopImmediatePropagation(); } }, true);
 })();
