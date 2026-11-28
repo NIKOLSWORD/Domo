@@ -190,8 +190,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 /* tab bar */
 .tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(528px,calc(100% - 28px));
   background:var(--cream);border-radius:999px;box-shadow:0 14px 30px rgba(74,29,63,.28),inset 0 -4px 0 rgba(74,29,63,.06),inset 0 2px 0 #fff;
-  display:grid;grid-template-columns:repeat(5,1fr);padding:7px;z-index:20}
-.tab{border-radius:999px;padding:7px 0 6px;font-size:10.5px;white-space:nowrap;overflow:hidden;font-weight:800;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:1px;transition:all .2s}
+  display:grid;grid-template-columns:repeat(6,1fr);padding:6px;z-index:20}
+.tab{border-radius:999px;padding:7px 0 6px;font-size:10px;white-space:nowrap;overflow:hidden;font-weight:800;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:1px;transition:all .2s}
 .tab span{font-size:21px;transition:transform .2s}
 .tab.on{background:linear-gradient(180deg,var(--orange-l),var(--orange));color:#fff;box-shadow:0 4px 10px rgba(217,111,23,.35),inset 0 -3px 0 rgba(0,0,0,.1)}
 .tab.on span{transform:translateY(-1px) scale(1.08)}
@@ -234,6 +234,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .card h2+.prow{border-top:0}
 .track.mini{height:8px;margin-top:6px}
 .kc{flex:none;text-align:right;min-width:64px}.kc b{display:block;font-size:20px;font-weight:900}.kc small{font-size:11px;color:var(--mute)}
+.logrow{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.logrow .logbtn{margin:0}
+.logbtn.photo{color:#fff;border:0;background:linear-gradient(180deg,var(--orange-l),var(--orange));box-shadow:0 6px 14px rgba(217,111,23,.35),inset 0 -3px 0 rgba(0,0,0,.1)}
 .logbtn{width:100%;border-radius:18px;padding:14px;margin-bottom:14px;font-weight:900;font-size:15px;color:var(--plum-2);
   background:var(--cream);box-shadow:var(--clay);border:2px dashed rgba(74,29,63,.12)}
 .fcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;animation:rise .5s cubic-bezier(.2,1.15,.35,1) both;animation-delay:calc(var(--i,0) * 60ms)}
@@ -416,6 +419,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
       <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
   </form>
   <input type="file" id="receiptIn" accept="image/*" hidden>
+  <input type="file" id="mealIn" accept="image/*" hidden>
   <div class="rec" id="rec">
     <span class="dot"></span><span class="tm" id="recTime">0:00</span>
     <div class="wave" id="wave"></div>
@@ -432,6 +436,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
   <button class="tab" data-t="rem"><span>⏰</span>Reminders</button>
   <button class="tab" data-t="spent"><span>💸</span>Spent</button>
   <button class="tab" data-t="meals"><span>🍽</span>Meals</button>
+  <button class="tab" data-t="diary"><span>📒</span>Diary</button>
 </nav>
 <div class="toast" id="toast"></div>
 <div class="ptr" id="ptr"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></div>
@@ -483,12 +488,12 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
 const GOOGLE_CLIENT_ID = '';
-const APP_VERSION = 'app 2026.11.28-d';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.28-e';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
 const T = {
-  en: { say: 'Tell Domo… “buy milk & bread”', tabs: ['List', 'Debts', 'Reminders', 'Spent', 'Meals'], hi: 'Hi {n} 👋', there: 'there',
+  en: { say: 'Tell Domo… “buy milk & bread”', tabs: ['List', 'Debts', 'Remind', 'Spent', 'Meals', 'Diary'], hi: 'Hi {n} 👋', there: 'there',
     toBuy: '{n} to buy', allDone: 'All done! 🎉', inBasketN: '{n} already in the basket', tapHint: 'Tap an item when it’s in the basket',
     addedBy: 'added by {n}', by: 'by {n}', inBasket: '✅ In the basket', clear: 'Clear',
     emptyList: 'Your list is empty', emptyListHint: 'Say “Hey Domo”, use the mic, or type above ✨',
@@ -539,8 +544,9 @@ const T = {
     ideas: '💡 Ideas', diary: '📒 Diary', today: 'Today', yesterday: 'Yesterday', kcal: 'kcal', protein: 'Protein', carbs: 'Carbs', fat: 'Fat', fiber: 'Fiber',
     eatenToday: 'eaten', roughNote: 'Rough estimates · bars compare to a typical adult day', nothingEaten: 'Nothing logged', nothingEatenHint: 'Say “Hey Domo, we had chicken soup” or type it above',
     logMeal: '＋ Log what you ate', logPh: 'We had… (e.g. “we had khinkali and salad”)', each: 'each', perPerson: 'per person', foods: '🍽 Foods',
-    meals: { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack' }, ate: 'Ate', delMeal: '🗑 Delete', loggedBy: 'logged by {n}' },
-  ru: { say: 'Скажите Домо… «купить молоко и хлеб»', tabs: ['Покупки', 'Долги', 'Напомин.', 'Расходы', 'Еда'], hi: 'Привет, {n} 👋', there: 'друг',
+    meals: { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack' }, ate: 'Ate', delMeal: '🗑 Delete', loggedBy: 'logged by {n}',
+    mealPhoto: '📸 Photo of meal', logMealShort: '✍️ Type it', readingMeal: '📸 Domo is looking at your meal…', mealLogged: '🍽 Logged' },
+  ru: { say: 'Скажите Домо… «купить молоко и хлеб»', tabs: ['Покупки', 'Долги', 'Напом.', 'Расходы', 'Еда', 'Дневник'], hi: 'Привет, {n} 👋', there: 'друг',
     toBuy: 'Купить: {n}', allDone: 'Всё куплено! 🎉', inBasketN: 'Уже в корзине: {n}', tapHint: 'Нажмите на товар, когда он в корзине',
     addedBy: 'добавил(а) {n}', by: '{n}', inBasket: '✅ В корзине', clear: 'Очистить',
     emptyList: 'Список пуст', emptyListHint: 'Скажите «Эй, Домо», нажмите микрофон или напишите выше ✨',
@@ -591,7 +597,8 @@ const T = {
     ideas: '💡 Идеи', diary: '📒 Дневник', today: 'Сегодня', yesterday: 'Вчера', kcal: 'ккал', protein: 'Белки', carbs: 'Углеводы', fat: 'Жиры', fiber: 'Клетчатка',
     eatenToday: 'съедено', roughNote: 'Примерные оценки · шкалы сравнивают с обычным днём взрослого', nothingEaten: 'Ничего не записано', nothingEatenHint: 'Скажите «Эй, Домо, мы ели куриный суп» или напишите выше',
     logMeal: '＋ Записать, что ели', logPh: 'Мы ели… (например «мы ели хинкали и салат»)', each: 'на чел.', perPerson: 'на человека', foods: '🍽 Блюда',
-    meals: { breakfast: 'Завтрак', lunch: 'Обед', dinner: 'Ужин', snack: 'Перекус' }, ate: 'Ели', delMeal: '🗑 Удалить', loggedBy: 'записал(а) {n}' },
+    meals: { breakfast: 'Завтрак', lunch: 'Обед', dinner: 'Ужин', snack: 'Перекус' }, ate: 'Ели', delMeal: '🗑 Удалить', loggedBy: 'записал(а) {n}',
+    mealPhoto: '📸 Фото еды', logMealShort: '✍️ Написать', readingMeal: '📸 Домо смотрит на вашу еду…', mealLogged: '🍽 Записано' },
 };
 let LANG = (() => { try { const v = localStorage.getItem('nest_lang'); if (v === 'en' || v === 'ru') return v; } catch (e) {}
   return /^ru/i.test(navigator.language || '') ? 'ru' : 'en'; })();
@@ -619,7 +626,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && updateReady && !REC.ctx) location.reload(); });
 }
 let S = null, busy = 0, holdUntil = 0;
-let tab = (() => { try { const v = localStorage.getItem('nest_tab'); return ['list', 'debts', 'rem', 'spent', 'meals'].indexOf(v) !== -1 ? v : 'list'; } catch (e) { return 'list'; } })();
+let tab = (() => { try { const v = localStorage.getItem('nest_tab'); return ['list', 'debts', 'rem', 'spent', 'meals', 'diary'].indexOf(v) !== -1 ? v : 'list'; } catch (e) { return 'list'; } })();
 function goTab(name, quiet) {
   if (!name || name === tab) return;
   tab = name; try { localStorage.setItem('nest_tab', tab); } catch (e) {}
@@ -627,11 +634,12 @@ function goTab(name, quiet) {
   if (!quiet) haptic('light');
   render(); window.scrollTo({ top: 0, behavior: 'smooth' });
   if (tab === 'meals') loadMeals();
+  if (tab === 'diary') loadDiary();
 }
-const PAGE = { list: 'list', debts: 'debts', reminders: 'rem', expenses: 'spent', food: 'meals' };
+const PAGE = { list: 'list', debts: 'debts', reminders: 'rem', expenses: 'spent', food: 'diary' };
 function afterDomo(j) {
   if (!j || !j.go) return;
-  if (j.go === 'food') { MEALS.view = 'diary'; FOOD.day = 0; try { localStorage.setItem('nest_mealview', 'diary'); } catch (e) {} if (tab === 'meals') loadMeals(); }
+  if (j.go === 'food') { FOOD.day = 0; if (tab === 'diary') loadDiary(); }
   goTab(PAGE[j.go], true);
 }
 const FOOD = { data: null, day: 0 };
@@ -820,11 +828,8 @@ function viewSpent() {
 
 function viewMeals() {
   const M = MEALS.data, sc = MEALS.scope;
-  let h = `<div class="seg seg2"><button data-mview="ideas" class="${MEALS.view === 'ideas' ? 'on' : ''}">${t('ideas')}</button>
-    <button data-mview="diary" class="${MEALS.view === 'diary' ? 'on' : ''}">${t('diary')}</button></div>`;
-  h += `<div class="seg"><button data-scope="me" class="${sc === 'me' ? 'on' : ''}">${t('me')}</button>
+  let h = `<div class="seg"><button data-scope="me" class="${sc === 'me' ? 'on' : ''}">${t('me')}</button>
     <button data-scope="family" class="${sc === 'family' ? 'on' : ''}">${t('family')}</button></div>`;
-  if (MEALS.view === 'diary') return h + viewDiary();
   if (!M) return h + '<div class="skel"></div><div class="skel"></div>';
   if (M.myNotes && !MEALS.editDiet) h += `<button class="card diet-mini" data-dietedit>
       <span class="dm-ic">🥗</span><span class="txt"><b>${t('myNeeds').replace(/^\S+\s/, '')}</b><i>${esc(M.myNotes)}</i></span><span class="dm-edit">✏️</span></button>`;
@@ -850,10 +855,12 @@ const dayLabel = (iso, i) => i === 0 ? t('today') : i === 1 ? t('yesterday')
   : new Date(iso + 'T12:00:00').toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric' });
 const isMe = n => S && n && String(n).toLowerCase() === String(S.me || '').toLowerCase();
 function viewDiary() {
-  const F = FOOD.data;
-  if (!F) return '<div class="skel"></div><div class="skel"></div>';
-  const D = F.days[FOOD.day] || F.days[0], sc = MEALS.scope;
-  let h = `<div class="days">${F.days.map((d, i) => `<button data-fday="${i}" class="${i === FOOD.day ? 'on' : ''}">${esc(dayLabel(d.day, i))}</button>`).join('')}</div>`;
+  const F = FOOD.data, sc = MEALS.scope;
+  let h = `<div class="seg"><button data-scope="me" class="${sc === 'me' ? 'on' : ''}">${t('me')}</button>
+    <button data-scope="family" class="${sc === 'family' ? 'on' : ''}">${t('family')}</button></div>`;
+  if (!F) return h + '<div class="skel"></div><div class="skel"></div>';
+  const D = F.days[FOOD.day] || F.days[0];
+  h += `<div class="days">${F.days.map((d, i) => `<button data-fday="${i}" class="${i === FOOD.day ? 'on' : ''}">${esc(dayLabel(d.day, i))}</button>`).join('')}</div>`;
   const entries = sc === 'me' ? D.entries.filter(e => e.eaters.some(isMe)) : D.entries;
   if (sc === 'me') {
     const me = Object.keys(D.people).find(isMe), P = (me && D.people[me]) || { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 };
@@ -872,7 +879,7 @@ function viewDiary() {
           <div class="track mini"><div class="fill" data-w="${Math.min(100, Math.max(3, P.kcal / REF.kcal * 100))}"></div></div></div>
         <div class="kc"><b>${P.kcal}</b><small>${t('kcal')}</small></div></div>`; }).join('') + `</div>`;
   }
-  h += `<button class="logbtn" data-logmeal>${t('logMeal')}</button>`;
+  h += `<div class="logrow"><button class="logbtn photo" data-mealphoto>${t('mealPhoto')}</button><button class="logbtn" data-logmeal>${t('logMealShort')}</button></div>`;
   if (!entries.length) return h + empty(t('nothingEaten'), t('nothingEatenHint'));
   h += entries.map((e, i) => `<button class="card fcard" data-food="${esc(e.id)}" style="--i:${i}">
       <span class="fe">${esc(e.emoji)}</span>
@@ -1021,12 +1028,12 @@ function showCategory(x) {
   $('catList').addEventListener('click', e => { const r = e.target.closest('[data-rc]'); if (r) openReceipt(+r.dataset.rc); });
 }
 
+function loadDiary() {
+  const c = cacheGet('food');
+  if (c && !FOOD.data) { FOOD.data = c; render(); }
+  return safe(call('food_get', {}, { quiet: !!c }).then(j => { if (j && j.food) { FOOD.data = j.food; if (tab === 'diary') render(); } }));
+}
 function loadMeals() {
-  if (MEALS.view === 'diary') {
-    const c = cacheGet('food');
-    if (c && !FOOD.data) { FOOD.data = c; render(); }
-    return safe(call('food_get', {}, { quiet: !!c }).then(j => { if (j && j.food) { FOOD.data = j.food; if (tab === 'meals') render(); } }));
-  }
   const c = cacheGet(mealsKey());
   if (c) { MEALS.data = c; render(); }
   safe(call('meals_get', { scope: MEALS.scope }, { quiet: !!c }).then(j => { if (c && j && j.meals) { MEALS.data = j.meals; if (tab === 'meals') render(); } }));
@@ -1037,8 +1044,8 @@ function render() {
   const wait = holdUntil - Date.now();
   if (wait > 0) { clearTimeout(render.t); render.t = setTimeout(render, wait + 10); return; } // let animations finish
   $('hi').textContent = t('hi', S.me || t('there'));
-  const v = { list: viewList, debts: viewDebts, rem: viewRem, spent: viewSpent, meals: viewMeals }[tab]();
-  const order = ['list', 'debts', 'rem', 'spent', 'meals'], dir = render.last && render.last !== tab
+  const v = { list: viewList, debts: viewDebts, rem: viewRem, spent: viewSpent, meals: viewMeals, diary: viewDiary }[tab]();
+  const order = ['list', 'debts', 'rem', 'spent', 'meals', 'diary'], dir = render.last && render.last !== tab
     ? (order.indexOf(tab) > order.indexOf(render.last) ? 'r' : 'l') : '';
   const fresh = render.last !== tab || !render.drawn;
   render.last = tab; render.drawn = true;
@@ -1091,7 +1098,7 @@ $('view').addEventListener('click', e => {
   if (e.target.closest('[data-scan]')) { haptic('light'); return $('receiptIn').click(); }
   const scB = e.target.closest('[data-scope]');
   if (scB) { MEALS.scope = scB.dataset.scope; try { localStorage.setItem('nest_mealscope', MEALS.scope); } catch (x) {} MEALS.data = cacheGet(mealsKey()); haptic('light'); render();
-    return MEALS.view === 'diary' ? null : loadMeals(); }
+    return tab === 'diary' ? null : loadMeals(); }
   if (e.target.closest('[data-dietedit]')) { MEALS.editDiet = true; haptic('light'); render(); const d = $('dietIn'); if (d) { d.focus(); d.setSelectionRange(d.value.length, d.value.length); } return; }
   if (e.target.closest('[data-dietcancel]')) { MEALS.editDiet = false; $('dietIn').blur(); return render(); }
   if (e.target.closest('[data-dietsave]')) {
@@ -1104,10 +1111,9 @@ $('view').addEventListener('click', e => {
     return safe(call('meals_generate', { scope: MEALS.scope })).finally(() => { MEALS.gen = false; render(); });
   }
   const mc = e.target.closest('[data-meal]'); if (mc) return openMeal(mc.dataset.meal);
-  const mv = e.target.closest('[data-mview]');
-  if (mv) { MEALS.view = mv.dataset.mview; try { localStorage.setItem('nest_mealview', MEALS.view); } catch (x) {} haptic('light'); render(); return loadMeals(); }
   const fd = e.target.closest('[data-fday]'); if (fd) { FOOD.day = +fd.dataset.fday; haptic('light'); return render(); }
   const fc = e.target.closest('[data-food]'); if (fc) return openFood(fc.dataset.food);
+  if (e.target.closest('[data-mealphoto]')) { haptic('light'); return $('mealIn').click(); }
   if (e.target.closest('[data-logmeal]')) { window.scrollTo({ top: 0, behavior: 'smooth' }); $('say').placeholder = t('logPh'); $('say').focus(); return; }
   if (e.target.closest('[data-nobanner]')) { store.set('nest_nobanner', '1'); return render(); }
   let el = e.target.closest('[data-del],[data-forget],[data-cancel],[data-clear],[data-tick],[data-untick],[data-open],[data-item],[data-person],[data-exp],[data-cat]');
@@ -1350,6 +1356,24 @@ document.addEventListener('pointerdown', function unlock() {
   document.removeEventListener('pointerdown', unlock);
 }, { once: true });
 document.addEventListener('visibilitychange', () => { if (document.hidden) heyPause(); else if (HEY.on) setTimeout(heyListen, 500); });
+
+// ---------- meal photo → diary ----------
+async function photoB64(f) {
+  const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = URL.createObjectURL(f); });
+  const k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+  c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.8).split(',')[1];
+}
+$('mealIn').addEventListener('change', async () => {
+  const f = $('mealIn').files[0]; $('mealIn').value = ''; if (!f) return;
+  toast(t('readingMeal'));
+  let b64; try { b64 = await photoB64(f); } catch (e) { return toast(t('badPhoto')); }
+  safe(call('food_photo', { image: b64, mime: 'image/jpeg', scope: MEALS.scope }).then(j => {
+    if (j && j.food) { FOOD.data = j.food; FOOD.day = 0; haptic('ok'); render();
+      const e0 = j.food.days[0].entries[0]; if (e0 && !j.note) toast(t('mealLogged') + ': ' + e0.emoji + ' ' + e0.title + ' · ~' + e0.per.kcal + ' ' + t('kcal')); }
+  }));
+});
 
 // ---------- receipt photo → expense ----------
 $('receiptIn').addEventListener('change', async () => {
