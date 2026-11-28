@@ -31,6 +31,13 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
 html,body{height:100%}
+html{overscroll-behavior-y:none}
+html.locked,html.locked body{overflow:hidden}
+.ptr{position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top));width:44px;height:44px;margin-left:-22px;border-radius:50%;z-index:30;
+  background:var(--cream);box-shadow:var(--clay);display:grid;place-items:center;transform:translateY(-70px);opacity:0;pointer-events:none}
+.ptr svg{width:22px;height:22px;stroke:var(--orange-d);fill:none;stroke-width:2.6;stroke-linecap:round}
+.ptr.go svg{animation:spin .8s linear infinite}
+.app.pulling{transition:none}.app{transition:transform .35s cubic-bezier(.2,1.3,.4,1)}
 body{font-family:Nunito,system-ui,-apple-system,sans-serif;color:var(--plum);font-weight:700;
   background:radial-gradient(120% 70% at 20% 0%,var(--lav-l) 0%,var(--lav) 45%,var(--lav-d) 100%) fixed;
   -webkit-font-smoothing:antialiased;overscroll-behavior:none}
@@ -216,9 +223,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:var(--cream);border-radius:18px;padding:5px;box-shadow:var(--clay);margin-bottom:14px}
 .seg button{border-radius:14px;padding:10px 4px;font-weight:900;font-size:14px;color:var(--plum-2)}
 .seg button.on{background:linear-gradient(180deg,var(--orange-l),var(--orange));color:#fff;box-shadow:0 4px 10px rgba(217,111,23,.35),inset 0 -3px 0 rgba(0,0,0,.1)}
-.diet textarea{width:100%;min-height:74px;border:0;border-radius:16px;padding:12px 14px;font:inherit;font-size:15px;color:var(--plum);resize:vertical;
+.diet textarea{display:block;width:100%;min-height:74px;border:0;border-radius:16px;padding:12px 14px;font:inherit;font-size:15px;color:var(--plum);resize:vertical;
   background:var(--cream-2);box-shadow:inset 0 2px 5px rgba(74,29,63,.1);outline:none;margin-bottom:10px}
-.diet .rowb{display:flex;justify-content:flex-end;margin-bottom:6px}
+.diet .rowb{display:flex;justify-content:flex-end;gap:10px}
+.small-btn.ghost{color:var(--plum-2);background:var(--cream-2);box-shadow:var(--clay-s)}
+.diet-mini{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+.diet-mini .dm-ic{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;font-size:22px;background:linear-gradient(160deg,#E4F5E8,#CDEBD5);box-shadow:var(--clay-s)}
+.diet-mini .txt i{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
+.diet-mini .dm-edit{width:36px;height:36px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:15px;background:var(--cream-2);box-shadow:var(--clay-s)}
 .small-btn{border-radius:14px;padding:9px 16px;font-weight:900;color:#fff;background:linear-gradient(180deg,var(--orange-l),var(--orange));box-shadow:0 4px 10px rgba(217,111,23,.3),inset 0 -3px 0 rgba(0,0,0,.1)}
 .fam{display:flex;gap:10px;align-items:flex-start;padding:8px 2px;border-top:2px dashed rgba(74,29,63,.07)}
 .card h2+.fam{border-top:0}
@@ -403,6 +415,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
   <button class="tab" data-t="meals"><span>🍽</span>Meals</button>
 </nav>
 <div class="toast" id="toast"></div>
+<div class="ptr" id="ptr"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></div>
 <div class="shade" id="shade"></div>
 <div class="sheet" id="menuSheet"><div class="grab"></div>
   <div id="meCard"></div>
@@ -450,7 +463,8 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47EYvYroBAsh1lufenwIYIxcgaJny_0mYmrWieAb6cFVA/exec?api=1';
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
-const GOOGLE_CLIENT_ID = '';                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const GOOGLE_CLIENT_ID = '';
+const APP_VERSION = 'app 2026.11.28-c';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -577,7 +591,17 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'nest-updated') updateReady = true; });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && updateReady && !REC.ctx) location.reload(); });
 }
-let S = null, tab = 'list', busy = 0, holdUntil = 0;
+let S = null, busy = 0, holdUntil = 0;
+let tab = (() => { try { const v = localStorage.getItem('nest_tab'); return ['list', 'debts', 'rem', 'spent', 'meals'].indexOf(v) !== -1 ? v : 'list'; } catch (e) { return 'list'; } })();
+function goTab(name, quiet) {
+  if (!name || name === tab) return;
+  tab = name; try { localStorage.setItem('nest_tab', tab); } catch (e) {}
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.t === tab));
+  if (!quiet) haptic('light');
+  render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (tab === 'meals') loadMeals();
+}
+const PAGE = { list: 'list', debts: 'debts', reminders: 'rem', expenses: 'spent' };
 const MEALS = { data: null, scope: (() => { try { return localStorage.getItem('nest_mealscope') || 'family'; } catch (e) { return 'family'; } })(), gen: false, openId: null };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -765,8 +789,10 @@ function viewMeals() {
   let h = `<div class="seg"><button data-scope="me" class="${sc === 'me' ? 'on' : ''}">${t('me')}</button>
     <button data-scope="family" class="${sc === 'family' ? 'on' : ''}">${t('family')}</button></div>`;
   if (!M) return h + '<div class="skel"></div><div class="skel"></div>';
-  h += `<div class="card diet"><h2>${t('myNeeds')}</h2><textarea id="dietIn" placeholder="${esc(t('needsPh'))}">${esc(M.myNotes || '')}</textarea>
-    <div class="rowb"><button class="small-btn" data-dietsave>${t('save')}</button></div></div>`;
+  if (M.myNotes && !MEALS.editDiet) h += `<button class="card diet-mini" data-dietedit>
+      <span class="dm-ic">🥗</span><span class="txt"><b>${t('myNeeds').replace(/^\S+\s/, '')}</b><i>${esc(M.myNotes)}</i></span><span class="dm-edit">✏️</span></button>`;
+  else h += `<div class="card diet"><h2>${t('myNeeds')}</h2><textarea id="dietIn" placeholder="${esc(t('needsPh'))}">${esc(M.myNotes || '')}</textarea>
+    <div class="rowb">${M.myNotes ? `<button class="small-btn ghost" data-dietcancel>${t('cancel')}</button>` : ''}<button class="small-btn" data-dietsave>${t('save')}</button></div></div>`;
   const others = (M.family || []).filter(f => !f.me);
   if (sc === 'family' && others.length) h += `<div class="card"><h2>${t('famNeeds')}</h2>` + others.map(f => `
     <div class="fam"><div class="ini" style="background:${colorFor(f.name)}">${esc(f.name.charAt(0).toUpperCase())}</div>
@@ -962,18 +988,20 @@ $('langRu').addEventListener('click', () => setLang('ru'));
 
 $('tabs').addEventListener('click', e => {
   const b = e.target.closest('.tab'); if (!b) return;
-  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b));
-  tab = b.dataset.t; haptic('light'); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
-  if (tab === 'meals') loadMeals();
+  goTab(b.dataset.t);
 });
+document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.t === tab));
 
 $('view').addEventListener('click', e => {
   if (e.target.closest('[data-install]')) return doInstall();
   if (e.target.closest('[data-scan]')) { haptic('light'); return $('receiptIn').click(); }
   const scB = e.target.closest('[data-scope]');
   if (scB) { MEALS.scope = scB.dataset.scope; try { localStorage.setItem('nest_mealscope', MEALS.scope); } catch (x) {} MEALS.data = cacheGet(mealsKey()); haptic('light'); render(); return loadMeals(); }
+  if (e.target.closest('[data-dietedit]')) { MEALS.editDiet = true; haptic('light'); render(); const d = $('dietIn'); if (d) { d.focus(); d.setSelectionRange(d.value.length, d.value.length); } return; }
+  if (e.target.closest('[data-dietcancel]')) { MEALS.editDiet = false; $('dietIn').blur(); return render(); }
   if (e.target.closest('[data-dietsave]')) {
     const notes = $('dietIn').value; $('dietIn').blur(); haptic('ok');
+    MEALS.editDiet = false; if (MEALS.data) MEALS.data.myNotes = notes; render();   // fold away right away
     return safe(call('diet_save', { notes, scope: MEALS.scope }).then(() => toast(t('saved'))));
   }
   if (e.target.closest('[data-gen]')) {
@@ -1013,7 +1041,7 @@ $('ask').addEventListener('submit', e => {
   const text = $('say').value.trim(); if (!text) return;
   $('say').value = ''; $('say').blur(); $('ask').classList.remove('typing'); $('sendBtn').disabled = true; haptic('light');
   $('sendBtn').classList.remove('fly'); void $('sendBtn').offsetWidth; $('sendBtn').classList.add('fly');
-  safe(call('say', { text }).then(j => { if (!j.note) { toast(t('done')); haptic('ok'); } }))
+  safe(call('say', { text }).then(j => { if (j && j.go) goTab(PAGE[j.go], true); if (!j.note) { toast(t('done')); haptic('ok'); } }))
     .finally(() => { $('sendBtn').disabled = false; });
 });
 
@@ -1136,6 +1164,7 @@ function finishRec(send) {
   if (secs < 0.8) { toast(t('sayMore')); return resume(); }
   haptic('ok'); if (REC.auto) chime(false);
   safe(call('voice', { audio: toWavBase64(chunks, rate), mime: 'audio/wav' }).then(j => {
+    if (j && j.go) goTab(PAGE[j.go], true);
     if (j.heard) toast('🎙 “' + (j.heard.length > 70 ? j.heard.slice(0, 68) + '…' : j.heard) + '”');
   })).finally(resume);
 }
@@ -1376,6 +1405,7 @@ function adminRender() {
       <button data-su="open" class="${A.signups === 'open' ? 'on' : ''}">${t('openSignup')}</button><button data-su="invite" class="${A.signups === 'invite' ? 'on' : ''}">${t('inviteOnly')}</button></div>
       <i style="font-style:normal;font-size:13px;color:var(--plum-2)">${t('accessHint')}</i></div>
     <div class="card">${kv(t('adminAccts'), esc((A.adminEmail || '—') + (A.adminTelegram ? ' · Telegram ✓' : '')))}${kv('Google', A.google ? t('googleOn') : t('googleOff'))}</div>`;
+  v.innerHTML += `<div class="card">${kv('📱 App', esc(APP_VERSION))}${kv('⚙️ Code.gs', esc((S && S.serverVersion) || 'old — update Code.gs'))}</div>`;
   if (ADM.tab === 'usage') { const mx = Math.max(1, ...A.usage.map(u => u.n));
     v.innerHTML = `<div class="card"><h2>${t('gemini7')}</h2><div class="ubars">${A.usage.map(u => `<div><b style="color:var(--plum)">${u.n}</b><i style="height:${Math.max(4, u.n / mx * 80)}px"></i>${esc(u.day.slice(8))}</div>`).join('')}</div></div>
       <div class="card">${kv(t('botStatus'), A.hook.error && Date.now() - A.hook.errorAt < 3600000 ? '⚠️ ' + esc(A.hook.error) : t('allGood'))}${kv('', t('pending', A.hook.pending || 0))}</div>`; }
@@ -1398,6 +1428,38 @@ $('adminBox').addEventListener('click', e => {
   }
 });
 
+// ---------- pull down to refresh (stays on the same page) ----------
+(() => {
+  const app = document.querySelector('.app'), ptr = $('ptr');
+  let y0 = null, dy = 0;
+  const sheetOpen = () => !!document.querySelector('.sheet.on');
+  document.addEventListener('touchstart', e => {
+    if (sheetOpen() || window.scrollY > 0 || !S || e.target.closest('.tabs,textarea,input')) { y0 = null; return; }
+    y0 = e.touches[0].clientY; dy = 0;
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (y0 === null) return;
+    dy = e.touches[0].clientY - y0;
+    if (dy <= 0 || window.scrollY > 0) { app.style.transform = ''; ptr.style.opacity = 0; return; }
+    e.preventDefault();
+    const pull = Math.min(110, dy * 0.45);
+    app.classList.add('pulling'); app.style.transform = `translateY(${pull}px)`;
+    ptr.style.opacity = Math.min(1, pull / 60); ptr.style.transform = `translateY(${pull - 50}px) rotate(${pull * 4}deg)`;
+  }, { passive: false });
+  document.addEventListener('touchend', () => {
+    if (y0 === null) return;
+    app.classList.remove('pulling'); app.style.transform = '';
+    if (dy * 0.45 > 65) {
+      haptic('medium'); ptr.classList.add('go'); ptr.style.transform = 'translateY(10px)';
+      call('state').then(prefetch).catch(e => toast('⚠️ ' + e.message)).finally(() => {
+        ptr.classList.remove('go'); ptr.style.opacity = 0; ptr.style.transform = ''; if (tab === 'meals') loadMeals(); });
+    } else { ptr.style.opacity = 0; ptr.style.transform = ''; }
+    y0 = null;
+  });
+  new MutationObserver(() => document.documentElement.classList.toggle('locked', sheetOpen()))
+    .observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+})();
+
 // ---------- swipe down to close any pop-up ----------
 function closeSheetEl(sh) {
   ({ menuSheet: closeMenu, infoSheet: closeInfo, mealSheet: closeMeal, sheet: closeSheet,
@@ -1413,6 +1475,7 @@ document.querySelectorAll('.sheet').forEach(sh => {
   sh.addEventListener('touchmove', e => {
     if (y0 === null) return;
     dy = e.touches[0].clientY - y0;
+    if (dy > 0 && (sh.scrollTop <= 2 || e.target.closest('.grab'))) e.preventDefault(); // keep the phone's own pull-to-refresh out of it
     if (!drag && dy > 8 && (sh.scrollTop <= 2 || e.target.closest('.grab'))) { drag = true; sh.classList.add('dragging'); }
     if (!drag) { if (dy < 0) y0 = null; return; }
     e.preventDefault();
