@@ -126,6 +126,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .rec .ok{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;
   background:linear-gradient(180deg,var(--orange-l),var(--orange));box-shadow:0 4px 10px rgba(217,111,23,.45),inset 0 -3px 0 rgba(0,0,0,.12)}
 .rec .ok svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.sync{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));z-index:40;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border-radius:999px;
+  background:var(--cream);color:var(--plum);font-weight:900;font-size:13px;box-shadow:0 8px 20px rgba(74,29,63,.22),inset 0 -3px 0 rgba(74,29,63,.06),inset 0 2px 0 #fff;
+  transform:translate(-50%,calc(-100% - 30px - env(safe-area-inset-top)));transition:transform .35s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
+.sync.on{transform:translate(-50%,0)}
+.sync .ic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,var(--orange-l),var(--orange));box-shadow:inset 0 -2px 0 rgba(0,0,0,.1)}
+.sync svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;animation:spin .9s cubic-bezier(.45,.05,.55,.95) infinite}
+.sync.done .ic{background:linear-gradient(180deg,#7FD3A8,#3FA772)}.sync.done svg{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.3)}100%{transform:scale(1)}}
 .toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,calc(-100% - 40px - env(safe-area-inset-top)));opacity:0;visibility:hidden;transition:transform .3s cubic-bezier(.2,1.4,.4,1),opacity .25s,visibility 0s .3s;background:var(--plum);color:var(--cream);padding:10px 18px;border-radius:999px;
   font-size:14px;box-shadow:0 8px 20px rgba(74,29,63,.35);z-index:50;max-width:90%;text-align:center}
 .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .3s cubic-bezier(.2,1.4,.4,1),opacity .2s,visibility 0s}
@@ -552,6 +560,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
   <button class="tab" data-t="diary"><span>📒</span>Diary</button>
 </nav>
 <div class="toast" id="toast"></div>
+<div class="sync" id="sync"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></span><span id="syncTx"></span></div>
 <button class="balloon" id="balloon"></button>
 <div class="ptr" id="ptr"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></div>
 <div class="shade" id="shade"></div>
@@ -606,7 +615,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
 const GOOGLE_CLIENT_ID = '';
-const APP_VERSION = 'app 2026.11.28-m';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.28-n';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -666,6 +675,7 @@ const T = {
     mealPhoto: '📸 Photo of meal', logMealShort: '✍️ Type it', readingMeal: '📸 Domo is looking at your meal…', mealLogged: '🍽 Logged',
     leftEst: '≈ Left this month', of: 'of {n}',
     now: 'now', accounts: '👥 Accounts',
+    syncing: 'Updating…', synced: 'Up to date',
     holdHint: 'Hold me 1 sec for ⚖️ weight', holdHint2: 'tap to pop 🎈', holdBack: 'hold 📒 to go back', weightTab: 'Weight',
     shareProg: 'Share my progress', shareProgHint: 'Family sees your change and % to goal — never your weight', famProg: 'Family progress',
     sinceStart: 'since start', thisWeek: 'this week', toGoalPct: '{n}% to goal', noteNew: 'Leave a note', noteFor: 'For', everyone: 'Everyone',
@@ -752,6 +762,7 @@ const T = {
     mealPhoto: '📸 Фото еды', logMealShort: '✍️ Написать', readingMeal: '📸 Домо смотрит на вашу еду…', mealLogged: '🍽 Записано',
     leftEst: '≈ Останется в этом месяце', of: 'из {n}',
     now: 'сейчас', accounts: '👥 Аккаунты',
+    syncing: 'Обновляю…', synced: 'Всё свежее',
     holdHint: 'Зажмите на 1 сек — ⚖️ вес', holdHint2: 'нажмите, чтобы лопнуть 🎈', holdBack: 'зажмите 📒, чтобы вернуться', weightTab: 'Вес',
     shareProg: 'Делиться прогрессом', shareProgHint: 'Семья видит изменение и % до цели — но не ваш вес', famProg: 'Прогресс семьи',
     sinceStart: 'с начала', thisWeek: 'за неделю', toGoalPct: '{n}% до цели', noteNew: 'Записка', noteFor: 'Кому', everyone: 'Всем',
@@ -857,6 +868,14 @@ function toast(msg) {
   const box = $('toast'); box.textContent = msg; box.classList.add('show');
   clearTimeout(toast.h); toast.h = setTimeout(() => box.classList.remove('show'), 2600);
 }
+function syncPill(on, ok) {
+  const el = $('sync'); syncPill.n = (syncPill.n || 0) + (on ? 1 : -1); clearTimeout(syncPill.h);
+  const arrow = '<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/>', tick = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
+  if (syncPill.n > 0) { el.classList.remove('done'); el.querySelector('svg').innerHTML = arrow; $('syncTx').textContent = t('syncing'); el.classList.add('on'); return; }
+  syncPill.n = 0;
+  if (ok) { el.classList.add('done'); el.querySelector('svg').innerHTML = tick; $('syncTx').textContent = t('synced'); }
+  syncPill.h = setTimeout(() => el.classList.remove('on'), ok ? 900 : 0);
+}
 function thinking(on) {
   busy += on ? 1 : -1;
   $('av').classList.toggle('think', busy > 0);
@@ -877,6 +896,8 @@ async function call(action, extra, opt) {
   if (!auth) { showConnect(); throw new Error(t('connectFirst')); }
   const quiet = opt && opt.quiet; // background prefetch: no spinner, no re-render, no toasts
   if (!quiet) thinking(true);
+  const pill = action === 'state' && !(opt && opt.silent); let fine = false;
+  if (pill) syncPill(true);
   try {
     const r = await fetch(API, { method: 'POST', body: JSON.stringify(Object.assign(auth, { action, lang: LANG }, extra || {})) });
     const j = await r.json();
@@ -891,11 +912,12 @@ async function call(action, extra, opt) {
     if (j.expenses) cacheSet('c_' + j.expenses.cat + '_' + LANG, j.expenses);
     if (j.food) { cacheSet('food', j.food); if (!quiet) FOOD.data = j.food; }
     if (j.body) { cacheSet('body', j.body); const was = BODY.data && BODY.data.current; BODY.data = j.body; if (was !== j.body.current && j.go === 'food') MEALS.scope = 'me'; }
+    fine = true;
     if (quiet) return j;
     if (j.note) toast(j.note);
     render();
     return j;
-  } finally { if (!quiet) thinking(false); }
+  } finally { if (!quiet) thinking(false); if (pill) syncPill(false, fine); }
 }
 
 /** After the app opens: quietly fetch the things you're likely to tap next. */
@@ -1935,7 +1957,7 @@ document.addEventListener('visibilitychange', () => {
   if (store.get('nest_pair') && !store.get('nest_token') && !inTG) pollPair();
   else if (S) safe(call('state'));
 });
-setInterval(() => { if (!document.hidden && !busy && S) call('state').then(prefetch).catch(() => {}); }, 30000);
+setInterval(() => { if (!document.hidden && !busy && S) call('state', null, { silent: true }).then(prefetch).catch(() => {}); }, 30000);
 
 // ---------- install as a real app ----------
 let installEvt = null;
