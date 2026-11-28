@@ -522,6 +522,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .seg.pill::before{content:'';position:absolute;top:var(--pt,5px);bottom:var(--pt,5px);left:0;width:var(--w,0);transform:translateX(var(--x,0));border-radius:var(--pr,14px);
   background:linear-gradient(180deg,var(--orange-l),var(--orange));box-shadow:0 4px 10px rgba(217,111,23,.35),inset 0 -3px 0 rgba(0,0,0,.1);transition:transform .38s cubic-bezier(.3,1.25,.5,1),width .38s cubic-bezier(.3,1.25,.5,1)}
 .seg.pill.still::before{transition:none}
+.seg.pill.grid::before{left:5px;width:calc((100% - 10px - (var(--segn,2) - 1) * 5px) / var(--segn,2));transform:translateX(calc(var(--segi,0) * (100% + 5px)))}
 .seg.pill button{position:relative;z-index:1;transition:color .25s}.seg.pill button.on{background:none!important;box-shadow:none!important}
 .drow .seg{--pt:4px;--pr:11px}
 .schip.out,.lowchip.out,.sticky.out{transition:transform .2s ease-in,opacity .2s;transform:scale(.5);opacity:0}
@@ -803,7 +804,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.11.29-s';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.29-t';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1812,6 +1813,13 @@ function segPills() {
   document.querySelectorAll('#view .seg').forEach((seg, i) => {
     const on = seg.querySelector('button.on'); if (!on) return;
     seg.classList.add('pill'); // the bar is the reference point, so measure only after this
+    if (!seg.closest('.drow')) { // equal-width bars: position by index in CSS — nothing to measure, so nothing can glitch
+      const bs = [...seg.querySelectorAll(':scope>button')], idx = bs.indexOf(on), k = 'g' + tab + i + ':' + bs.length, was = SEGPOS[k];
+      seg.classList.add('grid'); seg.style.setProperty('--segn', bs.length);
+      if (was != null && was !== idx && Date.now() - SEGTAP.at < 1500) { seg.classList.add('still'); seg.style.setProperty('--segi', was); void seg.offsetWidth; seg.classList.remove('still'); requestAnimationFrame(() => seg.style.setProperty('--segi', idx)); }
+      else { seg.classList.add('still'); seg.style.setProperty('--segi', idx); requestAnimationFrame(() => seg.classList.remove('still')); }
+      SEGPOS[k] = idx; return;
+    }
     const key = tab + i + ':' + seg.children.length, prev = SEGPOS[key];
     let x = 0, el = on; while (el && el !== seg) { x += el.offsetLeft; el = el.offsetParent; } // offsets ignore the slide-in animation
     if (el !== seg) x = on.getBoundingClientRect().left - seg.getBoundingClientRect().left - seg.clientLeft;
