@@ -240,6 +240,23 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .badge{animation:popc .4s cubic-bezier(.2,1.8,.4,1)}
 /* home screen button */
 .home-btn{display:none;color:var(--orange-d)}
+.hey-btn{display:none;position:relative}.hey-btn.ok{display:grid}
+.hey-btn .slash{stroke:#B23A6A}.hey-btn.on .slash{display:none}
+.hey-btn:not(.on){color:var(--mute)}
+.hey-btn.on{color:#fff;background:linear-gradient(180deg,var(--orange-l),var(--orange));border-color:transparent;
+  box-shadow:0 6px 14px rgba(217,111,23,.4),inset 0 -3px 0 rgba(0,0,0,.1)}
+.hey-btn.on::after{content:'';position:absolute;inset:-5px;border-radius:20px;border:2px solid var(--orange-l);animation:ring 1.8s ease-out infinite}
+@keyframes ring{from{opacity:.9;transform:scale(.92)}to{opacity:0;transform:scale(1.25)}}
+@keyframes ring{from{opacity:.9;transform:scale(.92)}to{opacity:0;transform:scale(1.25)}}
+.heard{display:none;align-items:center;justify-content:center;gap:8px;margin:-8px auto 14px;font-size:13px;color:var(--plum-2);padding:4px 12px;border-radius:999px}
+.heard.off i{background:var(--mute);animation:none}
+.heard.on{display:flex}.heard i{width:8px;height:8px;border-radius:50%;background:var(--orange);animation:blink 1.4s infinite}
+.scan{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border-radius:22px;padding:14px 16px;margin-bottom:14px;
+  background:linear-gradient(160deg,#FFE9D2,#FFD9B3);box-shadow:var(--clay)}
+.scan .ic{width:48px;height:48px;border-radius:16px;flex:none;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(180deg,var(--orange-l),var(--orange));box-shadow:0 4px 10px rgba(217,111,23,.35),inset 0 -3px 0 rgba(0,0,0,.1)}
+.scan .ic svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.scan b{display:block;font-size:16px;font-weight:900}.scan i{font-style:normal;font-size:13px;color:var(--plum-2)}
 .home-btn.on{display:grid;animation:popc .5s cubic-bezier(.2,1.8,.4,1)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .skel{height:64px;border-radius:20px;background:linear-gradient(90deg,var(--cream-2),var(--cream),var(--cream-2));background-size:200% 100%;animation:sh 1.2s infinite;margin-bottom:10px}
@@ -256,6 +273,8 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
     </div>
     <div class="hello"><small id="hi">Hi there 👋</small><h1>Nest</h1></div>
     <div class="btns">
+      <button class="icon-btn hey-btn" id="heyBtn" aria-label="Voice commands on/off">
+        <svg viewBox="0 0 24 24"><path d="M3 10v4M7 7v10M11 4v16M15 8v8M19 10.5v3"/><path class="slash" d="M3 3l18 18"/></svg></button>
       <button class="icon-btn home-btn" id="homeBtn" aria-label="Add to Home Screen">
         <svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 8.5v6M9 11.5h6"/></svg></button>
       <button class="icon-btn" id="refresh" aria-label="Refresh">
@@ -270,6 +289,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
     <button class="send" id="sendBtn" aria-label="Send">
       <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
   </form>
+  <input type="file" id="receiptIn" accept="image/*" hidden>
   <div class="rec" id="rec">
     <span class="dot"></span><span class="tm" id="recTime">0:00</span>
     <div class="wave" id="wave"></div>
@@ -464,12 +484,14 @@ function viewRem() {
   }).join('') + `</div>`;
 }
 
+const SCAN = `<button class="scan" data-scan><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg></span>
+  <span><b>Scan a receipt</b><i>Photo → Domo logs the total and ticks off what you bought</i></span></button>`;
 function viewSpent() {
   const sp = S.spending;
-  if (!sp) return empty('Spending is warming up', 'Run setupWebhook once so Domo can use the Google Sheet');
-  if (!sp.cats.length) return empty('Nothing spent in ' + esc(sp.month), 'Say “spent 45 lari on groceries” or send a receipt photo 📸');
+  if (!sp) return SCAN + empty('Spending is warming up', 'Run setupWebhook once so Domo can use the Google Sheet');
+  if (!sp.cats.length) return SCAN + empty('Nothing spent in ' + esc(sp.month), 'Scan a receipt, or say “spent 45 lari on groceries”');
   const max = Math.max(...sp.cats.map(c => c.amount));
-  return `<div class="card hero"><div class="sub">${esc(sp.month)} total</div>
+  return SCAN + `<div class="card hero"><div class="sub">${esc(sp.month)} total</div>
       <div class="big">${sp.totals.map(t => num(t.amount) + ' ' + esc(t.cur)).join(' + ')}</div></div>
     <div class="card"><h2>📊 By category</h2>${sp.cats.map(c => `
       <div class="bar"><div class="l"><span>${c.e} ${esc(c.name)}</span><b>${num(c.amount)} ${esc(c.cur)}</b></div>
@@ -514,6 +536,7 @@ $('tabs').addEventListener('click', e => {
 
 $('view').addEventListener('click', e => {
   if (e.target.closest('[data-install]')) return doInstall();
+  if (e.target.closest('[data-scan]')) { haptic('light'); return $('receiptIn').click(); }
   if (e.target.closest('[data-nobanner]')) { store.set('nest_nobanner', '1'); return render(); }
   const t = e.target.closest('[data-del],[data-forget],[data-cancel],[data-clear],[data-tick],[data-untick],[data-open]');
   if (!t) return;
@@ -584,10 +607,14 @@ let turns = 0;
 $('say').addEventListener('input', () => $('ask').classList.toggle('typing', !!$('say').value.trim()));
 
 // ---------- voice recording → 16 kHz mono WAV (understood everywhere) ----------
-const REC = { ctx: null, stream: null, node: null, chunks: [], rate: 16000, t0: 0, timer: null, bars: [] };
+// Hands-free stop: Domo learns the room's background noise for the first moment, then stops after
+// SILENCE_MS of quiet once you've spoken. Tap ✓ any time to send sooner.
+const SILENCE_MS = 2200, NO_SPEECH_MS = 7000, MAX_HANDSFREE_S = 30;
+const REC = { ctx: null, stream: null, node: null, chunks: [], rate: 16000, t0: 0, timer: null, bars: [], auto: false, spoke: 0, loud: 0, floor: 0, n: 0 };
 $('wave').innerHTML = Array.from({ length: 28 }, () => '<i></i>').join('');
 REC.bars = [...$('wave').children];
-async function startRec() {
+async function startRec(auto) {
+  REC.auto = auto === true; REC.spoke = 0; REC.loud = Date.now(); REC.floor = 0; REC.n = 0;
   try {
     REC.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
   } catch (e) {
@@ -599,16 +626,26 @@ async function startRec() {
   REC.node = REC.ctx.createScriptProcessor(4096, 1, 1);
   REC.node.onaudioprocess = e => {
     const d = e.inputBuffer.getChannelData(0); REC.chunks.push(new Float32Array(d));
-    let peak = 0; for (let i = 0; i < d.length; i += 16) peak = Math.max(peak, Math.abs(d[i]));
+    let peak = 0, sq = 0; for (let i = 0; i < d.length; i += 16) { peak = Math.max(peak, Math.abs(d[i])); sq += d[i] * d[i]; }
+    if (REC.auto) {
+      const rms = Math.sqrt(sq / (d.length / 16)), now = Date.now();
+      if (REC.n < 4) { REC.floor = (REC.floor * REC.n + rms) / (REC.n + 1); REC.n++; return; } // ~0.3 s: learn background noise
+      const speech = Math.max(0.02, REC.floor * 3);
+      if (rms > speech) { REC.loud = now; if (!REC.spoke) REC.spoke = now; }
+      if (REC.spoke && now - REC.loud > SILENCE_MS) setTimeout(() => finishRec(true), 0);        // you stopped talking
+      else if (!REC.spoke && now - REC.t0 > NO_SPEECH_MS) setTimeout(() => finishRec(false), 0); // nothing said
+    }
     REC.bars.push(REC.bars.shift()); const b = REC.bars[REC.bars.length - 1];
     b.parentNode.appendChild(b); b.style.height = Math.max(4, Math.min(28, peak * 90)) + 'px';
   };
   src.connect(REC.node); REC.node.connect(REC.ctx.destination);
+  if (REC.ctx.state === 'suspended') { try { await REC.ctx.resume(); } catch (e) {} }
+  if (REC.ctx.state === 'suspended') toast('👆 Tap the screen once so Domo can hear you');
   REC.t0 = Date.now();
   REC.timer = setInterval(() => {
     const s = Math.floor((Date.now() - REC.t0) / 1000);
     $('recTime').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-    if (s >= 90) finishRec(true);
+    if (s >= (REC.auto ? MAX_HANDSFREE_S : 90)) finishRec(true);
   }, 250);
   $('ask').style.display = 'none'; $('rec').classList.add('on'); haptic('medium');
 }
@@ -644,15 +681,92 @@ function finishRec(send) {
   if (!REC.ctx) return;
   const secs = (Date.now() - REC.t0) / 1000, rate = stopRec(), chunks = REC.chunks;
   REC.ctx = null;
-  if (!send) { haptic('light'); return; }
-  if (secs < 0.8) { toast('Hold on — say a bit more 🙂'); return; }
-  haptic('ok');
+  const resume = () => { if (HEY.on) setTimeout(heyListen, 600); };
+  if (!send) { haptic('light'); return resume(); }
+  if (secs < 0.8) { toast('Hold on — say a bit more 🙂'); return resume(); }
+  haptic('ok'); if (REC.auto) chime(false);
   safe(call('voice', { audio: toWavBase64(chunks, rate), mime: 'audio/wav' }).then(j => {
     if (j.heard) toast('🎙 “' + (j.heard.length > 70 ? j.heard.slice(0, 68) + '…' : j.heard) + '”');
-  }));
+  })).finally(resume);
 }
-$('micBtn').addEventListener('click', startRec);
+$('micBtn').addEventListener('click', () => { heyPause(); startRec(false); });
 $('recSend').addEventListener('click', () => finishRec(true));
+
+// ---------- soft chime (two warm notes) ----------
+let chimeCtx = null;
+function chime(up = true) {
+  try {
+    chimeCtx = chimeCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (chimeCtx.state === 'suspended') chimeCtx.resume();
+    const t = chimeCtx.currentTime, notes = up ? [659.25, 987.77] : [783.99, 523.25];
+    notes.forEach((f, i) => {
+      const o = chimeCtx.createOscillator(), g = chimeCtx.createGain(), o2 = chimeCtx.createOscillator(), g2 = chimeCtx.createGain();
+      o.type = 'sine'; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 2; g2.gain.value = 0.18;
+      const s = t + i * 0.13;
+      g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(0.16, s + 0.02); g.gain.exponentialRampToValueAtTime(0.0008, s + 0.55);
+      o.connect(g); o2.connect(g2); g2.connect(g); g.connect(chimeCtx.destination);
+      o.start(s); o2.start(s); o.stop(s + 0.6); o2.stop(s + 0.6);
+    });
+  } catch (e) {}
+}
+
+// ---------- "Hey Domo" hands-free (works while Nest is open on screen) ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const WAKE = /(?:^|[^\p{L}])(?:hey|hay|hi|ok|okay|a|эй|хей|хэй|ей|ок)[\s,.!]*(?:domo|dom-o|dommo|doma|dumo|домо|дома|дуомо)(?=$|[^\p{L}])|^\s*(?:domo|домо)(?=$|[^\p{L}])/iu;
+const HEY = { on: false, rec: null, running: false };
+
+function heyListen() {
+  if (!HEY.on || HEY.running || REC.ctx || document.hidden) return;
+  const r = new SR(); HEY.rec = r;
+  r.continuous = true; r.interimResults = true; r.maxAlternatives = 2;
+  r.lang = (S && S.lang === 'ru') ? 'ru-RU' : (navigator.language || 'en-US');
+  r.onresult = e => {
+    for (let i = e.resultIndex; i < e.results.length; i++) for (let k = 0; k < e.results[i].length; k++) {
+      if (WAKE.test(e.results[i][k].transcript)) { heyWake(); return; }
+    }
+  };
+  r.onerror = e => {
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { heySet(false); toast('🎤 Allow the microphone to use “Hey Domo”'); }
+  };
+  r.onend = () => { HEY.running = false; if (HEY.on && !REC.ctx) setTimeout(heyListen, 400); };
+  try { r.start(); HEY.running = true; } catch (e) { HEY.running = false; }
+}
+function heyPause() { try { HEY.rec && HEY.rec.abort(); } catch (e) {} HEY.running = false; }
+function heyWake() {
+  heyPause(); haptic('medium'); chime(true);
+  const a = $('av'); a.classList.remove('boing'); void a.offsetWidth; a.classList.add('boing');
+  setTimeout(() => startRec(true), 380); // let the chime finish before the mic opens
+}
+function heySet(on) {
+  HEY.on = on; store.set('nest_hey_off', on ? null : '1');
+  $('heyBtn').classList.add('ok'); $('heyBtn').classList.toggle('on', on);
+  if (on) heyListen(); else heyPause();
+}
+$('heyBtn').addEventListener('click', () => {
+  haptic('light'); heySet(!HEY.on);
+  toast(HEY.on ? '👂 Voice commands on — say “Hey Domo”' : '🔇 Voice commands off');
+});
+// phones need one touch before sound / mic may start — unlock on the first tap anywhere
+document.addEventListener('pointerdown', function unlock() {
+  try { chimeCtx = chimeCtx || new (window.AudioContext || window.webkitAudioContext)(); chimeCtx.resume(); } catch (e) {}
+  if (HEY.on && !HEY.running) heyListen();
+  document.removeEventListener('pointerdown', unlock);
+}, { once: true });
+document.addEventListener('visibilitychange', () => { if (document.hidden) heyPause(); else if (HEY.on) setTimeout(heyListen, 500); });
+
+// ---------- receipt photo → expense ----------
+$('receiptIn').addEventListener('change', async () => {
+  const f = $('receiptIn').files[0]; $('receiptIn').value = ''; if (!f) return;
+  toast('🧾 Domo is reading the receipt…');
+  try {
+    const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = URL.createObjectURL(f); });
+    const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const b64 = c.toDataURL('image/jpeg', 0.82).split(',')[1];
+    await safe(call('receipt', { image: b64, mime: 'image/jpeg' }).then(() => haptic('ok')));
+  } catch (e) { toast('⚠️ Couldn’t open that photo'); }
+});
 $('recCancel').addEventListener('click', () => finishRec(false));
 
 $('refresh').addEventListener('click', () => {
@@ -729,7 +843,8 @@ async function pollPair() {
       if (j.ok && j.token) {
         store.set('nest_token', j.token); store.set('nest_pair', null); polling = false;
         $('tabs').style.display = ''; $('ask').style.display = '';
-        haptic('ok'); toast('✅ Connected — hi from Domo!'); return safe(call('state'));
+        haptic('ok'); toast('✅ Connected — hi from Domo!');
+        return safe(call('state')).then(() => { if (SR) heySet(!store.get('nest_hey_off')); });
       }
     } catch (e) {}
     await new Promise(r => setTimeout(r, document.hidden ? 4000 : 2000));
@@ -738,7 +853,7 @@ async function pollPair() {
 }
 setTimeout(() => $('av').classList.add('hiwave'), 300);
 
-if (inTG || store.get('nest_token')) safe(call('state'));
+if (inTG || store.get('nest_token')) safe(call('state')).then(() => { if (SR && !inTG) heySet(!store.get('nest_hey_off')); });
 else showConnect();
 </script>
 </body>
