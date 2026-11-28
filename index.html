@@ -34,6 +34,7 @@ if (/tgWebApp/.test(location.hash + location.search) || window.TelegramWebviewPr
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
 html,body{height:100%}
 html,body{overscroll-behavior:none}
+body{overflow-x:hidden}.app{overflow-x:clip} /* nothing may stick out sideways: the phone would zoom the whole page out a little (the tab bar 'moved') */
 html{scrollbar-width:none}
 html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0} /* a scrollbar on long pages made the tab bar narrower than on short ones */
 html.locked body{left:0;right:0} /* page is pinned in place while a sheet is open (see setLock) */
@@ -208,9 +209,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   background:var(--cream);border-radius:999px;box-shadow:0 14px 30px rgba(74,29,63,.28),inset 0 -4px 0 rgba(74,29,63,.06),inset 0 2px 0 #fff;
   display:grid;grid-template-columns:repeat(6,1fr);padding:6px;z-index:20}
 .tab{border-radius:999px;padding:7px 0 6px;font-size:10px;white-space:nowrap;overflow:hidden;font-weight:800;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:1px;transition:all .2s}
-.tab span{font-size:21px;transition:transform .2s;will-change:transform;backface-visibility:hidden} /* always its own layer: no size jump when the pop animation ends */
-.tab.on{background:linear-gradient(180deg,var(--orange-l),var(--orange));color:#fff;box-shadow:0 4px 10px rgba(217,111,23,.35),inset 0 -3px 0 rgba(0,0,0,.1)}
-.tab.on span{transform:translateY(-1px) scale(1.08)}
+.tab span{font-size:21px;transition:transform .2s}
+.tab{position:relative;z-index:1}.tab.on{color:#fff}
+/* one orange pill that slides to the chosen tab (icons themselves don't animate) */
+.tpill{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px) / var(--tn,6));transform:translateX(calc(var(--ti,0) * 100%));border-radius:999px;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg,var(--orange-l),var(--orange));box-shadow:0 4px 10px rgba(217,111,23,.35),inset 0 -3px 0 rgba(0,0,0,.1);transition:transform .42s cubic-bezier(.3,1.25,.5,1)}
+.tabs.still .tpill{transition:none}
 .badge{position:absolute;margin:-4px 0 0 26px;background:var(--plum);color:#fff;font-size:10px;border-radius:999px;padding:1px 6px}
 
 .rem.tap{cursor:pointer}.rem.tap:active .date{transform:scale(.94)}
@@ -423,8 +427,6 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .send.fly{animation:fly .6s cubic-bezier(.5,0,.3,1)}
 @keyframes fly{40%{transform:translateX(40px) scale(.6);opacity:0}41%{transform:translateX(-30px) scale(.6)}100%{transform:none;opacity:1}}
 /* tab icon bounce + badge pop */
-.tab.on span{animation:tabpop .45s cubic-bezier(.2,1.8,.4,1)}
-@keyframes tabpop{40%{transform:translateY(-4px) scale(1.2)}}
 .badge{animation:popc .4s cubic-bezier(.2,1.8,.4,1)}
 /* home screen button */
 .home-btn{display:none;color:var(--orange-d)}
@@ -737,7 +739,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
   <main id="view"><div class="skel"></div><div class="skel"></div><div class="skel"></div></main>
 </div>
 
-<nav class="tabs" id="tabs">
+<nav class="tabs" id="tabs"><i class="tpill"></i>
   <button class="tab on" data-t="list"><span>🛒</span>List</button>
   <button class="tab" data-t="debts"><span>💰</span>Money</button>
   <button class="tab" data-t="rem"><span>⏰</span>Reminders</button>
@@ -807,7 +809,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.11.29-z';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.29-za';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1102,11 +1104,17 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 }
 let S = null, busy = 0, holdUntil = 0;
 let tab = (() => { try { const v = localStorage.getItem('nest_tab'); return ['list', 'debts', 'rem', 'spent', 'meals', 'diary'].indexOf(v) !== -1 ? v : 'list'; } catch (e) { return 'list'; } })();
+function tabPill(still) { // slide the orange pill under the chosen tab (counting only the tabs this person can see)
+  const vis = [...document.querySelectorAll('#tabs .tab')].filter(b => b.style.display !== 'none'), i = vis.findIndex(b => b.dataset.t === tab), T = $('tabs');
+  if (still) T.classList.add('still');
+  T.style.setProperty('--tn', vis.length || 1); T.style.setProperty('--ti', Math.max(0, i));
+  if (still) { T.offsetWidth; requestAnimationFrame(() => T.classList.remove('still')); }
+}
 function goTab(name, quiet, fromBack) {
   if (!name || name === tab) return;
   if (!fromBack && NAV) { NAV.tabs = NAV.tabs.filter(x => x !== tab).concat(tab).slice(-10); navSync(); }
   tab = name; try { localStorage.setItem('nest_tab', tab); } catch (e) {}
-  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.t === tab));
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.t === tab)); tabPill();
   if (!quiet) haptic('light');
   window.scrollTo(0, 0); render(); // jump to the top BEFORE the shorter page is drawn: Android otherwise 'stretches' the screen (tab bar included) as the page shrinks under you
   if (tab === 'meals') loadMeals();
@@ -2405,6 +2413,7 @@ function applyAccess() {
   document.querySelectorAll('.tab').forEach(b => { const off = lvOf(TAB_AREA[b.dataset.t]) === 'off'; b.style.display = off ? 'none' : ''; if (!off) shown++; });
   $('tabs').style.gridTemplateColumns = `repeat(${shown || 1},1fr)`;
   if (lvOf(TAB_AREA[tab]) === 'off') { const first = [...document.querySelectorAll('.tab')].find(b => b.style.display !== 'none'); if (first) { tab = first.dataset.t; try { localStorage.setItem('nest_tab', tab); } catch (e) {} document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.t === tab)); } }
+  tabPill(!applyAccess.done); applyAccess.done = 1;
 }
 function viewPending() {
   const P = S.pending; if (!P) return '';
@@ -2730,7 +2739,7 @@ $('tabs').addEventListener('click', e => {
   const b = e.target.closest('.tab'); if (!b) return;
   goTab(b.dataset.t);
 });
-document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.t === tab));
+document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.t === tab)); tabPill(true);
 
 $('view').addEventListener('click', e => {
   if (e.target.closest('[data-install]')) return doInstall();
