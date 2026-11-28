@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* ====== Nest · Domo clay theme ====== */
+@property --n{syntax:'<number>';inherits:false;initial-value:0}
 :root{
   --lav:#B99BDA; --lav-d:#9C80C4; --lav-l:#D7C0EE;
   --cream:#FCF3E7; --cream-2:#F4E4D0; --cream-3:#EAD5BC;
@@ -144,8 +145,43 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .btn{flex:1;border-radius:18px;padding:14px;font-weight:900;font-size:15px;background:var(--cream-2);box-shadow:var(--clay-s)}
 .btn.main{background:linear-gradient(180deg,var(--orange-l),var(--orange));color:#fff;box-shadow:0 6px 14px rgba(217,111,23,.35),inset 0 -3px 0 rgba(0,0,0,.12)}
 .btn.del{flex:0 0 56px;color:#B23A6A}
-.view{animation:in .25s ease}
-@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.view{--dx:0px}
+.view.l{--dx:-28px}.view.r{--dx:28px}
+.view>.card,.view>.dpair{animation:rise .5s cubic-bezier(.2,1.15,.35,1) both;animation-delay:calc(var(--i,0) * 55ms)}
+@keyframes rise{from{opacity:0;transform:translate(var(--dx),14px) scale(.97)}}
+.card .row,.card .rem,.card .bar{animation:fadeup .4s cubic-bezier(.2,1,.3,1) both;animation-delay:calc(var(--i,0) * 55ms + var(--j,0) * 35ms + 80ms)}
+@keyframes fadeup{from{opacity:0;transform:translateY(8px)}}
+/* springy press on everything tappable */
+button,.row.tap,.rem.tap{transition:transform .35s cubic-bezier(.2,1.6,.4,1),box-shadow .2s,background .2s,color .2s}
+button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-duration:.08s}
+/* tick: check bounces, row folds away */
+.row.pop .check{animation:popc .45s cubic-bezier(.2,1.8,.4,1)}
+@keyframes popc{0%{transform:scale(.6)}50%{transform:scale(1.35) rotate(-8deg)}100%{transform:scale(1)}}
+.row.pop .txt b{transition:color .3s}
+.row.leave{overflow:hidden;transition:height .38s cubic-bezier(.4,0,.2,1) .18s,opacity .3s .18s,padding .38s .18s,transform .38s .18s;
+  height:0!important;opacity:0;padding-top:0;padding-bottom:0;transform:translateX(30px)}
+.burst{position:absolute;pointer-events:none;font-size:14px;animation:burst .7s ease-out forwards}
+@keyframes burst{to{transform:translate(var(--bx),var(--by)) scale(.4);opacity:0}}
+/* bars grow, numbers count */
+.fill{width:0}
+.count-up{counter-reset:n var(--n)}
+/* avatar */
+.avatar img{transition:transform .4s}
+.avatar.wave img{animation:wave 1.2s cubic-bezier(.3,1.4,.5,1)}
+@keyframes wave{25%{transform:scale(1.05) rotate(-10deg)}50%{transform:scale(1.05) rotate(8deg)}75%{transform:scale(1.05) rotate(-4deg)}}
+.empty img{animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+/* send button flies */
+.send.fly{animation:fly .6s cubic-bezier(.5,0,.3,1)}
+@keyframes fly{40%{transform:translateX(40px) scale(.6);opacity:0}41%{transform:translateX(-30px) scale(.6)}100%{transform:none;opacity:1}}
+/* tab icon bounce + badge pop */
+.tab.on span{animation:tabpop .45s cubic-bezier(.2,1.8,.4,1)}
+@keyframes tabpop{40%{transform:translateY(-4px) scale(1.2)}}
+.badge{animation:popc .4s cubic-bezier(.2,1.8,.4,1)}
+/* home screen button */
+.home-btn{display:none;margin-right:6px}
+.home-btn.on{display:grid;animation:popc .5s cubic-bezier(.2,1.8,.4,1)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .skel{height:64px;border-radius:20px;background:linear-gradient(90deg,var(--cream-2),var(--cream),var(--cream-2));background-size:200% 100%;animation:sh 1.2s infinite;margin-bottom:10px}
 @keyframes sh{to{background-position:-200% 0}}
 </style>
@@ -155,6 +191,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <div class="top">
     <div class="avatar" id="av"><img src="domo.png" alt="Domo"></div>
     <div class="hello"><small id="hi">Hi there 👋</small><h1>Nest</h1></div>
+    <button class="icon-btn home-btn" id="homeBtn" aria-label="Add to Home Screen">📲</button>
     <button class="icon-btn" id="refresh" aria-label="Refresh"><span>↻</span></button>
   </div>
 
@@ -193,7 +230,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 // ==================================================================================
 
 const tg = window.Telegram && Telegram.WebApp;
-let S = null, tab = 'list', busy = 0;
+let S = null, tab = 'list', busy = 0, holdUntil = 0;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const haptic = t => { try { t === 'ok' ? tg.HapticFeedback.notificationOccurred('success') : tg.HapticFeedback.impactOccurred(t || 'light'); } catch (e) {} };
@@ -231,6 +268,28 @@ async function call(action, extra) {
   } finally { thinking(false); }
 }
 const safe = p => p.catch(e => { toast('⚠️ ' + e.message); haptic('heavy'); });
+
+// ---------- motion helpers ----------
+function countUp(el) {
+  const m = el.textContent.match(/[\d.,]+/); if (!m) return;
+  const target = parseFloat(m[0].replace(/,/g, '')), pre = el.textContent.slice(0, m.index), post = el.textContent.slice(m.index + m[0].length);
+  if (!(target > 0)) return;
+  const dec = (m[0].split('.')[1] || '').length, t0 = performance.now(), dur = 700;
+  (function step(t) {
+    const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = pre + (target * e).toLocaleString('en-US', { minimumFractionDigits: p < 1 ? 0 : dec, maximumFractionDigits: dec }) + post;
+    if (p < 1) requestAnimationFrame(step);
+  })(t0);
+}
+function burst(el) {
+  const r = el.getBoundingClientRect();
+  ['✨', '🧡', '✨', '💜', '✨'].forEach((c, i) => {
+    const s = document.createElement('span'); s.className = 'burst'; s.textContent = c;
+    const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+    s.style.cssText = `left:${r.left + r.width / 2 - 7}px;top:${r.top + r.height / 2 - 9 + scrollY}px;--bx:${Math.cos(a) * 34}px;--by:${Math.sin(a) * 34}px`;
+    document.body.appendChild(s); setTimeout(() => s.remove(), 750);
+  });
+}
 
 // ---------- views ----------
 function empty(title, hint) {
@@ -307,7 +366,7 @@ function viewSpent() {
       <div class="big">${sp.totals.map(t => num(t.amount) + ' ' + esc(t.cur)).join(' + ')}</div></div>
     <div class="card"><h2>📊 By category</h2>${sp.cats.map(c => `
       <div class="bar"><div class="l"><span>${c.e} ${esc(c.name)}</span><b>${num(c.amount)} ${esc(c.cur)}</b></div>
-      <div class="track"><div class="fill" style="width:${Math.max(6, c.amount / max * 100)}%"></div></div></div>`).join('')}</div>
+      <div class="track"><div class="fill" data-w="${Math.max(6, c.amount / max * 100)}"></div></div></div>`).join('')}</div>
     <div class="card"><h2>🧾 Recent</h2>${sp.recent.map(x => `
       <div class="row"><div class="emo">${x.e}</div>
       <div class="txt"><b>${esc(x.note)}</b><i>${esc(x.date)}${x.who ? ' · ' + esc(x.who) : ''}</i></div>
@@ -316,9 +375,25 @@ function viewSpent() {
 
 function render() {
   if (!S) return;
+  const wait = holdUntil - Date.now();
+  if (wait > 0) { clearTimeout(render.t); render.t = setTimeout(render, wait + 10); return; } // let animations finish
   $('hi').textContent = 'Hi ' + (S.me || 'there') + ' 👋';
   const v = { list: viewList, debts: viewDebts, rem: viewRem, spent: viewSpent }[tab]();
-  $('view').innerHTML = `<div class="view">${v}</div>`;
+  const order = ['list', 'debts', 'rem', 'spent'], dir = render.last && render.last !== tab
+    ? (order.indexOf(tab) > order.indexOf(render.last) ? 'r' : 'l') : '';
+  const fresh = render.last !== tab || !render.drawn;
+  render.last = tab; render.drawn = true;
+  $('view').innerHTML = `<div class="view ${fresh ? dir : ''}">${v}</div>`;
+  const view = $('view').firstChild;
+  if (!fresh) view.querySelectorAll('.card,.dpair,.row,.rem,.bar').forEach(el => el.style.animation = 'none');
+  view.querySelectorAll(':scope>.card,:scope>.dpair').forEach((c, i) => {
+    c.style.setProperty('--i', i);
+    c.querySelectorAll('.row,.rem,.bar').forEach((r, j) => r.style.setProperty('--j', j));
+  });
+  requestAnimationFrame(() => requestAnimationFrame(() => view.querySelectorAll('.fill').forEach(f => {
+    f.style.transition = fresh ? '' : 'none'; f.style.width = f.dataset.w + '%';
+  })));
+  if (fresh) view.querySelectorAll('.hero .big').forEach(countUp);
   const todo = S.items.filter(i => !i.done).length;
   document.querySelector('[data-t="list"]').innerHTML = `<span>🛒</span>List${todo ? `<b class="badge">${todo}</b>` : ''}`;
 }
@@ -341,8 +416,10 @@ $('view').addEventListener('click', e => {
   else if (d.clear !== undefined) { S.items = S.items.filter(i => !i.done); render(); haptic('medium'); safe(call('clear_bought')); }
   else if (d.tick) {
     const it = S.items.find(i => i.id == d.tick); if (!it) return;
-    t.classList.add('done', 'pop'); t.querySelector('.check').textContent = '✓'; haptic('ok');
-    setTimeout(() => { it.done = true; it.doneBy = S.me; render(); }, 380);
+    t.classList.add('done', 'pop'); t.querySelector('.check').textContent = '✓'; haptic('ok'); burst(t.querySelector('.check'));
+    t.style.height = t.offsetHeight + 'px'; requestAnimationFrame(() => t.classList.add('leave'));
+    holdUntil = Date.now() + 580;
+    it.done = true; it.doneBy = S.me; render();
     safe(call('tick', { id: +d.tick }));
   } else if (d.untick) {
     const it = S.items.find(i => i.id == d.untick); if (!it) return;
@@ -354,6 +431,7 @@ $('ask').addEventListener('submit', e => {
   e.preventDefault();
   const text = $('say').value.trim(); if (!text) return;
   $('say').value = ''; $('say').blur(); $('sendBtn').disabled = true; haptic('light');
+  $('sendBtn').classList.remove('fly'); void $('sendBtn').offsetWidth; $('sendBtn').classList.add('fly');
   safe(call('say', { text }).then(j => { if (!j.note) { toast('✨ Done'); haptic('ok'); } }))
     .finally(() => { $('sendBtn').disabled = false; });
 });
@@ -396,6 +474,18 @@ $('shDel').addEventListener('click', () => {
 $('refresh').addEventListener('click', () => { haptic('light'); safe(call('state')); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S) safe(call('state')); });
 setInterval(() => { if (!document.hidden && !busy && S) call('state').catch(() => {}); }, 30000);
+
+// ---------- add to home screen (Telegram 8.0+) ----------
+function setupHome() {
+  try {
+    if (!tg || !tg.isVersionAtLeast || !tg.isVersionAtLeast('8.0') || !tg.addToHomeScreen) return;
+    tg.checkHomeScreenStatus(st => { if (st !== 'added' && st !== 'unsupported') $('homeBtn').classList.add('on'); });
+    $('homeBtn').addEventListener('click', () => { haptic('light'); tg.addToHomeScreen(); });
+    tg.onEvent('homeScreenAdded', () => { $('homeBtn').classList.remove('on'); toast('📲 Nest is on your home screen'); haptic('ok'); });
+  } catch (e) {}
+}
+setupHome();
+setTimeout(() => $('av').classList.add('wave'), 300);
 
 if (!tg || !tg.initData) {
   $('view').innerHTML = empty('Open Nest from Telegram', 'Tap “📱 Open Nest” under the list in your group');
