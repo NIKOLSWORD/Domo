@@ -453,6 +453,18 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
   background:conic-gradient(var(--plum) calc(var(--p,0)*360deg),rgba(74,29,63,.12) 0);
   -webkit-mask:radial-gradient(circle,transparent 13px,#000 14px);mask:radial-gradient(circle,transparent 13px,#000 14px);transition:opacity .15s}
 .tab.on .ring{background:conic-gradient(#fff calc(var(--p,0)*360deg),rgba(255,255,255,.25) 0)}
+.row,.rem,.hrow{position:relative}
+[data-sw]{touch-action:pan-y}
+.card:has([data-sw]),#histList,#catList{overflow:hidden}
+[data-sw].swiping{transition:none!important}
+[data-sw].swback{transition:transform .32s cubic-bezier(.2,1.2,.4,1)!important}
+.swa{position:absolute;top:0;bottom:0;left:100%;display:flex;align-items:center;gap:6px;padding-left:10px}
+.swa button{width:60px;height:calc(100% - 10px);max-height:60px;min-height:44px;border-radius:16px;color:#fff;font-weight:900;font-size:11px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.14)}
+.swa button span{font-size:18px;line-height:1}
+.swa .ed{background:linear-gradient(180deg,#B892DC,#8E63BE)}
+.swa .dl{background:linear-gradient(180deg,#F2777A,#D9383E)}
+.gone{transition:height .25s ease,opacity .2s,padding .25s,margin .25s!important;opacity:0;overflow:hidden;padding-top:0!important;padding-bottom:0!important}
 .hblob{position:fixed;z-index:30;width:0;height:0;pointer-events:none}
 .hblob .neck{position:absolute;left:-8px;bottom:-6px;width:16px;height:70px;border-radius:8px;background:linear-gradient(0deg,var(--orange),var(--orange-l));
   transform-origin:50% 100%;transform:scaleY(0);transition:transform .28s cubic-bezier(.2,1.4,.4,1)}
@@ -628,7 +640,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
 const GOOGLE_CLIENT_ID = '';
-const APP_VERSION = 'app 2026.11.28-o';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.28-p';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -688,6 +700,8 @@ const T = {
     mealPhoto: '📸 Photo of meal', logMealShort: '✍️ Type it', readingMeal: '📸 Domo is looking at your meal…', mealLogged: '🍽 Logged',
     leftEst: '≈ Left this month', of: 'of {n}',
     now: 'now', accounts: '👥 Accounts',
+    nameL: 'Name', swEdit: 'Edit', swDel: 'Delete', deleted: 'Deleted', amountL: 'Amount', noteL: 'Note', renameT: 'Rename or merge',
+    mergeHint: 'Type another person’s name to join them into one', merged: 'Merged', editEntry: 'Edit entry', editSpend: 'Edit spending',
     syncing: 'Updating…', synced: 'Up to date',
     holdHint: 'Hold me 1 sec for ⚖️ weight', holdHint2: 'tap to pop 🎈', holdBack: 'hold 📒 to go back', weightTab: 'Weight',
     shareProg: 'Share my progress', shareProgHint: 'Family sees your change and % to goal — never your weight', famProg: 'Family progress',
@@ -775,6 +789,8 @@ const T = {
     mealPhoto: '📸 Фото еды', logMealShort: '✍️ Написать', readingMeal: '📸 Домо смотрит на вашу еду…', mealLogged: '🍽 Записано',
     leftEst: '≈ Останется в этом месяце', of: 'из {n}',
     now: 'сейчас', accounts: '👥 Аккаунты',
+    nameL: 'Имя', swEdit: 'Изм.', swDel: 'Удалить', deleted: 'Удалено', amountL: 'Сумма', noteL: 'Заметка', renameT: 'Переименовать или объединить',
+    mergeHint: 'Впишите имя другого человека, чтобы объединить их', merged: 'Объединено', editEntry: 'Изменить запись', editSpend: 'Изменить расход',
     syncing: 'Обновляю…', synced: 'Всё свежее',
     holdHint: 'Зажмите на 1 сек — ⚖️ вес', holdHint2: 'нажмите, чтобы лопнуть 🎈', holdBack: 'зажмите 📒, чтобы вернуться', weightTab: 'Вес',
     shareProg: 'Делиться прогрессом', shareProgHint: 'Семья видит изменение и % до цели — но не ваш вес', famProg: 'Прогресс семьи',
@@ -985,7 +1001,7 @@ function viewList() {
     const its = todo.filter(i => i.g === g.key);
     if (!its.length) return;
     h += `<div class="card"><h2>${g.e} ${esc(g.name)}<span class="count">${its.length}</span></h2>` + its.map(i => `
-      <div class="row info" data-item="${i.id}">
+      <div class="row info" data-item="${i.id}" data-sw="item:${i.id}">
         <div class="emo">${esc(i.e)}</div>
         <div class="txt"><b>${esc(i.n)}</b>${i.by ? `<i>${esc(t('addedBy', i.by))}</i>` : ''}</div>
         <button class="check" data-tick="${i.id}" aria-label="Bought"></button>
@@ -993,7 +1009,7 @@ function viewList() {
   });
   if (done.length) {
     h += `<div class="card"><h2>${t('inBasket')}<button class="link" data-clear>${t('clear')}</button></h2>` + done.map(i => `
-      <div class="row info done" data-item="${i.id}">
+      <div class="row info done" data-item="${i.id}" data-sw="item:${i.id}">
         <div class="emo">${esc(i.e)}</div>
         <div class="txt"><b>${esc(i.n)}</b>${i.doneBy ? `<i>${esc(t('by', i.doneBy))}</i>` : ''}</div>
         <button class="check" data-untick="${i.id}" aria-label="Back to list">✓</button>
@@ -1038,7 +1054,7 @@ function viewDebts() {
     <button class="dbox owed${side === 'owed' ? ' sel' : ''}" data-side="owed"><small>🔺 ${t('owedUs')} · ${owed.length}</small>${curs.filter(c => sum(owed, c)).map(c => `<div>${num(sum(owed, c))} ${c}</div>`).join('') || '<div>0</div>'}</button></div>`;
   if (!list.length) return h + empty(side === 'owe' ? t('noOwe') : t('noOwed'), t('noDebtsHint'));
   return h + `<div class="card"><h2>${side === 'owe' ? '🔻 ' + t('weOwe') : '🔺 ' + t('owedUs')}<span class="count">${list.length}</span></h2>` + list.map(d => `
-    <div class="row info" data-person="${esc(d.key)}">
+    <div class="row info" data-person="${esc(d.key)}" data-sw="person:${esc(d.key)}">
       <div class="ini" style="background:${colorFor(d.person)}">${esc(d.person.charAt(0).toUpperCase())}</div>
       <div class="txt"><b>${esc(d.person)}</b><i>${cls === 'neg' ? t('weOweThem') : t('owesUs')}</i></div>
       <div class="amt ${cls}">${num(Math.abs(d.amount))} ${esc(d.cur)}</div>
@@ -1051,7 +1067,7 @@ function viewIncome() {
   if (!M.income.length) h += empty(t('noIncome'), t('noIncomeHint'));
   else h += `<div class="card"><h2>💰 ${t('incomeTitle')}<span class="count">${M.income.length}</span></h2>` + M.income.map(i => {
     const done = i.amount && i.got >= i.amount;
-    return `<div class="row info" data-inc="${i.id}">
+    return `<div class="row info" data-inc="${i.id}" data-sw="inc:${i.id}">
       <div class="ini" style="background:${colorFor(i.person)}">${esc(i.person.charAt(0).toUpperCase())}</div>
       <div class="txt"><b>${esc(i.person)}${i.name ? ' · ' + esc(i.name) : ''}</b>
         <i>${num(i.amount)} ${esc(i.cur)}${i.days.length ? ' · ' + i.days.map(ord).join(', ') : ''}</i>
@@ -1074,7 +1090,7 @@ function viewBills() {
   if (!M.bills.length) h += empty(t('noBills'), t('noBillsHint'));
   else h += `<div class="card"><h2>🧾 ${t('billsTitle')}<span class="count">${M.bills.filter(b => !b.paid).length}/${M.bills.length}</span></h2>` + M.bills.map(b => {
     const [cls, txt] = billStatus(b);
-    return `<div class="row info${b.paid ? ' paidrow' : ''}" data-bill="${b.id}"><div class="emo">${esc(b.emoji)}</div>
+    return `<div class="row info${b.paid ? ' paidrow' : ''}" data-bill="${b.id}" data-sw="bill:${b.id}"><div class="emo">${esc(b.emoji)}</div>
       <div class="txt"><b>${esc(b.name)}</b><i>${num(b.amount)} ${esc(b.cur)} · ${t('every', ord(b.day))}${b.months ? ' · ' + t('left', b.months) : ''}</i>
         <span class="st ${cls}">${txt}</span></div>
       ${b.paid ? '<span class="chev">›</span>' : `<button class="pill-btn" data-billpay="${b.id}">${t('pay')}</button>`}</div>`; }).join('') + `</div>`;
@@ -1129,7 +1145,7 @@ function viewRem() {
   if (!S.reminders.length) return empty(t('noRem'), t('noRemHint'));
   return `<div class="card"><h2>⏰ ${t('comingUp')}<span class="count">${S.reminders.length}</span></h2>` + S.reminders.map(r => {
     const p = fmtParts(r.ts), m = [null, p.wd, p.day, p.mon, p.time];
-    return `<div class="rem tap" data-open="${r.id}">
+    return `<div class="rem tap" data-open="${r.id}" data-sw="rem:${r.id}">
       <div class="date"><small>${esc(m[3] || '')}</small><b>${esc(m[2] || '•')}</b><small>${esc(m[1] || '')}</small></div>
       <div class="txt"><b style="white-space:normal">${esc(r.text)}</b>
         <i>🕑 ${esc(m[4] || r.when)} · ${esc(r.soon)}${r.by ? ' · ' + esc(r.by) : ''}</i><div>
@@ -1155,7 +1171,7 @@ function viewSpent() {
       <div class="bar" data-cat="${esc(c.key || '')}"><div class="l"><span>${c.e} ${esc(c.name)}</span><b>${num(c.amount)} ${esc(c.cur)}</b></div>
       <div class="track"><div class="fill" data-w="${Math.max(6, c.amount / max * 100)}"></div></div></div>`).join('')}</div>
     <div class="card"><h2>${t('recent')}</h2>${sp.recent.map(x => `
-      <div class="row info" data-exp="${x.id || ''}"><div class="emo">${x.e}</div>
+      <div class="row info" data-exp="${x.id || ''}" data-sw="exp:${x.id || ''}"><div class="emo">${x.e}</div>
       <div class="txt"><b>${esc(x.note)}</b><i>${esc(x.ts ? fmtParts(x.ts).day + ' ' + fmtParts(x.ts).mon : '')}${x.who ? ' · ' + esc(x.who) : ''}</i></div>
       <div class="amt">${num(x.amount)} ${esc(x.cur)}</div><span class="chev">›</span></div>`).join('')}</div>`;
 }
@@ -1395,6 +1411,118 @@ $('notes').addEventListener('click', e => {
     setTimeout(() => { renderNotes(); setDiaryMode('weight'); }, 250); }
 });
 
+// ---------- ↔ swipe left on a row: ✏️ edit · 🗑 delete ----------
+const SWX = { open: null, swiped: 0, person: null, cat: null };
+const swKinds = k => (k === 'item' || k === 'food') ? ['del'] : ['edit', 'del'];
+function swClose(el, now) {
+  el = el || SWX.open; if (!el) return;
+  el.classList.remove('swiping'); el.classList.add('swback'); el.style.transform = '';
+  if (SWX.open === el) SWX.open = null;
+  setTimeout(() => { el.classList.remove('swback'); if (SWX.open !== el) { const a = el.querySelector(':scope>.swa'); if (a) a.remove(); } }, now ? 0 : 330);
+}
+(() => {
+  let el = null, x0 = 0, y0 = 0, base = 0, off = 0, mode = null, W = 0;
+  document.addEventListener('pointerdown', e => {
+    if (e.target.closest('.swa')) return;
+    const r = e.target.closest('[data-sw]'); el = null; if (!r || !r.dataset.sw.split(':')[1]) return;
+    if (SWX.open && SWX.open !== r) swClose();
+    el = r; x0 = e.clientX; y0 = e.clientY; mode = null; base = SWX.open === r ? -r._w : 0; off = base;
+  }, true);
+  document.addEventListener('pointermove', e => {
+    if (!el) return;
+    const dx = e.clientX - x0, dy = e.clientY - y0;
+    if (!mode) {
+      if (Math.abs(dx) > 9 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+        mode = 'h';
+        if (!el.querySelector(':scope>.swa')) {
+          const kind = el.dataset.sw.split(':')[0], a = document.createElement('div'); a.className = 'swa';
+          a.innerHTML = swKinds(kind).map(k => k === 'edit' ? `<button class="ed" data-swa="edit"><span>✏️</span>${t('swEdit')}</button>`
+            : `<button class="dl" data-swa="del"><span>🗑</span>${t('swDel')}</button>`).join('');
+          el.appendChild(a); el._w = swKinds(kind).length * 66 + 10;
+        }
+        W = el._w; el.classList.add('swiping');
+      } else if (Math.abs(dy) > 9) { el = null; return; }
+    }
+    if (mode !== 'h') return;
+    off = Math.max(-W - 40, Math.min(0, base + dx)); if (off < -W) off = -W - (-W - off) * .35; // rubber band
+    el.style.transform = `translateX(${off}px)`;
+  }, { passive: true });
+  const up = () => {
+    if (!el) return;
+    if (mode === 'h') {
+      SWX.swiped = Date.now(); el.classList.remove('swiping');
+      if (off < -W * .4) { el.classList.add('swback'); el.style.transform = `translateX(${-W}px)`; SWX.open = el; haptic('light');
+        const r = el; setTimeout(() => r.classList.remove('swback'), 330); }
+      else swClose(el);
+    }
+    el = null; mode = null;
+  };
+  document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-swa]');
+    if (b) { e.stopPropagation(); e.preventDefault(); const row = b.closest('[data-sw]'); const [kind, ...rest] = row.dataset.sw.split(':');
+      return swAct(b.dataset.swa, kind, rest.join(':'), row); }
+    if (Date.now() - SWX.swiped < 400) { e.stopPropagation(); e.preventDefault(); return; }
+    if (SWX.open) { const inside = SWX.open.contains(e.target); swClose(); if (inside) { e.stopPropagation(); e.preventDefault(); } }
+  }, true);
+})();
+function swGone(row, then) { // fold the row away, then update
+  row.style.height = row.offsetHeight + 'px'; void row.offsetHeight; row.classList.add('gone'); row.style.height = '0px';
+  haptic('medium'); setTimeout(then, 240);
+}
+function swAct(what, kind, id, row) {
+  const fin = (op, data) => safe(call('fin', { op, data }));
+  if (what === 'del') return swGone(row, () => {
+    if (kind === 'item') { S.items = S.items.filter(i => i.id != id); render(); safe(call('del_item', { id: +id })); }
+    else if (kind === 'rem') { S.reminders = S.reminders.filter(r => r.id != id); render(); safe(call('cancel_reminder', { id: +id })); }
+    else if (kind === 'person') { S.debts = S.debts.filter(d => d.key !== id); render(); safe(call('person_del', { key: id }).then(() => toast('🗑 ' + t('deleted')))); }
+    else if (kind === 'bill') fin('bill_del', { id: +id });
+    else if (kind === 'inc') fin('income_del', { id: +id });
+    else if (kind === 'exp') { row.remove(); safe(call('expense_del', { id: +id }).then(() => toast('🗑 ' + t('deleted')))); }
+    else if (kind === 'dent') safe(call('debt_entry_del', { row: +id }).then(j => { toast('🗑 ' + t('deleted'));
+      if (j && j.person && $('infoSheet').classList.contains('on')) { if (j.person.amount || j.person.history.length) showPerson(j.person); else closeInfo(); } }));
+    else if (kind === 'food') { const D = FOOD.data.days[FOOD.day]; D.entries = D.entries.filter(x => x.id !== id); render();
+      safe(call('food_del', { day: D.day, id }).then(j => { if (j && j.food) { FOOD.data = j.food; render(); } })); }
+  });
+  swClose(row, true);
+  if (kind === 'rem') return openSheet(+id);
+  if (kind === 'bill') return billForm(S.money.bills.find(b => b.id === +id) || {});
+  if (kind === 'inc') return incomeForm(S.money.income.find(i => i.id === +id) || {});
+  if (kind === 'person') {
+    const d = S.debts.find(x => x.key === id); if (!d) return;
+    const others = S.debts.filter(x => x.key !== id && x.cur === d.cur);
+    openInfo(`<div class="hd"><div class="big-ic" style="background:${colorFor(d.person)}">${esc(d.person.charAt(0).toUpperCase())}</div><h3>${t('renameT')}</h3></div>
+      ${field('pName', t('nameL'), d.person, d.person)}<i class="fnote">${t('mergeHint')}</i>
+      ${others.length ? `<div class="quick" id="pPick">${others.map(o => `<button>${esc(o.person)}</button>`).join('')}</div>` : ''}`,
+      [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
+        const name = $('pName').value.trim(); if (!name || name === d.person) return closeInfo();
+        const merge = S.debts.some(x => x.key !== id && x.cur === d.cur && x.person.toLowerCase() === name.toLowerCase());
+        closeInfo(); haptic('ok'); safe(call('person_rename', { key: id, name }).then(() => toast(merge ? '🔗 ' + t('merged') : t('saved'))));
+      } }]);
+    if ($('pPick')) $('pPick').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('pName').value = b.textContent; haptic('light'); } });
+    return;
+  }
+  if (kind === 'dent') {
+    const p = SWX.person, h = p && p.history.find(x => x.row === +id); if (!h) return;
+    openInfo(`<div class="hd"><div class="big-ic">✏️</div><h3>${t('editEntry')}</h3></div>
+      <div class="frow">${field('eAmt', t('amountL') + ' (' + esc(h.cur) + ')', h.amount, '0', 'decimal')}</div>${field('eNote', t('noteL'), h.note, '')}`,
+      [{ label: t('cancel'), fn: () => showPerson(p) }, { label: t('save'), main: true, fn: () => {
+        const amount = parseFloat($('eAmt').value.replace(',', '.')); if (isNaN(amount)) return $('eAmt').focus();
+        haptic('ok'); safe(call('debt_entry_edit', { row: +id, amount, note: $('eNote').value }).then(j => { toast(t('saved')); if (j && j.person) showPerson(j.person); }));
+      } }]);
+    return;
+  }
+  if (kind === 'exp') {
+    const x = (S.spending && S.spending.recent || []).find(r => r.id === +id) || (SWX.cat && SWX.cat.list.find(r => r.id === +id)); if (!x) return;
+    openInfo(`<div class="hd"><div class="big-ic">✏️</div><h3>${t('editSpend')}</h3></div>
+      ${field('eAmt', t('amountL') + ' (' + esc(x.cur) + ')', x.amount, '0', 'decimal')}${field('eNote', t('noteL'), String(x.note || '').split(' · 💳 ')[0], '')}`,
+      [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
+        const amount = parseFloat($('eAmt').value.replace(',', '.')); if (!(amount > 0)) return $('eAmt').focus();
+        closeInfo(); haptic('ok'); safe(call('expense_edit', { id: +id, amount, note: $('eNote').value }).then(() => toast(t('saved'))));
+      } }]);
+  }
+}
+
 // ---------- food diary ----------
 const REF = { kcal: 2000, protein: 50, carbs: 260, fat: 70, fiber: 28 }; // typical adult day, for the bars only
 const dayLabel = (iso, i) => i === 0 ? t('today') : i === 1 ? t('yesterday')
@@ -1428,7 +1556,7 @@ function viewDiary() {
   }
   h += `<div class="logrow"><button class="logbtn photo" data-mealphoto>${t('mealPhoto')}</button><button class="logbtn" data-logmeal>${t('logMealShort')}</button></div>`;
   if (!entries.length) return h + empty(t('nothingEaten'), t('nothingEatenHint'));
-  h += entries.map((e, i) => `<button class="card fcard" data-food="${esc(e.id)}" style="--i:${i}">
+  h += entries.map((e, i) => `<button class="card fcard" data-food="${esc(e.id)}" data-sw="food:${esc(e.id)}" style="--i:${i}">
       <span class="fe">${esc(e.emoji)}</span>
       <span class="txt"><b>${esc(e.title)}</b><i>${esc((t('meals')[e.meal] || '') + ' · ' + fmtParts(e.ts).time)}</i>
         <span class="eaters">${e.eaters.map(n => `<span class="chip">${esc(n)}</span>`).join('')}</span></span>
@@ -1510,11 +1638,11 @@ async function openPerson(key) {
   if (j && j.person && $('infoSheet').classList.contains('on') && (!c || JSON.stringify(c) !== JSON.stringify(j.person))) showPerson(j.person);
 }
 function showPerson(p) {
-  const key = p.key, owe = p.amount < 0;
+  const key = p.key, owe = p.amount < 0; SWX.person = p;
   const keepScroll = $('infoSheet').classList.contains('on') ? $('infoSheet').scrollTop : 0;
   const hist = p.history.length ? p.history.map(h => {
     const plus = (h.dir === 'we_owe') === (h.amount > 0); // our debt grew
-    return `<div class="hrow${h.receipt ? ' tap" data-rc="' + h.receipt : ''}"><div class="emo">${h.receipt ? '🧾' : h.note.indexOf('✅') === 0 ? '🤝' : '💬'}</div>
+    return `<div class="hrow${h.receipt ? ' tap" data-rc="' + h.receipt : ''}" data-sw="dent:${h.row}"><div class="emo">${h.receipt ? '🧾' : h.note.indexOf('✅') === 0 ? '🤝' : '💬'}</div>
       <div class="txt"><b>${(h.amount < 0 ? '−' : '+') + num(Math.abs(h.amount)) + ' ' + esc(h.cur)}</b><i>${esc(when(h.ts))}${h.who ? ' · ' + esc(h.who) : ''}${h.note ? '<br>' + esc(h.note) : ''}</i></div>
       ${h.receipt ? '<span class="chev">›</span>' : ''}</div>`; }).join('') : `<div class="kv"><span>${t('noHistory')}</span></div>`;
   openInfo(`<div class="hd"><div class="big-ic" style="background:${colorFor(p.name)}">${esc(p.name.charAt(0).toUpperCase())}</div>
@@ -1566,10 +1694,11 @@ async function openCategory(cat) {
   if (j && j.expenses && $('infoSheet').classList.contains('on') && (!c || JSON.stringify(c) !== JSON.stringify(j.expenses))) showCategory(j.expenses);
 }
 function showCategory(x) {
+  SWX.cat = x;
   const sum = x.list.reduce((a, r) => a + r.amount, 0);
   openInfo(`<div class="hd"><div class="big-ic">${esc(x.e)}</div><h3>${esc(t('allIn', x.name))}</h3></div>
     <div class="card hero" style="margin:6px 0 4px"><div class="sub">${t('total')}</div><div class="big">${num(sum)} ${esc((x.list[0] || {}).cur || '')}</div></div>
-    <div id="catList">${x.list.map(r => `<div class="hrow tap" data-rc="${r.id}"><div class="emo">${r.isReceipt ? '🧾' : '💸'}</div>
+    <div id="catList">${x.list.map(r => `<div class="hrow tap" data-rc="${r.id}" data-sw="exp:${r.id}"><div class="emo">${r.isReceipt ? '🧾' : '💸'}</div>
       <div class="txt"><b>${esc(r.note || x.name)}</b><i>${esc(when(r.ts))}${r.who ? ' · ' + esc(r.who) : ''}</i></div>
       <div class="amt">${num(r.amount)} ${esc(r.cur)}</div><span class="chev">›</span></div>`).join('')}</div>`);
   $('catList').addEventListener('click', e => { const r = e.target.closest('[data-rc]'); if (r) openReceipt(+r.dataset.rc); });
