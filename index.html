@@ -701,8 +701,8 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .wx .tumble img{width:100%;height:100%;display:block}
 @keyframes tumble{0%{transform:translateX(-70px)}100%{transform:translateX(calc(100vw + 20px))}}
 .wxcat{position:fixed;left:0;top:calc(env(safe-area-inset-top) + 64px);width:min(31vw,170px);z-index:16;pointer-events:none;opacity:0;transform:translateX(-115%)}
-.wxcat.in{opacity:1;transform:none;transform-origin:0% 40%;animation:catin .9s cubic-bezier(.25,.8,.35,1) both} /* blown in from off-screen, overshoots, grabs the edge */
-@keyframes catin{0%{transform:translate(-120%,-30px) rotate(-20deg)}38%{transform:translate(24%,6px) rotate(12deg) scale(1.08,.9)}52%{transform:translate(-12%,-6px) rotate(-8deg) scale(.94,1.06)}66%{transform:translate(9%,3px) rotate(5deg) scale(1.03,.97)}80%{transform:translate(-4%,-2px) rotate(-2deg)}90%{transform:translate(2%,0) rotate(1deg)}100%{transform:none}}
+.wxcat.in{opacity:1;transform:none;transform-origin:0% 35%;animation:catin .75s cubic-bezier(.3,.6,.4,1) both} /* blown in from off-screen, overshoots, grabs the edge */
+@keyframes catin{0%{transform:translateX(-105%) scaleX(.9)}40%{transform:translateX(0) scale(1.14,.92)}65%{transform:scale(.97,1.03)}82%{transform:scale(1.03,.98)}100%{transform:none}} /* slides in until the paws hook the edge, then the body stretches out in the wind — paws stay put (origin = paws) */
 .wxcat.fly{animation:catfly 2.9s cubic-bezier(.4,0,.8,.6) both} /* once it lets go the wind carries it across and away */
 @keyframes catfly{0%{transform:none}100%{transform:translate(78vw,-46px)}}
 .wxcat.out{opacity:0;transition:opacity .5s}
@@ -826,7 +826,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.11.29-zi';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.29-zj';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
