@@ -220,6 +220,25 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .btn{flex:1;border-radius:18px;padding:14px;font-weight:900;font-size:15px;background:var(--cream-2);box-shadow:var(--clay-s)}
 .btn.main{background:linear-gradient(180deg,var(--orange-l),var(--orange));color:#fff;box-shadow:0 6px 14px rgba(217,111,23,.35),inset 0 -3px 0 rgba(0,0,0,.12)}
 .btn.del{flex:0 0 56px;color:#B23A6A}
+.seg2{margin-bottom:10px}
+.days{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 14px;padding:2px 16px 6px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.days button{flex:none;border-radius:14px;padding:9px 14px;font-weight:900;font-size:13px;color:var(--plum-2);background:var(--cream);box-shadow:var(--clay-s)}
+.days button.on{color:#fff;background:linear-gradient(180deg,var(--orange-l),var(--orange))}
+.hero .big small{font-size:16px;color:var(--mute)}
+.nbars{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-top:14px}
+.nb .l{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.fill.protein{background:linear-gradient(90deg,#F7A1B8,#E0607E)}.fill.carbs{background:linear-gradient(90deg,var(--orange-l),var(--orange))}
+.fill.fat{background:linear-gradient(90deg,#F5D06E,#D9A21B)}.fill.fiber{background:linear-gradient(90deg,#8FD6A5,#4FA98A)}
+.prow{display:flex;align-items:center;gap:12px;padding:10px 2px;border-top:2px dashed rgba(74,29,63,.07)}
+.card h2+.prow{border-top:0}
+.track.mini{height:8px;margin-top:6px}
+.kc{flex:none;text-align:right;min-width:64px}.kc b{display:block;font-size:20px;font-weight:900}.kc small{font-size:11px;color:var(--mute)}
+.logbtn{width:100%;border-radius:18px;padding:14px;margin-bottom:14px;font-weight:900;font-size:15px;color:var(--plum-2);
+  background:var(--cream);box-shadow:var(--clay);border:2px dashed rgba(74,29,63,.12)}
+.fcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;animation:rise .5s cubic-bezier(.2,1.15,.35,1) both;animation-delay:calc(var(--i,0) * 60ms)}
+.fcard .fe{width:52px;height:52px;flex:none;border-radius:16px;display:grid;place-items:center;font-size:28px;background:linear-gradient(160deg,#FFE9D2,#FFD9B3);box-shadow:var(--clay-s)}
+.fcard .eaters{display:block;margin-top:2px}.fcard .chip{font-size:11px;padding:2px 8px;margin:2px 3px 0 0}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:var(--cream);border-radius:18px;padding:5px;box-shadow:var(--clay);margin-bottom:14px}
 .seg button{border-radius:14px;padding:10px 4px;font-weight:900;font-size:14px;color:var(--plum-2)}
 .seg button.on{background:linear-gradient(180deg,var(--orange-l),var(--orange));color:#fff;box-shadow:0 4px 10px rgba(217,111,23,.35),inset 0 -3px 0 rgba(0,0,0,.1)}
@@ -464,7 +483,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
 const GOOGLE_CLIENT_ID = '';
-const APP_VERSION = 'app 2026.11.28-c';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.28-d';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -516,7 +535,11 @@ const T = {
     adminAccts: 'Admin accounts', googleOn: 'Google sign-in is on', googleOff: 'Google sign-in is not set up yet',
     gemini7: 'Gemini requests · last 7 days', botStatus: 'Telegram bot', pending: 'waiting messages: {n}', allGood: 'all good ✅',
     joined: '🏠 You joined a household', moveTo: 'Move {n} to which household?', items: 'items', groupKind: 'Telegram group',
-    privateKind: 'personal', googleKind: 'Google', members: 'Members' },
+    privateKind: 'personal', googleKind: 'Google', members: 'Members',
+    ideas: '💡 Ideas', diary: '📒 Diary', today: 'Today', yesterday: 'Yesterday', kcal: 'kcal', protein: 'Protein', carbs: 'Carbs', fat: 'Fat', fiber: 'Fiber',
+    eatenToday: 'eaten', roughNote: 'Rough estimates · bars compare to a typical adult day', nothingEaten: 'Nothing logged', nothingEatenHint: 'Say “Hey Domo, we had chicken soup” or type it above',
+    logMeal: '＋ Log what you ate', logPh: 'We had… (e.g. “we had khinkali and salad”)', each: 'each', perPerson: 'per person', foods: '🍽 Foods',
+    meals: { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack' }, ate: 'Ate', delMeal: '🗑 Delete', loggedBy: 'logged by {n}' },
   ru: { say: 'Скажите Домо… «купить молоко и хлеб»', tabs: ['Покупки', 'Долги', 'Напомин.', 'Расходы', 'Еда'], hi: 'Привет, {n} 👋', there: 'друг',
     toBuy: 'Купить: {n}', allDone: 'Всё куплено! 🎉', inBasketN: 'Уже в корзине: {n}', tapHint: 'Нажмите на товар, когда он в корзине',
     addedBy: 'добавил(а) {n}', by: '{n}', inBasket: '✅ В корзине', clear: 'Очистить',
@@ -564,7 +587,11 @@ const T = {
     adminAccts: 'Аккаунты админа', googleOn: 'Вход через Google включён', googleOff: 'Вход через Google ещё не настроен',
     gemini7: 'Запросы к Gemini · 7 дней', botStatus: 'Бот Telegram', pending: 'ожидают: {n}', allGood: 'всё хорошо ✅',
     joined: '🏠 Вы присоединились к семье', moveTo: 'В какую семью перенести {n}?', items: 'товаров', groupKind: 'группа Telegram',
-    privateKind: 'личная', googleKind: 'Google', members: 'Участники' },
+    privateKind: 'личная', googleKind: 'Google', members: 'Участники',
+    ideas: '💡 Идеи', diary: '📒 Дневник', today: 'Сегодня', yesterday: 'Вчера', kcal: 'ккал', protein: 'Белки', carbs: 'Углеводы', fat: 'Жиры', fiber: 'Клетчатка',
+    eatenToday: 'съедено', roughNote: 'Примерные оценки · шкалы сравнивают с обычным днём взрослого', nothingEaten: 'Ничего не записано', nothingEatenHint: 'Скажите «Эй, Домо, мы ели куриный суп» или напишите выше',
+    logMeal: '＋ Записать, что ели', logPh: 'Мы ели… (например «мы ели хинкали и салат»)', each: 'на чел.', perPerson: 'на человека', foods: '🍽 Блюда',
+    meals: { breakfast: 'Завтрак', lunch: 'Обед', dinner: 'Ужин', snack: 'Перекус' }, ate: 'Ели', delMeal: '🗑 Удалить', loggedBy: 'записал(а) {n}' },
 };
 let LANG = (() => { try { const v = localStorage.getItem('nest_lang'); if (v === 'en' || v === 'ru') return v; } catch (e) {}
   return /^ru/i.test(navigator.language || '') ? 'ru' : 'en'; })();
@@ -601,8 +628,14 @@ function goTab(name, quiet) {
   render(); window.scrollTo({ top: 0, behavior: 'smooth' });
   if (tab === 'meals') loadMeals();
 }
-const PAGE = { list: 'list', debts: 'debts', reminders: 'rem', expenses: 'spent' };
-const MEALS = { data: null, scope: (() => { try { return localStorage.getItem('nest_mealscope') || 'family'; } catch (e) { return 'family'; } })(), gen: false, openId: null };
+const PAGE = { list: 'list', debts: 'debts', reminders: 'rem', expenses: 'spent', food: 'meals' };
+function afterDomo(j) {
+  if (!j || !j.go) return;
+  if (j.go === 'food') { MEALS.view = 'diary'; FOOD.day = 0; try { localStorage.setItem('nest_mealview', 'diary'); } catch (e) {} if (tab === 'meals') loadMeals(); }
+  goTab(PAGE[j.go], true);
+}
+const FOOD = { data: null, day: 0 };
+const MEALS = { view: (() => { try { return localStorage.getItem('nest_mealview') || 'ideas'; } catch (e) { return 'ideas'; } })(), data: null, scope: (() => { try { return localStorage.getItem('nest_mealscope') || 'family'; } catch (e) { return 'family'; } })(), gen: false, openId: null };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const haptic = t => {
@@ -655,6 +688,7 @@ async function call(action, extra, opt) {
     if (j.person) cacheSet('p_' + j.person.key + '_' + LANG, j.person);
     if (j.receipt) cacheSet('r_' + j.receipt.id, j.receipt);
     if (j.expenses) cacheSet('c_' + j.expenses.cat + '_' + LANG, j.expenses);
+    if (j.food) { cacheSet('food', j.food); if (!quiet) FOOD.data = j.food; }
     if (quiet) return j;
     if (j.note) toast(j.note);
     render();
@@ -786,8 +820,11 @@ function viewSpent() {
 
 function viewMeals() {
   const M = MEALS.data, sc = MEALS.scope;
-  let h = `<div class="seg"><button data-scope="me" class="${sc === 'me' ? 'on' : ''}">${t('me')}</button>
+  let h = `<div class="seg seg2"><button data-mview="ideas" class="${MEALS.view === 'ideas' ? 'on' : ''}">${t('ideas')}</button>
+    <button data-mview="diary" class="${MEALS.view === 'diary' ? 'on' : ''}">${t('diary')}</button></div>`;
+  h += `<div class="seg"><button data-scope="me" class="${sc === 'me' ? 'on' : ''}">${t('me')}</button>
     <button data-scope="family" class="${sc === 'family' ? 'on' : ''}">${t('family')}</button></div>`;
+  if (MEALS.view === 'diary') return h + viewDiary();
   if (!M) return h + '<div class="skel"></div><div class="skel"></div>';
   if (M.myNotes && !MEALS.editDiet) h += `<button class="card diet-mini" data-dietedit>
       <span class="dm-ic">🥗</span><span class="txt"><b>${t('myNeeds').replace(/^\S+\s/, '')}</b><i>${esc(M.myNotes)}</i></span><span class="dm-edit">✏️</span></button>`;
@@ -807,6 +844,58 @@ function viewMeals() {
   }).join('') + `</div><div class="fine">${t('disclaimer')}</div>`;
   return h;
 }
+// ---------- food diary ----------
+const REF = { kcal: 2000, protein: 50, carbs: 260, fat: 70, fiber: 28 }; // typical adult day, for the bars only
+const dayLabel = (iso, i) => i === 0 ? t('today') : i === 1 ? t('yesterday')
+  : new Date(iso + 'T12:00:00').toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric' });
+const isMe = n => S && n && String(n).toLowerCase() === String(S.me || '').toLowerCase();
+function viewDiary() {
+  const F = FOOD.data;
+  if (!F) return '<div class="skel"></div><div class="skel"></div>';
+  const D = F.days[FOOD.day] || F.days[0], sc = MEALS.scope;
+  let h = `<div class="days">${F.days.map((d, i) => `<button data-fday="${i}" class="${i === FOOD.day ? 'on' : ''}">${esc(dayLabel(d.day, i))}</button>`).join('')}</div>`;
+  const entries = sc === 'me' ? D.entries.filter(e => e.eaters.some(isMe)) : D.entries;
+  if (sc === 'me') {
+    const me = Object.keys(D.people).find(isMe), P = (me && D.people[me]) || { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 };
+    h += `<div class="card hero"><div class="sub">${esc(dayLabel(D.day, FOOD.day))} · ${t('eatenToday')}</div><div class="big">~${P.kcal} <small>${t('kcal')}</small></div>
+      <div class="nbars">${['protein', 'carbs', 'fat', 'fiber'].map(k => `<div class="nb"><div class="l"><span>${t(k)}</span><b>${P[k]} g</b></div>
+        <div class="track"><div class="fill ${k}" data-w="${Math.min(100, Math.max(3, P[k] / REF[k] * 100))}"></div></div></div>`).join('')}</div>
+      <div class="fine" style="margin:10px 0 0;text-align:left">${t('roughNote')}</div></div>`;
+  } else {
+    const names = F.family.slice();
+    Object.keys(D.people).forEach(n => { if (!names.some(x => x.toLowerCase() === n.toLowerCase())) names.push(n); });
+    h += `<div class="card"><h2>👨‍👩‍👧 ${esc(dayLabel(D.day, FOOD.day))}</h2>` + names.map(n => {
+      const key = Object.keys(D.people).find(k => k.toLowerCase() === n.toLowerCase()), P = (key && D.people[key]) || { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 };
+      return `<div class="prow"><div class="ini" style="background:${colorFor(n)}">${esc(n.charAt(0).toUpperCase())}</div>
+        <div class="txt"><b>${esc(n)}${isMe(n) ? ` <span class="badge2">${t('you')}</span>` : ''}</b>
+          <i>${t('protein')} ${P.protein} g · ${t('fiber')} ${P.fiber} g</i>
+          <div class="track mini"><div class="fill" data-w="${Math.min(100, Math.max(3, P.kcal / REF.kcal * 100))}"></div></div></div>
+        <div class="kc"><b>${P.kcal}</b><small>${t('kcal')}</small></div></div>`; }).join('') + `</div>`;
+  }
+  h += `<button class="logbtn" data-logmeal>${t('logMeal')}</button>`;
+  if (!entries.length) return h + empty(t('nothingEaten'), t('nothingEatenHint'));
+  h += entries.map((e, i) => `<button class="card fcard" data-food="${esc(e.id)}" style="--i:${i}">
+      <span class="fe">${esc(e.emoji)}</span>
+      <span class="txt"><b>${esc(e.title)}</b><i>${esc((t('meals')[e.meal] || '') + ' · ' + fmtParts(e.ts).time)}</i>
+        <span class="eaters">${e.eaters.map(n => `<span class="chip">${esc(n)}</span>`).join('')}</span></span>
+      <span class="kc"><b>~${e.per.kcal}</b><small>${t('kcal')} ${e.eaters.length > 1 ? t('each') : ''}</small></span></button>`).join('');
+  return h;
+}
+function openFood(id) {
+  const D = FOOD.data.days[FOOD.day], e = D.entries.find(x => x.id === id); if (!e) return;
+  openInfo(`<div class="hd"><div class="big-ic">${esc(e.emoji)}</div><div><h3>${esc(e.title)}</h3>
+      <i style="font-style:normal;color:var(--mute)">${esc((t('meals')[e.meal] || '') + ' · ' + when(e.ts))}${e.by ? ' · ' + esc(t('loggedBy', e.by)) : ''}</i></div></div>
+    <div class="card hero" style="margin:6px 0 4px"><div class="sub">${t('perPerson')}</div><div class="big">~${e.per.kcal} <small>${t('kcal')}</small></div>
+      <div style="margin-top:6px">${['protein', 'carbs', 'fat', 'fiber'].map(k => `<span class="chip">${t(k)} ${e.per[k]} g</span>`).join('')}</div></div>
+    <h4>${t('ate')}</h4><div>${e.eaters.map(n => `<span class="chip o">${esc(n)}</span>`).join('')}</div>
+    <h4>${t('foods')}</h4>${e.foods.map(f => `<div class="kv"><span>${esc(f.name)}<br><small style="color:var(--mute)">${esc(f.portion)}</small></span>
+      <b>~${f.kcal} ${t('kcal')}<br><small style="color:var(--mute);font-weight:700">P ${f.protein} · C ${f.carbs} · F ${f.fat} · Fib ${f.fiber}</small></b></div>`).join('')}`, [
+    { label: t('delMeal'), fn: () => { closeInfo(); D.entries = D.entries.filter(x => x.id !== id); render(); haptic('medium');
+        safe(call('food_del', { day: D.day, id }).then(j => { if (j && j.food) { FOOD.data = j.food; render(); } })); } },
+    { label: t('close'), main: true, fn: closeInfo },
+  ]);
+}
+
 function openMeal(id) {
   const m = MEALS.data && MEALS.data.list.find(x => x.id === id); if (!m) return;
   MEALS.openId = id;
@@ -933,6 +1022,11 @@ function showCategory(x) {
 }
 
 function loadMeals() {
+  if (MEALS.view === 'diary') {
+    const c = cacheGet('food');
+    if (c && !FOOD.data) { FOOD.data = c; render(); }
+    return safe(call('food_get', {}, { quiet: !!c }).then(j => { if (j && j.food) { FOOD.data = j.food; if (tab === 'meals') render(); } }));
+  }
   const c = cacheGet(mealsKey());
   if (c) { MEALS.data = c; render(); }
   safe(call('meals_get', { scope: MEALS.scope }, { quiet: !!c }).then(j => { if (c && j && j.meals) { MEALS.data = j.meals; if (tab === 'meals') render(); } }));
@@ -996,7 +1090,8 @@ $('view').addEventListener('click', e => {
   if (e.target.closest('[data-install]')) return doInstall();
   if (e.target.closest('[data-scan]')) { haptic('light'); return $('receiptIn').click(); }
   const scB = e.target.closest('[data-scope]');
-  if (scB) { MEALS.scope = scB.dataset.scope; try { localStorage.setItem('nest_mealscope', MEALS.scope); } catch (x) {} MEALS.data = cacheGet(mealsKey()); haptic('light'); render(); return loadMeals(); }
+  if (scB) { MEALS.scope = scB.dataset.scope; try { localStorage.setItem('nest_mealscope', MEALS.scope); } catch (x) {} MEALS.data = cacheGet(mealsKey()); haptic('light'); render();
+    return MEALS.view === 'diary' ? null : loadMeals(); }
   if (e.target.closest('[data-dietedit]')) { MEALS.editDiet = true; haptic('light'); render(); const d = $('dietIn'); if (d) { d.focus(); d.setSelectionRange(d.value.length, d.value.length); } return; }
   if (e.target.closest('[data-dietcancel]')) { MEALS.editDiet = false; $('dietIn').blur(); return render(); }
   if (e.target.closest('[data-dietsave]')) {
@@ -1009,6 +1104,11 @@ $('view').addEventListener('click', e => {
     return safe(call('meals_generate', { scope: MEALS.scope })).finally(() => { MEALS.gen = false; render(); });
   }
   const mc = e.target.closest('[data-meal]'); if (mc) return openMeal(mc.dataset.meal);
+  const mv = e.target.closest('[data-mview]');
+  if (mv) { MEALS.view = mv.dataset.mview; try { localStorage.setItem('nest_mealview', MEALS.view); } catch (x) {} haptic('light'); render(); return loadMeals(); }
+  const fd = e.target.closest('[data-fday]'); if (fd) { FOOD.day = +fd.dataset.fday; haptic('light'); return render(); }
+  const fc = e.target.closest('[data-food]'); if (fc) return openFood(fc.dataset.food);
+  if (e.target.closest('[data-logmeal]')) { window.scrollTo({ top: 0, behavior: 'smooth' }); $('say').placeholder = t('logPh'); $('say').focus(); return; }
   if (e.target.closest('[data-nobanner]')) { store.set('nest_nobanner', '1'); return render(); }
   let el = e.target.closest('[data-del],[data-forget],[data-cancel],[data-clear],[data-tick],[data-untick],[data-open],[data-item],[data-person],[data-exp],[data-cat]');
   if (!el) return;
@@ -1039,9 +1139,9 @@ $('view').addEventListener('click', e => {
 $('ask').addEventListener('submit', e => {
   e.preventDefault();
   const text = $('say').value.trim(); if (!text) return;
-  $('say').value = ''; $('say').blur(); $('ask').classList.remove('typing'); $('sendBtn').disabled = true; haptic('light');
+  $('say').value = ''; $('say').blur(); $('ask').classList.remove('typing'); $('say').placeholder = t('say'); $('sendBtn').disabled = true; haptic('light');
   $('sendBtn').classList.remove('fly'); void $('sendBtn').offsetWidth; $('sendBtn').classList.add('fly');
-  safe(call('say', { text }).then(j => { if (j && j.go) goTab(PAGE[j.go], true); if (!j.note) { toast(t('done')); haptic('ok'); } }))
+  safe(call('say', { text }).then(j => { afterDomo(j); if (!j.note) { toast(t('done')); haptic('ok'); } }))
     .finally(() => { $('sendBtn').disabled = false; });
 });
 
@@ -1164,7 +1264,7 @@ function finishRec(send) {
   if (secs < 0.8) { toast(t('sayMore')); return resume(); }
   haptic('ok'); if (REC.auto) chime(false);
   safe(call('voice', { audio: toWavBase64(chunks, rate), mime: 'audio/wav' }).then(j => {
-    if (j && j.go) goTab(PAGE[j.go], true);
+    afterDomo(j);
     if (j.heard) toast('🎙 “' + (j.heard.length > 70 ? j.heard.slice(0, 68) + '…' : j.heard) + '”');
   })).finally(resume);
 }
