@@ -38,9 +38,12 @@ html.locked,html.locked body{overflow:hidden}
 .ptr svg{width:22px;height:22px;stroke:var(--orange-d);fill:none;stroke-width:2.6;stroke-linecap:round}
 .ptr.go svg{animation:spin .8s linear infinite}
 .app.pulling{transition:none}.app{transition:transform .35s cubic-bezier(.2,1.3,.4,1)}
-body{font-family:Nunito,system-ui,-apple-system,sans-serif;color:var(--plum);font-weight:700;
-  background:radial-gradient(120% 70% at 20% 0%,var(--lav-l) 0%,var(--lav) 45%,var(--lav-d) 100%) fixed;
+html{background:#9C80C4}  /* iPhone: no white strip under short pages */
+body{font-family:Nunito,system-ui,-apple-system,sans-serif;color:var(--plum);font-weight:700;background:transparent;min-height:100vh;min-height:100dvh;
   -webkit-font-smoothing:antialiased;overscroll-behavior:none}
+/* the gradient lives on a fixed layer that always covers the whole screen (iPhone ignores background-attachment:fixed) */
+body::before{content:'';position:fixed;left:0;right:0;top:-20vh;bottom:-20vh;z-index:-1;pointer-events:none;
+  background:radial-gradient(120% 60% at 20% 15%,var(--lav-l) 0%,var(--lav) 45%,var(--lav-d) 100%)}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .app{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
 /* connect (first launch of the installed app) */
@@ -507,7 +510,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
 const GOOGLE_CLIENT_ID = '';
-const APP_VERSION = 'app 2026.11.28-f';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.28-g';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
