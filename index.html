@@ -453,7 +453,19 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
   background:conic-gradient(var(--plum) calc(var(--p,0)*360deg),rgba(74,29,63,.12) 0);
   -webkit-mask:radial-gradient(circle,transparent 13px,#000 14px);mask:radial-gradient(circle,transparent 13px,#000 14px);transition:opacity .15s}
 .tab.on .ring{background:conic-gradient(#fff calc(var(--p,0)*360deg),rgba(255,255,255,.25) 0)}
-.tab.holding .ring{opacity:1}
+.hblob{position:fixed;z-index:30;width:0;height:0;pointer-events:none}
+.hblob .neck{position:absolute;left:-8px;bottom:-6px;width:16px;height:70px;border-radius:8px;background:linear-gradient(0deg,var(--orange),var(--orange-l));
+  transform-origin:50% 100%;transform:scaleY(0);transition:transform .28s cubic-bezier(.2,1.4,.4,1)}
+.hblob .bub{position:absolute;left:-38px;bottom:56px;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(170deg,#FFFAF3,var(--cream-2));box-shadow:0 12px 26px rgba(74,29,63,.3),inset 0 -4px 0 rgba(74,29,63,.07),inset 0 2px 0 #fff;
+  transform:translateY(62px) scale(.15);opacity:0;transition:transform .38s cubic-bezier(.2,1.5,.4,1),opacity .18s}
+.hblob .bub::before{content:'';position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(var(--orange) calc(var(--p,0)*360deg),rgba(242,138,46,.2) 0);
+  -webkit-mask:radial-gradient(circle,transparent 37px,#000 38px);mask:radial-gradient(circle,transparent 37px,#000 38px)}
+.hblob .bub b{font-size:32px;line-height:1;transform:scale(calc(.75 + var(--p,0)*.35))}
+.hblob .bub small{position:absolute;bottom:-24px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:900;color:#fff;
+  background:var(--plum);padding:3px 9px;border-radius:999px}
+.hblob.on .neck{transform:scaleY(1)}.hblob.on .bub{transform:none;opacity:1}
+.hblob.pop .bub{transition:transform .3s ease-in,opacity .3s;transform:scale(1.4);opacity:0}.hblob.pop .neck{transition:transform .2s;transform:scaleY(0)}
 .tab.holding span{transform:scale(.82)!important;transition:transform 1s ease}
 .tab.flip span{animation:tflip .6s cubic-bezier(.3,1.5,.5,1)}
 @keyframes tflip{0%{transform:perspective(200px) rotateY(0) scale(.82)}45%{transform:perspective(200px) rotateY(90deg) scale(1.25)}100%{transform:perspective(200px) rotateY(0) scale(1.08)}}
@@ -562,6 +574,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 <div class="toast" id="toast"></div>
 <div class="sync" id="sync"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></span><span id="syncTx"></span></div>
 <button class="balloon" id="balloon"></button>
+<div class="hblob" id="hblob"><i class="neck"></i><div class="bub"><b></b><small></small></div></div>
 <div class="ptr" id="ptr"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></div>
 <div class="shade" id="shade"></div>
 <div class="sheet" id="menuSheet"><div class="grab"></div>
@@ -615,7 +628,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
 const GOOGLE_CLIENT_ID = '';
-const APP_VERSION = 'app 2026.11.28-n';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.28-o';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1287,15 +1300,26 @@ function diaryTab(flip) {
       d.style.setProperty('--x', Math.cos(a) * 26 + 'px'); d.style.setProperty('--y', Math.sin(a) * 22 + 'px');
       d.style.background = k % 2 ? 'var(--orange)' : '#9C6BC9'; b.appendChild(d); setTimeout(() => d.remove(), 600); } }
 }
-(() => { // press & hold animation on the Diary tab
-  const HOLD = 1000; let t0 = 0, raf = 0, done = false, b = null, sx = 0, sy = 0;
-  const stop = () => { cancelAnimationFrame(raf); if (b) { b.classList.remove('holding'); b.style.setProperty('--p', 0); } t0 = 0; };
-  const step = () => { const p = Math.min(1, (Date.now() - t0) / HOLD); b.style.setProperty('--p', p);
+(() => { // press & hold: after 0.3 s a blob grows out of the Diary tab above your finger and fills up
+  const WAIT = 300, FILL = 800; let t0 = 0, raf = 0, done = false, b = null, sx = 0, sy = 0, shown = false;
+  const blob = $('hblob'), bub = blob.querySelector('.bub');
+  const stop = () => { cancelAnimationFrame(raf); if (b) b.classList.remove('holding'); t0 = 0;
+    if (shown && !done) { blob.classList.remove('on'); } shown = false; $('balloon').style.visibility = ''; };
+  const step = () => {
+    const el = Date.now() - t0;
+    if (el >= WAIT && !shown) { shown = true; const r = b.getBoundingClientRect(), nav = $('tabs').getBoundingClientRect();
+      blob.style.left = (r.left + r.width / 2) + 'px'; blob.style.top = nav.top + 'px';
+      const toW = DIARY.mode !== 'weight'; bub.querySelector('b').textContent = toW ? '⚖️' : '📒';
+      bub.querySelector('small').textContent = toW ? t('weightTab') : t('tabs')[5];
+      $('balloon').style.visibility = 'hidden'; blob.classList.remove('pop'); bub.style.setProperty('--p', 0); void blob.offsetWidth; blob.classList.add('on'); haptic('light'); }
+    const p = Math.max(0, Math.min(1, (el - WAIT) / FILL)); bub.style.setProperty('--p', p);
     if (p < 1) { raf = requestAnimationFrame(step); return; }
-    done = true; stop(); haptic('ok'); popBalloon(true);
+    done = true; cancelAnimationFrame(raf); b.classList.remove('holding'); t0 = 0; shown = false;
+    blob.classList.add('pop'); setTimeout(() => blob.classList.remove('on', 'pop'), 320); $('balloon').style.visibility = '';
+    haptic('ok'); popBalloon(true);
     setDiaryMode(DIARY.mode === 'weight' ? 'food' : 'weight'); diaryTab(true); };
   $('tabs').addEventListener('pointerdown', e => { b = e.target.closest('[data-t="diary"]'); if (!b) return;
-    done = false; sx = e.clientX; sy = e.clientY; t0 = Date.now(); b.classList.add('holding'); haptic('light'); raf = requestAnimationFrame(step); });
+    done = false; shown = false; sx = e.clientX; sy = e.clientY; t0 = Date.now(); b.classList.add('holding'); raf = requestAnimationFrame(step); });
   $('tabs').addEventListener('pointermove', e => { if (t0 && Math.hypot(e.clientX - sx, e.clientY - sy) > 14) stop(); });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => $('tabs').addEventListener(ev, stop));
   $('tabs').addEventListener('contextmenu', e => { if (e.target.closest('[data-t="diary"]')) e.preventDefault(); });
