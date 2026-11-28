@@ -321,7 +321,7 @@ button.dbox:not(.sel){opacity:.62}button.dbox.sel{border-color:rgba(255,255,255,
 .me-card .ini{width:56px;height:56px;font-size:22px}
 .me-card .txt b{font-size:18px}
 .hh{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.admin-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--cream);border-radius:16px;padding:4px;box-shadow:var(--clay-s);margin-bottom:12px}
+.admin-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;background:var(--cream);border-radius:16px;padding:4px;box-shadow:var(--clay-s);margin-bottom:12px}
 .admin-tabs button{border-radius:12px;padding:9px 2px;font-size:12px;font-weight:900;color:var(--plum-2)}
 .admin-tabs button.on{background:linear-gradient(180deg,var(--orange-l),var(--orange));color:#fff}
 .arow{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:2px dashed rgba(74,29,63,.07)}
@@ -337,6 +337,18 @@ button.dbox:not(.sel){opacity:.62}button.dbox.sel{border-color:rgba(255,255,255,
 .ubars i{display:block;width:100%;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,var(--orange-l),var(--orange));min-height:4px}
 .gbtn{display:flex;justify-content:center;margin-top:12px;min-height:44px}
 .or{font-size:12px;color:var(--mute);margin:14px 0 2px}
+#acctSheet{max-height:92vh;overflow-y:auto;overscroll-behavior:contain}
+.bigact{display:grid;grid-template-columns:48px 1fr;grid-template-rows:auto auto;column-gap:14px;align-items:center;width:100%;text-align:left;
+  border-radius:22px;padding:14px 16px;margin-bottom:14px;color:#fff;background:linear-gradient(160deg,#9B6BCB,var(--plum-2));
+  box-shadow:0 10px 22px rgba(74,29,63,.3),inset 0 -4px 0 rgba(0,0,0,.15),inset 0 2px 0 rgba(255,255,255,.25)}
+.bigact span{grid-row:1/3;width:48px;height:48px;border-radius:16px;display:grid;place-items:center;font-size:24px;background:rgba(255,255,255,.18)}
+.bigact b{font-size:16px;font-weight:900}.bigact i{font-style:normal;font-size:12.5px;opacity:.85}
+.hh-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.hh-head .hh-ic{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;font-size:22px;background:linear-gradient(160deg,#FFE9D2,#FFD9B3);box-shadow:var(--clay-s)}
+.arow.tap{cursor:pointer}.arow .st{margin-left:0}
+.small-btn.wide{width:100%;margin-top:10px;padding:12px}
+.welcome{margin-bottom:14px}.welcome .big-domo{width:130px;height:130px}
+.choose .fld{margin:8px 0 0}
 /* info sheet (details for anything you tap) */
 #infoSheet{max-height:88vh;overflow-y:auto;overscroll-behavior:contain}
 #infoSheet .hd{display:flex;gap:14px;align-items:center;margin-bottom:10px}
@@ -467,6 +479,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
   <div id="meCard"></div>
   <h4 class="mh" data-i="settings"></h4>
   <div class="card mcard">
+    <div class="mrow tap" id="mAccounts"><span><b data-i="accounts"></b><i data-i="accountsHint"></i></span><span class="chev">›</span></div>
     <div class="mrow"><span data-i="language"></span><div class="mini-seg"><button id="langEn">EN</button><button id="langRu">RU</button></div></div>
     <div class="mrow"><span><b data-i="voice"></b><i data-i="voiceHint"></i></span><button class="switch" id="heyBtn" aria-label="Voice commands"><i></i></button></div>
     <div class="mrow tap" id="mInstall"><span data-i="installApp"></span><span class="chev">›</span></div>
@@ -475,6 +488,8 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
   <div id="adminBox"></div>
   <div class="acts"><button class="btn" id="menuClose" data-i="close"></button></div>
 </div>
+<div class="sheet" id="acctSheet"><div class="grab"></div><h3 style="margin:0 4px 10px" data-i="accounts"></h3><div id="acctBody"></div>
+  <div class="acts"><button class="btn" id="acctClose" data-i="close"></button></div></div>
 <div class="sheet" id="infoSheet"><div class="grab"></div><div id="infoBody"></div><div id="infoActs"></div></div>
 <div class="sheet" id="mealSheet"><div class="grab"></div><div id="mealBody"></div>
   <div class="acts"><button class="btn" id="mealClose"></button><button class="btn main" id="mealAdd"></button></div></div>
@@ -510,7 +525,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
 const GOOGLE_CLIENT_ID = '';
-const APP_VERSION = 'app 2026.11.28-g';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.28-h';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -568,7 +583,16 @@ const T = {
     logMeal: '＋ Log what you ate', logPh: 'We had… (e.g. “we had khinkali and salad”)', each: 'each', perPerson: 'per person', foods: '🍽 Foods',
     meals: { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack' }, ate: 'Ate', delMeal: '🗑 Delete', loggedBy: 'logged by {n}',
     mealPhoto: '📸 Photo of meal', logMealShort: '✍️ Type it', readingMeal: '📸 Domo is looking at your meal…', mealLogged: '🍽 Logged',
-    leftEst: '≈ Left this month', of: 'of {n}', income: 'Income', bills: 'Bills', spentShort: 'Spent', debtsTab: '💳 Debts', incomeTab: '💰 Income', billsTab: '🧾 Bills',
+    leftEst: '≈ Left this month', of: 'of {n}',
+    now: 'now', accounts: '👥 Accounts', accountsHint: 'Household, members, invites', roleAdmin: 'Admin', roleMember: 'Member',
+    inviteNew: 'Invite someone new', inviteNewHint: 'One-time link · works for 7 days', shareApp: 'Share the app link', shareAppHint: 'Anyone can join while Nest is Open',
+    myHome: 'Your household', otherHomes: 'Households', personalAccts: 'Personal accounts', personalNest: 'Just you', membersN: 'members', noMembers: 'No members',
+    k2_group: 'Telegram group', k2_household: 'Household', k2_personal: 'Personal', createHome: '🏠 Create a household', inviteTo: '🔗 Invite to {n}',
+    s_active: 'active', s_paused: '⏸ paused', s_revoked: '⛔ revoked', s_invited: '✉️ invited', statusL: 'Status', lastSeenL: 'Last seen', moveTo2: 'Household',
+    pause: '⏸ Pause', resume: '▶️ Resume', revoke: '⛔ Revoke', revokeQ: 'Remove {n}’s access to Nest?', delHomeQ: 'Delete “{n}” and its lists? Members become personal.',
+    homeName: 'Name your household:', shareText: 'Join me on Nest 🏠', copyThis: 'Copy this link:',
+    welcomeName: 'Welcome, {n}!', howUse: 'How will you use Nest?', justMe: '👤 Just me', justMeHint: 'Your own lists, money, reminders and meals',
+    createHome2: 'Create a household', createHomeHint: 'Share everything with your family', homeNamePh: 'e.g. Mom’s house', create: 'Create', income: 'Income', bills: 'Bills', spentShort: 'Spent', debtsTab: '💳 Debts', incomeTab: '💰 Income', billsTab: '🧾 Bills',
     noOwe: 'We don’t owe anyone 🎉', noOwed: 'Nobody owes us', noIncome: 'No income added', noIncomeHint: 'Say “my salary is 2500 on the 5th” or add it below',
     incomeTitle: 'Regular income', received: 'received', dueOn: 'comes on the {n}', notYet: 'not yet', gotIt: 'Got it ✓', addIncome: '＋ Add income',
     noBills: 'No bills or payments yet', noBillsHint: 'Say “internet 50 lari every 10th” or add one below', billsTitle: 'Bills & payments',
@@ -629,7 +653,16 @@ const T = {
     logMeal: '＋ Записать, что ели', logPh: 'Мы ели… (например «мы ели хинкали и салат»)', each: 'на чел.', perPerson: 'на человека', foods: '🍽 Блюда',
     meals: { breakfast: 'Завтрак', lunch: 'Обед', dinner: 'Ужин', snack: 'Перекус' }, ate: 'Ели', delMeal: '🗑 Удалить', loggedBy: 'записал(а) {n}',
     mealPhoto: '📸 Фото еды', logMealShort: '✍️ Написать', readingMeal: '📸 Домо смотрит на вашу еду…', mealLogged: '🍽 Записано',
-    leftEst: '≈ Останется в этом месяце', of: 'из {n}', income: 'Доход', bills: 'Платежи', spentShort: 'Траты', debtsTab: '💳 Долги', incomeTab: '💰 Доход', billsTab: '🧾 Платежи',
+    leftEst: '≈ Останется в этом месяце', of: 'из {n}',
+    now: 'сейчас', accounts: '👥 Аккаунты', accountsHint: 'Семья, участники, приглашения', roleAdmin: 'Админ', roleMember: 'Участник',
+    inviteNew: 'Пригласить нового человека', inviteNewHint: 'Одноразовая ссылка · действует 7 дней', shareApp: 'Поделиться ссылкой', shareAppHint: 'Пока Nest открыт, присоединиться может любой',
+    myHome: 'Ваша семья', otherHomes: 'Семьи', personalAccts: 'Личные аккаунты', personalNest: 'Только вы', membersN: 'участн.', noMembers: 'Нет участников',
+    k2_group: 'Группа Telegram', k2_household: 'Семья', k2_personal: 'Личный', createHome: '🏠 Создать семью', inviteTo: '🔗 Пригласить в «{n}»',
+    s_active: 'активен', s_paused: '⏸ на паузе', s_revoked: '⛔ доступ закрыт', s_invited: '✉️ приглашён', statusL: 'Статус', lastSeenL: 'Был(а)', moveTo2: 'Семья',
+    pause: '⏸ Пауза', resume: '▶️ Возобновить', revoke: '⛔ Закрыть доступ', revokeQ: 'Закрыть доступ к Nest для {n}?', delHomeQ: 'Удалить «{n}» и её списки? Участники станут личными.',
+    homeName: 'Название вашей семьи:', shareText: 'Присоединяйся ко мне в Nest 🏠', copyThis: 'Скопируйте ссылку:',
+    welcomeName: 'Добро пожаловать, {n}!', howUse: 'Как вы будете пользоваться Nest?', justMe: '👤 Только я', justMeHint: 'Свои списки, деньги, напоминания и еда',
+    createHome2: 'Создать семью', createHomeHint: 'Делитесь всем с семьёй', homeNamePh: 'например Мамин дом', create: 'Создать', income: 'Доход', bills: 'Платежи', spentShort: 'Траты', debtsTab: '💳 Долги', incomeTab: '💰 Доход', billsTab: '🧾 Платежи',
     noOwe: 'Мы никому не должны 🎉', noOwed: 'Нам никто не должен', noIncome: 'Доход не добавлен', noIncomeHint: 'Скажите «моя зарплата 2500 пятого числа» или добавьте ниже',
     incomeTitle: 'Регулярный доход', received: 'получено', dueOn: 'придёт {n}', notYet: 'ещё нет', gotIt: 'Получил ✓', addIncome: '＋ Добавить доход',
     noBills: 'Платежей пока нет', noBillsHint: 'Скажите «интернет 50 лари каждое 10-е» или добавьте ниже', billsTitle: 'Счета и платежи',
@@ -1191,6 +1224,9 @@ function loadMeals() {
 
 function render() {
   if (!S) return;
+  $('hi').textContent = t('hi', S.me || t('there'));
+  if (S.needsSetup) { $('tabs').style.display = 'none'; $('ask').style.display = 'none'; $('view').innerHTML = `<div class="view">${viewWelcome()}</div>`; return; }
+  $('tabs').style.display = ''; $('ask').style.display = '';
   const wait = holdUntil - Date.now();
   if (wait > 0) { clearTimeout(render.t); render.t = setTimeout(render, wait + 10); return; } // let animations finish
   $('hi').textContent = t('hi', S.me || t('there'));
@@ -1245,6 +1281,10 @@ document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.datase
 
 $('view').addEventListener('click', e => {
   if (e.target.closest('[data-install]')) return doInstall();
+  const su = e.target.closest('[data-setup]');
+  if (su) { const mode = su.dataset.setup, name = mode === 'household' ? ($('homeNameIn').value.trim() || '') : '';
+    if (mode === 'household' && !name) { $('homeNameIn').focus(); return; }
+    haptic('ok'); return safe(call('setup', { mode, name }).then(() => toast(mode === 'household' ? '🏠 ' + name : t('justMe')))); }
   const ms = e.target.closest('[data-msub]'); if (ms) { MONEY.sub = ms.dataset.msub; try { localStorage.setItem('nest_money', MONEY.sub); } catch (x) {} haptic('light'); render.drawn = false; return render(); }
   const sd = e.target.closest('[data-side]'); if (sd) { MONEY.side = sd.dataset.side; haptic('light'); return render(); }
   const ig = e.target.closest('[data-incgot]'); if (ig) { e.stopPropagation(); haptic('ok'); return safe(call('fin', { op: 'income_got', data: { id: +ig.dataset.incgot } })); }
@@ -1627,7 +1667,7 @@ async function pollPair() {
         store.set('nest_token', j.token); store.set('nest_pair', null); polling = false;
         $('tabs').style.display = ''; $('ask').style.display = '';
         haptic('ok'); toast(t('connected'));
-        return safe(call('state')).then(() => { if (SR) heySet(!store.get('nest_hey_off')); useInvite(); });
+        return safe(firstCall()).then(() => { if (SR) heySet(!store.get('nest_hey_off')); });
       }
     } catch (e) {}
     await new Promise(r => setTimeout(r, document.hidden ? 4000 : 2000));
@@ -1638,6 +1678,7 @@ setTimeout(() => $('av').classList.add('hiwave'), 300);
 
 // ---------- ☰ menu (settings for everyone, admin tools only for the admin) ----------
 const ago = ts => { if (!ts) return t('never'); const m = Math.round((Date.now() - ts) / 60000);
+  if (m < 2) return t('now');
   return m < 60 ? m + ' min' : m < 1440 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + (LANG === 'ru' ? ' дн.' : ' d'); };
 function openMenu() {
   if (!S) return;
@@ -1648,7 +1689,7 @@ function openMenu() {
   $('mInstall').style.display = canInstall() || inTG ? '' : 'none';
   $('mSignOut').style.display = inTG ? 'none' : '';
   $('adminBox').innerHTML = S.admin ? `<h4 class="mh">${t('admin')}</h4><div class="admin-tabs">
-      ${['households', 'people', 'access', 'usage'].map(k => `<button data-at="${k}" class="${ADM.tab === k ? 'on' : ''}">${t(k)}</button>`).join('')}</div>
+      ${['access', 'usage'].map(k => `<button data-at="${k}" class="${ADM.tab === k ? 'on' : ''}">${t(k)}</button>`).join('')}</div>
       <div id="adminView"><div class="skel"></div></div>` : '';
   applyLang();
   $('shade').classList.add('on'); $('menuSheet').classList.add('on'); haptic('light');
@@ -1661,7 +1702,7 @@ $('shade').addEventListener('click', closeMenu);
 $('mInstall').addEventListener('click', () => { closeMenu(); doInstall(); });
 $('mSignOut').addEventListener('click', () => { store.set('nest_token', null); cacheClear(); closeMenu(); S = null; showConnect(); });
 
-const ADM = { tab: 'households', data: null };
+const ADM = { tab: 'access', data: null };
 async function adminLoad(action, extra) {
   const j = await safe(call(action || 'admin_overview', extra || {}));
   if (j && j.admin) { ADM.data = j.admin; adminRender();
@@ -1744,7 +1785,7 @@ $('adminBox').addEventListener('click', e => {
 
 // ---------- swipe down to close any pop-up ----------
 function closeSheetEl(sh) {
-  ({ menuSheet: closeMenu, infoSheet: closeInfo, mealSheet: closeMeal, sheet: closeSheet,
+  ({ acctSheet: () => { $('acctSheet').classList.remove('on'); $('shade').classList.remove('on'); }, menuSheet: closeMenu, infoSheet: closeInfo, mealSheet: closeMeal, sheet: closeSheet,
      iosSheet: () => { $('iosSheet').classList.remove('on'); $('shade').classList.remove('on'); } }[sh.id] || (() => {}))();
 }
 document.querySelectorAll('.sheet').forEach(sh => {
@@ -1777,6 +1818,113 @@ document.querySelectorAll('.sheet').forEach(sh => {
   sh.addEventListener('touchcancel', end);
 });
 
+// ---------- 👥 Accounts ----------
+const ACC = { data: null };
+async function shareLink(url, title) {
+  try { if (navigator.share) { await navigator.share({ title: title || 'Nest', text: t('shareText'), url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); toast(t('copied')); } catch (e) { prompt(t('copyThis'), url); }
+}
+function openAccounts() {
+  closeMenu();
+  const c = cacheGet('acc'); if (c) ACC.data = c;
+  renderAccounts();
+  $('shade').classList.add('on'); $('acctSheet').classList.add('on'); haptic('light');
+  loadAccounts();
+}
+function loadAccounts(action, extra) {
+  return safe(call(action || 'accounts', extra || {}, { quiet: true }).then(j => {
+    if (!j) return j;
+    if (j.accounts) { ACC.data = j.accounts; cacheSet('acc', j.accounts); }
+    if (j.state) { S = j.state; render(); }
+    renderAccounts(); return j;
+  }));
+}
+const statusChip = s => s === 'active' ? '' : `<span class="st ${s === 'paused' ? 'soon' : s === 'revoked' ? 'late' : 'wait'}">${t('s_' + s)}</span>`;
+const personRow = (u, tap) => `<div class="arow${tap ? ' tap" data-u="' + esc(u.id) : ''}">
+  <div class="ini" style="background:${colorFor(u.name)}">${esc(u.name.charAt(0).toUpperCase())}</div>
+  <div class="txt"><b>${esc(u.name)}${u.admin ? ' 👑' : ''}${u.me ? ` <span class="badge2">${t('you')}</span>` : ''}<span class="badge2 ${u.type === 'google' ? 'g' : 't'}">${u.type === 'google' ? 'G' : 'TG'}</span></b>
+    <i>${u.email ? esc(u.email) + ' · ' : ''}${t('lastSeen', ago(u.seen))}</i>${statusChip(u.status)}</div>${tap ? '<span class="chev">›</span>' : ''}</div>`;
+const homeIcon = k => k === 'group' ? '👨‍👩‍👧' : k === 'household' ? '🏠' : '👤';
+function renderAccounts() {
+  const A = ACC.data, box = $('acctBody'); if (!box) return;
+  if (!A) { box.innerHTML = '<div class="skel"></div><div class="skel"></div>'; return; }
+  let h = `<div class="card"><div class="me-card"><div class="ini" style="background:${colorFor(A.me.name)}">${esc(A.me.name.charAt(0).toUpperCase())}</div>
+    <div class="txt"><b>${esc(A.me.name)}${A.admin ? ' 👑' : ''}</b><i>${A.me.type === 'google' ? t('viaGoogle') : t('viaTg')} · ${A.admin ? t('roleAdmin') : t('roleMember')}</i></div></div></div>`;
+  // the one button you need most
+  if (A.admin) h += A.signups === 'invite'
+    ? `<button class="bigact" data-newinv><span>✉️</span><b>${t('inviteNew')}</b><i>${t('inviteNewHint')}</i></button>`
+    : `<button class="bigact" data-applink><span>🔗</span><b>${t('shareApp')}</b><i>${t('shareAppHint')}</i></button>`;
+  // my household
+  const H = A.home;
+  h += `<h4 class="mh">${t('myHome')}</h4><div class="card"><div class="hh-head"><span class="hh-ic">${homeIcon(H.kind)}</span>
+      <div class="txt"><b>${esc(H.kind === 'personal' ? t('personalNest') : H.title)}</b><i>${t('k2_' + H.kind)}</i></div></div>
+    ${H.members.map(u => personRow(u, A.admin && !u.me)).join('')}
+    ${H.kind === 'personal' ? `<button class="small-btn wide" data-mkhome>${t('createHome')}</button>` : `<button class="small-btn wide" data-hinv>${t('inviteTo', H.title)}</button>`}</div>`;
+  if (A.admin) {
+    const others = (A.households || []).filter(x => x.id !== H.id);
+    if (others.length) h += `<h4 class="mh">${t('otherHomes')}</h4>` + others.map(x => `<div class="card"><div class="hh-head">
+        <span class="hh-ic">${homeIcon(x.kind)}</span><div class="txt"><b>${esc(x.title)}${x.paused ? ' ' + statusChip('paused') : ''}</b>
+        <i>${t('k2_' + x.kind)} · ${x.members.length} ${t('membersN')}</i></div><button class="tiny" data-hact="${esc(x.id)}">⋯</button></div>
+      ${x.members.map(u => personRow(u, !u.me)).join('') || `<div class="kv"><span>${t('noMembers')}</span></div>`}</div>`).join('');
+    if ((A.personal || []).length) h += `<h4 class="mh">${t('personalAccts')}</h4><div class="card">${A.personal.map(u => personRow(u, !u.me)).join('')}</div>`;
+  }
+  box.innerHTML = h;
+}
+function allPeople() { const A = ACC.data; return [].concat(...(A.households || []).map(x => x.members), A.personal || [], A.home.members); }
+function personActions(id) {
+  const A = ACC.data, u = allPeople().find(x => x.id === id); if (!u) return;
+  const homes = (A.households || []).filter(x => x.kind !== 'personal');
+  const cur = (homes.find(x => x.members.some(m => m.id === id)) || {}).id;
+  const done = j => { closeInfo(); return j; };
+  openInfo(`<div class="hd"><div class="big-ic" style="background:${colorFor(u.name)}">${esc(u.name.charAt(0).toUpperCase())}</div>
+      <div><h3>${esc(u.name)}</h3><i style="font-style:normal;color:var(--mute)">${u.type === 'google' ? t('viaGoogle') : t('viaTg')}${u.email ? ' · ' + esc(u.email) : ''}</i></div></div>
+    ${kv(t('statusL'), t('s_' + u.status))}${kv(t('lastSeenL'), ago(u.seen))}
+    <h4>${t('moveTo2')}</h4><div class="pick" id="mvPick">${homes.map(x => `<button data-mv="${esc(x.id)}" class="${x.id === cur ? 'on' : ''}">${homeIcon(x.kind)} ${esc(x.title)}</button>`).join('')}
+      <button data-mv="__own" class="${!cur ? 'on' : ''}">👤 ${t('ownHome')}</button></div>`, [
+    u.status === 'paused' || u.status === 'revoked'
+      ? { label: t('resume'), main: true, fn: () => { closeInfo(); loadAccounts('admin_user', { id, op: 'resume' }).then(() => loadAccounts()); } }
+      : { label: t('pause'), fn: () => { closeInfo(); loadAccounts('admin_user', { id, op: 'pause' }).then(() => loadAccounts()); } },
+    { label: t('revoke'), fn: () => { if (!confirm(t('revokeQ', u.name))) return; closeInfo(); loadAccounts('admin_user', { id, op: 'revoke' }).then(() => loadAccounts()); } },
+  ]);
+  $('mvPick').addEventListener('click', e => { const b = e.target.closest('[data-mv]'); if (!b) return; haptic('ok'); closeInfo();
+    (b.dataset.mv === '__own' ? loadAccounts('admin_user', { id, op: 'own' }) : loadAccounts('admin_user', { id, op: 'move', chat: b.dataset.mv })).then(() => loadAccounts()); });
+}
+function homeActions(hid) {
+  const x = (ACC.data.households || []).find(y => y.id === hid); if (!x) return;
+  openInfo(`<div class="hd"><div class="big-ic">${homeIcon(x.kind)}</div><div><h3>${esc(x.title)}</h3>
+      <i style="font-style:normal;color:var(--mute)">${t('k2_' + x.kind)} · ${x.members.length} ${t('membersN')} · 🛒 ${x.items}</i></div></div>`, [
+    { label: '✏️', fn: () => { const n = prompt(t('newName'), x.title); if (!n) return; closeInfo(); loadAccounts('admin_home', { chat: hid, op: 'rename', title: n }).then(() => loadAccounts()); } },
+    { label: '🔗', fn: () => { closeInfo(); loadAccounts('admin_invite', { chat: hid }).then(j => j && j.admin && j.admin.invite && shareLink(j.admin.invite, x.title)); } },
+    x.paused ? { label: '▶️', main: true, fn: () => { closeInfo(); loadAccounts('admin_home', { chat: hid, op: 'resume' }).then(() => loadAccounts()); } }
+             : { label: '⏸', fn: () => { closeInfo(); loadAccounts('admin_home', { chat: hid, op: 'pause' }).then(() => loadAccounts()); } },
+    { label: '🗑', fn: () => { if (!confirm(t('delHomeQ', x.title))) return; closeInfo(); loadAccounts('admin_home', { chat: hid, op: 'delete' }).then(() => loadAccounts()); } },
+  ]);
+}
+$('acctBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-newinv],[data-applink],[data-hinv],[data-mkhome],[data-u],[data-hact]'); if (!b) return;
+  haptic('light'); const d = b.dataset;
+  if (d.newinv !== undefined) loadAccounts('admin_invite').then(j => j && j.admin && j.admin.invite && shareLink(j.admin.invite));
+  else if (d.applink !== undefined) shareLink(ACC.data.appUrl);
+  else if (d.hinv !== undefined) loadAccounts('home_invite').then(j => j && j.invite && shareLink(j.invite, ACC.data.home.title));
+  else if (d.mkhome !== undefined) { const n = prompt(t('homeName')); if (n) loadAccounts('home_create', { name: n }); }
+  else if (d.u) personActions(d.u);
+  else if (d.hact) homeActions(d.hact);
+});
+$('acctClose').addEventListener('click', () => { $('acctSheet').classList.remove('on'); $('shade').classList.remove('on'); });
+$('shade').addEventListener('click', () => $('acctSheet').classList.remove('on'));
+$('mAccounts').addEventListener('click', openAccounts);
+
+// ---------- welcome: personal or household (first launch after an invite) ----------
+function viewWelcome() {
+  return `<div class="card connect welcome"><div class="big-domo"><video autoplay muted loop playsinline poster="domo-poster.jpg">
+      <source src="domo-360.webm" type="video/webm"><source src="domo-360.mp4" type="video/mp4"></video></div>
+    <h2>${t('welcomeName', esc(S.me || ''))}</h2><p>${t('howUse')}</p></div>
+    <button class="bigact" data-setup="personal"><span>👤</span><b>${t('justMe').replace(/^\S+\s/, '')}</b><i>${t('justMeHint')}</i></button>
+    <div class="card choose"><div class="hh-head"><span class="hh-ic">🏠</span><div class="txt"><b>${t('createHome2')}</b><i>${t('createHomeHint')}</i></div></div>
+      <label class="fld"><input id="homeNameIn" placeholder="${esc(t('homeNamePh'))}"></label>
+      <button class="small-btn wide" data-setup="household">${t('create')}</button></div>`;
+}
+
 // ---------- invites: #join=CODE ----------
 (() => { const m = location.hash.match(/join=([A-Za-z0-9]+)/); if (m) { store.set('nest_join', m[1]); history.replaceState(null, '', location.pathname + location.search); } })();
 async function useInvite() {
@@ -1807,10 +1955,15 @@ function googleButton(el) {
   document.head.appendChild(sc);
 }
 
+function firstCall() {
+  const code = store.get('nest_join');
+  if (code) { store.set('nest_join', null); return call('join', { code }); }
+  return call('state');
+}
 function boot() {
   const c = cacheGet(stateKey());
-  if (c) { S = c; render(); }                                   // instant: last saved data
-  const p = call('state').then(j => { prefetch(); return j; }); // fresh data replaces it quietly
+  if (c && !store.get('nest_join')) { S = c; render(); }        // instant: last saved data
+  const p = firstCall().then(j => { prefetch(); return j; });   // fresh data replaces it quietly
   p.catch(e => { if (c && /fetch|network|load/i.test(e.message)) toast(LANG === 'ru' ? '📴 Нет сети — показаны сохранённые данные' : '📴 Offline — showing saved data'); else { toast('⚠️ ' + e.message); } });
   return p.catch(() => {});
 }
