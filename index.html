@@ -583,6 +583,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .rpamt{display:flex;align-items:center;gap:8px;background:var(--cream-2);border-radius:16px;padding:6px 16px;box-shadow:inset 0 2px 5px rgba(74,29,63,.1)}
 .rpamt input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:30px;font-weight:900;color:var(--plum);outline:none;padding:6px 0}
 .rpamt span{font-weight:900;color:var(--mute)}
+.signin .connect{margin-top:max(24px,calc(50vh - 230px))}
 .hblob{position:fixed;z-index:30;width:0;height:0;pointer-events:none}
 .hblob .neck{position:absolute;left:-8px;bottom:-6px;width:16px;height:70px;border-radius:8px;background:linear-gradient(0deg,var(--orange),var(--orange-l));
   transform-origin:50% 100%;transform:scaleY(0);transition:transform .28s cubic-bezier(.2,1.4,.4,1)}
@@ -768,7 +769,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
 const GOOGLE_CLIENT_ID = '';
-const APP_VERSION = 'app 2026.11.29-h';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.29-i';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -2303,6 +2304,7 @@ function render() {
     if ($('brand').textContent !== name) $('brand').textContent = name; }
   if (S.needsSetup) { renderNotes(); $('tabs').style.display = 'none'; $('ask').style.display = 'none'; $('view').innerHTML = `<div class="view">${viewWelcome()}</div>`; return; }
   $('tabs').style.display = ''; $('ask').style.display = '';
+  if (document.body.classList.contains('signin')) { document.body.classList.remove('signin'); document.querySelector('.top').style.display = ''; $('notes').style.display = ''; }
   const wait = holdUntil - Date.now();
   if (wait > 0) { clearTimeout(render.t); render.t = setTimeout(render, wait + 10); return; } // let animations finish
   $('hi').textContent = t('hi', S.me || t('there'));
@@ -2775,6 +2777,7 @@ if (inTG) $('homeBtn').classList.add('on'); // in the browser, the Install banne
 // ---------- connect (installed app, first launch) ----------
 function showConnect() {
   $('tabs').style.display = 'none'; $('ask').style.display = 'none';
+  document.querySelector('.top').style.display = 'none'; $('notes').style.display = 'none'; document.body.classList.add('signin'); // just the welcome card
   $('view').innerHTML = `<div class="card connect">
     <div class="big-domo"><video autoplay muted loop playsinline poster="domo-poster.jpg">
       <source src="domo-360.webm" type="video/webm"><source src="domo-360.mp4" type="video/mp4"></video></div>
