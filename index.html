@@ -803,7 +803,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.11.29-o';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.29-p';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1803,6 +1803,8 @@ function swAct(what, kind, id, row) {
 
 // ---------- segmented controls: the orange pill slides to the chosen button ----------
 const SEGPOS = {};
+const SEGTAP = { at: 0 };
+document.addEventListener('pointerdown', e => { if (e.target.closest('.seg button')) SEGTAP.at = Date.now(); }, true);
 function segPills() {
   document.querySelectorAll('#view .seg').forEach((seg, i) => {
     const on = seg.querySelector('button.on'); if (!on) return;
@@ -1812,7 +1814,7 @@ function segPills() {
     if (el !== seg) x = on.getBoundingClientRect().left - seg.getBoundingClientRect().left - seg.clientLeft;
     const w = on.offsetWidth;
     const put = (xx, ww) => { seg.style.setProperty('--x', xx + 'px'); seg.style.setProperty('--w', ww + 'px'); };
-    if (prev && prev.x !== x) { seg.classList.add('still'); put(prev.x, prev.w); void seg.offsetWidth; seg.classList.remove('still');
+    if (prev && prev.x !== x && Date.now() - SEGTAP.at < 1500) { seg.classList.add('still'); put(prev.x, prev.w); void seg.offsetWidth; seg.classList.remove('still');
       requestAnimationFrame(() => put(x, w)); }
     else { seg.classList.add('still'); put(x, w); requestAnimationFrame(() => seg.classList.remove('still')); }
     SEGPOS[key] = { x, w };
