@@ -32,17 +32,29 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
 /* header */
 .top{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
-.avatar{width:58px;height:58px;border-radius:50%;background:var(--cream);box-shadow:var(--clay);overflow:hidden;flex:none;position:relative}
-.avatar img{width:100%;height:100%;object-fit:cover;transform:scale(1.05) translateY(3%)}
-.avatar.think img{animation:bob 1s ease-in-out infinite}
-@keyframes bob{50%{transform:scale(1.05) translateY(-3%)}}
+.avatar{width:66px;height:66px;border-radius:50%;padding:4px;flex:none;position:relative;cursor:pointer;
+  background:linear-gradient(160deg,#FFFAF2,var(--cream-2));box-shadow:var(--clay)}
+.avatar video,.avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:#9C86C2}
+.avatar::after{content:'';position:absolute;right:2px;bottom:3px;width:14px;height:14px;border-radius:50%;background:var(--green);
+  border:3px solid var(--cream);box-shadow:0 2px 4px rgba(74,29,63,.2)}
+.avatar.think{animation:bob .9s ease-in-out infinite}
+.avatar.think::after{background:var(--orange);animation:blink .9s infinite}
+@keyframes bob{50%{transform:translateY(-3px) rotate(-2deg)}}
+@keyframes blink{50%{opacity:.35}}
+.avatar.boing{animation:boing .6s cubic-bezier(.2,1.8,.4,1)}
+@keyframes boing{30%{transform:scale(.88)}60%{transform:scale(1.08) rotate(4deg)}}
 .hello{flex:1;min-width:0}
 .hello small{display:block;color:var(--plum-2);opacity:.85;font-size:13px;font-weight:700}
 .hello h1{font-size:26px;font-weight:900;letter-spacing:-.3px;line-height:1.1}
-.icon-btn{width:44px;height:44px;border-radius:50%;background:var(--cream);box-shadow:var(--clay-s);display:grid;place-items:center;font-size:18px;transition:transform .15s}
-.icon-btn:active{transform:scale(.92);box-shadow:var(--press)}
-.icon-btn.spin span{display:inline-block;animation:spin .8s linear infinite}
+.icon-btn{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;color:var(--plum);
+  background:linear-gradient(170deg,#FFFAF3 0%,var(--cream) 55%,var(--cream-2) 100%);border:1px solid rgba(255,255,255,.8);
+  box-shadow:0 6px 14px rgba(74,29,63,.18),inset 0 -3px 0 rgba(74,29,63,.07),inset 0 2px 0 #fff}
+.icon-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.icon-btn:active{box-shadow:inset 0 3px 7px rgba(74,29,63,.2)}
+#refresh svg{transition:transform .7s cubic-bezier(.3,1.3,.5,1)}
+#refresh.spin svg{animation:spin .9s cubic-bezier(.45,.05,.55,.95) infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+.top .btns{display:flex;gap:8px}
 
 /* ask domo */
 .ask{display:flex;align-items:center;gap:8px;background:var(--cream);border-radius:999px;padding:6px 6px 6px 18px;box-shadow:var(--clay);margin-bottom:18px}
@@ -167,8 +179,9 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .count-up{counter-reset:n var(--n)}
 /* avatar */
 .avatar img{transition:transform .4s}
-.avatar.wave img{animation:wave 1.2s cubic-bezier(.3,1.4,.5,1)}
+.avatar.wave{animation:wave 1.2s cubic-bezier(.3,1.4,.5,1)}
 @keyframes wave{25%{transform:scale(1.05) rotate(-10deg)}50%{transform:scale(1.05) rotate(8deg)}75%{transform:scale(1.05) rotate(-4deg)}}
+.empty video{width:120px;height:120px;border-radius:50%;box-shadow:var(--clay);margin-bottom:12px;object-fit:cover;background:#9C86C2;border:5px solid var(--cream)}
 .empty img{animation:float 3s ease-in-out infinite}
 @keyframes float{50%{transform:translateY(-6px)}}
 /* send button flies */
@@ -179,7 +192,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 @keyframes tabpop{40%{transform:translateY(-4px) scale(1.2)}}
 .badge{animation:popc .4s cubic-bezier(.2,1.8,.4,1)}
 /* home screen button */
-.home-btn{display:none;margin-right:6px}
+.home-btn{display:none;color:var(--orange-d)}
 .home-btn.on{display:grid;animation:popc .5s cubic-bezier(.2,1.8,.4,1)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .skel{height:64px;border-radius:20px;background:linear-gradient(90deg,var(--cream-2),var(--cream),var(--cream-2));background-size:200% 100%;animation:sh 1.2s infinite;margin-bottom:10px}
@@ -189,10 +202,18 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 <body>
 <div class="app">
   <div class="top">
-    <div class="avatar" id="av"><img src="domo.png" alt="Domo"></div>
+    <div class="avatar" id="av" aria-label="Domo">
+      <video id="domoVid" autoplay muted loop playsinline disablepictureinpicture preload="auto" poster="domo-poster.jpg">
+        <source src="domo-192.webm" type="video/webm"><source src="domo-192.mp4" type="video/mp4">
+      </video>
+    </div>
     <div class="hello"><small id="hi">Hi there 👋</small><h1>Nest</h1></div>
-    <button class="icon-btn home-btn" id="homeBtn" aria-label="Add to Home Screen">📲</button>
-    <button class="icon-btn" id="refresh" aria-label="Refresh"><span>↻</span></button>
+    <div class="btns">
+      <button class="icon-btn home-btn" id="homeBtn" aria-label="Add to Home Screen">
+        <svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 8.5v6M9 11.5h6"/></svg></button>
+      <button class="icon-btn" id="refresh" aria-label="Refresh">
+        <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button>
+    </div>
   </div>
 
   <form class="ask" id="ask">
@@ -252,6 +273,7 @@ function thinking(on) {
   busy += on ? 1 : -1;
   $('av').classList.toggle('think', busy > 0);
   $('refresh').classList.toggle('spin', busy > 0);
+  try { $('domoVid').playbackRate = busy > 0 ? 1.7 : 1; } catch (e) {}
 }
 
 async function call(action, extra) {
@@ -293,7 +315,9 @@ function burst(el) {
 
 // ---------- views ----------
 function empty(title, hint) {
-  return `<div class="card empty"><img src="domo.png" alt=""><p>${title}</p><small>${hint}</small></div>`;
+  return `<div class="card empty"><video autoplay muted loop playsinline poster="domo-poster.jpg">
+    <source src="domo-360.webm" type="video/webm"><source src="domo-360.mp4" type="video/mp4"></video>
+    <p>${title}</p><small>${hint}</small></div>`;
 }
 
 function viewList() {
@@ -471,7 +495,20 @@ $('shDel').addEventListener('click', () => {
   safe(call('cancel_reminder', { id }));
 });
 
-$('refresh').addEventListener('click', () => { haptic('light'); safe(call('state')); });
+let turns = 0;
+$('refresh').addEventListener('click', () => {
+  haptic('light'); turns++;
+  const svg = $('refresh').querySelector('svg'); svg.style.transform = `rotate(${turns * 360}deg)`;
+  safe(call('state'));
+});
+// tap Domo: he bounces and says hi
+const HI = ['Hi {n}! 💜', 'Need anything, {n}?', 'All under control 🏠', 'Tell me what to buy 🛒', 'I\'m listening 🎧', 'You\'re doing great, {n} ✨'];
+$('av').addEventListener('click', () => {
+  const a = $('av'); a.classList.remove('boing'); void a.offsetWidth; a.classList.add('boing');
+  haptic('medium'); toast(HI[Math.floor(Math.random() * HI.length)].replace('{n}', (S && S.me) || 'friend'));
+});
+// keep Domo playing (some phones pause muted video when the app is backgrounded)
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { const v = $('domoVid'); v && v.play && v.play().catch(() => {}); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S) safe(call('state')); });
 setInterval(() => { if (!document.hidden && !busy && S) call('state').catch(() => {}); }, 30000);
 
