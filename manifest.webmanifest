@@ -1,0 +1,16 @@
+{
+  "name": "Nest — family helper",
+  "short_name": "Nest",
+  "description": "Your family's shopping list, debts, reminders and spending, run by Domo.",
+  "start_url": "./?src=app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#B99BDA",
+  "theme_color": "#B99BDA",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
