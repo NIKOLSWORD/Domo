@@ -516,6 +516,15 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .shots .addph{aspect-ratio:3/4;border-radius:16px;border:2.5px dashed var(--cream-3);display:grid;place-items:center;text-align:center;font-weight:900;color:var(--plum-2);font-size:12px;background:rgba(255,255,255,.4)}
 .shots .addph b{display:block;font-size:28px;line-height:1.1}
 @keyframes pin{from{transform:scale(.6);opacity:0}}
+.rvthumbs{display:flex;gap:6px;margin:8px 0 4px}.rvthumbs i{width:44px;height:58px;border-radius:10px;background-size:cover;background-position:center;box-shadow:var(--clay-s)}
+.rvrow{display:flex;align-items:center;gap:6px;padding:6px 0;border-top:2px dashed rgba(74,29,63,.07);animation:pin .3s ease}
+.rvrow:first-child{border-top:0}
+.rvrow .re{width:30px;text-align:center;font-size:20px;flex:none}
+.rvrow input{min-width:0;border:0;border-radius:11px;padding:9px 10px;font:inherit;font-size:15px;font-weight:800;background:var(--cream-2);color:var(--plum);box-shadow:inset 0 2px 4px rgba(74,29,63,.08);outline:none}
+.rvrow .rn{flex:1}.rvrow .rq{width:62px;flex:none;font-weight:700;font-size:13px}
+.rvrow button{width:36px;height:36px;border-radius:11px;flex:none;font-size:16px;background:var(--cream-2);box-shadow:var(--clay-s)}
+.rvrow .rx{font-size:12px;font-weight:900;color:#D9383E;background:#FBE3E4;box-shadow:none}
+.addrow{width:100%;margin-top:8px;border-radius:14px;padding:11px;font-weight:900;color:var(--plum-2);border:2px dashed var(--cream-3);background:transparent}
 .hblob{position:fixed;z-index:30;width:0;height:0;pointer-events:none}
 .hblob .neck{position:absolute;left:-8px;bottom:-6px;width:16px;height:70px;border-radius:8px;background:linear-gradient(0deg,var(--orange),var(--orange-l));
   transform-origin:50% 100%;transform:scaleY(0);transition:transform .28s cubic-bezier(.2,1.4,.4,1)}
@@ -701,7 +710,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
 const GOOGLE_CLIENT_ID = '';
-const APP_VERSION = 'app 2026.11.28-s';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.28-u';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -774,6 +783,8 @@ const T = {
     scanHave: '📸 Scan fridge & shelves', addHave: '＋ Add', scanT: 'Scan what you have', scanHint: 'Start with the fridge, then add the freezer or cupboard — up to 5 photos',
     addPhoto: 'Add photo', scanN: 'Scan {n} photos', scan1: 'Scan photo', scanning: '🔍 Domo is looking at your photos…', foundN: '🧊 Found {n} items', place_fridge: '🧊 Fridge',
     place_freezer: '❄️ Freezer', place_pantry: '🥫 Cupboard', showAll: 'Show all ({n})', showLess: 'Show less', whereL: 'Where', scannedAgo: 'updated {n}', haveAdd: 'Add what you have',
+    reviewT: 'Check what I found', reviewHint: 'Fix anything I got wrong — tap the icon to change where it’s kept', addItem: '＋ Add item',
+    saveN: 'Save {n} items', qtyPh: 'qty', discardQ: 'Discard what Domo found?',
     nameL: 'Name', swEdit: 'Edit', swDel: 'Delete', deleted: 'Deleted', amountL: 'Amount', noteL: 'Note', renameT: 'Rename or merge',
     mergeHint: 'Type another person’s name to join them into one', merged: 'Merged', editEntry: 'Edit entry', editSpend: 'Edit spending',
     syncing: 'Updating…', synced: 'Up to date',
@@ -876,6 +887,8 @@ const T = {
     scanHave: '📸 Снять холодильник и полки', addHave: '＋ Добавить', scanT: 'Что есть дома', scanHint: 'Сначала холодильник, потом морозилка или шкаф — до 5 фото',
     addPhoto: 'Фото', scanN: 'Распознать {n} фото', scan1: 'Распознать фото', scanning: '🔍 Домо смотрит фото…', foundN: '🧊 Нашёл {n} продуктов', place_fridge: '🧊 Холодильник',
     place_freezer: '❄️ Морозилка', place_pantry: '🥫 Шкаф', showAll: 'Показать все ({n})', showLess: 'Свернуть', whereL: 'Где', scannedAgo: 'обновлено {n}', haveAdd: 'Добавить продукт',
+    reviewT: 'Проверьте, что я нашёл', reviewHint: 'Исправьте, если я ошибся — нажмите значок, чтобы сменить место хранения', addItem: '＋ Добавить',
+    saveN: 'Сохранить {n}', qtyPh: 'кол-во', discardQ: 'Отменить то, что нашёл Домо?',
     nameL: 'Имя', swEdit: 'Изм.', swDel: 'Удалить', deleted: 'Удалено', amountL: 'Сумма', noteL: 'Заметка', renameT: 'Переименовать или объединить',
     mergeHint: 'Впишите имя другого человека, чтобы объединить их', merged: 'Объединено', editEntry: 'Изменить запись', editSpend: 'Изменить расход',
     syncing: 'Обновляю…', synced: 'Всё свежее',
@@ -1798,14 +1811,64 @@ $('stockIn').addEventListener('change', async () => {
   haptic('light'); scanSheet();
 });
 function doScan() {
-  const photos = STOCK.photos.map(p => ({ image: p.b64, mime: 'image/jpeg' })); STOCK.photos = [];
+  const photos = STOCK.photos.map(p => ({ image: p.b64, mime: 'image/jpeg' })), urls = STOCK.photos.map(p => p.url); STOCK.photos = [];
   closeInfo(); toast(t('scanning')); haptic('ok');
-  safe(call('stock_scan', { photos }).then(j => {
-    if (!j) return;
-    if (MEALS.data && j.stock) { MEALS.data.stock = j.stock; cacheSet(mealsKey(), MEALS.data); }
-    if (j.found) toast(t('foundN', j.found));
-    if (tab === 'meals') render();
+  safe(call('stock_scan', { photos, preview: true }).then(j => {
+    if (!j || !j.items) return;
+    REV.items = j.items; REV.places = j.places || []; REV.urls = urls; reviewSheet();
   }));
+}
+// 🔍 review what Domo saw before it goes into the stock
+const REV = { items: [], places: [], urls: [] };
+const PLACE_IC = { fridge: '🧊', freezer: '❄️', pantry: '🥫' }, PLACE_NEXT = { fridge: 'freezer', freezer: 'pantry', pantry: 'fridge' };
+const FOOD_EMOJI = [['orange|апельсин|мандарин|tangerine', '🍊'], ['apple|яблок', '🍎'], ['banana|банан', '🍌'], ['lemon|лимон', '🍋'], ['grape|виноград', '🍇'],
+  ['pear|груш', '🍐'], ['peach|персик', '🍑'], ['cherr|вишн|черешн', '🍒'], ['strawberr|клубник', '🍓'], ['melon|дын|watermelon|арбуз', '🍉'], ['kiwi|киви', '🥝'],
+  ['tomato|помидор|томат', '🍅'], ['cucumber|огур', '🥒'], ['potato|картоф|картош', '🥔'], ['carrot|морков', '🥕'], ['onion|лук', '🧅'], ['garlic|чеснок', '🧄'],
+  ['pepper|перец', '🫑'], ['eggplant|баклажан', '🍆'], ['corn|кукуруз', '🌽'], ['mushroom|гриб', '🍄'], ['lettuce|salad|салат|cabbage|капуст|greens|зелен', '🥬'],
+  ['broccoli|брокколи', '🥦'], ['avocado|авокадо', '🥑'], ['egg|яйц', '🥚'], ['milk|молок|kefir|кефир', '🥛'], ['cheese|сыр|cottage|творог', '🧀'],
+  ['butter|масло слив', '🧈'], ['yogurt|йогурт|sour cream|сметан|matsoni|мацони', '🥛'], ['bread|хлеб|baton|батон|lavash|лаваш', '🍞'], ['chicken|куриц|курин', '🍗'],
+  ['beef|говяд|pork|свин|meat|мяс|mince|фарш', '🥩'], ['sausage|колбас|сосиск', '🌭'], ['ham|ветчин|bacon|бекон', '🥓'], ['fish|рыб|salmon|лосос|trout|форел', '🐟'],
+  ['shrimp|кревет', '🦐'], ['rice|рис', '🍚'], ['pasta|макарон|spaghetti|спагетт', '🍝'], ['buckwheat|греч|oat|овсян|grain|круп', '🌾'], ['bean|фасол|lobio|лобио', '🫘'],
+  ['flour|мук', '🌾'], ['sugar|сахар', '🧂'], ['salt|соль', '🧂'], ['oil|масло', '🫒'], ['honey|мёд|мед', '🍯'], ['jam|варень|джем', '🍯'], ['juice|сок', '🧃'],
+  ['water|вода', '💧'], ['beer|пиво', '🍺'], ['wine|вино', '🍷'], ['coffee|кофе', '☕'], ['tea|чай', '🍵'], ['chocolate|шоколад', '🍫'], ['cake|торт', '🍰'],
+  ['cookie|печень', '🍪'], ['ice cream|морожен', '🍨'], ['pelmeni|пельмен|dumpling|khinkali|хинкал', '🥟'], ['pizza|пицц', '🍕'], ['ketchup|кетчуп|sauce|соус|tkemali|ткемали', '🥫'],
+  ['nut|орех', '🥜'], ['herb|dill|укроп|parsley|петрушк|cilantro|кинз', '🌿']];
+const guessEmoji = n => { const s = String(n).toLowerCase(); const hit = FOOD_EMOJI.find(([k]) => new RegExp(k).test(s)); return hit ? hit[1] : '🍽'; };
+function revSync() {
+  document.querySelectorAll('#revList .rvrow').forEach(r => { const it = REV.items[+r.dataset.i]; if (!it) return;
+    const name = r.querySelector('.rn').value;
+    if (name !== it.name) { it.name = name; it.emoji = guessEmoji(name); r.querySelector('.re').textContent = it.emoji; } // renamed → fitting icon
+    it.qty = r.querySelector('.rq').value; });
+}
+function reviewSheet(focusLast) {
+  const keep = $('infoSheet').classList.contains('on') ? $('infoSheet').scrollTop : 0;
+  const n = REV.items.filter(i => String(i.name).trim()).length;
+  openInfo(`<div class="hd"><div class="big-ic">🔍</div><h3>${t('reviewT')}</h3></div><i class="fnote">${t('reviewHint')}</i>
+    ${REV.urls.length ? `<div class="rvthumbs">${REV.urls.map(u => `<i style="background-image:url(${u})"></i>`).join('')}</div>` : ''}
+    <div id="revList">${REV.items.map((it, k) => `<div class="rvrow" data-i="${k}"><span class="re">${esc(it.emoji || '🍽')}</span>
+      <input class="rn" value="${esc(it.name)}" placeholder="${t('nameL')}"><input class="rq" value="${esc(it.qty || '')}" placeholder="${t('qtyPh')}">
+      <button data-rw="${k}" aria-label="Where">${PLACE_IC[it.where] || '🥫'}</button><button class="rx" data-rx="${k}" aria-label="Remove">✕</button></div>`).join('')}</div>
+    <button class="addrow" data-radd>${t('addItem')}</button>`,
+    [{ label: t('cancel'), fn: () => { if (confirm(t('discardQ'))) { REV.items = []; closeInfo(); } } },
+     { label: t('saveN', n), main: true, fn: () => {
+       revSync(); const items = REV.items.filter(i => String(i.name).trim()); if (!items.length) return closeInfo();
+       closeInfo(); haptic('ok');
+       safe(call('stock_commit', { items, places: REV.places }).then(j => {
+         if (j && j.stock && MEALS.data) { MEALS.data.stock = j.stock; cacheSet(mealsKey(), MEALS.data); if (tab === 'meals') render(); }
+         toast(t('foundN', items.length)); REV.items = []; }));
+     } }]);
+  if (keep) $('infoSheet').scrollTop = keep;
+  const box = $('infoSheet');
+  box.querySelector('[data-radd]').addEventListener('click', () => { revSync(); REV.items.push({ name: '', emoji: '🍽', qty: '', where: REV.places[0] || 'fridge' }); haptic('light');
+    reviewSheet(true); });
+  $('revList').addEventListener('click', e => {
+    const w = e.target.closest('[data-rw]'), x = e.target.closest('[data-rx]');
+    if (w) { const it = REV.items[+w.dataset.rw]; it.where = PLACE_NEXT[it.where] || 'fridge'; w.textContent = PLACE_IC[it.where]; haptic('light'); }
+    if (x) { revSync(); REV.items.splice(+x.dataset.rx, 1); haptic('medium'); reviewSheet(); }
+  });
+  $('revList').addEventListener('input', () => { revSync(); const c = REV.items.filter(i => String(i.name).trim()).length;
+    const b = box.querySelector('button.main'); if (b) b.textContent = t('saveN', c); });
+  if (focusLast) { const ins = box.querySelectorAll('.rvrow .rn'); const last = ins[ins.length - 1]; if (last) { last.scrollIntoView({ block: 'center' }); setTimeout(() => last.focus(), 50); } }
 }
 function stockAddForm() {
   let where = 'fridge';
