@@ -141,7 +141,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
 /* empty */
 .empty{text-align:center;padding:26px 10px 30px;color:var(--plum-2)}
-.empty img{width:96px;height:96px;border-radius:50%;box-shadow:var(--clay);margin-bottom:12px;object-fit:cover}
+.empty img{width:104px;height:104px;border-radius:28px;box-shadow:var(--clay);margin-bottom:14px;object-fit:cover}
 .empty p{font-size:15px}.empty small{display:block;color:var(--mute);margin-top:4px;font-size:13px}
 
 /* tab bar */
@@ -341,9 +341,7 @@ function burst(el) {
 
 // ---------- views ----------
 function empty(title, hint) {
-  return `<div class="card empty"><video autoplay muted loop playsinline poster="domo-poster.jpg">
-    <source src="domo-360.webm" type="video/webm"><source src="domo-360.mp4" type="video/mp4"></video>
-    <p>${title}</p><small>${hint}</small></div>`;
+  return `<div class="card empty"><img src="nest.png" alt=""><p>${title}</p><small>${hint}</small></div>`;
 }
 
 function viewList() {
