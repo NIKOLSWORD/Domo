@@ -535,6 +535,31 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .seg.pill button{position:relative;z-index:1;transition:color .25s}.seg.pill button.on{background:none!important;box-shadow:none!important}
 .drow .seg{--pt:4px;--pr:11px}
 .schip.out,.lowchip.out,.sticky.out{transition:transform .2s ease-in,opacity .2s;transform:scale(.5);opacity:0}
+.pend{border:2px solid rgba(242,138,46,.35)}
+.prow2{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:2px dashed rgba(74,29,63,.07);transition:transform .25s ease,opacity .25s}
+.prow2:first-of-type{border-top:0}.prow2 .txt{flex:1;min-width:0}.prow2 b{display:block;font-weight:900;word-break:break-word}
+.prow2 i{font-style:normal;font-size:12px;color:var(--mute);font-weight:700}
+.prow2 button{width:40px;height:40px;border-radius:13px;font-size:17px;font-weight:900;flex:none}
+.prow2 .yes{color:#fff;background:linear-gradient(180deg,#7FD3A8,#3FA772);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.prow2 .no{color:#D9383E;background:#FBE3E4}
+.prow2.okd{transform:translateX(40px);opacity:0}.prow2.out{transform:translateX(-40px);opacity:0}
+.pend.mine{border-color:rgba(156,107,201,.3)}
+.lvgrid{display:grid;gap:6px;margin-top:6px}
+.lvrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lvrow>span{font-weight:800;font-size:14px}
+.lvseg{display:flex;gap:3px;background:var(--cream-2);border-radius:12px;padding:3px;flex:none}
+.lvseg button{width:38px;height:32px;border-radius:9px;font-size:15px;filter:grayscale(.6);opacity:.65;transition:all .2s}
+.lvseg button.on{background:#fff;box-shadow:0 2px 6px rgba(74,29,63,.15);filter:none;opacity:1;transform:scale(1.05)}
+.lvkey{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 2px 0;font-size:11.5px;font-weight:800;color:var(--mute)}
+.rolechip{font-size:11px;font-weight:900;border-radius:999px;padding:2px 7px;margin-left:5px;background:#EFE3F7;color:#7A4FA6;vertical-align:1px}
+/* read-only pages: hide the controls that would change things */
+.ro-list .check,.ro-list [data-clear],.ro-list .lowchip button{display:none!important}
+.ro-money [data-incadd],.ro-money [data-billadd],.ro-money .pill-btn{display:none!important}
+.ro-reminders .rem .x,.ro-reminders [data-dateadd]{display:none!important}
+.ro-spent [data-scan]{display:none!important}
+.ro-meals [data-stockscan],.ro-meals [data-stockadd],.ro-meals [data-gen],.ro-meals [data-stdel],.ro-meals [data-dietedit],.ro-meals .diet{display:none!important}
+.ro-diary [data-mealphoto],.ro-diary [data-logmeal],.ro-diary [data-weigh],.ro-diary [data-bodyinfo],.ro-diary [data-share]{display:none!important}
+.ro-notes #noteBtn{display:none!important}
 .hblob{position:fixed;z-index:30;width:0;height:0;pointer-events:none}
 .hblob .neck{position:absolute;left:-8px;bottom:-6px;width:16px;height:70px;border-radius:8px;background:linear-gradient(0deg,var(--orange),var(--orange-l));
   transform-origin:50% 100%;transform:scaleY(0);transition:transform .28s cubic-bezier(.2,1.4,.4,1)}
@@ -720,7 +745,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
 const GOOGLE_CLIENT_ID = '';
-const APP_VERSION = 'app 2026.11.28-w';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.28-x';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -795,6 +820,11 @@ const T = {
     place_freezer: '❄️ Freezer', place_pantry: '🥫 Cupboard', showAll: 'Show all ({n})', showLess: 'Show less', whereL: 'Where', scannedAgo: 'updated {n}', haveAdd: 'Add what you have',
     reviewT: 'Check what I found', reviewHint: 'Fix anything I got wrong — tap the icon to change where it’s kept', addItem: '＋ Add item',
     saveN: 'Save {n} items', qtyPh: 'qty', discardQ: 'Discard what Domo found?',
+    pendT: 'Waiting for your OK', pendAll: '✓ Approve all', pendMine: 'Waiting for a grown-up', badgeL: 'Badge', roleL: 'Role', accessL: 'What they can do',
+    role_adult: 'Adult', role_kid: 'Kid', roleHint_adult: 'Full access to everything.', roleHint_kid: 'Things they add wait for a grown-up’s OK. Money is hidden.',
+    b_mom: 'Mom', b_dad: 'Dad', b_daughter: 'Daughter', b_son: 'Son', b_grandma: 'Grandma', b_grandpa: 'Grandpa', b_partner: 'Partner', b_aunt: 'Aunt', b_uncle: 'Uncle', b_nanny: 'Nanny', b_none: 'No badge',
+    area_list: 'Shopping', area_money: 'Money', area_reminders: 'Reminders', area_spent: 'Spending', area_meals: 'Meals', area_diary: 'Diary', area_notes: 'Notes',
+    lv_full: 'Can change', lv_ask: 'Asks first', lv_view: 'Can only look', lv_off: 'Hidden', voiceL: 'Talk to Domo', voiceLHint: 'Voice and typing',
     nameL: 'Name', swEdit: 'Edit', swDel: 'Delete', deleted: 'Deleted', amountL: 'Amount', noteL: 'Note', renameT: 'Rename or merge',
     mergeHint: 'Type another person’s name to join them into one', merged: 'Merged', editEntry: 'Edit entry', editSpend: 'Edit spending',
     syncing: 'Updating…', synced: 'Up to date',
@@ -899,6 +929,11 @@ const T = {
     place_freezer: '❄️ Морозилка', place_pantry: '🥫 Шкаф', showAll: 'Показать все ({n})', showLess: 'Свернуть', whereL: 'Где', scannedAgo: 'обновлено {n}', haveAdd: 'Добавить продукт',
     reviewT: 'Проверьте, что я нашёл', reviewHint: 'Исправьте, если я ошибся — нажмите значок, чтобы сменить место хранения', addItem: '＋ Добавить',
     saveN: 'Сохранить {n}', qtyPh: 'кол-во', discardQ: 'Отменить то, что нашёл Домо?',
+    pendT: 'Ждут вашего «да»', pendAll: '✓ Одобрить всё', pendMine: 'Ждёт ответа взрослых', badgeL: 'Значок', roleL: 'Роль', accessL: 'Что можно',
+    role_adult: 'Взрослый', role_kid: 'Ребёнок', roleHint_adult: 'Полный доступ ко всему.', roleHint_kid: 'Всё, что добавит, ждёт одобрения взрослого. Деньги скрыты.',
+    b_mom: 'Мама', b_dad: 'Папа', b_daughter: 'Дочь', b_son: 'Сын', b_grandma: 'Бабушка', b_grandpa: 'Дедушка', b_partner: 'Партнёр', b_aunt: 'Тётя', b_uncle: 'Дядя', b_nanny: 'Няня', b_none: 'Без значка',
+    area_list: 'Покупки', area_money: 'Деньги', area_reminders: 'Напоминания', area_spent: 'Расходы', area_meals: 'Еда', area_diary: 'Дневник', area_notes: 'Записки',
+    lv_full: 'Может менять', lv_ask: 'Спрашивает', lv_view: 'Только смотрит', lv_off: 'Скрыто', voiceL: 'Говорить с Домо', voiceLHint: 'Голос и текст',
     nameL: 'Имя', swEdit: 'Изм.', swDel: 'Удалить', deleted: 'Удалено', amountL: 'Сумма', noteL: 'Заметка', renameT: 'Переименовать или объединить',
     mergeHint: 'Впишите имя другого человека, чтобы объединить их', merged: 'Объединено', editEntry: 'Изменить запись', editSpend: 'Изменить расход',
     syncing: 'Обновляю…', synced: 'Всё свежее',
@@ -1118,7 +1153,7 @@ function viewList() {
     h += `<div class="card"><h2>${g.e} ${esc(g.name)}<span class="count">${its.length}</span></h2>` + its.map(i => `
       <div class="row info" data-item="${i.id}" data-sw="item:${i.id}">
         <div class="emo">${esc(i.e)}</div>
-        <div class="txt"><b>${esc(i.n)}</b>${i.by ? `<i>${esc(t('addedBy', i.by))}</i>` : ''}${tipLine(i.id)}</div>
+        <div class="txt"><b>${esc(i.n)}</b>${i.by ? `<i>${esc(t('addedBy', withBadge(i.by)))}</i>` : ''}${tipLine(i.id)}</div>
         <button class="check" data-tick="${i.id}" aria-label="Bought"></button>
       </div>`).join('') + `</div>`;
   });
@@ -1498,7 +1533,7 @@ function renderNotes() {
   h += prog.map(p => `<button class="sticky prog new" data-prog="${esc(p.uid)}" style="--rot:-1deg"><p>🎉 ${esc(p.name)} ${sgn(p.diff)} kg</p><small>${p.pct != null ? t('toGoalPct', p.pct) : t('progShared')}</small></button>`).join('');
   h += N.map((n, i) => `<button class="sticky${n.ts > seen && !isMe(n.by) ? ' new' : ''}" data-note="${esc(n.id)}"
       style="--nc:${NOTE_COLORS[[...n.id].reduce((a, c) => a + c.charCodeAt(0), 0) % NOTE_COLORS.length]};--rot:${(i % 3 - 1) * 2.2}deg;--k:${i}">
-      <p>${esc(n.text)}</p><small>— ${esc(n.by || '?')}${n.to ? ' → ' + esc(n.to) : ''} · ${esc(fmtParts(n.ts).time)}</small></button>`).join('');
+      <p>${esc(n.text)}</p><small>— ${esc(withBadge(n.by || '?'))}${n.to ? ' → ' + esc(n.to) : ''} · ${esc(fmtParts(n.ts).time)}</small></button>`).join('');
   if (renderNotes.last !== h) { $('notes').innerHTML = h; renderNotes.last = h; }
 }
 function openNote(id) {
@@ -1547,7 +1582,7 @@ function swPrune(root) {
   if (!Object.keys(SWX.gone).length || !root) return;
   root.querySelectorAll('[data-sw]').forEach(el => { if (SWX.gone[el.dataset.sw]) el.remove(); });
 }
-const swKinds = k => (k === 'item' || k === 'food') ? ['del'] : ['edit', 'del'];
+const swKinds = k => !canDo(SW_AREA[k] || 'list') ? [] : (k === 'item' || k === 'food') ? ['del'] : ['edit', 'del'];
 function swClose(el, now) {
   el = el || SWX.open; if (!el) return;
   el.classList.remove('swiping'); el.classList.add('swback'); el.style.transform = '';
@@ -1566,7 +1601,7 @@ function swClose(el, now) {
     if (!el) return;
     const dx = e.clientX - x0, dy = e.clientY - y0;
     if (!mode) {
-      if (Math.abs(dx) > 9 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      if (Math.abs(dx) > 9 && Math.abs(dx) > Math.abs(dy) * 1.3 && swKinds(el.dataset.sw.split(':')[0]).length) {
         mode = 'h';
         if (!el.querySelector(':scope>.swa')) {
           const kind = el.dataset.sw.split(':')[0], a = document.createElement('div'); a.className = 'swa';
@@ -1929,6 +1964,78 @@ $('view').addEventListener('click', e => {
     safe(call('stock_del', { id }, { quiet: true }).then(j => { if (j && j.stock && MEALS.data) { MEALS.data.stock = j.stock; cacheSet(mealsKey(), MEALS.data); } })); }
 });
 
+// ---------- 👨‍👩‍👧 roles, per-page access, approvals ----------
+const BADGE_IC = { mom: '👩', dad: '👨', daughter: '👧', son: '👦', grandma: '👵', grandpa: '👴', partner: '💑', aunt: '👩‍🦱', uncle: '🧔', nanny: '🧑‍🍼', '': '' };
+const ROLE_IC = { adult: '🧑', kid: '🧒' };
+const TAB_AREA = { list: 'list', debts: 'money', rem: 'reminders', spent: 'spent', meals: 'meals', diary: 'diary' };
+const SW_AREA = { item: 'list', person: 'money', dent: 'money', bill: 'money', inc: 'money', exp: 'spent', rem: 'reminders', date: 'reminders', food: 'diary' };
+const lvOf = area => (S && S.perm && S.perm.lv && S.perm.lv[area]) || 'full';
+const canDo = area => lvOf(area) === 'full';
+const badgeOf = name => { const b = S && S.badges && S.badges[name]; return b ? (BADGE_IC[b.badge] || (b.role === 'kid' ? '🧒' : '')) : ''; };
+const withBadge = name => { const e = badgeOf(name); return e ? e + ' ' + name : name; };
+function applyAccess() {
+  if (!S || !S.perm) return;
+  ['list', 'money', 'reminders', 'spent', 'meals', 'diary', 'notes'].forEach(a => document.body.classList.toggle('ro-' + a, !canDo(a)));
+  let shown = 0;
+  document.querySelectorAll('.tab').forEach(b => { const off = lvOf(TAB_AREA[b.dataset.t]) === 'off'; b.style.display = off ? 'none' : ''; if (!off) shown++; });
+  $('tabs').style.gridTemplateColumns = `repeat(${shown || 1},1fr)`;
+  if (lvOf(TAB_AREA[tab]) === 'off') { const first = [...document.querySelectorAll('.tab')].find(b => b.style.display !== 'none'); if (first) { tab = first.dataset.t; try { localStorage.setItem('nest_tab', tab); } catch (e) {} document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.t === tab)); } }
+}
+function viewPending() {
+  const P = S.pending; if (!P) return '';
+  let h = '';
+  if (P.forMe && P.forMe.length) h += `<div class="card pend"><h2>🙋 ${t('pendT')}<span class="count">${P.forMe.length}</span></h2>${P.forMe.map(x => `
+    <div class="prow2" data-pid="${esc(x.id)}"><div class="txt"><b>${esc(x.text)}</b><i>${esc(withBadge(x.who))} · ${esc(fmtParts(x.ts).time)}</i></div>
+      <button class="no" data-pno="${esc(x.id)}" aria-label="No">✕</button><button class="yes" data-pok="${esc(x.id)}" aria-label="Yes">✓</button></div>`).join('')}
+    ${P.forMe.length > 1 ? `<button class="small-btn wide" data-pall>${t('pendAll')}</button>` : ''}</div>`;
+  if (P.mine && P.mine.length) h += `<div class="card pend mine"><h2>⏳ ${t('pendMine')}</h2>${P.mine.map(x => `<div class="kv"><span>${esc(x.text)}</span><b>⏳</b></div>`).join('')}</div>`;
+  return h;
+}
+$('view').addEventListener('click', e => {
+  const ok = e.target.closest('[data-pok]'), no = e.target.closest('[data-pno]'), all = e.target.closest('[data-pall]');
+  if (!ok && !no && !all) return;
+  e.stopPropagation();
+  const ids = all ? S.pending.forMe.map(x => x.id) : [(ok || no).dataset[ok ? 'pok' : 'pno']], yes = !!(ok || all);
+  ids.forEach(id => { const r = document.querySelector(`[data-pid="${id}"]`); if (r) r.classList.add(yes ? 'okd' : 'out'); });
+  haptic(yes ? 'ok' : 'medium');
+  setTimeout(() => { S.pending.forMe = S.pending.forMe.filter(x => ids.indexOf(x.id) === -1); render(); }, 260);
+  ids.reduce((p, id) => p.then(() => call(yes ? 'pend_ok' : 'pend_no', { id }, { quiet: true })), Promise.resolve())
+    .then(() => safe(call('state'))).catch(e2 => toast('⚠️ ' + e2.message));
+}, true);
+
+// member access form (from ☰ ▸ Accounts)
+const AREA_IC = { list: '🛒', money: '💰', reminders: '⏰', spent: '💸', meals: '🍽', diary: '📒', notes: '📝' };
+const LV_IC = { full: '✏️', ask: '⏳', view: '👁', off: '🚫' };
+const PRESETS = {
+  adult: { list: 'full', money: 'full', reminders: 'full', spent: 'full', meals: 'full', diary: 'full', notes: 'full' },
+  kid: { list: 'ask', money: 'off', reminders: 'ask', spent: 'off', meals: 'view', diary: 'full', notes: 'full' } };
+function memberForm(u) {
+  const P = u.perm || { role: 'adult', badge: '', lv: Object.assign({}, PRESETS.adult), voice: true };
+  const full = u.manage === 'all', admin = ACC.data && ACC.data.admin;
+  let role = P.role, badge = P.badge, lv = Object.assign({}, P.lv), voice = P.voice !== false;
+  const draw = () => {
+    openInfo(`<div class="hd"><div class="big-ic" style="background:${colorFor(u.name)}">${BADGE_IC[badge] || esc(u.name.charAt(0).toUpperCase())}</div>
+        <div><h3>${esc(u.name)}</h3><i style="font-style:normal;color:var(--mute)">${u.admin ? '👑 ' + t('roleAdmin') : ROLE_IC[role] + ' ' + t('role_' + role)}</i></div></div>
+      <h4>${t('badgeL')}</h4><div class="pick" id="mBadge">${Object.keys(BADGE_IC).map(k => `<button data-v="${k}" class="${badge === k ? 'on' : ''}">${k ? BADGE_IC[k] + ' ' + t('b_' + k) : t('b_none')}</button>`).join('')}</div>
+      ${full ? `<h4>${t('roleL')}</h4><div class="pick" id="mRole">${['adult', 'kid'].filter(r => admin || r !== 'adult' || role === 'adult').map(r => `<button data-v="${r}" class="${role === r ? 'on' : ''}">${ROLE_IC[r]} ${t('role_' + r)}</button>`).join('')}</div>
+        <i class="fnote">${t('roleHint_' + role)}</i>
+        <h4>${t('accessL')}</h4><div class="lvgrid">${Object.keys(AREA_IC).map(a => `<div class="lvrow"><span>${AREA_IC[a]} ${t('area_' + a)}</span>
+          <div class="lvseg" data-area="${a}">${['full', 'ask', 'view', 'off'].map(v => `<button data-v="${v}" class="${lv[a] === v ? 'on' : ''}" title="${t('lv_' + v)}">${LV_IC[v]}</button>`).join('')}</div></div>`).join('')}</div>
+        <div class="lvkey">${['full', 'ask', 'view', 'off'].map(v => `<span>${LV_IC[v]} ${t('lv_' + v)}</span>`).join('')}</div>
+        <div class="mrow" style="margin-top:8px"><span><b>${t('voiceL')}</b><i>${t('voiceLHint')}</i></span><button class="switch${voice ? ' on' : ''}" id="mVoice"><i></i></button></div>` : ''}`,
+      [].concat(admin && !u.me ? [{ label: '⚙️', fn: () => personActions(u.id) }] : [],
+        [{ label: t('save'), main: true, fn: () => { closeInfo(); haptic('ok');
+          loadAccounts('member_save', { id: u.id, role, badge, lv, voice }).then(j => { if (j) toast(t('saved')); }); } }]));
+    $('mBadge').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; badge = b.dataset.v; haptic('light'); draw(); });
+    if (!full) return;
+    $('mRole').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; role = b.dataset.v; lv = Object.assign({}, PRESETS[role]); voice = true; haptic('light'); draw(); });
+    document.querySelectorAll('.lvseg').forEach(sg => sg.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return;
+      lv[sg.dataset.area] = b.dataset.v; sg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); haptic('light'); }));
+    $('mVoice').addEventListener('click', () => { voice = !voice; $('mVoice').classList.toggle('on', voice); haptic('light'); });
+  };
+  const keep = $('infoSheet').scrollTop; draw(); $('infoSheet').scrollTop = keep;
+}
+
 // ---------- food diary ----------
 const REF = { kcal: 2000, protein: 50, carbs: 260, fat: 70, fiber: 28 }; // typical adult day, for the bars only
 const dayLabel = (iso, i) => i === 0 ? t('today') : i === 1 ? t('yesterday')
@@ -2134,7 +2241,8 @@ function render() {
   const wait = holdUntil - Date.now();
   if (wait > 0) { clearTimeout(render.t); render.t = setTimeout(render, wait + 10); return; } // let animations finish
   $('hi').textContent = t('hi', S.me || t('there'));
-  const v = { list: viewList, debts: viewMoney, rem: viewRem, spent: viewSpent, meals: viewMeals, diary: viewDiary }[tab]();
+  applyAccess();
+  const v = viewPending() + { list: viewList, debts: viewMoney, rem: viewRem, spent: viewSpent, meals: viewMeals, diary: viewDiary }[tab]();
   const order = ['list', 'debts', 'rem', 'spent', 'meals', 'diary'], dir = render.last && render.last !== tab
     ? (order.indexOf(tab) > order.indexOf(render.last) ? 'r' : 'l') : '';
   const fresh = render.last !== tab || !render.drawn;
@@ -2759,7 +2867,7 @@ function loadAccounts(action, extra) {
 const statusChip = s => s === 'active' ? '' : `<span class="st ${s === 'paused' ? 'soon' : s === 'revoked' ? 'late' : 'wait'}">${t('s_' + s)}</span>`;
 const personRow = (u, tap) => `<div class="arow${tap ? ' tap" data-u="' + esc(u.id) : ''}">
   <div class="ini" style="background:${colorFor(u.name)}">${esc(u.name.charAt(0).toUpperCase())}</div>
-  <div class="txt"><b>${esc(u.name)}${u.admin ? ' 👑' : ''}${u.me ? ` <span class="badge2">${t('you')}</span>` : ''}<span class="badge2 ${u.type === 'google' ? 'g' : 't'}">${u.type === 'google' ? 'G' : 'TG'}</span></b>
+  <div class="txt"><b>${u.perm && BADGE_IC[u.perm.badge] ? BADGE_IC[u.perm.badge] + ' ' : ''}${esc(u.name)}${u.admin ? ' 👑' : ''}${u.perm && u.perm.role === 'kid' ? `<span class="rolechip">🧒 ${t('role_kid')}</span>` : ''}${u.me ? ` <span class="badge2">${t('you')}</span>` : ''}<span class="badge2 ${u.type === 'google' ? 'g' : 't'}">${u.type === 'google' ? 'G' : 'TG'}</span></b>
     <i>${u.email ? esc(u.email) + ' · ' : ''}${t('lastSeen', ago(u.seen))}</i>${statusChip(u.status)}</div>${tap ? '<span class="chev">›</span>' : ''}</div>`;
 const homeIcon = k => k === 'group' ? '👨‍👩‍👧' : k === 'household' ? '🏠' : '👤';
 function renderAccounts() {
@@ -2775,7 +2883,7 @@ function renderAccounts() {
   const H = A.home;
   h += `<h4 class="mh">${t('myHome')}</h4><div class="card"><div class="hh-head"><span class="hh-ic">${homeIcon(H.kind)}</span>
       <div class="txt"><b>${esc(H.kind === 'personal' ? t('personalNest') : H.title)}</b><i>${t('k2_' + H.kind)}</i></div></div>
-    ${H.members.map(u => personRow(u, A.admin && !u.me)).join('')}
+    ${H.members.map(u => personRow(u, !!u.manage)).join('')}
     ${H.kind === 'personal' ? `<button class="small-btn wide" data-mkhome>${t('createHome')}</button>` : `<button class="small-btn wide" data-hinv>${t('inviteTo', H.title)}</button>`}</div>`;
   if (A.admin) {
     const others = (A.households || []).filter(x => x.id !== H.id);
@@ -2787,7 +2895,7 @@ function renderAccounts() {
   }
   box.innerHTML = h;
 }
-function allPeople() { const A = ACC.data; return [].concat(...(A.households || []).map(x => x.members), A.personal || [], A.home.members); }
+function allPeople() { const A = ACC.data; return [].concat(A.home.members, ...(A.households || []).map(x => x.members), A.personal || []); }
 function personActions(id) {
   const A = ACC.data, u = allPeople().find(x => x.id === id); if (!u) return;
   const homes = (A.households || []).filter(x => x.kind !== 'personal');
@@ -2824,7 +2932,7 @@ $('acctBody').addEventListener('click', e => {
   else if (d.applink !== undefined) shareLink(ACC.data.appUrl);
   else if (d.hinv !== undefined) loadAccounts('home_invite').then(j => j && j.invite && shareLink(j.invite, ACC.data.home.title));
   else if (d.mkhome !== undefined) { const n = prompt(t('homeName')); if (n) loadAccounts('home_create', { name: n }); }
-  else if (d.u) personActions(d.u);
+  else if (d.u) { const u = allPeople().find(x => x.id === d.u); if (u && u.manage) memberForm(u); else personActions(d.u); }
   else if (d.hact) homeActions(d.hact);
 });
 $('acctClose').addEventListener('click', () => { $('acctSheet').classList.remove('on'); $('shade').classList.remove('on'); });
