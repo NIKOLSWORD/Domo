@@ -490,22 +490,12 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .dt.today .de{background:linear-gradient(160deg,#FFD07A,#F28A2E);animation:wiggle 1.4s ease-in-out infinite;--rot:0deg}
 .dt.today .when{color:var(--orange-d)}
 .lock{font-size:11px;margin-left:4px}
-.hat{position:absolute;left:50%;top:-30px;width:38px;height:46px;margin-left:-22px;transform:rotate(-14deg);transform-origin:50% 100%;pointer-events:none;z-index:3;display:none;
-  filter:drop-shadow(0 3px 3px rgba(74,29,63,.25));animation:hatbob 2.2s ease-in-out infinite}
-.party .hat{display:block}
-@keyframes hatbob{0%,100%{transform:rotate(-14deg) translateY(0)}50%{transform:rotate(-8deg) translateY(-3px)}}
 .fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:45}
 .sticky.bday{--nc:linear-gradient(160deg,#FFE0A3,#FFB0C8);width:150px}
-.lights{position:fixed;left:0;right:0;top:env(safe-area-inset-top);height:34px;z-index:15;pointer-events:none;display:none}
-.festive .lights{display:block}
-.lights svg{width:100%;height:100%;display:block}
-.lights .b{animation:xblink 1.6s ease-in-out infinite}
 @keyframes xblink{0%,100%{opacity:1;filter:drop-shadow(0 0 5px currentColor)}50%{opacity:.35;filter:none}}
 .tree{display:none;width:30px;height:36px;margin-left:4px;vertical-align:-4px}
 .festive .tree{display:inline-block}
 .tree .o{animation:xblink 1.2s ease-in-out infinite}
-.snow{position:fixed;top:-12px;z-index:14;pointer-events:none;color:#fff;opacity:.85;animation:fall linear infinite;text-shadow:0 0 4px rgba(255,255,255,.8);font-style:normal}
-@keyframes fall{to{transform:translate(var(--dx,20px),105vh) rotate(240deg)}}
 .stock .grp{margin-top:8px}.stock .grp>small{display:block;font-size:12px;font-weight:900;color:var(--plum-2);margin:0 2px 6px}
 .schip{display:inline-flex;align-items:center;gap:5px;background:var(--cream-2);border-radius:999px;padding:5px 5px 5px 10px;margin:0 6px 6px 0;font-weight:800;font-size:13px;box-shadow:var(--clay-s)}
 .schip i{font-style:normal;font-size:11px;color:var(--mute);font-weight:800}
@@ -657,20 +647,58 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .drow .seg button{padding:8px 11px;font-size:12.5px;border-radius:11px}
 .drow .days{margin:0 -16px 0 0;padding:2px 16px 4px 2px;flex:1}
 .drow .days button{padding:8px 12px;font-size:12.5px}
+/* 🎄 festive: lights hang along the top, snow piles up on cards */
+.fxtop{position:fixed;left:0;right:0;top:env(safe-area-inset-top);height:80px;z-index:15;pointer-events:none;display:none}
+.festive .fxtop{display:block}.fxtop svg{display:block}
+.fxtop .bl{animation:xblink 1.6s ease-in-out infinite}.fxtop .fl{animation:fblink 2.2s ease-in-out infinite}
+@keyframes xblink{0%,100%{opacity:1;filter:drop-shadow(0 0 5px currentColor)}50%{opacity:.35;filter:none}}
+@keyframes fblink{0%,100%{opacity:1;filter:drop-shadow(0 0 4px currentColor)}50%{opacity:.5}}
+.fxsnow{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:14;display:none}
+.festive .fxsnow{display:block}
+.fxstyles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fxstyles button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;border-radius:18px;background:var(--cream-2);border:2px solid transparent;font-weight:800;font-size:13px;transition:all .2s}
+.fxstyles button b{font-size:24px}.fxstyles button.on{border-color:var(--orange);background:#FFF1E2;transform:scale(1.02)}
+.sublbl{display:block;font-size:12px;font-weight:900;color:var(--plum-2);margin:10px 2px 0}
+.holdnote{text-align:center;opacity:.8;margin:14px 0 4px}
+/* 🌦 weather */
+.hirow{display:flex;align-items:center;gap:6px;min-width:0}
+.hirow small{min-width:0}
+.wxchip{flex:none;font-size:12px;font-weight:900;color:var(--plum);background:rgba(255,255,255,.6);border-radius:999px;padding:1px 8px;box-shadow:var(--clay-s)}
+.wx{position:fixed;left:0;right:0;top:0;z-index:16;pointer-events:none;overflow:hidden;display:none;opacity:0;transition:opacity 1s ease}
+.wx.on{display:block;opacity:1;animation:wxin .8s ease}.wx.out{opacity:0}
+@keyframes wxin{from{opacity:0}}
+.wx canvas{position:absolute;inset:0;width:100%;height:100%}
+.wx.rain,.wx.storm{background:linear-gradient(rgba(70,70,110,.28),transparent)}
+.wx.storm{background:linear-gradient(rgba(40,30,70,.45),transparent)}
+.wx.night{background:linear-gradient(rgba(40,30,90,.35),transparent)}
+.wx .sun{position:absolute;right:-30px;top:-40px;width:190px;height:190px;animation:sunin 4.2s ease forwards}
+.wx .sun svg{width:100%;height:100%;animation:spin 14s linear infinite}
+.wx .sun .ray{fill:#FFD24A;opacity:.85;animation:rayp 1.6s ease-in-out infinite}
+@keyframes sunin{0%{transform:translate(40px,-40px) scale(.6);opacity:0}25%{transform:none;opacity:1}100%{transform:none}}
+@keyframes rayp{50%{opacity:.4}}
+.wx.sun,.wx.partly{background:radial-gradient(circle at 90% 0,rgba(255,220,120,.45),transparent 60%)}
+.wx .moon{position:absolute;right:28px;top:22px;width:56px;height:56px;border-radius:50%;box-shadow:-14px 6px 0 0 #FFF2C4;filter:drop-shadow(0 0 10px rgba(255,240,190,.7));animation:sunin 4.5s ease forwards}
+.wx .star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:0;animation:twk 1.4s ease-in-out infinite}
+@keyframes twk{50%{opacity:1;transform:scale(1.6)}}
+.wx .cl{position:absolute;filter:drop-shadow(0 6px 10px rgba(74,29,63,.15));animation:cldrift 6s ease-in-out both}
+@keyframes cldrift{0%{transform:translateX(calc(var(--dx) * 110vw))}30%,70%{transform:none}100%{transform:translateX(calc(var(--dx) * -110vw))}}
+.wx .mist{position:absolute;left:-20%;width:140%;height:70px;border-radius:50%;background:rgba(255,255,255,.7);filter:blur(14px);animation:mist 5.6s ease-in-out both}
+@keyframes mist{0%{transform:translateX(-30%);opacity:0}30%,70%{opacity:1}100%{transform:translateX(30%);opacity:0}}
+.wx .flash{position:absolute;inset:0;background:rgba(255,255,240,.55);animation:flash .45s ease-out forwards}
+.wx .flash svg{position:absolute;top:10px;width:40px;height:120px;filter:drop-shadow(0 0 8px #fff)}
+@keyframes flash{0%{opacity:0}10%{opacity:1}30%{opacity:.3}45%{opacity:.9}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.fxtop .bl,.fxtop .fl{animation:none}}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="top">
     <div class="avatar" id="av" aria-label="Domo">
-      <svg class="hat" viewBox="0 0 38 46"><defs><linearGradient id="hg" x1="0" x2="1"><stop offset="0" stop-color="#FF8FB1"/><stop offset="1" stop-color="#F28A2E"/></linearGradient></defs>
-        <path d="M19 6 L35 42 Q19 47 3 42 Z" fill="url(#hg)"/><path d="M13 20 L25 20 M9 30 L29 30 M6 38 L32 38" stroke="#FFE59A" stroke-width="3" stroke-dasharray="3 4" stroke-linecap="round"/>
-        <circle cx="19" cy="5" r="5" fill="#FFE59A"/><circle cx="17" cy="3.5" r="1.6" fill="#fff" opacity=".8"/></svg>
       <video id="domoVid" autoplay muted loop playsinline disablepictureinpicture preload="auto" poster="domo-poster.jpg">
         <source src="domo-192.webm" type="video/webm"><source src="domo-192.mp4" type="video/mp4">
       </video>
     </div>
-    <div class="hello"><small id="hi">Hi there 👋</small><h1><span id="brand">Domo</span><svg class="tree" viewBox="0 0 30 36"><path d="M15 2 L26 16 H20 L28 27 H2 L10 16 H4 Z" fill="#3FA772"/>
+    <div class="hello"><div class="hirow"><small id="hi">Hi there 👋</small><span class="wxchip" id="wxChip" style="display:none"></span></div><h1><span id="brand">Domo</span><svg class="tree" viewBox="0 0 30 36"><path d="M15 2 L26 16 H20 L28 27 H2 L10 16 H4 Z" fill="#3FA772"/>
       <rect x="12.5" y="27" width="5" height="6" rx="1" fill="#8B5A2B"/><path d="M15 0 l1.4 2.8 3 .4-2.2 2.1.5 3-2.7-1.4-2.7 1.4.5-3-2.2-2.1 3-.4z" fill="#FFD24A"/>
       <circle class="o" cx="11" cy="14" r="1.7" fill="#E0607E"/><circle class="o" cx="18" cy="12" r="1.7" fill="#FFD24A" style="animation-delay:.4s"/>
       <circle class="o" cx="8" cy="24" r="1.7" fill="#4A87D6" style="animation-delay:.8s"/><circle class="o" cx="16" cy="21" r="1.7" fill="#F28A2E" style="animation-delay:.2s"/>
@@ -717,7 +745,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
   <button class="tab" data-t="diary"><span>📒</span>Diary</button>
 </nav>
 <div class="toast" id="toast"></div>
-<div class="lights" id="lights"></div>
+<div class="fxtop" id="fxTop"></div><canvas class="fxsnow" id="fxSnow"></canvas><div class="wx" id="wxLayer"></div>
 <div class="sync" id="sync"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></span><span id="syncTx"></span></div>
 <button class="balloon" id="balloon"></button>
 <div class="hblob" id="hblob"><i class="neck"></i><div class="bub"><b></b><small></small></div></div>
@@ -731,7 +759,8 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
     <div class="mrow"><span data-i="language"></span><div class="mini-seg"><button id="langEn">EN</button><button id="langRu">RU</button></div></div>
     <div class="mrow"><span><b data-i="voice"></b><i data-i="voiceHint"></i></span><button class="switch" id="heyBtn" aria-label="Voice commands"><i></i></button></div>
     <div class="mrow tap" id="mWake"><span><b data-i="wakeT"></b><i id="wakeSub"></i></span><span class="chev">›</span></div>
-    <div class="mrow"><span><b data-i="fxSet"></b><i data-i="fxSetHint"></i></span><button class="switch" id="fxBtn" aria-label="Celebrations"><i></i></button></div>
+    <div class="mrow tap" id="mFx"><span><b data-i="fxSet"></b><i id="fxSub"></i></span><span class="chev">›</span></div>
+    <div class="mrow tap" id="mWx"><span><b data-i="wxT"></b><i id="wxSub"></i></span><span class="chev">›</span></div>
     <div class="mrow"><span><b data-i="forecast"></b><i data-i="forecastHint"></i></span><button class="switch" id="fcBtn" aria-label="Weight forecast"><i></i></button></div>
     <div class="mrow"><span><b data-i="mealsSet"></b><i data-i="mealsSetHint"></i></span><div class="mini-seg" id="mealNSeg"><button data-mn="6">6</button><button data-mn="8">8</button><button data-mn="10">10</button></div></div>
     <div class="mrow tap" id="mTg" style="display:none"><span class="tgrow"><svg class="tglogo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2AABEE"/><path d="M17.6 7.4 15.8 16.3c-.1.6-.5.8-1 .5l-2.8-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-2.9 5.2-4.7c.2-.2-.1-.3-.4-.1l-6.4 4-2.8-.9c-.6-.2-.6-.6.1-.9l10.9-4.2c.5-.2 1 .1.8.8z" fill="#fff"/></svg><span><b data-i="tgT"></b><i id="tgSub"></i></span></span><span class="chev">›</span></div>
@@ -777,7 +806,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.11.29-m';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.29-n';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -845,7 +874,12 @@ const T = {
     lead0: 'On the day', lead1: '1 day before', lead3: '3 days before', lead7: '1 week before', lead14: '2 weeks before',
     todayL: 'today', daysL: 'days', tomorrowL: 'tomorrow', turnsN: 'turns {n}', yearsN: '{n} years',
     hbd: 'Happy birthday, {n}! 🎂', hbdMe: 'Happy birthday, {n}! 🎉 The whole family is celebrating you', hAnniv: 'Happy anniversary! 💍', hny: 'Happy New Year! 🎆',
-    fxSet: 'Celebrations', fxSetHint: 'Confetti, fireworks and festive lights',
+    fxSet: 'Celebrations', fxSetHint: 'Confetti, fireworks, lights and snow', fxOnL: 'Festive season effects', fxStyleL: 'Lights', fxStyle_icicles: 'Icicles + snow', fxStyle_colour: 'Colour bulbs + snow', fxStyle_fairy: 'Fairy lights + snow', fxStyle_snow: 'Just snow',
+    fxIc_icicles: '🧊', fxIc_colour: '🎄', fxIc_fairy: '✨', fxIc_snow: '❄️', fxAmtL: 'Snow', fxAmt1: 'Light', fxAmt2: 'Cosy', fxAmt3: 'Blizzard',
+    fxSeason: 'Festive season', fxSeasonHint: 'For the whole household — Domo wears his Christmas tree on these days', fromL: 'From', toL: 'Until', fxPreview: '👀 Preview now', fxPreviewing: '🎄 Preview for 25 seconds', off: 'Off',
+    wxT: 'Weather', wxHint: 'A short animation at the top when you open Domo', wxOnL: 'Weather animations', wxCity: 'Our city', wxTry: 'Try one', wxNone: 'Nothing found',
+    wx_sun: 'Sunny', wx_partly: 'Partly sunny', wx_clouds: 'Cloudy', wx_rain: 'Rain', wx_snow: 'Snow', wx_storm: 'Storm', wx_fog: 'Fog', wx_wind: 'Windy', wx_night: 'Clear night',
+    holdBackRem: 'hold 🎂 to go back', holdRemHint: 'hold ⏰ 1 sec for 🎂 important dates', bdayL: '🎂 Birthday', bdayHint: 'Domo puts on his party hat on this day and the family gets reminded', noYear: 'Year (optional)', dayNone: '—',
     haveT: '🧊 What we have', haveN: '{n} items', haveEmpty: 'Snap your fridge and shelves — Domo lists what you have and plans meals around it',
     scanHave: '📸 Scan fridge & shelves', addHave: '＋ Add', scanT: 'Scan what you have', stockHint: 'Start with the fridge, then add the freezer or cupboard — up to 5 photos',
     addPhoto: 'Add photo', scanN: 'Scan {n} photos', scan1: 'Scan photo', scanning: '🔍 Domo is looking at your photos…', foundN: '🧊 Found {n} items', place_fridge: '🧊 Fridge',
@@ -968,7 +1002,12 @@ const T = {
     lead0: 'В этот день', lead1: 'За 1 день', lead3: 'За 3 дня', lead7: 'За неделю', lead14: 'За 2 недели',
     todayL: 'сегодня', daysL: 'дн.', tomorrowL: 'завтра', turnsN: 'исполнится {n}', yearsN: '{n} лет',
     hbd: 'С днём рождения, {n}! 🎂', hbdMe: 'С днём рождения, {n}! 🎉 Вся семья празднует', hAnniv: 'С годовщиной! 💍', hny: 'С Новым годом! 🎆',
-    fxSet: 'Праздники', fxSetHint: 'Конфетти, салют и гирлянды',
+    fxSet: 'Праздники', fxSetHint: 'Конфетти, салют, гирлянды и снег', fxOnL: 'Праздничные эффекты', fxStyleL: 'Гирлянды', fxStyle_icicles: 'Сосульки + снег', fxStyle_colour: 'Цветные лампочки + снег', fxStyle_fairy: 'Огоньки + снег', fxStyle_snow: 'Только снег',
+    fxAmtL: 'Снег', fxAmt1: 'Немного', fxAmt2: 'Уютно', fxAmt3: 'Метель',
+    fxSeason: 'Праздничный сезон', fxSeasonHint: 'Для всей семьи — в эти дни Домо в ёлочном наряде', fromL: 'С', toL: 'По', fxPreview: '👀 Посмотреть сейчас', fxPreviewing: '🎄 Показ на 25 секунд', off: 'Выкл',
+    wxT: 'Погода', wxHint: 'Короткая анимация вверху, когда открываете Домо', wxOnL: 'Анимация погоды', wxCity: 'Наш город', wxTry: 'Попробовать', wxNone: 'Ничего не найдено',
+    wx_sun: 'Солнечно', wx_partly: 'Переменная облачность', wx_clouds: 'Облачно', wx_rain: 'Дождь', wx_snow: 'Снег', wx_storm: 'Гроза', wx_fog: 'Туман', wx_wind: 'Ветрено', wx_night: 'Ясная ночь',
+    holdBackRem: 'зажмите 🎂, чтобы вернуться', holdRemHint: 'зажмите ⏰ на 1 сек — 🎂 важные даты', bdayL: '🎂 День рождения', bdayHint: 'В этот день Домо надевает праздничный колпак, а семье придёт напоминание', noYear: 'Год (необяз.)', dayNone: '—',
     haveT: '🧊 Что есть дома', haveN: '{n} шт.', haveEmpty: 'Сфотографируйте холодильник и полки — Домо запишет, что есть, и предложит блюда',
     scanHave: '📸 Снять холодильник и полки', addHave: '＋ Добавить', scanT: 'Что есть дома', stockHint: 'Сначала холодильник, потом морозилка или шкаф — до 5 фото',
     addPhoto: 'Фото', scanN: 'Распознать {n} фото', scan1: 'Распознать фото', scanning: '🔍 Домо смотрит фото…', foundN: '🧊 Нашёл {n} продуктов', place_fridge: '🧊 Холодильник',
@@ -1081,7 +1120,7 @@ function afterDomo(j) {
   }
   if (j.go === 'weight') return setDiaryMode('weight');
   if (j.go === 'meals') { if (tab === 'meals') loadMeals(); goTab('meals', true); return; }
-  if (j.go === 'dates') { REMSUB.v = 'dates'; store.set('nest_remsub', 'dates'); render.drawn = false; if (tab === 'rem') render(); else goTab('rem', true); return; }
+  if (j.go === 'dates') { if (REMSUB.v !== 'dates') { setRemMode('dates'); remTab(true); } else if (tab !== 'rem') goTab('rem', true); return; }
   if (j.go === 'notes') { window.scrollTo({ top: 0, behavior: 'smooth' }); $('notes').scrollTo({ left: 0, behavior: 'smooth' }); return; }
   if (j.go === 'food') { FOOD.day = 0; if (DIARY.mode === 'weight') { DIARY.mode = 'food'; store.set('nest_dmode', null); diaryTab(true); } if (tab === 'diary') loadDiary(); }
   goTab(PAGE[j.go], true);
@@ -1353,10 +1392,9 @@ function incomeForm(i) {
 }
 
 function viewRem() {
-  const sub = REMSUB.v, seg = `<div class="seg"><button data-remsub="rem" class="${sub === 'rem' ? 'on' : ''}">${t('remTab')}</button>
-    <button data-remsub="dates" class="${sub === 'dates' ? 'on' : ''}">${t('datesTab')}${(S.dates || []).some(d => d.inDays === 0) ? ' 🎉' : ''}</button></div>`;
-  if (sub === 'dates') return seg + viewDates();
-  if (!S.reminders.length) return seg + empty(t('noRem'), t('noRemHint'));
+  if (REMSUB.v === 'dates') return `<div class="whead"><h2>🎂 ${t('datesTab').replace(/^\S+\s/, '')}</h2><i>${t('holdBackRem')}</i></div>` + viewDates();
+  const seg = '', hint = `<i class="fnote holdnote">${t('holdRemHint')}</i>`;
+  if (!S.reminders.length) return empty(t('noRem'), t('noRemHint')) + hint;
   return seg + `<div class="card"><h2>⏰ ${t('comingUp')}<span class="count">${S.reminders.length}</span></h2>` + S.reminders.map(r => {
     const p = fmtParts(r.ts), m = [null, p.wd, p.day, p.mon, p.time];
     return `<div class="rem tap" data-open="${r.id}" data-sw="rem:${r.id}">
@@ -1368,7 +1406,7 @@ function viewRem() {
       </div>
       <button class="x" data-cancel="${r.id}" aria-label="Cancel">✕</button>
     </div>`;
-  }).join('') + `</div>`;
+  }).join('') + `</div>` + hint;
 }
 
 const SCAN_HTML = () => `<button class="scan" data-scan><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg></span>
@@ -1526,13 +1564,15 @@ function setDiaryMode(m) {
 function diaryTab(flip) {
   const b = document.querySelector('[data-t="diary"]'); if (!b) return;
   b.innerHTML = `<span>${DIARY.mode === 'weight' ? '⚖️' : '📒'}</span>${DIARY.mode === 'weight' ? t('weightTab') : t('tabs')[5]}<i class="ring"></i>`;
-  if (flip) { b.classList.remove('flip'); void b.offsetWidth; b.classList.add('flip');
+  if (flip) { b.classList.remove('flip'); void b.offsetWidth; b.classList.add('flip'); tabBurst(b); }
+}
+function tabBurst(b) { {
     for (let k = 0; k < 8; k++) { const d = document.createElement('i'); d.className = 'tb'; const a = k / 8 * Math.PI * 2;
       d.style.setProperty('--x', Math.cos(a) * 26 + 'px'); d.style.setProperty('--y', Math.sin(a) * 22 + 'px');
       d.style.background = k % 2 ? 'var(--orange)' : '#9C6BC9'; b.appendChild(d); setTimeout(() => d.remove(), 600); } }
 }
-(() => { // press & hold: after 0.3 s a blob grows out of the Diary tab above your finger and fills up
-  const WAIT = 300, FILL = 800; let t0 = 0, raf = 0, done = false, b = null, sx = 0, sy = 0, shown = false;
+(() => { // press & hold: after 0.3 s a blob grows out of the Diary / Remind tab above your finger and fills up
+  const WAIT = 300, FILL = 800, HOLD = '[data-t="diary"],[data-t="rem"]'; let t0 = 0, raf = 0, done = false, b = null, sx = 0, sy = 0, shown = false;
   const blob = $('hblob'), bub = blob.querySelector('.bub');
   const stop = () => { cancelAnimationFrame(raf); if (b) b.classList.remove('holding'); t0 = 0;
     if (shown && !done) { blob.classList.remove('on'); } shown = false; $('balloon').style.visibility = ''; };
@@ -1540,27 +1580,30 @@ function diaryTab(flip) {
     const el = Date.now() - t0;
     if (el >= WAIT && !shown) { shown = true; const r = b.getBoundingClientRect(), nav = $('tabs').getBoundingClientRect();
       blob.style.left = (r.left + r.width / 2) + 'px'; blob.style.top = nav.top + 'px';
-      const toW = DIARY.mode !== 'weight'; bub.querySelector('b').textContent = toW ? '⚖️' : '📒';
-      bub.querySelector('small').textContent = toW ? t('weightTab') : t('tabs')[5];
+      if (b.dataset.t === 'rem') { const toD = REMSUB.v !== 'dates'; bub.querySelector('b').textContent = toD ? '🎂' : '⏰';
+        bub.querySelector('small').textContent = toD ? t('datesTab').replace(/^\S+\s/, '') : t('tabs')[2]; }
+      else { const toW = DIARY.mode !== 'weight'; bub.querySelector('b').textContent = toW ? '⚖️' : '📒';
+        bub.querySelector('small').textContent = toW ? t('weightTab') : t('tabs')[5]; }
       $('balloon').style.visibility = 'hidden'; blob.classList.remove('pop'); bub.style.setProperty('--p', 0); void blob.offsetWidth; blob.classList.add('on'); haptic('light'); }
     const p = Math.max(0, Math.min(1, (el - WAIT) / FILL)); bub.style.setProperty('--p', p);
     if (p < 1) { raf = requestAnimationFrame(step); return; }
     done = true; cancelAnimationFrame(raf); b.classList.remove('holding'); t0 = 0; shown = false;
     blob.classList.add('pop'); setTimeout(() => blob.classList.remove('on', 'pop'), 320); $('balloon').style.visibility = '';
     haptic('ok'); popBalloon(true);
-    setDiaryMode(DIARY.mode === 'weight' ? 'food' : 'weight'); diaryTab(true); };
+    if (b.dataset.t === 'rem') { setRemMode(REMSUB.v === 'dates' ? 'rem' : 'dates'); remTab(true); }
+    else { setDiaryMode(DIARY.mode === 'weight' ? 'food' : 'weight'); diaryTab(true); } };
   let touchTap = false; // on phones we own the touch (no text-selection / copy menu), so a short tap is handled here
-  $('tabs').addEventListener('touchstart', e => { if (e.target.closest('[data-t="diary"]')) { e.preventDefault(); touchTap = true; } }, { passive: false });
-  $('tabs').addEventListener('pointerdown', e => { b = e.target.closest('[data-t="diary"]'); if (!b) return;
+  $('tabs').addEventListener('touchstart', e => { if (e.target.closest(HOLD)) { e.preventDefault(); touchTap = true; } }, { passive: false });
+  $('tabs').addEventListener('pointerdown', e => { b = e.target.closest(HOLD); if (!b) return;
     try { getSelection().removeAllRanges(); } catch (x) {}
     done = false; shown = false; sx = e.clientX; sy = e.clientY; t0 = Date.now(); b.classList.add('holding'); raf = requestAnimationFrame(step); });
   $('tabs').addEventListener('pointermove', e => { if (t0 && Math.hypot(e.clientX - sx, e.clientY - sy) > 14) stop(); });
   $('tabs').addEventListener('pointerup', e => {
-    const quick = t0 && !done && Date.now() - t0 < WAIT && e.target.closest('[data-t="diary"]');
-    stop(); if (quick && touchTap) { touchTap = false; goTab('diary'); } });
+    const quick = t0 && !done && Date.now() - t0 < WAIT && e.target.closest(HOLD);
+    stop(); if (quick && touchTap) { touchTap = false; goTab(quick.dataset.t); } });
   ['pointercancel', 'pointerleave'].forEach(ev => $('tabs').addEventListener(ev, stop));
-  $('tabs').addEventListener('contextmenu', e => { if (e.target.closest('[data-t="diary"]')) e.preventDefault(); });
-  $('tabs').addEventListener('click', e => { if (done && e.target.closest('[data-t="diary"]')) { done = false; e.stopImmediatePropagation(); } }, true);
+  $('tabs').addEventListener('contextmenu', e => { if (e.target.closest(HOLD)) e.preventDefault(); });
+  $('tabs').addEventListener('click', e => { if (done && e.target.closest(HOLD)) { done = false; e.stopImmediatePropagation(); } }, true);
 })();
 // 🎈 one-time hint
 function showBalloon() {
@@ -1864,7 +1907,7 @@ $('view').addEventListener('click', e => {
 }, true);
 
 // ---------- 🎂 important dates ----------
-const REMSUB = { v: store.get('nest_remsub') === 'dates' ? 'dates' : 'rem' };
+const REMSUB = { v: 'rem' }; // Remind always opens on Reminders; hold ⏰ for 🎂 Dates
 const monthName = m => new Date(2024, m - 1, 1).toLocaleDateString(LOCALE(), { month: 'long' });
 function viewDates() {
   const D = S.dates || [];
@@ -1901,8 +1944,6 @@ function dateForm(d) {
     leads = leads.indexOf(n) !== -1 ? leads.filter(x => x !== n) : leads.concat(n); b.classList.toggle('on'); haptic('light'); });
 }
 $('view').addEventListener('click', e => {
-  const sb = e.target.closest('[data-remsub]');
-  if (sb) { REMSUB.v = sb.dataset.remsub; store.set('nest_remsub', REMSUB.v === 'dates' ? 'dates' : null); haptic('light'); render.drawn = false; render(); return; }
   if (e.target.closest('[data-dateadd]')) { haptic('light'); return dateForm(); }
   const dt = e.target.closest('[data-date]'); if (dt) { haptic('light'); return dateForm((S.dates || []).find(x => x.id === dt.dataset.date)); }
 });
@@ -1910,22 +1951,249 @@ $('view').addEventListener('click', e => {
 // ---------- 🎉 birthdays, anniversaries & the festive season ----------
 const fxOn = () => store.get('nest_fx') !== 'off';
 const todayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
-function festiveNow() { const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); return (m === 12 && day >= 25) || (m === 1 && day <= 5); }
 function newYearNow() { const d = new Date(); return (d.getMonth() === 11 && d.getDate() === 31 && d.getHours() >= 18) || (d.getMonth() === 0 && d.getDate() === 1); }
 function partyToday() { return ((S && S.dates) || []).filter(d => d.inDays === 0 && d.kind !== 'other'); }
-function lightsSVG() {
-  const n = Math.max(10, Math.round(innerWidth / 34)), cols = ['#FF5A6E', '#FFD24A', '#4FD18B', '#5AA9FF', '#FF9A3D', '#C98BFF'];
-  let s = `<svg viewBox="0 0 ${n * 34} 34" preserveAspectRatio="none"><path d="M0 4 ${Array.from({ length: n }, (_, i) => `Q${i * 34 + 17} 22 ${(i + 1) * 34} 4`).join(' ')}" fill="none" stroke="#3B5D3A" stroke-width="1.6"/>`;
-  for (let i = 0; i < n; i++) { const c = cols[i % cols.length];
-    s += `<g class="b" style="color:${c};animation-delay:${(i % 4) * .4}s"><rect x="${i * 34 + 15}" y="10" width="4" height="4" rx="1" fill="#556"/><ellipse cx="${i * 34 + 17}" cy="19" rx="4.2" ry="6" fill="${c}"/></g>`; }
-  return s + '</svg>';
+// ---------- ⏰ Remind tab: hold 1 s to switch Reminders ↔ 🎂 Dates (opens on Reminders) ----------
+function remTab(flip) {
+  const b = document.querySelector('[data-t="rem"]'); if (!b) return;
+  const d = REMSUB.v === 'dates';
+  b.innerHTML = `<span>${d ? '🎂' : '⏰'}</span>${d ? t('datesTab').replace(/^\S+\s/, '') : t('tabs')[2]}<i class="ring"></i>`;
+  if (flip) { b.classList.remove('flip'); void b.offsetWidth; b.classList.add('flip'); tabBurst(b); }
 }
-function snowOn() {
-  if (document.querySelector('.snow')) return;
-  for (let i = 0; i < 14; i++) { const f = document.createElement('i'); f.className = 'snow'; f.textContent = i % 3 ? '•' : '❄';
-    f.style.left = Math.random() * 100 + 'vw'; f.style.fontSize = (8 + Math.random() * 10) + 'px'; f.style.setProperty('--dx', (Math.random() * 60 - 30) + 'px');
-    f.style.animationDuration = (9 + Math.random() * 9) + 's'; f.style.animationDelay = (-Math.random() * 15) + 's'; document.body.appendChild(f); }
+function setRemMode(m) {
+  REMSUB.v = m === 'dates' ? 'dates' : 'rem'; remTab();
+  render.drawn = false; render.swap = 1;
+  if (tab !== 'rem') goTab('rem', true); else render();
 }
+
+// ---------- 🎄 festive season: icicles / lights + snow that piles up on the cards ----------
+const FXS = { style: () => store.get('nest_fxstyle') || 'icicles', amt: () => +store.get('nest_fxamt') || 2 };
+function seasonRange() { const f = (S && S.festive) || { from: '12-25', to: '01-05' }; return f; }
+function festiveNow() {
+  const d = new Date(), md = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), r = seasonRange();
+  return r.from <= r.to ? md >= r.from && md <= r.to : md >= r.from || md <= r.to; // the season may wrap over New Year
+}
+const SNOW = { on: false, raf: 0, flakes: [], piles: {}, surf: [], tick: 0, last: 0 };
+const R = (a, b) => a + Math.random() * (b - a);
+function fxDecor() { // the hanging lights along the top (style chosen in ☰ Settings)
+  const W = innerWidth, st = FXS.style(), el = $('fxTop');
+  if (st === 'snow') { el.innerHTML = ''; return; }
+  let s = `<svg width="${W}" height="80" viewBox="0 0 ${W} 80">`;
+  if (st === 'icicles') {
+    const n = Math.max(16, Math.round(W / 14));
+    s += `<path d="M0 2 L${W} 2" stroke="#ffffff99" stroke-width="1.4"/>`;
+    for (let i = 0; i < n; i++) { const x = (i + .5) * W / n, len = R(9, 32);
+      s += `<line x1="${x}" y1="2" x2="${x}" y2="${2 + len}" stroke="#fff" stroke-opacity=".55" stroke-width="1.1"/><circle class="icd" cx="${x}" cy="${2 + len}" r="2.4" fill="#fff" style="opacity:0"/>`; }
+  } else {
+    const warm = st === 'fairy', n = warm ? Math.round(W / 20) : Math.round(W / 34), cols = ['#FF5A6E', '#FFD24A', '#4FD18B', '#5AA9FF', '#FF9A3D', '#C98BFF'];
+    for (const [y0, sag, off] of warm ? [[4, 12, 0], [24, 9, 7]] : [[0, 16, 0], [12, 10, 3]]) {
+      let d = `M-10 ${y0}`, bulbs = ''; const step = (W + 20) / n;
+      for (let i = 0; i < n; i++) { const ax = -10 + i * step, bx = ax + step, cx = (ax + bx) / 2, cy = y0 + sag; d += ` Q${cx} ${cy} ${bx} ${y0}`;
+        const qx = cx, qy = y0 + sag / 2, c = warm ? '#FFE3A1' : cols[(i + off) % cols.length], dl = R(0, 2);
+        bulbs += warm ? `<circle class="fl" style="color:${c};animation-delay:${dl}s" cx="${qx}" cy="${qy}" r="2.4" fill="${c}"/>`
+          : `<g class="bl" style="color:${c};animation-delay:${dl}s"><rect x="${qx - 2}" y="${qy - 3}" width="4" height="4" rx="1" fill="#556"/><ellipse cx="${qx}" cy="${qy + 5}" rx="4" ry="6" fill="${c}"/></g>`; }
+      s += `<path d="${d}" fill="none" stroke="${warm ? '#7a6644' : '#2f5a37'}" stroke-width="1.5"/>` + bulbs;
+    }
+  }
+  el.innerHTML = s + '</svg>';
+  el.querySelectorAll('.icd').forEach(c => { const go = () => { if (!SNOW.on) return; // each drop on its own random rhythm
+      const a = c.animate([{ transform: 'translateY(-3px)', opacity: 0 }, { opacity: 1, offset: .25 }, { transform: `translateY(${R(8, 16)}px)`, opacity: 0 }],
+        { duration: R(1400, 3600), delay: R(0, 2500), easing: 'ease-in' }); a.onfinish = go; }; go(); });
+}
+function snowSurfaces() { // where snow can settle: cards on this page, the "Tell Domo" bar and the tab bar
+  const els = [...document.querySelectorAll('#view .card'), $('ask'), $('tabs')].filter(el => el && el.offsetParent);
+  return els.map((el, i) => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+    return { key: (el.id || tab + ':' + i), x: r.left, y: r.top, w: r.width, rad: Math.min(parseFloat(cs.borderTopLeftRadius) || 20, r.width / 2, r.height / 2) };
+  }).filter(s => s.y > 20 && s.y < innerHeight - 10 && s.w > 60);
+}
+// how far the card's own top edge drops at x (its rounded corners), so snow hugs the curve with no gap
+const edgeY = (s, x) => { const r = s.rad, u = x - s.x; if (u < r) return r - Math.sqrt(Math.max(0, r * r - (r - u) * (r - u))); if (u > s.w - r) { const v = s.w - u; return r - Math.sqrt(Math.max(0, r * r - (r - v) * (r - v))); } return 0; };
+function pileOf(s) { let p = SNOW.piles[s.key]; if (!p || p.h.length !== Math.ceil(s.w / 3)) p = SNOW.piles[s.key] = { h: new Float32Array(Math.ceil(s.w / 3)) }; return p; }
+function snowFlake(spread) { const big = Math.random() < .15;
+  return { x: R(-10, innerWidth + 10), y: spread ? R(-innerHeight, innerHeight * .6) : -8, r: big ? R(2.2, 3.4) : R(1, 2.1), vy: big ? R(.5, .95) : R(.32, .75),
+    sway: R(.4, 1.4), ph: R(0, 6.3), o: R(.6, .95), t: Math.floor(Math.random() * 99) }; }
+function snowStart() {
+  if (SNOW.on) return; SNOW.on = true; fxDecor();
+  const cv = $('fxSnow'), dpr = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+  SNOW.flakes = []; SNOW.surf = snowSurfaces(); SNOW.last = 0;
+  const loop = t => {
+    if (!SNOW.on) return; if (document.hidden) { SNOW.raf = requestAnimationFrame(loop); return; }
+    const ctx = cv.getContext('2d'), W = innerWidth, H = innerHeight, dt = Math.min(40, t - SNOW.last || 16) / 16; SNOW.last = t;
+    if (++SNOW.tick % 12 === 0) SNOW.surf = snowSurfaces(); // cards move when you scroll
+    const want = [0, 28, 55, 95][FXS.amt()] || 55;
+    while (SNOW.flakes.length < want) SNOW.flakes.push(snowFlake(SNOW.flakes.length < want * .7 && SNOW.tick < 3));
+    if (SNOW.flakes.length > want) SNOW.flakes.length = want;
+    ctx.clearRect(0, 0, W, H);
+    // piles: filled down to the card's real (rounded) edge, thinning out around the corners
+    ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(74,29,63,.16)'; ctx.shadowBlur = 3;
+    for (const s of SNOW.surf) { const p = pileOf(s), n = p.h.length; if (!p.h.some(v => v > .3)) continue;
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) { const x = s.x + i * 3, u = i * 3, taper = Math.min(1, u / (s.rad * 1.1), (s.w - u) / (s.rad * 1.1));
+        const y = s.y + edgeY(s, x) - p.h[i] * Math.max(.15, taper); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      for (let i = n - 1; i >= 0; i--) { const x = s.x + i * 3; ctx.lineTo(x, s.y + edgeY(s, x) + Math.min(1.5, p.h[i])); } // back along the card's edge (slightly inside it)
+      ctx.closePath(); ctx.fill(); }
+    ctx.shadowBlur = 0;
+    for (let i = SNOW.flakes.length - 1; i >= 0; i--) { const f = SNOW.flakes[i];
+      f.ph += .02 * dt; f.y += f.vy * dt; f.x += Math.sin(f.ph) * .35 * f.sway * dt;
+      const s = SNOW.surf.length ? SNOW.surf[f.t % SNOW.surf.length] : null;
+      if (s && f.x > s.x + 2 && f.x < s.x + s.w - 2) { const p = pileOf(s), k = Math.floor((f.x - s.x) / 3), top = s.y + edgeY(s, f.x) - (p.h[k] || 0);
+        if (f.y >= top - f.r && f.y <= top + 5) { for (let j = -3; j <= 3; j++) { const q = k + j; if (q >= 0 && q < p.h.length) p.h[q] = Math.min(13, p.h[q] + f.r * 1.9 * Math.exp(-j * j / 5)); }
+          SNOW.flakes[i] = snowFlake(); continue; } }
+      if (f.y > H + 6) { SNOW.flakes[i] = snowFlake(); continue; }
+      ctx.globalAlpha = f.o; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    for (const k in SNOW.piles) { const h = SNOW.piles[k].h; for (let i = 0; i < h.length; i++) if (h[i] > 0) h[i] = Math.max(0, h[i] - .0007 * dt); } // melts very slowly
+    SNOW.raf = requestAnimationFrame(loop);
+  };
+  SNOW.raf = requestAnimationFrame(loop);
+}
+function snowStop() { if (!SNOW.on) return; SNOW.on = false; cancelAnimationFrame(SNOW.raf); $('fxTop').innerHTML = ''; const cv = $('fxSnow'); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); SNOW.piles = {}; }
+addEventListener('resize', () => { if (SNOW.on) { snowStop(); snowStart(); } });
+
+// ---------- 🎂 / 🎄 Domo's outfit: party Domo on YOUR birthday, Christmas-tree Domo in the festive season ----------
+function setAvatar(kind) {
+  const v = $('domoVid'); if (!v || v.dataset.kind === (kind || 'base')) return;
+  const base = kind === 'bday' ? 'domo-bday' : kind === 'ny' ? 'domo-ny' : 'domo';
+  v.dataset.kind = kind || 'base'; v.poster = kind ? base + '-poster.jpg' : 'domo-poster.jpg';
+  v.innerHTML = `<source src="${base}-192.webm" type="video/webm"><source src="${base}-192.mp4" type="video/mp4">`;
+  try { v.load(); v.play().catch(() => {}); } catch (e) {}
+}
+const myBirthdayToday = () => partyToday().some(d => d.kind === 'birthday' && (d.me || (!d.member && isMe(d.name))));
+
+// ---------- 🎄 festive settings: style, snow amount, season dates ----------
+const MONTHS = () => Array.from({ length: 12 }, (_, i) => new Date(2024, i, 1).toLocaleDateString(LOCALE(), { month: 'short' }));
+const mdLabel = md => { const [m, d] = md.split('-').map(Number); return d + ' ' + MONTHS()[m - 1]; };
+function fxRowSub() { $('fxSub').textContent = fxOn() ? t('fxStyle_' + FXS.style()) + ' · ' + mdLabel(seasonRange().from) + ' – ' + mdLabel(seasonRange().to) : t('off'); }
+function openFx() {
+  const r = seasonRange(), st = FXS.style(), adult = !S.perm || S.perm.role === 'adult';
+  const sel = (id, md) => { const [m, d] = md.split('-').map(Number);
+    return `<div class="frow" style="grid-template-columns:.8fr 1.3fr"><label class="fld"><span>${t('dayL')}</span><select id="${id}D">${Array.from({ length: 31 }, (_, i) => `<option${i + 1 === d ? ' selected' : ''}>${i + 1}</option>`).join('')}</select></label>
+      <label class="fld"><span>${t('monthL')}</span><select id="${id}M">${MONTHS().map((n, i) => `<option value="${i + 1}"${i + 1 === m ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label></div>`; };
+  openInfo(`<div class="hd"><div class="big-ic">🎄</div><div><h3>${t('fxSet')}</h3><i style="font-style:normal;color:var(--mute)">${t('fxSetHint')}</i></div></div>
+    <div class="mrow"><span><b>${t('fxOnL')}</b></span><button class="switch${fxOn() ? ' on' : ''}" id="fxOnSw"><i></i></button></div>
+    <h4>${t('fxStyleL')}</h4><div class="fxstyles" id="fxStyles">${['icicles', 'colour', 'fairy', 'snow'].map(k => `<button data-st="${k}" class="${st === k ? 'on' : ''}"><b>${t('fxIc_' + k)}</b><span>${t('fxStyle_' + k)}</span></button>`).join('')}</div>
+    <h4>${t('fxAmtL')}</h4><div class="pick" id="fxAmt">${[1, 2, 3].map(n => `<button data-v="${n}" class="${FXS.amt() === n ? 'on' : ''}">${t('fxAmt' + n)}</button>`).join('')}</div>
+    ${adult ? `<h4>${t('fxSeason')}</h4><i class="fnote">${t('fxSeasonHint')}</i><b class="sublbl">${t('fromL')}</b>${sel('fxF', r.from)}<b class="sublbl">${t('toL')}</b>${sel('fxT', r.to)}` : ''}
+    <button class="logbtn" id="fxPreview" style="width:100%;margin-top:12px">${t('fxPreview')}</button>`,
+    adult ? [{ label: t('save'), main: true, fn: () => { const md = id => String($(id + 'M').value).padStart(2, '0') + '-' + String($(id + 'D').value).padStart(2, '0');
+      const from = md('fxF'), to = md('fxT'); closeInfo(); haptic('ok'); if (S) S.festive = { from, to }; celebrate(); fxRowSub();
+      safe(call('festive_save', { from, to }, { quiet: true }).then(j => { if (j && j.festive) { S.festive = j.festive; celebrate(); toast(t('saved')); } })); } }] : []);
+  $('fxOnSw').addEventListener('click', () => { store.set('nest_fx', fxOn() ? 'off' : null); $('fxOnSw').classList.toggle('on', fxOn()); haptic('light'); renderNotes.last = ''; render(); if (fxOn()) celebrate(true); fxRowSub(); });
+  $('fxStyles').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return; store.set('nest_fxstyle', b.dataset.st); haptic('light');
+    document.querySelectorAll('#fxStyles button').forEach(x => x.classList.toggle('on', x === b)); if (SNOW.on) fxDecor(); fxRowSub(); });
+  $('fxAmt').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; store.set('nest_fxamt', b.dataset.v); haptic('light');
+    document.querySelectorAll('#fxAmt button').forEach(x => x.classList.toggle('on', x === b)); });
+  $('fxPreview').addEventListener('click', () => { closeInfo(); haptic('ok'); FXS.preview = Date.now() + 25000; celebrate(); render(); toast(t('fxPreviewing')); setTimeout(() => { FXS.preview = 0; celebrate(); }, 25000); });
+}
+$('mFx').addEventListener('click', () => { haptic('light'); closeMenu(); setTimeout(openFx, 120); });
+
+// ---------- 🌦 weather: a short animation at the top when you open the app ----------
+const WX = { busy: false };
+const wxLoc = () => { try { return JSON.parse(store.get('nest_wx') || 'null') || { name: 'Tbilisi', lat: 41.69, lon: 44.83 }; } catch (e) { return { name: 'Tbilisi', lat: 41.69, lon: 44.83 }; } };
+const wxOn = () => store.get('nest_wx_off') !== '1';
+function wxKind(c, day, wind) { // WMO weather code → our animation
+  if ([95, 96, 99].includes(c)) return 'storm';
+  if ((c >= 71 && c <= 77) || c === 85 || c === 86) return 'snow';
+  if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return 'rain';
+  if (c === 45 || c === 48) return 'fog';
+  if (wind >= 35) return 'wind';
+  if (c === 3) return 'clouds';
+  if (c === 1 || c === 2) return day ? 'partly' : 'night';
+  return day ? 'sun' : 'night';
+}
+const WX_IC = { sun: '☀️', partly: '⛅', clouds: '☁️', rain: '🌧', snow: '🌨', storm: '⛈', fog: '🌫', wind: '💨', night: '🌙' };
+async function wxFetch(force) {
+  const loc = wxLoc(), c = cacheGet('wx');
+  if (!force && c && c.loc === loc.name && Date.now() - c.at < 30 * 60000) return c;
+  try {
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=weather_code,temperature_2m,wind_speed_10m,is_day&timezone=auto`);
+    const j = await r.json(), cur = j.current || {};
+    const w = { loc: loc.name, at: Date.now(), kind: wxKind(cur.weather_code, cur.is_day, cur.wind_speed_10m || 0), temp: Math.round(cur.temperature_2m), code: cur.weather_code };
+    cacheSet('wx', w); return w;
+  } catch (e) { return c || null; }
+}
+function wxChip(w) { $('wxChip').textContent = w ? WX_IC[w.kind] + ' ' + w.temp + '°' : ''; $('wxChip').style.display = w && wxOn() ? '' : 'none'; }
+async function weatherIntro(force) {
+  if (!wxOn() || !S || S.needsSetup) { wxChip(null); return; }
+  const w = await wxFetch(); wxChip(w); if (!w) return;
+  const key = 'nest_wx_seen'; if (!force && Date.now() - (+store.get(key) || 0) < 25 * 60000) return; // once per visit, not on every refresh
+  store.set(key, String(Date.now())); playWeather(w.kind);
+}
+function playWeather(kind) {
+  if (WX.busy || matchMedia('(prefers-reduced-motion: reduce)').matches) return; WX.busy = true;
+  const L = $('wxLayer'); L.className = 'wx on ' + kind; L.innerHTML = ''; const W = innerWidth, top = Math.min(300, $('ask').getBoundingClientRect().bottom + 30);
+  L.style.height = top + 'px';
+  const end = ms => setTimeout(() => { L.classList.add('out'); setTimeout(() => { L.className = 'wx'; L.innerHTML = ''; WX.busy = false; }, 1200); }, ms);
+  const cloud = (x, y, s, dark, dl, dur) => `<svg class="cl" style="left:${x}px;top:${y}px;width:${170 * s}px;animation-delay:${dl}s;animation-duration:${dur}s;--dx:${x < W / 2 ? -1 : 1}" viewBox="0 0 170 80">
+      <path d="M30 70 Q5 70 8 52 Q10 36 30 36 Q34 12 62 14 Q80 0 102 16 Q130 8 140 34 Q166 36 164 56 Q162 72 140 70 Z" fill="${dark ? '#8d87a6' : '#fff'}" opacity="${dark ? .95 : .92}"/></svg>`;
+  if (kind === 'sun' || kind === 'partly') {
+    L.innerHTML = `<div class="sun"><svg viewBox="-100 -100 200 200">${Array.from({ length: 12 }, (_, i) => `<rect class="ray" x="-3" y="-92" width="6" height="30" rx="3" transform="rotate(${i * 30})" style="animation-delay:${i * .08}s"/>`).join('')}<circle r="44" fill="url(#sg)"/><defs><radialGradient id="sg"><stop offset="0" stop-color="#FFF6B0"/><stop offset="1" stop-color="#FFC23A"/></radialGradient></defs></svg></div>`
+      + (kind === 'partly' ? cloud(W * .45, 40, .7, false, .6, 5) : '');
+    end(4200);
+  } else if (kind === 'night') {
+    L.innerHTML = `<div class="moon"></div>` + Array.from({ length: 22 }, () => `<i class="star" style="left:${R(0, W)}px;top:${R(8, top - 40)}px;animation-delay:${R(0, 1.6)}s"></i>`).join('');
+    end(4500);
+  } else if (kind === 'clouds' || kind === 'fog') {
+    if (kind === 'fog') L.innerHTML = [0, 1, 2].map(i => `<div class="mist" style="top:${20 + i * 60}px;animation-delay:${i * .4}s"></div>`).join('');
+    else L.innerHTML = Array.from({ length: 7 }, (_, i) => cloud(i % 2 ? W - R(60, 180) : R(-60, W * .4), R(-10, top - 90), R(.8, 1.4), false, i * .15, 6)).join('');
+    end(5600);
+  } else if (kind === 'rain' || kind === 'storm' || kind === 'snow' || kind === 'wind') {
+    const dark = kind === 'storm';
+    if (kind !== 'wind') L.innerHTML = Array.from({ length: 5 }, (_, i) => cloud(i % 2 ? W - R(80, 200) : R(-60, W * .5), R(-30, 30), R(.9, 1.5), dark || kind === 'rain', i * .12, kind === 'snow' ? 9 : 8.5)).join('');
+    const cv = document.createElement('canvas'); L.appendChild(cv); const dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = top * dpr;
+    const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+    const ask = $('ask').getBoundingClientRect(), pile = new Float32Array(Math.ceil(ask.width / 3)), sAsk = { x: ask.left, y: ask.top, w: ask.width, rad: ask.height / 2 };
+    const parts = [], dur = kind === 'snow' ? 9000 : kind === 'wind' ? 5000 : 8000, t0 = performance.now();
+    if (dark) [1800, 3600, 5600].forEach(ms => setTimeout(() => { const f = document.createElement('div'); f.className = 'flash'; L.appendChild(f);
+      f.innerHTML = `<svg viewBox="0 0 40 120" style="left:${R(40, W - 80)}px"><path d="M24 0 L6 64 L20 64 L12 120 L36 44 L22 44 Z" fill="#FFF7C2"/></svg>`; haptic('medium'); setTimeout(() => f.remove(), 450); }, ms));
+    const frame = now => {
+      const el = now - t0, stopping = el > dur - 1500; ctx.clearRect(0, 0, W, top);
+      if (!stopping) for (let k = 0; k < (kind === 'snow' ? 2 : kind === 'wind' ? 1 : 5); k++) parts.push(kind === 'snow'
+        ? { x: R(0, W), y: -6, r: R(1.2, 3), vy: R(.6, 1.3), ph: R(0, 6) }
+        : kind === 'wind' ? { x: -30, y: R(10, top - 10), len: R(30, 90), vx: R(7, 12), leaf: Math.random() < .25, rot: R(0, 6) }
+          : { x: R(-20, W), y: R(-40, 0), len: R(10, 18), vy: R(9, 13) });
+      for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i];
+        if (kind === 'snow') { p.ph += .05; p.y += p.vy; p.x += Math.sin(p.ph) * .6;
+          if (p.x > sAsk.x + 4 && p.x < sAsk.x + sAsk.w - 4 && p.y >= sAsk.y + edgeY(sAsk, p.x) - (pile[Math.floor((p.x - sAsk.x) / 3)] || 0) - 2) {
+            const k = Math.floor((p.x - sAsk.x) / 3); for (let j = -3; j <= 3; j++) if (pile[k + j] != null) pile[k + j] = Math.min(10, pile[k + j] + p.r * .9 * Math.exp(-j * j / 4)); parts.splice(i, 1); continue; }
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); if (p.y > top) parts.splice(i, 1); }
+        else if (kind === 'wind') { p.x += p.vx; p.rot += .15; ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+          if (p.leaf) { ctx.save(); ctx.translate(p.x, p.y + Math.sin(p.rot) * 6); ctx.rotate(p.rot); ctx.fillStyle = '#E8A33A'; ctx.beginPath(); ctx.ellipse(0, 0, 7, 3.5, 0, 0, 7); ctx.fill(); ctx.restore(); }
+          else { ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.quadraticCurveTo(p.x - p.len / 2, p.y - 6, p.x - p.len, p.y); ctx.stroke(); }
+          if (p.x - p.len > W) parts.splice(i, 1); }
+        else { p.y += p.vy; p.x += 1.6; ctx.strokeStyle = 'rgba(220,235,255,.75)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - 2, p.y - p.len); ctx.stroke();
+          if (p.y > top) { parts.splice(i, 1); } }
+      }
+      if (kind === 'snow') { // the little drift on the "Tell Domo" bar, which melts at the end
+        if (el > dur - 2600) for (let i = 0; i < pile.length; i++) pile[i] = Math.max(0, pile[i] - .06);
+        ctx.fillStyle = '#fff'; ctx.beginPath();
+        for (let i = 0; i < pile.length; i++) { const x = sAsk.x + i * 3, u = i * 3, tp = Math.min(1, u / sAsk.rad, (sAsk.w - u) / sAsk.rad); const y = sAsk.y + edgeY(sAsk, x) - pile[i] * Math.max(.15, tp); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+        for (let i = pile.length - 1; i >= 0; i--) { const x = sAsk.x + i * 3; ctx.lineTo(x, sAsk.y + edgeY(sAsk, x) + Math.min(1.5, pile[i])); } ctx.closePath(); ctx.fill(); }
+      if (el < dur + 600 && L.classList.contains('on')) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame); end(dur);
+  } else end(100);
+}
+function openWx() {
+  const loc = wxLoc(), w = cacheGet('wx');
+  openInfo(`<div class="hd"><div class="big-ic">🌦</div><div><h3>${t('wxT')}</h3><i style="font-style:normal;color:var(--mute)">${t('wxHint')}</i></div></div>
+    <div class="mrow"><span><b>${t('wxOnL')}</b><i>${w ? WX_IC[w.kind] + ' ' + w.temp + '° · ' + esc(loc.name) : esc(loc.name)}</i></span><button class="switch${wxOn() ? ' on' : ''}" id="wxSw"><i></i></button></div>
+    <h4>${t('wxCity')}</h4><div class="rpamt" style="padding:4px 12px"><input id="wxQ" placeholder="Tbilisi" value="${esc(loc.name)}" style="font-size:18px"><span>🔎</span></div><div id="wxRes" class="rplist"></div>
+    <h4>${t('wxTry')}</h4><div class="quick" id="wxDemo">${Object.keys(WX_IC).map(k => `<button data-k="${k}">${WX_IC[k]} ${t('wx_' + k)}</button>`).join('')}</div>`, []);
+  $('wxSw').addEventListener('click', () => { store.set('nest_wx_off', wxOn() ? '1' : null); $('wxSw').classList.toggle('on', wxOn()); haptic('light'); weatherIntro(); wxSub(); });
+  let tm = 0;
+  $('wxQ').addEventListener('input', () => { clearTimeout(tm); const q = $('wxQ').value.trim(); if (q.length < 2) return;
+    tm = setTimeout(async () => { try { const r = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=5&language=' + LANG + '&name=' + encodeURIComponent(q))).json();
+      $('wxRes').innerHTML = (r.results || []).map((c, i) => `<button data-i="${i}"><span class="txt"><b>${esc(c.name)}</b><i>${esc([c.admin1, c.country].filter(Boolean).join(', '))}</i></span></button>`).join('') || `<i class="fnote">${t('wxNone')}</i>`;
+      WX.res = r.results || []; } catch (e) { $('wxRes').innerHTML = `<i class="fnote">${t('wxNone')}</i>`; } }, 350); });
+  $('wxRes').addEventListener('click', async e => { const b = e.target.closest('[data-i]'); if (!b) return; const c = WX.res[+b.dataset.i];
+    store.set('nest_wx', JSON.stringify({ name: c.name, lat: c.latitude, lon: c.longitude })); haptic('ok'); closeInfo(); toast('🌦 ' + c.name);
+    const w2 = await wxFetch(true); wxChip(w2); wxSub(); if (w2) playWeather(w2.kind); });
+  $('wxDemo').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; closeInfo(); setTimeout(() => playWeather(b.dataset.k), 300); });
+}
+function wxSub() { const w = cacheGet('wx'); $('wxSub').textContent = wxOn() ? (w ? WX_IC[w.kind] + ' ' + w.temp + '° · ' : '') + wxLoc().name : t('off'); }
+$('mWx').addEventListener('click', () => { haptic('light'); closeMenu(); setTimeout(openWx, 120); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S) setTimeout(() => weatherIntro(), 900); });
 function fireworks(ms) { // canvas rockets that burst into sparks
   const cv = document.createElement('canvas'); cv.className = 'fx'; document.body.appendChild(cv);
   const dpr = Math.min(2, devicePixelRatio || 1), W = cv.width = innerWidth * dpr, H = cv.height = innerHeight * dpr, c = cv.getContext('2d');
@@ -1954,22 +2222,21 @@ function confettiRain(n) {
     document.body.appendChild(c); setTimeout(() => c.remove(), 4000); }
 }
 function celebrate(force) {
-  if (!S || S.needsSetup || !fxOn()) { document.body.classList.remove('festive'); $('av').classList.remove('party'); $('lights').innerHTML = ''; document.querySelectorAll('.snow').forEach(x => x.remove()); return; }
-  const fest = festiveNow(), party = partyToday();
+  if (!S || S.needsSetup || !fxOn()) { document.body.classList.remove('festive'); snowStop(); setAvatar(''); return; }
+  const fest = festiveNow() || FXS.preview > Date.now(), party = partyToday(), mine = myBirthdayToday();
   document.body.classList.toggle('festive', fest);
-  if (fest && !$('lights').innerHTML) { $('lights').innerHTML = lightsSVG(); snowOn(); }
-  if (!fest && $('lights').innerHTML) { $('lights').innerHTML = ''; document.querySelectorAll('.snow').forEach(x => x.remove()); }
-  $('av').classList.toggle('party', party.some(d => d.kind === 'birthday'));
+  if (fest) snowStart(); else snowStop();
+  setAvatar(mine ? 'bday' : fest ? 'ny' : '');
   const key = 'nest_party_' + todayKey(), why = party.length ? 'party' : newYearNow() ? 'ny' : '';
   if (!why || (!force && store.get(key))) return;
   store.set(key, '1');
   setTimeout(() => {
-    const b = party.find(d => d.kind === 'birthday'), me = b && isMe(b.name);
+    const b = party.find(d => d.kind === 'birthday' && (d.me || (!d.member && isMe(d.name)))) || party.find(d => d.kind === 'birthday'), me = b && (b.me || (!b.member && isMe(b.name)));
     toast(b ? (me ? t('hbdMe', b.name) : t('hbd', b.name)) : party.length ? t('hAnniv') : t('hny'));
     confettiRain(80); fireworks(why === 'ny' ? 6000 : 3500); haptic('ok');
   }, 700);
 }
-$('av').addEventListener('click', () => { if (fxOn() && ($('av').classList.contains('party') || festiveNow())) { confettiRain(40); if (newYearNow() || partyToday().length) fireworks(1500); } }, true);
+$('av').addEventListener('click', () => { if (fxOn() && (myBirthdayToday() || festiveNow())) { confettiRain(40); if (newYearNow() || partyToday().length) fireworks(1500); } }, true);
 
 // ---------- 🧊 what we have at home (fridge photos, voice) ----------
 const STOCK = { all: false, photos: [] };
@@ -2136,9 +2403,15 @@ function memberForm(u) {
   const P = u.perm || { role: 'adult', badge: '', lv: Object.assign({}, PRESETS.adult), voice: true };
   const full = u.manage === 'all', admin = ACC.data && ACC.data.admin;
   let role = P.role, badge = P.badge, lv = Object.assign({}, P.lv), voice = P.voice !== false;
+  const bm = String(u.birthday || '').match(/^(?:(\d{4})-)?(\d{2})-(\d{2})$/), bd = bm ? { y: bm[1] || '', m: +bm[2], d: +bm[3] } : { y: '', m: 0, d: 0 };
+  const bdStr = () => bd.d && bd.m ? (bd.y ? bd.y + '-' : '') + String(bd.m).padStart(2, '0') + '-' + String(bd.d).padStart(2, '0') : '';
   const draw = () => {
     openInfo(`<div class="hd"><div class="big-ic" style="background:${colorFor(u.name)}">${BADGE_IC[badge] || esc(u.name.charAt(0).toUpperCase())}</div>
         <div><h3>${esc(u.name)}</h3><i style="font-style:normal;color:var(--mute)">${u.admin ? '👑 ' + t('roleAdmin') : ROLE_IC[role] + ' ' + t('role_' + role)}</i></div></div>
+      <h4>${t('bdayL')}</h4><div class="frow" style="grid-template-columns:.8fr 1.4fr 1fr">
+        <label class="fld"><span>${t('dayL')}</span><select id="mBdD"><option value="0">${t('dayNone')}</option>${Array.from({ length: 31 }, (_, i) => `<option${bd.d === i + 1 ? ' selected' : ''}>${i + 1}</option>`).join('')}</select></label>
+        <label class="fld"><span>${t('monthL')}</span><select id="mBdM"><option value="0">${t('dayNone')}</option>${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}"${bd.m === i + 1 ? ' selected' : ''}>${esc(monthName(i + 1))}</option>`).join('')}</select></label>
+        ${field('mBdY', t('noYear'), bd.y, '1990', 'numeric')}</div><i class="fnote" style="margin-top:4px">${t('bdayHint')}</i>
       <h4>${t('badgeL')}</h4><div class="pick" id="mBadge">${Object.keys(BADGE_IC).map(k => `<button data-v="${k}" class="${badge === k ? 'on' : ''}">${k ? BADGE_IC[k] + ' ' + t('b_' + k) : t('b_none')}</button>`).join('')}</div>
       ${full ? `<h4>${t('roleL')}</h4><div class="pick" id="mRole">${['adult', 'kid'].filter(r => admin || r !== 'adult' || role === 'adult').map(r => `<button data-v="${r}" class="${role === r ? 'on' : ''}">${ROLE_IC[r]} ${t('role_' + r)}</button>`).join('')}</div>
         <i class="fnote">${t('roleHint_' + role)}</i>
@@ -2148,7 +2421,10 @@ function memberForm(u) {
         <div class="mrow" style="margin-top:8px"><span><b>${t('voiceL')}</b><i>${t('voiceLHint')}</i></span><button class="switch${voice ? ' on' : ''}" id="mVoice"><i></i></button></div>` : ''}`,
       [].concat(admin && !u.me ? [{ label: '⚙️', fn: () => personActions(u.id) }] : [],
         [{ label: t('save'), main: true, fn: () => { closeInfo(); haptic('ok');
-          loadAccounts('member_save', { id: u.id, role, badge, lv, voice }).then(j => { if (j) toast(t('saved')); }); } }]));
+          const x = { id: u.id, role, badge, lv, voice }; if (bdStr() !== (u.birthday || '')) x.birthday = bdStr();
+          loadAccounts('member_save', x).then(j => { if (j) toast(t('saved')); }); } }]));
+    $('mBdD').addEventListener('change', () => bd.d = +$('mBdD').value); $('mBdM').addEventListener('change', () => bd.m = +$('mBdM').value);
+    $('mBdY').addEventListener('input', () => { const y = $('mBdY').value.trim(); bd.y = /^\d{4}$/.test(y) ? y : ''; });
     $('mBadge').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; badge = b.dataset.v; haptic('light'); draw(); });
     if (!full) return;
     $('mRole').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; role = b.dataset.v; lv = Object.assign({}, PRESETS[role]); voice = true; haptic('light'); draw(); });
@@ -2376,6 +2652,7 @@ function render() {
   if (typing && tab === 'meals') return; // don't wipe what you're typing
   $('view').innerHTML = `<div class="view ${render.swap ? 'swap' : fresh ? dir : ''}">${v}</div>`; render.swap = 0;
   renderNotes(); showBalloon(); swPrune($('view')); celebrate(); segPills();
+  if (!WX.started && S && !S.needsSetup) { WX.started = 1; setTimeout(() => weatherIntro(), 1400); }
   const view = $('view').firstChild;
   if (!fresh) view.querySelectorAll('.card,.dpair,.row,.rem,.bar').forEach(el => el.style.animation = 'none');
   view.querySelectorAll(':scope>.card,:scope>.dpair').forEach((c, i) => {
@@ -2398,7 +2675,7 @@ function applyLang() {
   document.querySelectorAll('[data-i]').forEach(el => { el.innerHTML = t(el.dataset.i); });
   const names = t('tabs');
   document.querySelectorAll('.tab').forEach((b, i) => { b.innerHTML = b.querySelector('span').outerHTML + names[i]; });
-  diaryTab(); renderNotes.last = ''; if (S) renderNotes(); $('balloon').classList.remove('on');
+  diaryTab(); remTab(); renderNotes.last = ''; if (S) renderNotes(); $('balloon').classList.remove('on');
 }
 applyLang();
 function setLang(L) {
@@ -2882,7 +3159,7 @@ const ago = ts => { if (!ts) return t('never'); const m = Math.round((Date.now()
 function openMenu() {
   try { wakeSub(); } catch (e) {}
   if (!S) return;
-  tgRow(); mealSeg();
+  tgRow(); mealSeg(); fxRowSub(); wxSub();
   const h = S.household || { title: '', members: [] };
   $('meCard').innerHTML = `<div class="card"><div class="me-card"><div class="ini" style="background:${colorFor(S.me || '?')}">${esc((S.me || '?').charAt(0).toUpperCase())}</div>
     <div class="txt"><b>${esc(S.me || '')}${S.admin ? ' 👑' : ''}</b><i>${S.account === 'google' ? t('viaGoogle') : t('viaTg')}</i></div></div>
@@ -2898,8 +3175,7 @@ $('menuClose').addEventListener('click', closeMenu);
 $('shade').addEventListener('click', closeMenu);
 $('mInstall').addEventListener('click', () => { closeMenu(); doInstall(); });
 $('fcBtn').classList.toggle('on', fcOn());
-$('fxBtn').classList.toggle('on', fxOn());
-$('fxBtn').addEventListener('click', () => { store.set('nest_fx', fxOn() ? 'off' : null); $('fxBtn').classList.toggle('on', fxOn()); haptic('light'); renderNotes.last = ''; render(); if (fxOn()) celebrate(true); });
+fxRowSub(); wxSub();
 $('fcBtn').addEventListener('click', () => { store.set('nest_forecast', fcOn() ? null : '1'); $('fcBtn').classList.toggle('on', fcOn()); haptic('light');
   toast(fcOn() ? t('fcOnToast') : t('fcOffToast')); if (S) render(); });
 $('mSignOut').addEventListener('click', () => { store.set('nest_token', null); cacheClear(); closeMenu(); S = null; showConnect(); });
@@ -3009,9 +3285,10 @@ function closeTop() {
   if (SWX.open) { swClose(); return true; }
   for (const id of SHEET_ORDER) { const el = $(id); if (el && el.classList.contains('on')) { closeSheetEl(el); return true; } }
   if (tab === 'diary' && DIARY.mode === 'weight') { setDiaryMode('food'); diaryTab(true); return true; }
+  if (tab === 'rem' && REMSUB.v === 'dates') { setRemMode('rem'); remTab(true); return true; }
   return false;
 }
-function canGoBack() { return !!(SWX.open || SHEET_ORDER.some(id => $(id) && $(id).classList.contains('on')) || (tab === 'diary' && DIARY.mode === 'weight') || NAV.tabs.length); }
+function canGoBack() { return !!(SWX.open || SHEET_ORDER.some(id => $(id) && $(id).classList.contains('on')) || (tab === 'diary' && DIARY.mode === 'weight') || (tab === 'rem' && REMSUB.v === 'dates') || NAV.tabs.length); }
 function navBack() {
   if (closeTop()) { haptic('light'); return true; }
   while (NAV.tabs.length) { const prev = NAV.tabs.pop(); if (lvOf(TAB_AREA[prev]) !== 'off') { goTab(prev, false, true); navSync(); return true; } }
