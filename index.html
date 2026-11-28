@@ -317,6 +317,8 @@ button.dbox:not(.sel){opacity:.62}button.dbox.sel{border-color:rgba(255,255,255,
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;align-items:stretch}
 .meal{background:var(--cream);border-radius:24px;box-shadow:var(--clay);padding:14px;text-align:left;display:flex;flex-direction:column;gap:6px;
   animation:rise .5s cubic-bezier(.2,1.15,.35,1) both;animation-delay:calc(var(--i,0) * 70ms)}
+.meal .me,#mealSheet .hd .me{position:relative;overflow:hidden}.meal .me img,#mealSheet .hd .me img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.srcbtn{width:100%;margin-top:14px}
 .meal .me{width:56px;height:56px;border-radius:18px;background:linear-gradient(160deg,#FFE9D2,#FFD9B3);display:grid;place-items:center;font-size:30px;box-shadow:var(--clay-s)}
 .meal b{font-size:15px;font-weight:900;line-height:1.2}
 .meal i{font-style:normal;font-size:12px;color:var(--mute)}
@@ -826,7 +828,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.11.29-zj';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.29-zk';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -897,7 +899,7 @@ const T = {
     fxSet: 'Celebrations', fxSetHint: 'Confetti, fireworks, lights and snow', fxOnL: 'All celebration effects', fxStyleL: 'Lights', fxStyle_icicles: 'Icicles + snow', fxStyle_colour: 'Colour bulbs + snow', fxStyle_fairy: 'Fairy lights + snow', fxStyle_snow: 'Just snow',
     fxIc_icicles: '🧊', fxIc_colour: '🎄', fxIc_fairy: '✨', fxIc_snow: '❄️', fxAmtL: 'Snow', fxAmt1: 'Light', fxAmt2: 'Cosy', fxAmt3: 'Blizzard',
     fxSeason: 'Festive season', fxSeasonHint: 'For the whole household — Domo wears his Christmas tree on these days', fromL: 'From', toL: 'Until', fxPreview: '👀 Preview now', fxPreviewing: '🎄 Preview for 25 seconds', off: 'Off',
-    wxT: 'Weather', wxHint: 'A short animation at the top when you open Domo', wxOnL: 'Weather animations', wxForAll: 'For the whole household', updReady: '✨ New version ready — pull down to update', updGetting: '↻ Getting the newest version…', askGrown: '🔒 Ask a grown-up to change this', wxCity: 'Our city', wxTry: 'Try one', wxNone: 'Nothing found',
+    wxT: 'Weather', wxHint: 'A short animation at the top when you open Domo', wxOnL: 'Weather animations', wxForAll: 'For the whole household', fullRecipe: 'Full recipe on {n}', updReady: '✨ New version ready — pull down to update', updGetting: '↻ Getting the newest version…', askGrown: '🔒 Ask a grown-up to change this', wxCity: 'Our city', wxTry: 'Try one', wxNone: 'Nothing found',
     wx_sun: 'Sunny', wx_partly: 'Partly sunny', wx_clouds: 'Cloudy', wx_rain: 'Rain', wx_snow: 'Snow', wx_storm: 'Storm', wx_fog: 'Fog', wx_wind: 'Windy', wx_night: 'Clear night',
     holdBackRem: 'hold 🎂 to go back', holdRemHint: 'hold ⏰ 1 sec for 🎂 important dates', bdayL: '🎂 Birthday', bdayHint: 'Domo puts on his party hat on this day and the family gets reminded', noYear: 'Year (optional)', dayNone: '—',
     haveT: '🧊 What we have', haveN: '{n} items', haveEmpty: 'Snap your fridge and shelves — Domo lists what you have and plans meals around it',
@@ -1025,7 +1027,7 @@ const T = {
     fxSet: 'Праздники', fxSetHint: 'Конфетти, салют, гирлянды и снег', fxOnL: 'Все праздничные эффекты', fxStyleL: 'Гирлянды', fxStyle_icicles: 'Сосульки + снег', fxStyle_colour: 'Цветные лампочки + снег', fxStyle_fairy: 'Огоньки + снег', fxStyle_snow: 'Только снег',
     fxAmtL: 'Снег', fxAmt1: 'Немного', fxAmt2: 'Уютно', fxAmt3: 'Метель',
     fxSeason: 'Праздничный сезон', fxSeasonHint: 'Для всей семьи — в эти дни Домо в ёлочном наряде', fromL: 'С', toL: 'По', fxPreview: '👀 Посмотреть сейчас', fxPreviewing: '🎄 Показ на 25 секунд', off: 'Выкл',
-    wxT: 'Погода', wxHint: 'Короткая анимация вверху, когда открываете Домо', wxOnL: 'Анимация погоды', wxForAll: 'Для всей семьи', updReady: '✨ Новая версия готова — потяните вниз', updGetting: '↻ Загружаю новую версию…', askGrown: '🔒 Попросите взрослого', wxCity: 'Наш город', wxTry: 'Попробовать', wxNone: 'Ничего не найдено',
+    wxT: 'Погода', wxHint: 'Короткая анимация вверху, когда открываете Домо', wxOnL: 'Анимация погоды', wxForAll: 'Для всей семьи', fullRecipe: 'Полный рецепт на {n}', updReady: '✨ Новая версия готова — потяните вниз', updGetting: '↻ Загружаю новую версию…', askGrown: '🔒 Попросите взрослого', wxCity: 'Наш город', wxTry: 'Попробовать', wxNone: 'Ничего не найдено',
     wx_sun: 'Солнечно', wx_partly: 'Переменная облачность', wx_clouds: 'Облачно', wx_rain: 'Дождь', wx_snow: 'Снег', wx_storm: 'Гроза', wx_fog: 'Туман', wx_wind: 'Ветрено', wx_night: 'Ясная ночь',
     holdBackRem: 'зажмите 🎂, чтобы вернуться', holdRemHint: 'зажмите ⏰ на 1 сек — 🎂 важные даты', bdayL: '🎂 День рождения', bdayHint: 'В этот день Домо надевает праздничный колпак, а семье придёт напоминание', noYear: 'Год (необяз.)', dayNone: '—',
     haveT: '🧊 Что есть дома', haveN: '{n} шт.', haveEmpty: 'Сфотографируйте холодильник и полки — Домо запишет, что есть, и предложит блюда',
@@ -1475,7 +1477,7 @@ function viewMeals() {
   if (!M.list.length) return h + (MEALS.gen ? '<div class="skel"></div><div class="skel"></div>' : empty(t('noMeals'), t('noMealsHint')));
   h += `<div class="mgrid">` + M.list.map((m, i) => {
     const miss = m.ingredients.filter(x => !x.have).length;
-    return `<button class="meal" data-meal="${esc(m.id)}" style="--i:${i}"><div class="me">${esc(m.emoji)}</div><b>${esc(m.title)}</b>
+    return `<button class="meal" data-meal="${esc(m.id)}" style="--i:${i}"><div class="me">${esc(m.emoji)}${m.img ? `<img src="${esc(m.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</div><b>${esc(m.title)}</b>
       <i>⏱ ${t('min', m.minutes)} · ${miss ? '🛒 ' + t('missing', miss) : '✅ ' + t('allHave')}</i>
       <div>${m.tags.slice(0, 2).map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div></button>`;
   }).join('') + `</div><div class="fine">${t('disclaimer')}</div>`;
@@ -2582,13 +2584,16 @@ function openMeal(id) {
   const m = MEALS.data && MEALS.data.list.find(x => x.id === id); if (!m) return;
   MEALS.openId = id;
   const miss = m.ingredients.filter(x => !x.have);
-  $('mealBody').innerHTML = `<div class="hd"><div class="me">${esc(m.emoji)}</div><h3>${esc(m.title)}</h3></div>
+  $('mealBody').innerHTML = `<div class="hd"><div class="me">${esc(m.emoji)}${m.img ? `<img src="${esc(m.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</div><h3>${esc(m.title)}</h3></div>
     <div><span class="chip o">⏱ ${t('min', m.minutes)}</span>${m.servings ? `<span class="chip">🍽 ${t('serves', m.servings)}</span>` : ''}
     ${m.tags.map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div>
     ${m.why ? `<div class="why">💜 ${esc(m.why)}</div>` : ''}
     <h4>${t('ingredients')}</h4>${m.ingredients.map(x => `<div class="ing"><div class="emo">${esc(x.emoji || '▫️')}</div>
       <div>${esc(x.name)}<span class="q">${esc(x.qty)}</span></div><span class="tagh ${x.have ? 'y' : 'n'}">${x.have ? '✓ ' + t('have') : '＋ ' + t('need')}</span></div>`).join('')}
-    <h4>${t('steps')}</h4>${m.steps.map((x, i) => `<div class="stp"><span class="n">${i + 1}</span><span>${esc(x)}</span></div>`).join('')}`;
+    <h4>${t('steps')}</h4>${m.steps.map((x, i) => `<div class="stp"><span class="n">${i + 1}</span><span>${esc(x)}</span></div>`).join('')}
+    ${m.url ? `<button class="logbtn srcbtn" data-src="${esc(m.url)}">📖 ${t('fullRecipe', esc(m.url.replace(/^https:\/\/([^/]+).*/, '$1')))} ↗</button>` : ''}`;
+  { const sb = $('mealBody').querySelector('[data-src]'); if (sb) sb.addEventListener('click', () => { const u = sb.dataset.src; haptic('light');
+    try { if (window.Telegram && Telegram.WebApp && Telegram.WebApp.initData) return Telegram.WebApp.openLink(u); } catch (e) {} window.open(u, '_blank', 'noopener'); }); }
   $('mealClose').textContent = t('close');
   $('mealAdd').textContent = t('addMissing', miss.length); $('mealAdd').style.display = miss.length ? '' : 'none';
   $('mealSheet').scrollTop = 0;
