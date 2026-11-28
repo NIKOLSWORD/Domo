@@ -490,8 +490,8 @@ if (inTG) {
 }
 
 function toast(msg) {
-  const t = $('toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2600);
+  const box = $('toast'); box.textContent = msg; box.classList.add('show');
+  clearTimeout(toast.h); toast.h = setTimeout(() => box.classList.remove('show'), 2600);
 }
 function thinking(on) {
   busy += on ? 1 : -1;
@@ -526,8 +526,8 @@ function countUp(el) {
   const target = parseFloat(m[0].replace(/,/g, '')), pre = el.textContent.slice(0, m.index), post = el.textContent.slice(m.index + m[0].length);
   if (!(target > 0)) return;
   const dec = (m[0].split('.')[1] || '').length, t0 = performance.now(), dur = 700;
-  (function step(t) {
-    const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+  (function step(now) {
+    const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
     el.textContent = pre + (target * e).toLocaleString('en-US', { minimumFractionDigits: p < 1 ? 0 : dec, maximumFractionDigits: dec }) + post;
     if (p < 1) requestAnimationFrame(step);
   })(t0);
@@ -739,9 +739,9 @@ $('view').addEventListener('click', e => {
   }
   const mc = e.target.closest('[data-meal]'); if (mc) return openMeal(mc.dataset.meal);
   if (e.target.closest('[data-nobanner]')) { store.set('nest_nobanner', '1'); return render(); }
-  const t = e.target.closest('[data-del],[data-forget],[data-cancel],[data-clear],[data-tick],[data-untick],[data-open]');
-  if (!t) return;
-  const d = t.dataset;
+  const el = e.target.closest('[data-del],[data-forget],[data-cancel],[data-clear],[data-tick],[data-untick],[data-open]');
+  if (!el) return;
+  const d = el.dataset;
   if (d.del) { e.stopPropagation(); S.items = S.items.filter(i => i.id != d.del); render(); haptic('medium'); safe(call('del_item', { id: +d.del })); }
   else if (d.forget) { if (confirm(t('delDebt'))) safe(call('forget', { key: d.forget })); }
   else if (d.open) { openSheet(+d.open); }
@@ -749,8 +749,8 @@ $('view').addEventListener('click', e => {
   else if (d.clear !== undefined) { S.items = S.items.filter(i => !i.done); render(); haptic('medium'); safe(call('clear_bought')); }
   else if (d.tick) {
     const it = S.items.find(i => i.id == d.tick); if (!it) return;
-    t.classList.add('done', 'pop'); t.querySelector('.check').textContent = '✓'; haptic('ok'); burst(t.querySelector('.check'));
-    t.style.height = t.offsetHeight + 'px'; requestAnimationFrame(() => t.classList.add('leave'));
+    el.classList.add('done', 'pop'); el.querySelector('.check').textContent = '✓'; haptic('ok'); burst(el.querySelector('.check'));
+    el.style.height = el.offsetHeight + 'px'; requestAnimationFrame(() => el.classList.add('leave'));
     holdUntil = Date.now() + 580;
     it.done = true; it.doneBy = S.me; render();
     safe(call('tick', { id: +d.tick }));
@@ -900,11 +900,11 @@ function chime(up = true) {
   try {
     chimeCtx = chimeCtx || new (window.AudioContext || window.webkitAudioContext)();
     if (chimeCtx.state === 'suspended') chimeCtx.resume();
-    const t = chimeCtx.currentTime, notes = up ? [659.25, 987.77] : [783.99, 523.25];
+    const t0c = chimeCtx.currentTime, notes = up ? [659.25, 987.77] : [783.99, 523.25];
     notes.forEach((f, i) => {
       const o = chimeCtx.createOscillator(), g = chimeCtx.createGain(), o2 = chimeCtx.createOscillator(), g2 = chimeCtx.createGain();
       o.type = 'sine'; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 2; g2.gain.value = 0.18;
-      const s = t + i * 0.13;
+      const s = t0c + i * 0.13;
       g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(0.16, s + 0.02); g.gain.exponentialRampToValueAtTime(0.0008, s + 0.55);
       o.connect(g); o2.connect(g2); g2.connect(g); g.connect(chimeCtx.destination);
       o.start(s); o2.start(s); o.stop(s + 0.6); o2.stop(s + 0.6);
