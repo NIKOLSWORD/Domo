@@ -513,6 +513,8 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
     <div class="btns">
       <button class="icon-btn home-btn" id="homeBtn" aria-label="Add to Home Screen">
         <svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 8.5v6M9 11.5h6"/></svg></button>
+      <button class="icon-btn" id="noteBtn" aria-label="Leave a note">
+        <svg viewBox="0 0 24 24"><path d="M5 4h14v10l-6 6H5z"/><path d="M13 20v-6h6"/><path d="M9 9h6"/></svg></button>
       <button class="icon-btn" id="refresh" aria-label="Refresh">
         <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button>
       <button class="icon-btn" id="menuBtn" aria-label="Menu">
@@ -603,7 +605,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
 const GOOGLE_CLIENT_ID = '';
-const APP_VERSION = 'app 2026.11.28-k';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.28-l';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1304,8 +1306,7 @@ function renderNotes() {
   if (!S || S.needsSetup) { $('notes').innerHTML = ''; return; }
   const N = (S.notes || []).slice().reverse(), seen = seenNotes(), ps = seenProg();
   const prog = (S.progress || []).filter(p => !(ps[p.uid] >= p.last));
-  let h = `<button class="sticky add" data-note-new><div><b>＋</b><span>${t('noteNew')}</span></div></button>`;
-  h += prog.map(p => `<button class="sticky prog new" data-prog="${esc(p.uid)}" style="--rot:-1deg"><p>🎉 ${esc(p.name)} ${sgn(p.diff)} kg</p><small>${p.pct != null ? t('toGoalPct', p.pct) : t('progShared')}</small></button>`).join('');
+  let h = prog.map(p => `<button class="sticky prog new" data-prog="${esc(p.uid)}" style="--rot:-1deg"><p>🎉 ${esc(p.name)} ${sgn(p.diff)} kg</p><small>${p.pct != null ? t('toGoalPct', p.pct) : t('progShared')}</small></button>`).join('');
   h += N.map((n, i) => `<button class="sticky${n.ts > seen && !isMe(n.by) ? ' new' : ''}" data-note="${esc(n.id)}"
       style="--nc:${NOTE_COLORS[[...n.id].reduce((a, c) => a + c.charCodeAt(0), 0) % NOTE_COLORS.length]};--rot:${(i % 3 - 1) * 2.2}deg;--k:${i}">
       <p>${esc(n.text)}</p><small>— ${esc(n.by || '?')}${n.to ? ' → ' + esc(n.to) : ''} · ${esc(fmtParts(n.ts).time)}</small></button>`).join('');
@@ -1338,8 +1339,8 @@ function newNote() {
     document.querySelectorAll('#nTo button').forEach(x => x.classList.toggle('on', x === b)); });
   setTimeout(() => $('nIn') && $('nIn').focus(), 350);
 }
+$('noteBtn').addEventListener('click', () => { if (!S || S.needsSetup) return; haptic('light'); newNote(); });
 $('notes').addEventListener('click', e => {
-  if (e.target.closest('[data-note-new]')) { haptic('light'); return newNote(); }
   const n = e.target.closest('[data-note]'); if (n) { haptic('light'); return openNote(n.dataset.note); }
   const p = e.target.closest('[data-prog]');
   if (p) { const ps = seenProg(), x = (S.progress || []).find(q => q.uid === p.dataset.prog); if (x) ps[x.uid] = x.last;
