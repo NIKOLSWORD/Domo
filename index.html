@@ -745,7 +745,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
 const GOOGLE_CLIENT_ID = '';
-const APP_VERSION = 'app 2026.11.28-z';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.28-z2';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -990,7 +990,7 @@ const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { 
 (() => { const m = location.hash.match(/t=([\w.-]+)/); if (m) { store.set('nest_token', m[1]); history.replaceState(null, '', location.pathname + location.search); } })();
 let updateReady = false;
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {}); // check for a new version on every open
   // a new version arrived: if you only just opened the app and haven't touched anything, switch right away (it's already on the phone)
   const bootAt = Date.now(); let touchedApp = false; addEventListener('pointerdown', () => { touchedApp = true; }, { once: true, capture: true });
   navigator.serviceWorker.addEventListener('message', e => { if (e.data !== 'nest-updated') return;
