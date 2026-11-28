@@ -1,20 +1,45 @@
-// Nest service worker: makes the app installable and open instantly.
-const CACHE = 'nest-v1';
-const ASSETS = ['./', 'index.html', 'domo.png', 'nest.png', 'domo-poster.jpg', 'domo-192.mp4', 'domo-192.webm', 'icon-192.png', 'icon-512.png'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
+// Nest service worker: the app opens instantly from the phone, and updates itself in the background.
+const CACHE = 'nest-v3';
+const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'domo.png', 'nest.png', 'domo-poster.jpg',
+  'domo-192.mp4', 'domo-192.webm', 'domo-360.mp4', 'domo-360.webm', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+});
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
+
+async function tell(msg) {
+  (await self.clients.matchAll({ includeUncontrolled: true })).forEach(c => c.postMessage(msg));
+}
+
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin) return; // API calls go straight to the network
+  if (e.request.method !== 'GET' || u.origin !== location.origin) return; // data comes straight from the server
+
   if (e.request.mode === 'navigate') {
-    // page: always try the latest version first, fall back to the cached one offline
-    e.respondWith(fetch(e.request).then(r => { caches.open(CACHE).then(c => c.put('index.html', r.clone())); return r; })
-      .catch(() => caches.match('index.html')));
+    // The page: show the saved copy right away, fetch the newest one in the background for next time.
+    e.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      const saved = await cache.match('index.html');
+      const fresh = fetch(e.request, { cache: 'no-store' }).then(async r => {
+        if (r.ok) {
+          const text = await r.clone().text();
+          const old = saved ? await saved.clone().text() : '';
+          await cache.put('index.html', r.clone());
+          if (old && old !== text) tell('nest-updated'); // a new version is ready
+        }
+        return r;
+      }).catch(() => null);
+      if (saved) { e.waitUntil(fresh); return saved; }
+      return (await fresh) || new Response('Offline', { status: 503 });
+    })());
     return;
   }
-  e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(r => {
+
+  // Pictures, video, icons: from the phone if we have them, otherwise download and keep.
+  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(r => {
     if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
     return r;
   })));

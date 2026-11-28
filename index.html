@@ -569,7 +569,12 @@ const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platfo
 const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
 (() => { const m = location.hash.match(/t=([\w.-]+)/); if (m) { store.set('nest_token', m[1]); history.replaceState(null, '', location.pathname + location.search); } })();
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+let updateReady = false;
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'nest-updated') updateReady = true; });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && updateReady && !REC.ctx) location.reload(); });
+}
 let S = null, tab = 'list', busy = 0, holdUntil = 0;
 const MEALS = { data: null, scope: (() => { try { return localStorage.getItem('nest_mealscope') || 'family'; } catch (e) { return 'family'; } })(), gen: false, openId: null };
 const $ = id => document.getElementById(id);
@@ -599,10 +604,19 @@ function thinking(on) {
   try { $('domoVid').playbackRate = busy > 0 ? 1.7 : 1; } catch (e) {}
 }
 
-async function call(action, extra) {
+// ---------- on-device cache: show saved data instantly, refresh in the background ----------
+const cacheGet = k => { try { const x = JSON.parse(localStorage.getItem('nc_' + k) || 'null'); return x ? x.v : null; } catch (e) { return null; } };
+const cacheAge = k => { try { const x = JSON.parse(localStorage.getItem('nc_' + k) || 'null'); return x ? Date.now() - x.t : Infinity; } catch (e) { return Infinity; } };
+const cacheSet = (k, v) => { try { localStorage.setItem('nc_' + k, JSON.stringify({ t: Date.now(), v })); } catch (e) {
+  try { Object.keys(localStorage).filter(x => x.indexOf('nc_p_') === 0 || x.indexOf('nc_r_') === 0 || x.indexOf('nc_c_') === 0).forEach(x => localStorage.removeItem(x)); } catch (e2) {} } };
+const cacheClear = () => { try { Object.keys(localStorage).filter(x => x.indexOf('nc_') === 0).forEach(x => localStorage.removeItem(x)); } catch (e) {} };
+const stateKey = () => 'state_' + LANG, mealsKey = () => 'meals_' + MEALS.scope + '_' + LANG;
+
+async function call(action, extra, opt) {
   const auth = inTG ? { initData: tg.initData } : store.get('nest_token') ? { token: store.get('nest_token') } : null;
   if (!auth) { showConnect(); throw new Error(t('connectFirst')); }
-  thinking(true);
+  const quiet = opt && opt.quiet; // background prefetch: no spinner, no re-render, no toasts
+  if (!quiet) thinking(true);
   try {
     const r = await fetch(API, { method: 'POST', body: JSON.stringify(Object.assign(auth, { action, lang: LANG }, extra || {})) });
     const j = await r.json();
@@ -610,12 +624,31 @@ async function call(action, extra) {
       if (/connect Nest again/i.test(j.error || '') && !inTG) { store.set('nest_token', null); showConnect(); }
       throw new Error(j.error || 'Something went wrong');
     }
-    if (j.state) S = j.state;
-    if (j.meals) MEALS.data = j.meals;
+    if (j.state) { cacheSet(stateKey(), j.state); if (!quiet) S = j.state; }
+    if (j.meals) { cacheSet('meals_' + (j.meals.scope === 'me' ? 'me' : 'family') + '_' + LANG, j.meals); if (!quiet) MEALS.data = j.meals; }
+    if (j.person) cacheSet('p_' + j.person.key + '_' + LANG, j.person);
+    if (j.receipt) cacheSet('r_' + j.receipt.id, j.receipt);
+    if (j.expenses) cacheSet('c_' + j.expenses.cat + '_' + LANG, j.expenses);
+    if (quiet) return j;
     if (j.note) toast(j.note);
     render();
     return j;
-  } finally { thinking(false); }
+  } finally { if (!quiet) thinking(false); }
+}
+
+/** After the app opens: quietly fetch the things you're likely to tap next. */
+let prefetched = 0;
+function prefetch() {
+  if (!S || Date.now() - prefetched < 5 * 60000) return;
+  prefetched = Date.now();
+  const idle = fn => (window.requestIdleCallback || (f => setTimeout(f, 800)))(fn);
+  idle(async () => {
+    try {
+      if (cacheAge(mealsKey()) > 10 * 60000) await call('meals_get', { scope: MEALS.scope }, { quiet: true });
+      for (const d of S.debts.slice(0, 12)) if (cacheAge('p_' + d.key + '_' + LANG) > 10 * 60000) await call('person', { key: d.key }, { quiet: true });
+      for (const c of ((S.spending && S.spending.cats) || []).slice(0, 8)) if (c.key && cacheAge('c_' + c.key + '_' + LANG) > 10 * 60000) await call('expenses', { cat: c.key }, { quiet: true });
+    } catch (e) {}
+  });
 }
 const safe = p => p.catch(e => { toast('⚠️ ' + e.message); haptic('heavy'); });
 
@@ -800,9 +833,14 @@ function openItem(id) {
 
 async function openPerson(key) {
   const d0 = S.debts.find(d => d.key === key); if (!d0) return;
-  loadingInfo(esc(d0.person));
-  const j = await safe(call('person', { key })); if (!j || !j.person) return;
-  const p = j.person, owe = p.amount < 0;
+  const c = cacheGet('p_' + key + '_' + LANG);
+  if (c) showPerson(c); else loadingInfo(esc(d0.person));
+  const j = await safe(call('person', { key }, { quiet: !!c }));
+  if (j && j.person && $('infoSheet').classList.contains('on') && (!c || JSON.stringify(c) !== JSON.stringify(j.person))) showPerson(j.person);
+}
+function showPerson(p) {
+  const key = p.key, owe = p.amount < 0;
+  const keepScroll = $('infoSheet').classList.contains('on') ? $('infoSheet').scrollTop : 0;
   const hist = p.history.length ? p.history.map(h => {
     const plus = (h.dir === 'we_owe') === (h.amount > 0); // our debt grew
     return `<div class="hrow${h.receipt ? ' tap" data-rc="' + h.receipt : ''}"><div class="emo">${h.receipt ? '🧾' : h.note.indexOf('✅') === 0 ? '🤝' : '💬'}</div>
@@ -817,13 +855,15 @@ async function openPerson(key) {
         safe(call('settle', { key }).then(() => toast(t('settled')))); } },
   ]);
   $('histList').addEventListener('click', e => { const r = e.target.closest('[data-rc]'); if (r) openReceipt(+r.dataset.rc); });
+  if (keepScroll) $('infoSheet').scrollTop = keepScroll;
 }
 
 async function openReceipt(id) {
   if (!id) return;
-  loadingInfo(t('receipt'));
-  const j = await safe(call('receipt_get', { id })); if (!j || !j.receipt) return;
-  showReceipt(j.receipt);
+  const c = cacheGet('r_' + id);
+  if (c) showReceipt(c); else loadingInfo(t('receipt'));
+  const j = await safe(call('receipt_get', { id }, { quiet: !!c }));
+  if (j && j.receipt && $('infoSheet').classList.contains('on') && (!c || JSON.stringify(c) !== JSON.stringify(j.receipt))) showReceipt(j.receipt);
 }
 function showReceipt(r) {
   const people = [...new Set(S.debts.map(d => d.person))];
@@ -849,9 +889,13 @@ function showReceipt(r) {
 
 async function openCategory(cat) {
   if (!cat) return;
-  loadingInfo('…');
-  const j = await safe(call('expenses', { cat })); if (!j || !j.expenses) return;
-  const x = j.expenses, sum = x.list.reduce((a, r) => a + r.amount, 0);
+  const c = cacheGet('c_' + cat + '_' + LANG);
+  if (c) showCategory(c); else loadingInfo('…');
+  const j = await safe(call('expenses', { cat }, { quiet: !!c }));
+  if (j && j.expenses && $('infoSheet').classList.contains('on') && (!c || JSON.stringify(c) !== JSON.stringify(j.expenses))) showCategory(j.expenses);
+}
+function showCategory(x) {
+  const sum = x.list.reduce((a, r) => a + r.amount, 0);
   openInfo(`<div class="hd"><div class="big-ic">${esc(x.e)}</div><h3>${esc(t('allIn', x.name))}</h3></div>
     <div class="card hero" style="margin:6px 0 4px"><div class="sub">${t('total')}</div><div class="big">${num(sum)} ${esc((x.list[0] || {}).cur || '')}</div></div>
     <div id="catList">${x.list.map(r => `<div class="hrow tap" data-rc="${r.id}"><div class="emo">${r.isReceipt ? '🧾' : '💸'}</div>
@@ -860,7 +904,11 @@ async function openCategory(cat) {
   $('catList').addEventListener('click', e => { const r = e.target.closest('[data-rc]'); if (r) openReceipt(+r.dataset.rc); });
 }
 
-function loadMeals() { safe(call('meals_get', { scope: MEALS.scope })); }
+function loadMeals() {
+  const c = cacheGet(mealsKey());
+  if (c) { MEALS.data = c; render(); }
+  safe(call('meals_get', { scope: MEALS.scope }, { quiet: !!c }).then(j => { if (c && j && j.meals) { MEALS.data = j.meals; if (tab === 'meals') render(); } }));
+}
 
 function render() {
   if (!S) return;
@@ -904,7 +952,7 @@ function setLang(L) {
   LANG = L;
   try { localStorage.setItem('nest_lang', LANG); } catch (e) {}
   haptic('light'); applyLang(); toast(t('langSet'));
-  if (S) { render.drawn = false; render(); safe(call('state')); }   // fetch content in the new language
+  if (S) { const c = cacheGet(stateKey()); if (c) S = c; render.drawn = false; render(); safe(call('state')); } // cached first, then fresh
   if ($('menuSheet').classList.contains('on')) openMenu();
 }
 $('langEn').addEventListener('click', () => setLang('en'));
@@ -914,14 +962,14 @@ $('tabs').addEventListener('click', e => {
   const b = e.target.closest('.tab'); if (!b) return;
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b));
   tab = b.dataset.t; haptic('light'); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
-  if (tab === 'meals' && !MEALS.data) loadMeals();
+  if (tab === 'meals') loadMeals();
 });
 
 $('view').addEventListener('click', e => {
   if (e.target.closest('[data-install]')) return doInstall();
   if (e.target.closest('[data-scan]')) { haptic('light'); return $('receiptIn').click(); }
   const scB = e.target.closest('[data-scope]');
-  if (scB) { MEALS.scope = scB.dataset.scope; try { localStorage.setItem('nest_mealscope', MEALS.scope); } catch (x) {} MEALS.data = null; haptic('light'); render(); return loadMeals(); }
+  if (scB) { MEALS.scope = scB.dataset.scope; try { localStorage.setItem('nest_mealscope', MEALS.scope); } catch (x) {} MEALS.data = cacheGet(mealsKey()); haptic('light'); render(); return loadMeals(); }
   if (e.target.closest('[data-dietsave]')) {
     const notes = $('dietIn').value; $('dietIn').blur(); haptic('ok');
     return safe(call('diet_save', { notes, scope: MEALS.scope }).then(() => toast(t('saved'))));
@@ -1207,7 +1255,7 @@ document.addEventListener('visibilitychange', () => {
   if (store.get('nest_pair') && !store.get('nest_token') && !inTG) pollPair();
   else if (S) safe(call('state'));
 });
-setInterval(() => { if (!document.hidden && !busy && S) call('state').catch(() => {}); }, 30000);
+setInterval(() => { if (!document.hidden && !busy && S) call('state').then(prefetch).catch(() => {}); }, 30000);
 
 // ---------- install as a real app ----------
 let installEvt = null;
@@ -1298,7 +1346,7 @@ $('menuBtn').addEventListener('click', openMenu);
 $('menuClose').addEventListener('click', closeMenu);
 $('shade').addEventListener('click', closeMenu);
 $('mInstall').addEventListener('click', () => { closeMenu(); doInstall(); });
-$('mSignOut').addEventListener('click', () => { store.set('nest_token', null); closeMenu(); S = null; showConnect(); });
+$('mSignOut').addEventListener('click', () => { store.set('nest_token', null); cacheClear(); closeMenu(); S = null; showConnect(); });
 
 const ADM = { tab: 'households', data: null };
 async function adminLoad(action, extra) {
@@ -1378,7 +1426,14 @@ function googleButton(el) {
   document.head.appendChild(sc);
 }
 
-if (inTG || store.get('nest_token')) safe(call('state')).then(useInvite).then(() => { if (SR && !inTG) heySet(!store.get('nest_hey_off')); });
+function boot() {
+  const c = cacheGet(stateKey());
+  if (c) { S = c; render(); }                                   // instant: last saved data
+  const p = call('state').then(j => { prefetch(); return j; }); // fresh data replaces it quietly
+  p.catch(e => { if (c && /fetch|network|load/i.test(e.message)) toast(LANG === 'ru' ? '📴 Нет сети — показаны сохранённые данные' : '📴 Offline — showing saved data'); else { toast('⚠️ ' + e.message); } });
+  return p.catch(() => {});
+}
+if (inTG || store.get('nest_token')) boot().then(useInvite).then(() => { if (SR && !inTG) heySet(!store.get('nest_hey_off')); });
 else showConnect();
 </script>
 </body>
