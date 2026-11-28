@@ -33,7 +33,8 @@ if (/tgWebApp/.test(location.hash + location.search) || window.TelegramWebviewPr
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
 html,body{height:100%}
-html{overscroll-behavior-y:none;scrollbar-width:none}
+html,body{overscroll-behavior:none}
+html{scrollbar-width:none}
 html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0} /* a scrollbar on long pages made the tab bar narrower than on short ones */
 html.locked body{left:0;right:0} /* page is pinned in place while a sheet is open (see setLock) */
 .ptr{position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top));width:44px;height:44px;margin-left:-22px;border-radius:50%;z-index:30;
@@ -806,7 +807,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.11.29-y';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.29-z';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1107,7 +1108,7 @@ function goTab(name, quiet, fromBack) {
   tab = name; try { localStorage.setItem('nest_tab', tab); } catch (e) {}
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.t === tab));
   if (!quiet) haptic('light');
-  render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo(0, 0); render(); // jump to the top BEFORE the shorter page is drawn: Android otherwise 'stretches' the screen (tab bar included) as the page shrinks under you
   if (tab === 'meals') loadMeals();
   if (tab === 'diary') loadDiary();
 }
