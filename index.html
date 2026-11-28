@@ -34,7 +34,7 @@ if (/tgWebApp/.test(location.hash + location.search) || window.TelegramWebviewPr
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
 html,body{height:100%}
 html{overscroll-behavior-y:none}
-html.locked,html.locked body{overflow:hidden}
+html.locked body{left:0;right:0} /* page is pinned in place while a sheet is open (see setLock) */
 .ptr{position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top));width:44px;height:44px;margin-left:-22px;border-radius:50%;z-index:30;
   background:var(--cream);box-shadow:var(--clay);display:grid;place-items:center;transform:translateY(-70px);opacity:0;pointer-events:none}
 .ptr svg{width:22px;height:22px;stroke:var(--orange-d);fill:none;stroke-width:2.6;stroke-linecap:round}
@@ -554,7 +554,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .rolechip{font-size:11px;font-weight:900;border-radius:999px;padding:2px 7px;margin-left:5px;background:#EFE3F7;color:#7A4FA6;vertical-align:1px}
 /* read-only pages: hide the controls that would change things */
 .ro-list .check,.ro-list [data-clear],.ro-list .lowchip button{display:none!important}
-.ro-money [data-incadd],.ro-money [data-billadd],.ro-money .pill-btn{display:none!important}
+.ro-money [data-incadd],.ro-money [data-billadd],.ro-money .pill-btn,.ro-money [data-repay]{display:none!important}
 .ro-reminders .rem .x,.ro-reminders [data-dateadd]{display:none!important}
 .ro-spent [data-scan]{display:none!important}
 .ro-meals [data-stockscan],.ro-meals [data-stockadd],.ro-meals [data-gen],.ro-meals [data-stdel],.ro-meals [data-dietedit],.ro-meals .diet{display:none!important}
@@ -575,6 +575,14 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 #infoActs .btn:disabled{opacity:.45}
 #adminView.pop>*{animation:fadeup .3s ease both}#adminView.pop>*:nth-child(2){animation-delay:.05s}#adminView.pop>*:nth-child(3){animation-delay:.1s}
 .admin-tabs button{transition:background .2s,color .2s}
+.rplist{display:grid;gap:8px;margin:10px 0 4px;max-height:40vh;overflow-y:auto}
+.rplist button{display:flex;align-items:center;gap:10px;text-align:left;padding:9px 12px;border-radius:16px;background:var(--cream-2);border:2px solid transparent;transition:all .2s}
+.rplist button.on{border-color:var(--orange);background:#FFF1E2;transform:scale(1.01)}
+.rplist .ini{width:34px;height:34px;font-size:14px}.rplist .txt{flex:1;min-width:0}.rplist .txt b{display:block;font-weight:900}.rplist .txt i{font-style:normal;font-size:12px;color:var(--mute);font-weight:700}
+.rplist b.neg{color:#D9383E}.rplist b.pos{color:#3FA772}
+.rpamt{display:flex;align-items:center;gap:8px;background:var(--cream-2);border-radius:16px;padding:6px 16px;box-shadow:inset 0 2px 5px rgba(74,29,63,.1)}
+.rpamt input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:30px;font-weight:900;color:var(--plum);outline:none;padding:6px 0}
+.rpamt span{font-weight:900;color:var(--mute)}
 .hblob{position:fixed;z-index:30;width:0;height:0;pointer-events:none}
 .hblob .neck{position:absolute;left:-8px;bottom:-6px;width:16px;height:70px;border-radius:8px;background:linear-gradient(0deg,var(--orange),var(--orange-l));
   transform-origin:50% 100%;transform:scaleY(0);transition:transform .28s cubic-bezier(.2,1.4,.4,1)}
@@ -760,7 +768,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
 const GOOGLE_CLIENT_ID = '';
-const APP_VERSION = 'app 2026.11.29-e';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.29-f';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -843,6 +851,8 @@ const T = {
     wakeT: 'Train “Hey Domo”', wakeHint: 'Teach Domo how you say it — works better for your voice', wakeTrained: 'Trained on your voice ✓ ({n} samples) · tap to redo',
     wakeHow: 'Say “Hey Domo” the way you normally would, each time the mic glows', wakeSay: 'Say “Hey Domo” ({n})', wakeDone: 'All done — sounds like you!',
     wakeSaveN: 'Save ({n})', wakeSaved: 'Domo knows your voice now', heyNoSR: 'Voice isn’t supported in this browser',
+    payBack: '💸 Pay back a debt', repayWho: 'Pick whose debt, then how much', repayWe: 'How much we pay back', repayThey: 'How much they paid us back',
+    repayAll: 'All', repayGo: 'Done',
     backExit: 'Press back again to exit', inviteT: 'Invite to Nest', qrHint: 'Scan with the phone camera — or share the link', copyL: 'Copy', shareL: 'Share',
     nameL: 'Name', swEdit: 'Edit', swDel: 'Delete', deleted: 'Deleted', amountL: 'Amount', noteL: 'Note', renameT: 'Rename or merge',
     mergeHint: 'Type another person’s name to join them into one', merged: 'Merged', editEntry: 'Edit entry', editSpend: 'Edit spending',
@@ -956,6 +966,8 @@ const T = {
     wakeT: 'Обучить «Эй, Домо»', wakeHint: 'Научите Домо, как вы это говорите — будет лучше слышать вас', wakeTrained: 'Обучено на вашем голосе ✓ ({n}) · нажмите, чтобы повторить',
     wakeHow: 'Говорите «Эй, Домо» как обычно, каждый раз когда светится микрофон', wakeSay: 'Скажите «Эй, Домо» ({n})', wakeDone: 'Готово — запомнил ваш голос!',
     wakeSaveN: 'Сохранить ({n})', wakeSaved: 'Домо запомнил ваш голос', heyNoSR: 'Голос не поддерживается в этом браузере',
+    payBack: '💸 Вернуть долг', repayWho: 'Выберите, чей долг, и сколько', repayWe: 'Сколько мы возвращаем', repayThey: 'Сколько нам вернули',
+    repayAll: 'Всё', repayGo: 'Готово',
     backExit: 'Нажмите «назад» ещё раз, чтобы выйти', inviteT: 'Пригласить в Nest', qrHint: 'Наведите камеру телефона — или отправьте ссылку', copyL: 'Копировать', shareL: 'Отправить',
     nameL: 'Имя', swEdit: 'Изм.', swDel: 'Удалить', deleted: 'Удалено', amountL: 'Сумма', noteL: 'Заметка', renameT: 'Переименовать или объединить',
     mergeHint: 'Впишите имя другого человека, чтобы объединить их', merged: 'Объединено', editEntry: 'Изменить запись', editSpend: 'Изменить расход',
@@ -1233,7 +1245,7 @@ function viewDebts() {
       <div class="txt"><b>${esc(d.person)}</b><i>${cls === 'neg' ? t('weOweThem') : t('owesUs')}</i></div>
       <div class="amt ${cls}">${num(Math.abs(d.amount))} ${esc(d.cur)}</div>
       <span class="chev">›</span>
-    </div>`).join('') + `</div>`;
+    </div>`).join('') + `</div><button class="logbtn" data-repay>${t('payBack')}</button>`;
 }
 function viewIncome() {
   const M = S.money || { income: [], incomeLog: [] };
@@ -1268,7 +1280,7 @@ function viewBills() {
       <div class="txt"><b>${esc(b.name)}</b><i>${num(b.amount)} ${esc(b.cur)} · ${t('every', ord(b.day))}${b.months ? ' · ' + t('left', b.months) : ''}</i>
         <span class="st ${cls}">${txt}</span></div>
       ${b.paid ? '<span class="chev">›</span>' : `<button class="pill-btn" data-billpay="${b.id}">${t('pay')}</button>`}</div>`; }).join('') + `</div>`;
-  return h + `<button class="logbtn" data-billadd>${t('addBill')}</button>`;
+  return h + `<div class="logrow"><button class="logbtn" data-billadd>${t('addBill')}</button>${S.debts.length ? `<button class="logbtn photo" data-repay>${t('payBack')}</button>` : ''}</div>`;
 }
 
 // forms (in the details sheet)
@@ -1745,6 +1757,29 @@ const segReset = () => { for (const k in SEGPOS) delete SEGPOS[k]; segPills(); }
 addEventListener('resize', segReset);
 if (document.fonts) { document.fonts.ready.then(segReset); document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', segReset); } // text width changes when the font arrives
 
+// ---------- 💸 pay back a debt (all or part) ----------
+function repayForm(key) {
+  const D = S.debts || []; if (!D.length) return;
+  let sel = D.find(d => d.key === key) || D.find(d => d.amount < 0) || D[0];
+  const draw = () => {
+    const full = Math.abs(sel.amount), owe = sel.amount < 0;
+    openInfo(`<div class="hd"><div class="big-ic">💸</div><div><h3>${t('payBack').replace(/^\S+\s/, '')}</h3><i style="font-style:normal;color:var(--mute)">${t('repayWho')}</i></div></div>
+      <div class="rplist" id="rpList">${D.map(d => `<button data-k="${esc(d.key)}" class="${d.key === sel.key ? 'on' : ''}"><span class="ini" style="background:${colorFor(d.person)}">${esc(d.person.charAt(0).toUpperCase())}</span>
+        <span class="txt"><b>${esc(d.person)}</b><i>${d.amount < 0 ? t('weOweThem') : t('owesUs')}</i></span><b class="${d.amount < 0 ? 'neg' : 'pos'}">${num(Math.abs(d.amount))} ${esc(d.cur)}</b></button>`).join('')}</div>
+      <h4>${owe ? t('repayWe') : t('repayThey')}</h4>
+      <div class="rpamt"><input id="rpIn" inputmode="decimal" value="${full}"><span>${esc(sel.cur)}</span></div>
+      <div class="quick" id="rpQuick"><button data-f="1">${t('repayAll')} · ${num(full)}</button><button data-f=".5">½ · ${num(Math.round(full * 50) / 100)}</button></div>`,
+      [{ label: t('cancel'), fn: closeInfo }, { label: t('repayGo'), main: true, fn: () => {
+        const a = parseFloat($('rpIn').value.replace(',', '.')); if (!(a > 0)) return $('rpIn').focus();
+        closeInfo(); haptic('ok'); safe(call('repay', { key: sel.key, amount: Math.min(a, full) }));
+      } }]);
+    $('rpList').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; sel = D.find(d => d.key === b.dataset.k); haptic('light'); const k = $('infoSheet').scrollTop; draw(); $('infoSheet').scrollTop = k; });
+    $('rpQuick').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; $('rpIn').value = Math.round(full * +b.dataset.f * 100) / 100; haptic('light'); });
+  };
+  draw();
+}
+$('view').addEventListener('click', e => { if (e.target.closest('[data-repay]')) { e.stopPropagation(); haptic('light'); repayForm(); } }, true);
+
 // ---------- 🛒 smart shopping: running low · price tips · cheaper shop ----------
 function viewLow() {
   const L = (S.shop && S.shop.low) || []; if (!L.length) return '';
@@ -2194,8 +2229,7 @@ function showPerson(p) {
     <div class="card hero" style="margin:6px 0 4px"><div class="sub">${t('balance')}</div><div class="big ${owe ? 'neg' : 'pos'}">${num(Math.abs(p.amount))} ${esc(p.cur)}</div></div>
     <h4>${t('history')}</h4><div id="histList">${hist}</div>`, [
     { label: t('close'), fn: closeInfo },
-    { label: t('settle'), main: true, fn: () => { if (!confirm(t('settleQ', p.name))) return; closeInfo(); haptic('ok');
-        safe(call('settle', { key }).then(() => toast(t('settled')))); } },
+    { label: t('payBack'), main: true, fn: () => repayForm(key) },
   ]);
   swPrune($('histList'));
   $('histList').addEventListener('click', e => { const r = e.target.closest('[data-rc]'); if (r) openReceipt(+r.dataset.rc); });
@@ -2817,6 +2851,7 @@ function adminRender() {
   v.classList.toggle('shut', !ADM.tab);
   if (!ADM.tab) { v.innerHTML = ''; return; } // tapped again → folded away
   const A = ADM.data; if (!A) { v.innerHTML = '<div class="skel"></div>'; return; }
+  if (ADM.reveal) { ADM.reveal = false; setTimeout(() => { const sh = $('acctSheet'), top = $('adminBox').offsetTop - 10; sh.scrollTo({ top, behavior: 'smooth' }); }, 60); }
   const hhName = id => (A.households.find(h => h.id === id) || {}).title || id;
   if (ADM.tab === 'households') v.innerHTML = `<div class="card">` + A.households.map(h => `<div class="arow">
       <div class="emo">${h.kind === 'group' ? '👨‍👩‍👧' : h.kind === 'google' ? '🌐' : '👤'}</div>
@@ -2841,7 +2876,7 @@ function adminRender() {
 $('adminBox').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset; haptic('light');
-  if (d.at) { ADM.tab = ADM.tab === d.at ? null : d.at; adminRender(); if (ADM.tab) { $('adminView').classList.remove('pop'); void $('adminView').offsetWidth; $('adminView').classList.add('pop'); } }
+  if (d.at) { ADM.tab = ADM.tab === d.at ? null : d.at; ADM.reveal = !!ADM.tab; adminRender(); if (ADM.tab) { $('adminView').classList.remove('pop'); void $('adminView').offsetWidth; $('adminView').classList.add('pop'); } }
   else if (d.inv) adminLoad('admin_invite', { chat: d.inv });
   else if (d.ren) { const n = prompt(t('newName')); if (n) adminLoad('admin_rename', { chat: d.ren, title: n }); }
   else if (d.su) adminLoad('admin_set', { signups: d.su });
@@ -2884,8 +2919,16 @@ $('adminBox').addEventListener('click', e => {
     } else { ptr.style.opacity = 0; ptr.style.transform = ''; }
     y0 = null;
   });
-  new MutationObserver(() => document.documentElement.classList.toggle('locked', sheetOpen()))
-    .observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  // pin the page exactly where it is while a sheet is open, and put you back on the same spot when it closes
+  const LOCK = { on: false, y: 0 };
+  const setLock = on => {
+    if (on === LOCK.on) return; LOCK.on = on; const b = document.body;
+    document.documentElement.classList.toggle('locked', on);
+    if (on) { LOCK.y = window.scrollY; b.style.position = 'fixed'; b.style.top = -LOCK.y + 'px'; b.style.width = '100%'; }
+    else { b.style.position = ''; b.style.top = ''; b.style.width = ''; window.scrollTo({ top: LOCK.y, behavior: 'instant' }); }
+  };
+  const mo = new MutationObserver(() => setLock(sheetOpen()));
+  document.querySelectorAll('.sheet').forEach(sh => mo.observe(sh, { attributes: true, attributeFilter: ['class'] })); // only the sheets, not every render
 })();
 
 // ---------- swipe down to close any pop-up ----------
