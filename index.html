@@ -528,7 +528,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .rvrow button{width:36px;height:36px;border-radius:11px;flex:none;font-size:16px;background:var(--cream-2);box-shadow:var(--clay-s)}
 .rvrow .rx{font-size:12px;font-weight:900;color:#D9383E;background:#FBE3E4;box-shadow:none}
 .addrow{width:100%;margin-top:8px;border-radius:14px;padding:11px;font-weight:900;color:var(--plum-2);border:2px dashed var(--cream-3);background:transparent}
-.seg.pill{position:relative}
+.seg{position:relative}.seg.pill{position:relative}
 .seg.pill::before{content:'';position:absolute;top:var(--pt,5px);bottom:var(--pt,5px);left:0;width:var(--w,0);transform:translateX(var(--x,0));border-radius:var(--pr,14px);
   background:linear-gradient(180deg,var(--orange-l),var(--orange));box-shadow:0 4px 10px rgba(217,111,23,.35),inset 0 -3px 0 rgba(0,0,0,.1);transition:transform .38s cubic-bezier(.3,1.25,.5,1),width .38s cubic-bezier(.3,1.25,.5,1)}
 .seg.pill.still::before{transition:none}
@@ -745,7 +745,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
 const GOOGLE_CLIENT_ID = '';
-const APP_VERSION = 'app 2026.11.28-x';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.28-y';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1705,8 +1705,11 @@ const SEGPOS = {};
 function segPills() {
   document.querySelectorAll('#view .seg').forEach((seg, i) => {
     const on = seg.querySelector('button.on'); if (!on) return;
-    const key = tab + i + ':' + seg.children.length, x = on.offsetLeft, w = on.offsetWidth, prev = SEGPOS[key];
-    seg.classList.add('pill');
+    seg.classList.add('pill'); // the bar is the reference point, so measure only after this
+    const key = tab + i + ':' + seg.children.length, prev = SEGPOS[key];
+    let x = 0, el = on; while (el && el !== seg) { x += el.offsetLeft; el = el.offsetParent; } // offsets ignore the slide-in animation
+    if (el !== seg) x = on.getBoundingClientRect().left - seg.getBoundingClientRect().left - seg.clientLeft;
+    const w = on.offsetWidth;
     const put = (xx, ww) => { seg.style.setProperty('--x', xx + 'px'); seg.style.setProperty('--w', ww + 'px'); };
     if (prev && prev.x !== x) { seg.classList.add('still'); put(prev.x, prev.w); void seg.offsetWidth; seg.classList.remove('still');
       requestAnimationFrame(() => put(x, w)); }
@@ -1714,7 +1717,9 @@ function segPills() {
     SEGPOS[key] = { x, w };
   });
 }
-addEventListener('resize', () => { for (const k in SEGPOS) delete SEGPOS[k]; segPills(); });
+const segReset = () => { for (const k in SEGPOS) delete SEGPOS[k]; segPills(); };
+addEventListener('resize', segReset);
+if (document.fonts) { document.fonts.ready.then(segReset); document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', segReset); } // text width changes when the font arrives
 
 // ---------- 🛒 smart shopping: running low · price tips · cheaper shop ----------
 function viewLow() {
