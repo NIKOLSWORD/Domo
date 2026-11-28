@@ -803,7 +803,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.11.29-p';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.29-q';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1434,7 +1434,7 @@ function viewMeals() {
       <span class="dm-ic">🥗</span><span class="txt"><b>${t('myNeeds').replace(/^\S+\s/, '')}</b><i>${esc(M.myNotes)}</i></span><span class="dm-edit">✏️</span></button>`;
   else h += `<div class="card diet"><h2>${t('myNeeds')}</h2><textarea id="dietIn" placeholder="${esc(t('needsPh'))}">${esc(M.myNotes || '')}</textarea>
     <div class="rowb">${M.myNotes ? `<button class="small-btn ghost" data-dietcancel>${t('cancel')}</button>` : ''}<button class="small-btn" data-dietsave>${t('save')}</button></div></div>`;
-  const others = (M.family || []).filter(f => !f.me);
+  const others = (M.family || []).filter(f => !f.me).sort((a, b) => String(a.name).localeCompare(String(b.name))); // same order every refresh
   if (sc === 'family' && others.length) h += `<div class="card"><h2>${t('famNeeds')}</h2>` + others.map(f => `
     <div class="fam"><div class="ini" style="background:${colorFor(f.name)}">${esc(f.name.charAt(0).toUpperCase())}</div>
     <div class="txt"><b>${esc(f.name)}</b><i>${esc(f.notes || t('noNotes'))}</i></div></div>`).join('') + `</div>`;
@@ -1812,7 +1812,7 @@ function segPills() {
     const key = tab + i + ':' + seg.children.length, prev = SEGPOS[key];
     let x = 0, el = on; while (el && el !== seg) { x += el.offsetLeft; el = el.offsetParent; } // offsets ignore the slide-in animation
     if (el !== seg) x = on.getBoundingClientRect().left - seg.getBoundingClientRect().left - seg.clientLeft;
-    const w = on.offsetWidth;
+    const w = on.offsetWidth; if (!w) return; // not on screen yet: measure next time instead of remembering a 0
     const put = (xx, ww) => { seg.style.setProperty('--x', xx + 'px'); seg.style.setProperty('--w', ww + 'px'); };
     if (prev && prev.x !== x && Date.now() - SEGTAP.at < 1500) { seg.classList.add('still'); put(prev.x, prev.w); void seg.offsetWidth; seg.classList.remove('still');
       requestAnimationFrame(() => put(x, w)); }
