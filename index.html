@@ -62,7 +62,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
 /* header */
 .top{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
-.avatar{width:66px;height:66px;border-radius:50%;padding:4px;flex:none;position:relative;cursor:pointer;
+.avatar{width:60px;height:60px;border-radius:50%;padding:4px;flex:none;position:relative;cursor:pointer;
   background:linear-gradient(160deg,#FFFAF2,var(--cream-2));box-shadow:var(--clay)}
 .avatar video,.avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:#9C86C2}
 .avatar::after{content:'';position:absolute;right:2px;bottom:3px;width:14px;height:14px;border-radius:50%;background:var(--green);
@@ -84,7 +84,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #refresh svg{transition:transform .7s cubic-bezier(.3,1.3,.5,1)}
 #refresh.spin svg{animation:spin .9s cubic-bezier(.45,.05,.55,.95) infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.top .btns{display:flex;gap:8px}
+.top .btns{display:flex;gap:6px;flex:none}
+.top .icon-btn{width:42px;height:42px;border-radius:14px}
+.top .icon-btn svg{width:20px;height:20px}
+.hello small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ask domo */
 .ask{display:flex;align-items:center;gap:8px;background:var(--cream);border-radius:999px;padding:6px 6px 6px 18px;box-shadow:var(--clay);margin-bottom:18px}
@@ -240,6 +243,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .badge{animation:popc .4s cubic-bezier(.2,1.8,.4,1)}
 /* home screen button */
 .home-btn{display:none;color:var(--orange-d)}
+.top .lang-btn{width:38px;font-size:13px;font-weight:900;letter-spacing:.3px}
 .hey-btn{display:none;position:relative}.hey-btn.ok{display:grid}
 .hey-btn .slash{stroke:#B23A6A}.hey-btn.on .slash{display:none}
 .hey-btn:not(.on){color:var(--mute)}
@@ -273,6 +277,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
     </div>
     <div class="hello"><small id="hi">Hi there 👋</small><h1>Nest</h1></div>
     <div class="btns">
+      <button class="icon-btn lang-btn" id="langBtn" aria-label="Language"></button>
       <button class="icon-btn hey-btn" id="heyBtn" aria-label="Voice commands on/off">
         <svg viewBox="0 0 24 24"><path d="M3 10v4M7 7v10M11 4v16M15 8v8M19 10.5v3"/><path class="slash" d="M3 3l18 18"/></svg></button>
       <button class="icon-btn home-btn" id="homeBtn" aria-label="Add to Home Screen">
@@ -283,7 +288,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
   </div>
 
   <form class="ask" id="ask">
-    <input id="say" autocomplete="off" placeholder="Tell Domo… “buy milk & bread”">
+    <input id="say" autocomplete="off" placeholder="">
     <button type="button" class="mic" id="micBtn" aria-label="Record voice">
       <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
     <button class="send" id="sendBtn" aria-label="Send">
@@ -310,27 +315,27 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 <div class="shade" id="shade"></div>
 <div class="sheet" id="iosSheet">
   <div class="grab"></div>
-  <h3>Add Nest to your iPhone</h3>
-  <div class="sub">Opens instantly, full screen — like a real app. Do this in <b>Safari</b>.</div>
+  <h3 data-i="iosTitle"></h3>
+  <div class="sub" data-i="iosSub"></div>
   <div class="steps">
-    <div class="step"><div class="n">1</div><span>Tap <b>Share</b> at the bottom of Safari</span>
+    <div class="step"><div class="n">1</div><span data-i="ios1"></span>
       <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></div></div>
-    <div class="step"><div class="n">2</div><span>Scroll down, tap <b>Add to Home Screen</b></span>
+    <div class="step"><div class="n">2</div><span data-i="ios2"></span>
       <div class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></div></div>
-    <div class="step"><div class="n">3</div><span>Tap <b>Add</b> — then open Nest from your home screen</span></div>
+    <div class="step"><div class="n">3</div><span data-i="ios3"></span></div>
   </div>
-  <div class="acts"><button class="btn main" id="iosOk">Got it</button></div>
+  <div class="acts"><button class="btn main" id="iosOk" data-i="gotIt"></button></div>
 </div>
 <div class="sheet" id="sheet">
   <div class="grab"></div>
   <h3 id="shTitle"></h3>
   <div class="sub" id="shSub"></div>
-  <div class="lbl">🔔 Remind me</div>
+  <div class="lbl" data-i="remindMe"></div>
   <div class="opts" id="opts"></div>
   <div class="acts">
     <button class="btn del" id="shDel" aria-label="Delete reminder">🗑</button>
-    <button class="btn" id="shCancel">Cancel</button>
-    <button class="btn main" id="shSave">Save</button>
+    <button class="btn" id="shCancel" data-i="cancel"></button>
+    <button class="btn main" id="shSave" data-i="save"></button>
   </div>
 </div>
 
@@ -340,6 +345,71 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
 // ==================================================================================
+
+// ---------- language (per phone) ----------
+const T = {
+  en: { say: 'Tell Domo… “buy milk & bread”', tabs: ['List', 'Debts', 'Reminders', 'Spent'], hi: 'Hi {n} 👋', there: 'there',
+    toBuy: '{n} to buy', allDone: 'All done! 🎉', inBasketN: '{n} already in the basket', tapHint: 'Tap an item when it’s in the basket',
+    addedBy: 'added by {n}', by: 'by {n}', inBasket: '✅ In the basket', clear: 'Clear',
+    emptyList: 'Your list is empty', emptyListHint: 'Say “Hey Domo”, use the mic, or type above ✨',
+    noDebts: 'No debts — all clear!', noDebtsHint: 'Try “I borrowed 50 lari from Giorgi”', weOwe: 'We owe', owedUs: 'Owed to us',
+    weOweThem: 'we owe them', owesUs: 'owes us', delDebt: 'Delete this debt?',
+    noRem: 'No reminders', noRemHint: 'Try “horse riding Saturday at 2, remind me a day before”', comingUp: 'Coming up',
+    remindMe: '🔔 Remind me', cancel: 'Cancel', save: 'Save', gotIt: 'Got it', atTime: 'At the time', before: '{n} before',
+    leads: { 10: '10 min', 30: '30 min', 60: '1 hour', 120: '2 hours', 180: '3 hours', 1440: '1 day', 2880: '2 days', 10080: '1 week' },
+    alertsSaved: '🔔 Alerts saved', scan: 'Scan a receipt', scanHint: 'Photo → Domo logs the total and ticks off what you bought',
+    warming: 'Spending is warming up', warmingHint: 'Run setupWebhook once so Domo can use the Google Sheet',
+    nothingSpent: 'Nothing spent in {n}', nothingSpentHint: 'Scan a receipt, or say “spent 45 lari on groceries”',
+    monthTotal: '{n} total', byCat: '📊 By category', recent: '🧾 Recent', done: '✨ Done',
+    micBlocked: '🎤 Microphone blocked — allow it in phone settings', tapOnce: '👆 Tap the screen once so Domo can hear you',
+    sayMore: 'Hold on — say a bit more 🙂', heyBlocked: '🎤 Allow the microphone to use “Hey Domo”',
+    voiceOn: '👂 Voice commands on — say “Hey Domo”', voiceOff: '🔇 Voice commands off',
+    readingReceipt: '🧾 Domo is reading the receipt…', badPhoto: '⚠️ Couldn’t open that photo',
+    hiLines: ['Hi {n}! 💜', 'Need anything, {n}?', 'All under control 🏠', 'Tell me what to buy 🛒', 'I’m listening 🎧', 'You’re doing great, {n} ✨'],
+    friend: 'friend', installed: '📲 Nest installed — open it from your home screen', installNest: 'Install Nest',
+    installHint: 'Opens instantly, full screen', install: 'Install', iosTitle: 'Add Nest to your iPhone',
+    iosSub: 'Opens instantly, full screen — like a real app. Do this in <b>Safari</b>.',
+    ios1: 'Tap <b>Share</b> at the bottom of Safari', ios2: 'Scroll down, tap <b>Add to Home Screen</b>', ios3: 'Tap <b>Add</b> — then open Nest from your home screen',
+    welcome: 'Welcome to Nest', welcomeHint: 'Connect once with Telegram so Domo knows your family.', connect: 'Connect with Telegram',
+    waiting: 'Waiting for Telegram… tap <b>Start</b> in Domo’s chat, then come back here.', connected: '✅ Connected — hi from Domo!',
+    connectFirst: 'Connect Nest first 🙂', langSet: '🇬🇧 English' },
+  ru: { say: 'Скажите Домо… «купить молоко и хлеб»', tabs: ['Покупки', 'Долги', 'Напомин.', 'Расходы'], hi: 'Привет, {n} 👋', there: 'друг',
+    toBuy: 'Купить: {n}', allDone: 'Всё куплено! 🎉', inBasketN: 'Уже в корзине: {n}', tapHint: 'Нажмите на товар, когда он в корзине',
+    addedBy: 'добавил(а) {n}', by: '{n}', inBasket: '✅ В корзине', clear: 'Очистить',
+    emptyList: 'Список пуст', emptyListHint: 'Скажите «Эй, Домо», нажмите микрофон или напишите выше ✨',
+    noDebts: 'Долгов нет — всё чисто!', noDebtsHint: 'Например: «я занял 50 лари у Гиорги»', weOwe: 'Мы должны', owedUs: 'Нам должны',
+    weOweThem: 'мы должны', owesUs: 'должен нам', delDebt: 'Удалить этот долг?',
+    noRem: 'Напоминаний нет', noRemHint: 'Например: «конный спорт в субботу в 2, напомни за день»', comingUp: 'Скоро',
+    remindMe: '🔔 Напомнить', cancel: 'Отмена', save: 'Сохранить', gotIt: 'Понятно', atTime: 'В момент события', before: 'за {n}',
+    leads: { 10: '10 мин', 30: '30 мин', 60: '1 час', 120: '2 часа', 180: '3 часа', 1440: '1 день', 2880: '2 дня', 10080: '1 неделю' },
+    alertsSaved: '🔔 Напоминания сохранены', scan: 'Сканировать чек', scanHint: 'Фото → Домо запишет сумму и отметит купленное',
+    warming: 'Расходы скоро появятся', warmingHint: 'Запустите setupWebhook один раз, чтобы Домо мог вести таблицу',
+    nothingSpent: 'В {n} расходов нет', nothingSpentHint: 'Отсканируйте чек или скажите «потратил 45 лари на продукты»',
+    monthTotal: 'Итого за {n}', byCat: '📊 По категориям', recent: '🧾 Последние', done: '✨ Готово',
+    micBlocked: '🎤 Микрофон заблокирован — разрешите его в настройках телефона', tapOnce: '👆 Коснитесь экрана, чтобы Домо вас услышал',
+    sayMore: 'Скажите чуть больше 🙂', heyBlocked: '🎤 Разрешите микрофон для «Эй, Домо»',
+    voiceOn: '👂 Голосовые команды включены — скажите «Эй, Домо»', voiceOff: '🔇 Голосовые команды выключены',
+    readingReceipt: '🧾 Домо читает чек…', badPhoto: '⚠️ Не удалось открыть фото',
+    hiLines: ['Привет, {n}! 💜', 'Что-нибудь нужно, {n}?', 'Всё под контролем 🏠', 'Скажи, что купить 🛒', 'Я слушаю 🎧', 'Ты молодец, {n} ✨'],
+    friend: 'друг', installed: '📲 Nest установлен — откройте его с главного экрана', installNest: 'Установить Nest',
+    installHint: 'Открывается сразу, на весь экран', install: 'Установить', iosTitle: 'Добавьте Nest на iPhone',
+    iosSub: 'Открывается сразу, на весь экран — как настоящее приложение. Сделайте это в <b>Safari</b>.',
+    ios1: 'Нажмите <b>Поделиться</b> внизу Safari', ios2: 'Прокрутите и нажмите <b>На экран «Домой»</b>', ios3: 'Нажмите <b>Добавить</b> — и открывайте Nest с главного экрана',
+    welcome: 'Добро пожаловать в Nest', welcomeHint: 'Подключитесь один раз через Telegram, чтобы Домо знал вашу семью.', connect: 'Подключить через Telegram',
+    waiting: 'Ждём Telegram… нажмите <b>Start</b> в чате с Домо и вернитесь сюда.', connected: '✅ Подключено — привет от Домо!',
+    connectFirst: 'Сначала подключите Nest 🙂', langSet: '🇷🇺 Русский' },
+};
+let LANG = (() => { try { const v = localStorage.getItem('nest_lang'); if (v === 'en' || v === 'ru') return v; } catch (e) {}
+  return /^ru/i.test(navigator.language || '') ? 'ru' : 'en'; })();
+const t = (k, n) => { const v = (T[LANG] && T[LANG][k] !== undefined) ? T[LANG][k] : T.en[k]; return typeof v === 'string' && n !== undefined ? v.replace('{n}', n) : v; };
+const LOCALE = () => LANG === 'ru' ? 'ru-RU' : 'en-GB';
+const fmtParts = ts => {
+  const d = new Date(ts), o = { timeZone: 'Asia/Tbilisi' };
+  return { mon: d.toLocaleString(LOCALE(), Object.assign({ month: 'short' }, o)).replace('.', ''),
+    day: d.toLocaleString(LOCALE(), Object.assign({ day: 'numeric' }, o)),
+    wd: d.toLocaleString(LOCALE(), Object.assign({ weekday: 'short' }, o)).replace('.', ''),
+    time: d.toLocaleString(LOCALE(), Object.assign({ hour: '2-digit', minute: '2-digit', hour12: false }, o)) };
+};
 
 const tg = window.Telegram && Telegram.WebApp;
 const inTG = !!(tg && tg.initData);
@@ -379,10 +449,10 @@ function thinking(on) {
 
 async function call(action, extra) {
   const auth = inTG ? { initData: tg.initData } : store.get('nest_token') ? { token: store.get('nest_token') } : null;
-  if (!auth) { showConnect(); throw new Error('Connect Nest first 🙂'); }
+  if (!auth) { showConnect(); throw new Error(t('connectFirst')); }
   thinking(true);
   try {
-    const r = await fetch(API, { method: 'POST', body: JSON.stringify(Object.assign(auth, { action }, extra || {})) });
+    const r = await fetch(API, { method: 'POST', body: JSON.stringify(Object.assign(auth, { action, lang: LANG }, extra || {})) });
     const j = await r.json();
     if (!j.ok) {
       if (/connect Nest again/i.test(j.error || '') && !inTG) { store.set('nest_token', null); showConnect(); }
@@ -425,25 +495,25 @@ function empty(title, hint) {
 
 function viewList() {
   const todo = S.items.filter(i => !i.done), done = S.items.filter(i => i.done);
-  if (!S.items.length) return installBanner() + empty('Your list is empty', 'Send Domo a voice message in the group, or type above ✨');
-  let h = installBanner() + `<div class="card hero"><div class="big">${todo.length ? todo.length + ' to buy' : 'All done! 🎉'}</div>
-    <div class="sub">${done.length ? done.length + ' already in the basket' : 'Tap an item when it’s in the basket'}</div></div>`;
+  if (!S.items.length) return installBanner() + empty(t('emptyList'), t('emptyListHint'));
+  let h = installBanner() + `<div class="card hero"><div class="big">${todo.length ? t('toBuy', todo.length) : t('allDone')}</div>
+    <div class="sub">${done.length ? t('inBasketN', done.length) : t('tapHint')}</div></div>`;
   S.lists.forEach(g => {
     const its = todo.filter(i => i.g === g.key);
     if (!its.length) return;
     h += `<div class="card"><h2>${g.e} ${esc(g.name)}<span class="count">${its.length}</span></h2>` + its.map(i => `
       <div class="row tap" data-tick="${i.id}">
         <div class="emo">${esc(i.e)}</div>
-        <div class="txt"><b>${esc(i.n)}</b>${i.by ? `<i>added by ${esc(i.by)}</i>` : ''}</div>
+        <div class="txt"><b>${esc(i.n)}</b>${i.by ? `<i>${esc(t('addedBy', i.by))}</i>` : ''}</div>
         <button class="x" data-del="${i.id}" aria-label="Delete">✕</button>
         <div class="check"></div>
       </div>`).join('') + `</div>`;
   });
   if (done.length) {
-    h += `<div class="card"><h2>✅ In the basket<button class="link" data-clear>Clear</button></h2>` + done.map(i => `
+    h += `<div class="card"><h2>${t('inBasket')}<button class="link" data-clear>${t('clear')}</button></h2>` + done.map(i => `
       <div class="row tap done" data-untick="${i.id}">
         <div class="emo">${esc(i.e)}</div>
-        <div class="txt"><b>${esc(i.n)}</b>${i.doneBy ? `<i>by ${esc(i.doneBy)}</i>` : ''}</div>
+        <div class="txt"><b>${esc(i.n)}</b>${i.doneBy ? `<i>${esc(t('by', i.doneBy))}</i>` : ''}</div>
         <div class="check">✓</div>
       </div>`).join('') + `</div>`;
   }
@@ -451,27 +521,27 @@ function viewList() {
 }
 
 function viewDebts() {
-  if (!S.debts.length) return empty('No debts — all clear!', 'Try “I borrowed 50 lari from Giorgi”');
+  if (!S.debts.length) return empty(t('noDebts'), t('noDebtsHint'));
   const owe = S.debts.filter(d => d.amount < 0), owed = S.debts.filter(d => d.amount > 0);
   const sum = (arr, cur) => arr.filter(d => d.cur === cur).reduce((a, d) => a + Math.abs(d.amount), 0);
   const curs = [...new Set(S.debts.map(d => d.cur))];
   let h = `<div class="dpair">
-    <div class="dbox owe"><small>🔻 We owe</small>${curs.filter(c => sum(owe, c)).map(c => `<div>${num(sum(owe, c))} ${c}</div>`).join('') || '<div>0</div>'}</div>
-    <div class="dbox owed"><small>🔺 Owed to us</small>${curs.filter(c => sum(owed, c)).map(c => `<div>${num(sum(owed, c))} ${c}</div>`).join('') || '<div>0</div>'}</div></div>`;
+    <div class="dbox owe"><small>🔻 ${t('weOwe')}</small>${curs.filter(c => sum(owe, c)).map(c => `<div>${num(sum(owe, c))} ${c}</div>`).join('') || '<div>0</div>'}</div>
+    <div class="dbox owed"><small>🔺 ${t('owedUs')}</small>${curs.filter(c => sum(owed, c)).map(c => `<div>${num(sum(owed, c))} ${c}</div>`).join('') || '<div>0</div>'}</div></div>`;
   const block = (title, arr, cls) => !arr.length ? '' : `<div class="card"><h2>${title}<span class="count">${arr.length}</span></h2>` + arr.map(d => `
     <div class="row">
       <div class="ini" style="background:${colorFor(d.person)}">${esc(d.person.charAt(0).toUpperCase())}</div>
-      <div class="txt"><b>${esc(d.person)}</b><i>${cls === 'neg' ? 'we owe them' : 'owes us'}</i></div>
+      <div class="txt"><b>${esc(d.person)}</b><i>${cls === 'neg' ? t('weOweThem') : t('owesUs')}</i></div>
       <div class="amt ${cls}">${num(Math.abs(d.amount))} ${esc(d.cur)}</div>
       <button class="x" data-forget="${esc(d.key)}" aria-label="Forget">✕</button>
     </div>`).join('') + `</div>`;
-  return h + block('🔻 We owe', owe, 'neg') + block('🔺 Owed to us', owed, 'pos');
+  return h + block('🔻 ' + t('weOwe'), owe, 'neg') + block('🔺 ' + t('owedUs'), owed, 'pos');
 }
 
 function viewRem() {
-  if (!S.reminders.length) return empty('No reminders', 'Try “horse riding Saturday at 2, remind me a day before”');
-  return `<div class="card"><h2>⏰ Coming up<span class="count">${S.reminders.length}</span></h2>` + S.reminders.map(r => {
-    const m = r.when.match(/^(\w+) (\d+) (\w+), (.+)$/) || [];
+  if (!S.reminders.length) return empty(t('noRem'), t('noRemHint'));
+  return `<div class="card"><h2>⏰ ${t('comingUp')}<span class="count">${S.reminders.length}</span></h2>` + S.reminders.map(r => {
+    const p = fmtParts(r.ts), m = [null, p.wd, p.day, p.mon, p.time];
     return `<div class="rem tap" data-open="${r.id}">
       <div class="date"><small>${esc(m[3] || '')}</small><b>${esc(m[2] || '•')}</b><small>${esc(m[1] || '')}</small></div>
       <div class="txt"><b style="white-space:normal">${esc(r.text)}</b>
@@ -484,21 +554,22 @@ function viewRem() {
   }).join('') + `</div>`;
 }
 
-const SCAN = `<button class="scan" data-scan><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg></span>
-  <span><b>Scan a receipt</b><i>Photo → Domo logs the total and ticks off what you bought</i></span></button>`;
+const SCAN_HTML = () => `<button class="scan" data-scan><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg></span>
+  <span><b>${t('scan')}</b><i>${t('scanHint')}</i></span></button>`;
 function viewSpent() {
   const sp = S.spending;
-  if (!sp) return SCAN + empty('Spending is warming up', 'Run setupWebhook once so Domo can use the Google Sheet');
-  if (!sp.cats.length) return SCAN + empty('Nothing spent in ' + esc(sp.month), 'Scan a receipt, or say “spent 45 lari on groceries”');
+  const SCAN = SCAN_HTML();
+  if (!sp) return SCAN + empty(t('warming'), t('warmingHint'));
+  if (!sp.cats.length) return SCAN + empty(t('nothingSpent', esc(sp.month)), t('nothingSpentHint'));
   const max = Math.max(...sp.cats.map(c => c.amount));
-  return SCAN + `<div class="card hero"><div class="sub">${esc(sp.month)} total</div>
+  return SCAN + `<div class="card hero"><div class="sub">${t('monthTotal', esc(sp.month))}</div>
       <div class="big">${sp.totals.map(t => num(t.amount) + ' ' + esc(t.cur)).join(' + ')}</div></div>
-    <div class="card"><h2>📊 By category</h2>${sp.cats.map(c => `
+    <div class="card"><h2>${t('byCat')}</h2>${sp.cats.map(c => `
       <div class="bar"><div class="l"><span>${c.e} ${esc(c.name)}</span><b>${num(c.amount)} ${esc(c.cur)}</b></div>
       <div class="track"><div class="fill" data-w="${Math.max(6, c.amount / max * 100)}"></div></div></div>`).join('')}</div>
-    <div class="card"><h2>🧾 Recent</h2>${sp.recent.map(x => `
+    <div class="card"><h2>${t('recent')}</h2>${sp.recent.map(x => `
       <div class="row"><div class="emo">${x.e}</div>
-      <div class="txt"><b>${esc(x.note)}</b><i>${esc(x.date)}${x.who ? ' · ' + esc(x.who) : ''}</i></div>
+      <div class="txt"><b>${esc(x.note)}</b><i>${esc(x.ts ? fmtParts(x.ts).day + ' ' + fmtParts(x.ts).mon : '')}${x.who ? ' · ' + esc(x.who) : ''}</i></div>
       <div class="amt">${num(x.amount)} ${esc(x.cur)}</div></div>`).join('')}</div>`;
 }
 
@@ -506,7 +577,7 @@ function render() {
   if (!S) return;
   const wait = holdUntil - Date.now();
   if (wait > 0) { clearTimeout(render.t); render.t = setTimeout(render, wait + 10); return; } // let animations finish
-  $('hi').textContent = 'Hi ' + (S.me || 'there') + ' 👋';
+  $('hi').textContent = t('hi', S.me || t('there'));
   const v = { list: viewList, debts: viewDebts, rem: viewRem, spent: viewSpent }[tab]();
   const order = ['list', 'debts', 'rem', 'spent'], dir = render.last && render.last !== tab
     ? (order.indexOf(tab) > order.indexOf(render.last) ? 'r' : 'l') : '';
@@ -524,10 +595,26 @@ function render() {
   })));
   if (fresh) view.querySelectorAll('.hero .big').forEach(countUp);
   const todo = S.items.filter(i => !i.done).length;
-  document.querySelector('[data-t="list"]').innerHTML = `<span>🛒</span>List${todo ? `<b class="badge">${todo}</b>` : ''}`;
+  document.querySelector('[data-t="list"]').innerHTML = `<span>🛒</span>${t('tabs')[0]}${todo ? `<b class="badge">${todo}</b>` : ''}`;
 }
 
 // ---------- interactions ----------
+function applyLang() {
+  document.documentElement.lang = LANG;
+  $('langBtn').textContent = LANG === 'ru' ? 'RU' : 'EN';
+  $('say').placeholder = t('say');
+  document.querySelectorAll('[data-i]').forEach(el => { el.innerHTML = t(el.dataset.i); });
+  const names = t('tabs');
+  document.querySelectorAll('.tab').forEach((b, i) => { b.innerHTML = b.querySelector('span').outerHTML + names[i]; });
+}
+applyLang();
+$('langBtn').addEventListener('click', () => {
+  LANG = LANG === 'ru' ? 'en' : 'ru';
+  try { localStorage.setItem('nest_lang', LANG); } catch (e) {}
+  haptic('light'); applyLang(); toast(t('langSet'));
+  if (S) { render.drawn = false; render(); safe(call('state')); }   // fetch content in the new language
+});
+
 $('tabs').addEventListener('click', e => {
   const b = e.target.closest('.tab'); if (!b) return;
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b));
@@ -542,7 +629,7 @@ $('view').addEventListener('click', e => {
   if (!t) return;
   const d = t.dataset;
   if (d.del) { e.stopPropagation(); S.items = S.items.filter(i => i.id != d.del); render(); haptic('medium'); safe(call('del_item', { id: +d.del })); }
-  else if (d.forget) { if (confirm('Delete this debt?')) safe(call('forget', { key: d.forget })); }
+  else if (d.forget) { if (confirm(t('delDebt'))) safe(call('forget', { key: d.forget })); }
   else if (d.open) { openSheet(+d.open); }
   else if (d.cancel) { S.reminders = S.reminders.filter(r => r.id != d.cancel); render(); haptic('medium'); safe(call('cancel_reminder', { id: +d.cancel })); }
   else if (d.clear !== undefined) { S.items = S.items.filter(i => !i.done); render(); haptic('medium'); safe(call('clear_bought')); }
@@ -564,20 +651,21 @@ $('ask').addEventListener('submit', e => {
   const text = $('say').value.trim(); if (!text) return;
   $('say').value = ''; $('say').blur(); $('ask').classList.remove('typing'); $('sendBtn').disabled = true; haptic('light');
   $('sendBtn').classList.remove('fly'); void $('sendBtn').offsetWidth; $('sendBtn').classList.add('fly');
-  safe(call('say', { text }).then(j => { if (!j.note) { toast('✨ Done'); haptic('ok'); } }))
+  safe(call('say', { text }).then(j => { if (!j.note) { toast(t('done')); haptic('ok'); } }))
     .finally(() => { $('sendBtn').disabled = false; });
 });
 
 // ---------- reminder alert sheet ----------
-const LEADS = [[0, 'At the time'], [10, '10 min'], [30, '30 min'], [60, '1 hour'], [120, '2 hours'], [180, '3 hours'],
-  [1440, '1 day'], [2880, '2 days'], [10080, '1 week']];
+const LEAD_MINS = [0, 10, 30, 60, 120, 180, 1440, 2880, 10080];
+const leadText = m => m ? t('before', t('leads')[m] || m + ' min') : t('atTime');
 let sheetId = null, picked = new Set();
 function openSheet(id) {
   const r = S.reminders.find(x => x.id === id); if (!r) return;
   sheetId = id; picked = new Set(r.leads && r.leads.length ? r.leads : [0]);
   $('shTitle').textContent = r.text;
-  $('shSub').textContent = '🗓 ' + r.when + (r.repeat ? ' · 🔁 ' + r.repeat : '');
-  $('opts').innerHTML = LEADS.map(([m, l]) => `<button class="opt${picked.has(m) ? ' on' : ''}" data-m="${m}">${m ? l + ' before' : l}</button>`).join('');
+  const p = fmtParts(r.ts);
+  $('shSub').textContent = '🗓 ' + p.wd + ' ' + p.day + ' ' + p.mon + ', ' + p.time + (r.repeat ? ' · 🔁 ' + r.repeat : '');
+  $('opts').innerHTML = LEAD_MINS.map(m => `<button class="opt${picked.has(m) ? ' on' : ''}" data-m="${m}">${leadText(m)}</button>`).join('');
   $('shade').classList.add('on'); $('sheet').classList.add('on'); haptic('light');
 }
 function closeSheet() { $('shade').classList.remove('on'); $('sheet').classList.remove('on'); sheetId = null; }
@@ -593,9 +681,9 @@ $('shCancel').addEventListener('click', closeSheet);
 $('shSave').addEventListener('click', () => {
   const id = sheetId, leads = [...picked].sort((a, b) => b - a);
   const r = S.reminders.find(x => x.id === id);
-  if (r) { r.leads = leads; r.alerts = leads.map(m => m ? (LEADS.find(x => x[0] === m) || [0, m + ' min'])[1] + ' before' : 'at the time'); }
+  if (r) { r.leads = leads; r.alerts = leads.map(leadText); }
   closeSheet(); render(); haptic('ok');
-  safe(call('set_alerts', { id, leads }).then(() => toast('🔔 Alerts saved')));
+  safe(call('set_alerts', { id, leads }).then(() => toast(t('alertsSaved'))));
 });
 $('shDel').addEventListener('click', () => {
   const id = sheetId; closeSheet();
@@ -618,7 +706,7 @@ async function startRec(auto) {
   try {
     REC.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
   } catch (e) {
-    toast('🎤 Microphone blocked — allow it for Telegram in phone settings'); haptic('heavy'); return;
+    toast(t('micBlocked')); haptic('heavy'); return;
   }
   const AC = window.AudioContext || window.webkitAudioContext;
   REC.ctx = new AC(); REC.chunks = [];
@@ -640,7 +728,7 @@ async function startRec(auto) {
   };
   src.connect(REC.node); REC.node.connect(REC.ctx.destination);
   if (REC.ctx.state === 'suspended') { try { await REC.ctx.resume(); } catch (e) {} }
-  if (REC.ctx.state === 'suspended') toast('👆 Tap the screen once so Domo can hear you');
+  if (REC.ctx.state === 'suspended') toast(t('tapOnce'));
   REC.t0 = Date.now();
   REC.timer = setInterval(() => {
     const s = Math.floor((Date.now() - REC.t0) / 1000);
@@ -683,7 +771,7 @@ function finishRec(send) {
   REC.ctx = null;
   const resume = () => { if (HEY.on) setTimeout(heyListen, 600); };
   if (!send) { haptic('light'); return resume(); }
-  if (secs < 0.8) { toast('Hold on — say a bit more 🙂'); return resume(); }
+  if (secs < 0.8) { toast(t('sayMore')); return resume(); }
   haptic('ok'); if (REC.auto) chime(false);
   safe(call('voice', { audio: toWavBase64(chunks, rate), mime: 'audio/wav' }).then(j => {
     if (j.heard) toast('🎙 “' + (j.heard.length > 70 ? j.heard.slice(0, 68) + '…' : j.heard) + '”');
@@ -719,14 +807,14 @@ function heyListen() {
   if (!HEY.on || HEY.running || REC.ctx || document.hidden) return;
   const r = new SR(); HEY.rec = r;
   r.continuous = true; r.interimResults = true; r.maxAlternatives = 2;
-  r.lang = (S && S.lang === 'ru') ? 'ru-RU' : (navigator.language || 'en-US');
+  r.lang = LANG === 'ru' ? 'ru-RU' : 'en-US';
   r.onresult = e => {
     for (let i = e.resultIndex; i < e.results.length; i++) for (let k = 0; k < e.results[i].length; k++) {
       if (WAKE.test(e.results[i][k].transcript)) { heyWake(); return; }
     }
   };
   r.onerror = e => {
-    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { heySet(false); toast('🎤 Allow the microphone to use “Hey Domo”'); }
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { heySet(false); toast(t('heyBlocked')); }
   };
   r.onend = () => { HEY.running = false; if (HEY.on && !REC.ctx) setTimeout(heyListen, 400); };
   try { r.start(); HEY.running = true; } catch (e) { HEY.running = false; }
@@ -744,7 +832,7 @@ function heySet(on) {
 }
 $('heyBtn').addEventListener('click', () => {
   haptic('light'); heySet(!HEY.on);
-  toast(HEY.on ? '👂 Voice commands on — say “Hey Domo”' : '🔇 Voice commands off');
+  toast(HEY.on ? t('voiceOn') : t('voiceOff'));
 });
 // phones need one touch before sound / mic may start — unlock on the first tap anywhere
 document.addEventListener('pointerdown', function unlock() {
@@ -757,7 +845,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) heyPa
 // ---------- receipt photo → expense ----------
 $('receiptIn').addEventListener('change', async () => {
   const f = $('receiptIn').files[0]; $('receiptIn').value = ''; if (!f) return;
-  toast('🧾 Domo is reading the receipt…');
+  toast(t('readingReceipt'));
   try {
     const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = URL.createObjectURL(f); });
     const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
@@ -765,7 +853,7 @@ $('receiptIn').addEventListener('change', async () => {
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
     const b64 = c.toDataURL('image/jpeg', 0.82).split(',')[1];
     await safe(call('receipt', { image: b64, mime: 'image/jpeg' }).then(() => haptic('ok')));
-  } catch (e) { toast('⚠️ Couldn’t open that photo'); }
+  } catch (e) { toast(t('badPhoto')); }
 });
 $('recCancel').addEventListener('click', () => finishRec(false));
 
@@ -775,10 +863,10 @@ $('refresh').addEventListener('click', () => {
   safe(call('state'));
 });
 // tap Domo: he bounces and says hi
-const HI = ['Hi {n}! 💜', 'Need anything, {n}?', 'All under control 🏠', 'Tell me what to buy 🛒', 'I\'m listening 🎧', 'You\'re doing great, {n} ✨'];
+
 $('av').addEventListener('click', () => {
   const a = $('av'); a.classList.remove('boing'); void a.offsetWidth; a.classList.add('boing');
-  haptic('medium'); toast(HI[Math.floor(Math.random() * HI.length)].replace('{n}', (S && S.me) || 'friend'));
+  haptic('medium'); toast((L => L[Math.floor(Math.random() * L.length)])(t('hiLines')).replace('{n}', (S && S.me) || t('friend')));
 });
 // keep Domo playing (some phones pause muted video when the app is backgrounded)
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { const v = $('domoVid'); v && v.play && v.play().catch(() => {}); } });
@@ -791,13 +879,13 @@ setInterval(() => { if (!document.hidden && !busy && S) call('state').catch(() =
 
 // ---------- install as a real app ----------
 let installEvt = null;
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('homeBtn').classList.add('on'); if (S) render(); });
-window.addEventListener('appinstalled', () => { installEvt = null; $('homeBtn').classList.remove('on'); toast('📲 Nest installed — open it from your home screen'); if (S) render(); });
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (S) render(); });
+window.addEventListener('appinstalled', () => { installEvt = null; $('homeBtn').classList.remove('on'); toast(t('installed')); if (S) render(); });
 function canInstall() { return !inTG && !standalone && (installEvt || isIOS); }
 function installBanner() {
   if (!canInstall() || store.get('nest_nobanner')) return '';
-  return `<div class="install"><img src="icon-192.png" alt=""><div class="txt"><b>Install Nest</b><i>Opens instantly, full screen</i></div>
-    <button class="go" data-install>Install</button><button class="no" data-nobanner aria-label="Hide">✕</button></div>`;
+  return `<div class="install"><img src="icon-192.png" alt=""><div class="txt"><b>${t('installNest')}</b><i>${t('installHint')}</i></div>
+    <button class="go" data-install>${t('install')}</button><button class="no" data-nobanner aria-label="Hide">✕</button></div>`;
 }
 async function doInstall() {
   haptic('light');
@@ -811,7 +899,7 @@ async function doInstall() {
 $('homeBtn').addEventListener('click', doInstall);
 $('iosOk').addEventListener('click', () => { $('iosSheet').classList.remove('on'); $('shade').classList.remove('on'); });
 $('shade').addEventListener('click', () => $('iosSheet').classList.remove('on'));
-if (inTG || (!standalone && isIOS)) $('homeBtn').classList.add('on');
+if (inTG) $('homeBtn').classList.add('on'); // in the browser, the Install banner does this job
 
 // ---------- connect (installed app, first launch) ----------
 function showConnect() {
@@ -819,9 +907,9 @@ function showConnect() {
   $('view').innerHTML = `<div class="card connect">
     <div class="big-domo"><video autoplay muted loop playsinline poster="domo-poster.jpg">
       <source src="domo-360.webm" type="video/webm"><source src="domo-360.mp4" type="video/mp4"></video></div>
-    <h2>Welcome to Nest</h2><p>Connect once with Telegram so Domo knows your family.</p>
-    <button class="tgbtn" id="connectBtn"><svg viewBox="0 0 24 24"><path d="M21.9 4.6 18.7 19.7c-.2 1-.9 1.3-1.7.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.4 13.4l-4.7-1.5c-1-.3-1-1 .2-1.5l18.4-7.1c.9-.3 1.6.2 1.6 1.3z"/></svg>Connect with Telegram</button>
-    <div class="wait" id="waitTxt">Waiting for Telegram… tap <b>Start</b> in Domo’s chat, then come back here.</div></div>`;
+    <h2>${t('welcome')}</h2><p>${t('welcomeHint')}</p>
+    <button class="tgbtn" id="connectBtn"><svg viewBox="0 0 24 24"><path d="M21.9 4.6 18.7 19.7c-.2 1-.9 1.3-1.7.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.4 13.4l-4.7-1.5c-1-.3-1-1 .2-1.5l18.4-7.1c.9-.3 1.6.2 1.6 1.3z"/></svg>${t('connect')}</button>
+    <div class="wait" id="waitTxt">${t('waiting')}</div></div>`;
   $('connectBtn').addEventListener('click', () => {
     let code = store.get('nest_pair');
     if (!code) { code = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 56]).join(''); store.set('nest_pair', code); }
@@ -843,7 +931,7 @@ async function pollPair() {
       if (j.ok && j.token) {
         store.set('nest_token', j.token); store.set('nest_pair', null); polling = false;
         $('tabs').style.display = ''; $('ask').style.display = '';
-        haptic('ok'); toast('✅ Connected — hi from Domo!');
+        haptic('ok'); toast(t('connected'));
         return safe(call('state')).then(() => { if (SR) heySet(!store.get('nest_hey_off')); });
       }
     } catch (e) {}
