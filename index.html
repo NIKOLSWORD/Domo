@@ -803,7 +803,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.11.29-r';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.29-s';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -874,7 +874,7 @@ const T = {
     fxSet: 'Celebrations', fxSetHint: 'Confetti, fireworks, lights and snow', fxOnL: 'All celebration effects', fxStyleL: 'Lights', fxStyle_icicles: 'Icicles + snow', fxStyle_colour: 'Colour bulbs + snow', fxStyle_fairy: 'Fairy lights + snow', fxStyle_snow: 'Just snow',
     fxIc_icicles: '🧊', fxIc_colour: '🎄', fxIc_fairy: '✨', fxIc_snow: '❄️', fxAmtL: 'Snow', fxAmt1: 'Light', fxAmt2: 'Cosy', fxAmt3: 'Blizzard',
     fxSeason: 'Festive season', fxSeasonHint: 'For the whole household — Domo wears his Christmas tree on these days', fromL: 'From', toL: 'Until', fxPreview: '👀 Preview now', fxPreviewing: '🎄 Preview for 25 seconds', off: 'Off',
-    wxT: 'Weather', wxHint: 'A short animation at the top when you open Domo', wxOnL: 'Weather animations', wxForAll: 'For the whole household', askGrown: '🔒 Ask a grown-up to change this', wxCity: 'Our city', wxTry: 'Try one', wxNone: 'Nothing found',
+    wxT: 'Weather', wxHint: 'A short animation at the top when you open Domo', wxOnL: 'Weather animations', wxForAll: 'For the whole household', updReady: '✨ New version ready — pull down to update', updGetting: '↻ Getting the newest version…', askGrown: '🔒 Ask a grown-up to change this', wxCity: 'Our city', wxTry: 'Try one', wxNone: 'Nothing found',
     wx_sun: 'Sunny', wx_partly: 'Partly sunny', wx_clouds: 'Cloudy', wx_rain: 'Rain', wx_snow: 'Snow', wx_storm: 'Storm', wx_fog: 'Fog', wx_wind: 'Windy', wx_night: 'Clear night',
     holdBackRem: 'hold 🎂 to go back', holdRemHint: 'hold ⏰ 1 sec for 🎂 important dates', bdayL: '🎂 Birthday', bdayHint: 'Domo puts on his party hat on this day and the family gets reminded', noYear: 'Year (optional)', dayNone: '—',
     haveT: '🧊 What we have', haveN: '{n} items', haveEmpty: 'Snap your fridge and shelves — Domo lists what you have and plans meals around it',
@@ -1002,7 +1002,7 @@ const T = {
     fxSet: 'Праздники', fxSetHint: 'Конфетти, салют, гирлянды и снег', fxOnL: 'Все праздничные эффекты', fxStyleL: 'Гирлянды', fxStyle_icicles: 'Сосульки + снег', fxStyle_colour: 'Цветные лампочки + снег', fxStyle_fairy: 'Огоньки + снег', fxStyle_snow: 'Только снег',
     fxAmtL: 'Снег', fxAmt1: 'Немного', fxAmt2: 'Уютно', fxAmt3: 'Метель',
     fxSeason: 'Праздничный сезон', fxSeasonHint: 'Для всей семьи — в эти дни Домо в ёлочном наряде', fromL: 'С', toL: 'По', fxPreview: '👀 Посмотреть сейчас', fxPreviewing: '🎄 Показ на 25 секунд', off: 'Выкл',
-    wxT: 'Погода', wxHint: 'Короткая анимация вверху, когда открываете Домо', wxOnL: 'Анимация погоды', wxForAll: 'Для всей семьи', askGrown: '🔒 Попросите взрослого', wxCity: 'Наш город', wxTry: 'Попробовать', wxNone: 'Ничего не найдено',
+    wxT: 'Погода', wxHint: 'Короткая анимация вверху, когда открываете Домо', wxOnL: 'Анимация погоды', wxForAll: 'Для всей семьи', updReady: '✨ Новая версия готова — потяните вниз', updGetting: '↻ Загружаю новую версию…', askGrown: '🔒 Попросите взрослого', wxCity: 'Наш город', wxTry: 'Попробовать', wxNone: 'Ничего не найдено',
     wx_sun: 'Солнечно', wx_partly: 'Переменная облачность', wx_clouds: 'Облачно', wx_rain: 'Дождь', wx_snow: 'Снег', wx_storm: 'Гроза', wx_fog: 'Туман', wx_wind: 'Ветрено', wx_night: 'Ясная ночь',
     holdBackRem: 'зажмите 🎂, чтобы вернуться', holdRemHint: 'зажмите ⏰ на 1 сек — 🎂 важные даты', bdayL: '🎂 День рождения', bdayHint: 'В этот день Домо надевает праздничный колпак, а семье придёт напоминание', noYear: 'Год (необяз.)', dayNone: '—',
     haveT: '🧊 Что есть дома', haveN: '{n} шт.', haveEmpty: 'Сфотографируйте холодильник и полки — Домо запишет, что есть, и предложит блюда',
@@ -1088,10 +1088,13 @@ let updateReady = false;
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {}); // check for a new version on every open
   // a new version arrived: if you only just opened the app and haven't touched anything, switch right away (it's already on the phone)
-  const bootAt = Date.now(); let touchedApp = false; addEventListener('pointerdown', () => { touchedApp = true; }, { once: true, capture: true });
+  // also checks every time you come back to the app (phones often resume it instead of reopening) and when you pull down
+  let bootAt = Date.now(), touchedApp = false; addEventListener('pointerdown', () => { touchedApp = true; }, { capture: true });
   navigator.serviceWorker.addEventListener('message', e => { if (e.data !== 'nest-updated') return;
-    if (Date.now() - bootAt < 8000 && !touchedApp && !REC.ctx) location.reload(); else updateReady = true; });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && updateReady && !REC.ctx) location.reload(); });
+    if (Date.now() - bootAt < 8000 && !touchedApp && !REC.ctx) location.reload(); else { updateReady = true; toast(t('updReady')); } });
+  window.swCheck = () => { bootAt = Date.now(); touchedApp = false; const c = navigator.serviceWorker.controller; if (c) c.postMessage('check');
+    navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (updateReady && !REC.ctx) location.reload(); else swCheck(); });
 }
 let S = null, busy = 0, holdUntil = 0;
 let tab = (() => { try { const v = localStorage.getItem('nest_tab'); return ['list', 'debts', 'rem', 'spent', 'meals', 'diary'].indexOf(v) !== -1 ? v : 'list'; } catch (e) { return 'list'; } })();
@@ -3215,7 +3218,10 @@ function adminRender() {
       <button data-su="open" class="${A.signups === 'open' ? 'on' : ''}">${t('openSignup')}</button><button data-su="invite" class="${A.signups === 'invite' ? 'on' : ''}">${t('inviteOnly')}</button></div>
       <i style="font-style:normal;font-size:13px;color:var(--plum-2)">${t('accessHint')}</i></div>
     <div class="card">${kv(t('adminAccts'), esc((A.adminEmail || '—') + (A.adminTelegram ? ' · Telegram ✓' : '')))}${kv('Google', A.google ? t('googleOn') : t('googleOff'))}</div>`;
-  v.innerHTML += `<div class="card">${kv('📱 App', esc(APP_VERSION))}${kv('⚙️ Code.gs', esc((S && S.serverVersion) || 'old — update Code.gs'))}</div>`;
+  v.innerHTML += `<div class="card"><div class="tap" id="forceUpd">${kv('📱 App', esc(APP_VERSION) + ' ↻')}</div>${kv('⚙️ Code.gs', esc((S && S.serverVersion) || 'old — update Code.gs'))}</div>`;
+  { const f = $('forceUpd'); if (f) f.addEventListener('click', async () => { haptic('medium'); toast(t('updGetting')); // wipe the saved copy and load the newest version
+    try { (await caches.keys()).forEach(k => caches.delete(k)); const r = await navigator.serviceWorker.getRegistration(); if (r) await r.unregister(); } catch (e) {}
+    setTimeout(() => location.replace(location.pathname + '?v=' + Date.now() + location.hash), 600); }); }
   if (ADM.tab === 'usage') { const mx = Math.max(1, ...A.usage.map(u => u.n));
     v.innerHTML = `<div class="card"><h2>${t('gemini7')}</h2><div class="ubars">${A.usage.map(u => `<div><b style="color:var(--plum)">${u.n}</b><i style="height:${Math.max(4, u.n / mx * 80)}px"></i>${esc(u.day.slice(8))}</div>`).join('')}</div></div>
       <div class="card">${kv(t('botStatus'), A.hook.error && Date.now() - A.hook.errorAt < 3600000 ? '⚠️ ' + esc(A.hook.error) : t('allGood'))}${kv('', t('pending', A.hook.pending || 0))}</div>`; }
@@ -3261,6 +3267,7 @@ $('adminBox').addEventListener('click', e => {
     app.classList.remove('pulling'); app.style.transform = '';
     if (dy * 0.45 > 65) {
       haptic('medium'); ptr.classList.add('go'); ptr.style.transform = 'translateY(10px)';
+      if (updateReady) return location.reload(); if (window.swCheck) setTimeout(swCheck, 50);
       call('state').then(prefetch).catch(e => toast('⚠️ ' + e.message)).finally(() => {
         ptr.classList.remove('go'); ptr.style.opacity = 0; ptr.style.transform = ''; if (tab === 'meals') loadMeals(); });
     } else { ptr.style.opacity = 0; ptr.style.transform = ''; }
