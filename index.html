@@ -661,9 +661,6 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .sublbl{display:block;font-size:12px;font-weight:900;color:var(--plum-2);margin:10px 2px 0}
 .holdnote{text-align:center;opacity:.8;margin:14px 0 4px}
 /* 🌦 weather */
-.hirow{display:flex;align-items:center;gap:6px;min-width:0}
-.hirow small{min-width:0}
-.wxchip{flex:none;font-size:12px;font-weight:900;color:var(--plum);background:rgba(255,255,255,.6);border-radius:999px;padding:1px 8px;box-shadow:var(--clay-s)}
 .wx{position:fixed;left:0;right:0;top:0;z-index:16;pointer-events:none;overflow:hidden;display:none;opacity:0;transition:opacity 1s ease}
 .wx.on{display:block;opacity:1;animation:wxin .8s ease}.wx.out{opacity:0}
 @keyframes wxin{from{opacity:0}}
@@ -698,7 +695,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
         <source src="domo-192.webm" type="video/webm"><source src="domo-192.mp4" type="video/mp4">
       </video>
     </div>
-    <div class="hello"><div class="hirow"><small id="hi">Hi there 👋</small><span class="wxchip" id="wxChip" style="display:none"></span></div><h1><span id="brand">Domo</span><svg class="tree" viewBox="0 0 30 36"><path d="M15 2 L26 16 H20 L28 27 H2 L10 16 H4 Z" fill="#3FA772"/>
+    <div class="hello"><small id="hi">Hi there 👋</small><h1><span id="brand">Domo</span><svg class="tree" viewBox="0 0 30 36"><path d="M15 2 L26 16 H20 L28 27 H2 L10 16 H4 Z" fill="#3FA772"/>
       <rect x="12.5" y="27" width="5" height="6" rx="1" fill="#8B5A2B"/><path d="M15 0 l1.4 2.8 3 .4-2.2 2.1.5 3-2.7-1.4-2.7 1.4.5-3-2.2-2.1 3-.4z" fill="#FFD24A"/>
       <circle class="o" cx="11" cy="14" r="1.7" fill="#E0607E"/><circle class="o" cx="18" cy="12" r="1.7" fill="#FFD24A" style="animation-delay:.4s"/>
       <circle class="o" cx="8" cy="24" r="1.7" fill="#4A87D6" style="animation-delay:.8s"/><circle class="o" cx="16" cy="21" r="1.7" fill="#F28A2E" style="animation-delay:.2s"/>
@@ -806,7 +803,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.11.29-n';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.29-o';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -874,10 +871,10 @@ const T = {
     lead0: 'On the day', lead1: '1 day before', lead3: '3 days before', lead7: '1 week before', lead14: '2 weeks before',
     todayL: 'today', daysL: 'days', tomorrowL: 'tomorrow', turnsN: 'turns {n}', yearsN: '{n} years',
     hbd: 'Happy birthday, {n}! 🎂', hbdMe: 'Happy birthday, {n}! 🎉 The whole family is celebrating you', hAnniv: 'Happy anniversary! 💍', hny: 'Happy New Year! 🎆',
-    fxSet: 'Celebrations', fxSetHint: 'Confetti, fireworks, lights and snow', fxOnL: 'Festive season effects', fxStyleL: 'Lights', fxStyle_icicles: 'Icicles + snow', fxStyle_colour: 'Colour bulbs + snow', fxStyle_fairy: 'Fairy lights + snow', fxStyle_snow: 'Just snow',
+    fxSet: 'Celebrations', fxSetHint: 'Confetti, fireworks, lights and snow', fxOnL: 'All celebration effects', fxStyleL: 'Lights', fxStyle_icicles: 'Icicles + snow', fxStyle_colour: 'Colour bulbs + snow', fxStyle_fairy: 'Fairy lights + snow', fxStyle_snow: 'Just snow',
     fxIc_icicles: '🧊', fxIc_colour: '🎄', fxIc_fairy: '✨', fxIc_snow: '❄️', fxAmtL: 'Snow', fxAmt1: 'Light', fxAmt2: 'Cosy', fxAmt3: 'Blizzard',
     fxSeason: 'Festive season', fxSeasonHint: 'For the whole household — Domo wears his Christmas tree on these days', fromL: 'From', toL: 'Until', fxPreview: '👀 Preview now', fxPreviewing: '🎄 Preview for 25 seconds', off: 'Off',
-    wxT: 'Weather', wxHint: 'A short animation at the top when you open Domo', wxOnL: 'Weather animations', wxCity: 'Our city', wxTry: 'Try one', wxNone: 'Nothing found',
+    wxT: 'Weather', wxHint: 'A short animation at the top when you open Domo', wxOnL: 'Weather animations', wxForAll: 'For the whole household', askGrown: '🔒 Ask a grown-up to change this', wxCity: 'Our city', wxTry: 'Try one', wxNone: 'Nothing found',
     wx_sun: 'Sunny', wx_partly: 'Partly sunny', wx_clouds: 'Cloudy', wx_rain: 'Rain', wx_snow: 'Snow', wx_storm: 'Storm', wx_fog: 'Fog', wx_wind: 'Windy', wx_night: 'Clear night',
     holdBackRem: 'hold 🎂 to go back', holdRemHint: 'hold ⏰ 1 sec for 🎂 important dates', bdayL: '🎂 Birthday', bdayHint: 'Domo puts on his party hat on this day and the family gets reminded', noYear: 'Year (optional)', dayNone: '—',
     haveT: '🧊 What we have', haveN: '{n} items', haveEmpty: 'Snap your fridge and shelves — Domo lists what you have and plans meals around it',
@@ -1002,10 +999,10 @@ const T = {
     lead0: 'В этот день', lead1: 'За 1 день', lead3: 'За 3 дня', lead7: 'За неделю', lead14: 'За 2 недели',
     todayL: 'сегодня', daysL: 'дн.', tomorrowL: 'завтра', turnsN: 'исполнится {n}', yearsN: '{n} лет',
     hbd: 'С днём рождения, {n}! 🎂', hbdMe: 'С днём рождения, {n}! 🎉 Вся семья празднует', hAnniv: 'С годовщиной! 💍', hny: 'С Новым годом! 🎆',
-    fxSet: 'Праздники', fxSetHint: 'Конфетти, салют, гирлянды и снег', fxOnL: 'Праздничные эффекты', fxStyleL: 'Гирлянды', fxStyle_icicles: 'Сосульки + снег', fxStyle_colour: 'Цветные лампочки + снег', fxStyle_fairy: 'Огоньки + снег', fxStyle_snow: 'Только снег',
+    fxSet: 'Праздники', fxSetHint: 'Конфетти, салют, гирлянды и снег', fxOnL: 'Все праздничные эффекты', fxStyleL: 'Гирлянды', fxStyle_icicles: 'Сосульки + снег', fxStyle_colour: 'Цветные лампочки + снег', fxStyle_fairy: 'Огоньки + снег', fxStyle_snow: 'Только снег',
     fxAmtL: 'Снег', fxAmt1: 'Немного', fxAmt2: 'Уютно', fxAmt3: 'Метель',
     fxSeason: 'Праздничный сезон', fxSeasonHint: 'Для всей семьи — в эти дни Домо в ёлочном наряде', fromL: 'С', toL: 'По', fxPreview: '👀 Посмотреть сейчас', fxPreviewing: '🎄 Показ на 25 секунд', off: 'Выкл',
-    wxT: 'Погода', wxHint: 'Короткая анимация вверху, когда открываете Домо', wxOnL: 'Анимация погоды', wxCity: 'Наш город', wxTry: 'Попробовать', wxNone: 'Ничего не найдено',
+    wxT: 'Погода', wxHint: 'Короткая анимация вверху, когда открываете Домо', wxOnL: 'Анимация погоды', wxForAll: 'Для всей семьи', askGrown: '🔒 Попросите взрослого', wxCity: 'Наш город', wxTry: 'Попробовать', wxNone: 'Ничего не найдено',
     wx_sun: 'Солнечно', wx_partly: 'Переменная облачность', wx_clouds: 'Облачно', wx_rain: 'Дождь', wx_snow: 'Снег', wx_storm: 'Гроза', wx_fog: 'Туман', wx_wind: 'Ветрено', wx_night: 'Ясная ночь',
     holdBackRem: 'зажмите 🎂, чтобы вернуться', holdRemHint: 'зажмите ⏰ на 1 сек — 🎂 важные даты', bdayL: '🎂 День рождения', bdayHint: 'В этот день Домо надевает праздничный колпак, а семье придёт напоминание', noYear: 'Год (необяз.)', dayNone: '—',
     haveT: '🧊 Что есть дома', haveN: '{n} шт.', haveEmpty: 'Сфотографируйте холодильник и полки — Домо запишет, что есть, и предложит блюда',
@@ -1949,7 +1946,14 @@ $('view').addEventListener('click', e => {
 });
 
 // ---------- 🎉 birthdays, anniversaries & the festive season ----------
-const fxOn = () => store.get('nest_fx') !== 'off';
+const fxOn = () => !(S && S.festive && S.festive.on === false); // household-wide switch (☰ ▸ Celebrations)
+const isKid = () => !!(S && S.perm && S.perm.role !== 'adult');
+function homeFxSave(patch, then) { // celebrations / weather settings are shared by the whole household; only grown-ups change them
+  if (isKid()) { toast(t('askGrown')); return false; }
+  S.festive = Object.assign({}, S.festive || {}, patch); cacheSet(stateKey(), S); if (then) then();
+  safe(call('festive_save', patch, { quiet: true }).then(j => { if (j && j.festive) { S.festive = j.festive; cacheSet(stateKey(), S); fxRowSub(); wxSub(); } }));
+  return true;
+}
 const todayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 function newYearNow() { const d = new Date(); return (d.getMonth() === 11 && d.getDate() === 31 && d.getHours() >= 18) || (d.getMonth() === 0 && d.getDate() === 1); }
 function partyToday() { return ((S && S.dates) || []).filter(d => d.inDays === 0 && d.kind !== 'other'); }
@@ -2070,7 +2074,7 @@ function openFx() {
     return `<div class="frow" style="grid-template-columns:.8fr 1.3fr"><label class="fld"><span>${t('dayL')}</span><select id="${id}D">${Array.from({ length: 31 }, (_, i) => `<option${i + 1 === d ? ' selected' : ''}>${i + 1}</option>`).join('')}</select></label>
       <label class="fld"><span>${t('monthL')}</span><select id="${id}M">${MONTHS().map((n, i) => `<option value="${i + 1}"${i + 1 === m ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label></div>`; };
   openInfo(`<div class="hd"><div class="big-ic">🎄</div><div><h3>${t('fxSet')}</h3><i style="font-style:normal;color:var(--mute)">${t('fxSetHint')}</i></div></div>
-    <div class="mrow"><span><b>${t('fxOnL')}</b></span><button class="switch${fxOn() ? ' on' : ''}" id="fxOnSw"><i></i></button></div>
+    <div class="mrow"><span><b>${t('fxOnL')}</b><i>${t('wxForAll')}</i></span><button class="switch${fxOn() ? ' on' : ''}" id="fxOnSw"><i></i></button></div>
     <h4>${t('fxStyleL')}</h4><div class="fxstyles" id="fxStyles">${['icicles', 'colour', 'fairy', 'snow'].map(k => `<button data-st="${k}" class="${st === k ? 'on' : ''}"><b>${t('fxIc_' + k)}</b><span>${t('fxStyle_' + k)}</span></button>`).join('')}</div>
     <h4>${t('fxAmtL')}</h4><div class="pick" id="fxAmt">${[1, 2, 3].map(n => `<button data-v="${n}" class="${FXS.amt() === n ? 'on' : ''}">${t('fxAmt' + n)}</button>`).join('')}</div>
     ${adult ? `<h4>${t('fxSeason')}</h4><i class="fnote">${t('fxSeasonHint')}</i><b class="sublbl">${t('fromL')}</b>${sel('fxF', r.from)}<b class="sublbl">${t('toL')}</b>${sel('fxT', r.to)}` : ''}
@@ -2078,7 +2082,7 @@ function openFx() {
     adult ? [{ label: t('save'), main: true, fn: () => { const md = id => String($(id + 'M').value).padStart(2, '0') + '-' + String($(id + 'D').value).padStart(2, '0');
       const from = md('fxF'), to = md('fxT'); closeInfo(); haptic('ok'); if (S) S.festive = { from, to }; celebrate(); fxRowSub();
       safe(call('festive_save', { from, to }, { quiet: true }).then(j => { if (j && j.festive) { S.festive = j.festive; celebrate(); toast(t('saved')); } })); } }] : []);
-  $('fxOnSw').addEventListener('click', () => { store.set('nest_fx', fxOn() ? 'off' : null); $('fxOnSw').classList.toggle('on', fxOn()); haptic('light'); renderNotes.last = ''; render(); if (fxOn()) celebrate(true); fxRowSub(); });
+  $('fxOnSw').addEventListener('click', () => { if (!homeFxSave({ on: !fxOn() })) return; $('fxOnSw').classList.toggle('on', fxOn()); haptic('light'); renderNotes.last = ''; render(); if (fxOn()) celebrate(true); fxRowSub(); });
   $('fxStyles').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return; store.set('nest_fxstyle', b.dataset.st); haptic('light');
     document.querySelectorAll('#fxStyles button').forEach(x => x.classList.toggle('on', x === b)); if (SNOW.on) fxDecor(); fxRowSub(); });
   $('fxAmt').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; store.set('nest_fxamt', b.dataset.v); haptic('light');
@@ -2089,8 +2093,8 @@ $('mFx').addEventListener('click', () => { haptic('light'); closeMenu(); setTime
 
 // ---------- 🌦 weather: a short animation at the top when you open the app ----------
 const WX = { busy: false };
-const wxLoc = () => { try { return JSON.parse(store.get('nest_wx') || 'null') || { name: 'Tbilisi', lat: 41.69, lon: 44.83 }; } catch (e) { return { name: 'Tbilisi', lat: 41.69, lon: 44.83 }; } };
-const wxOn = () => store.get('nest_wx_off') !== '1';
+const wxLoc = () => (S && S.festive && S.festive.city) || { name: 'Tbilisi', lat: 41.69, lon: 44.83 }; // household city
+const wxOn = () => !(S && S.festive && S.festive.wx === false);
 function wxKind(c, day, wind) { // WMO weather code → our animation
   if ([95, 96, 99].includes(c)) return 'storm';
   if ((c >= 71 && c <= 77) || c === 85 || c === 86) return 'snow';
@@ -2112,10 +2116,9 @@ async function wxFetch(force) {
     cacheSet('wx', w); return w;
   } catch (e) { return c || null; }
 }
-function wxChip(w) { $('wxChip').textContent = w ? WX_IC[w.kind] + ' ' + w.temp + '°' : ''; $('wxChip').style.display = w && wxOn() ? '' : 'none'; }
 async function weatherIntro(force) {
-  if (!wxOn() || !S || S.needsSetup) { wxChip(null); return; }
-  const w = await wxFetch(); wxChip(w); if (!w) return;
+  if (!wxOn() || !S || S.needsSetup) return;
+  const w = await wxFetch(); if (!w) return;
   const key = 'nest_wx_seen'; if (!force && Date.now() - (+store.get(key) || 0) < 25 * 60000) return; // once per visit, not on every refresh
   store.set(key, String(Date.now())); playWeather(w.kind);
 }
@@ -2177,21 +2180,21 @@ function playWeather(kind) {
 function openWx() {
   const loc = wxLoc(), w = cacheGet('wx');
   openInfo(`<div class="hd"><div class="big-ic">🌦</div><div><h3>${t('wxT')}</h3><i style="font-style:normal;color:var(--mute)">${t('wxHint')}</i></div></div>
-    <div class="mrow"><span><b>${t('wxOnL')}</b><i>${w ? WX_IC[w.kind] + ' ' + w.temp + '° · ' + esc(loc.name) : esc(loc.name)}</i></span><button class="switch${wxOn() ? ' on' : ''}" id="wxSw"><i></i></button></div>
+    <div class="mrow"><span><b>${t('wxOnL')}</b><i>${t('wxForAll')}</i></span><button class="switch${wxOn() ? ' on' : ''}" id="wxSw"><i></i></button></div>
     <h4>${t('wxCity')}</h4><div class="rpamt" style="padding:4px 12px"><input id="wxQ" placeholder="Tbilisi" value="${esc(loc.name)}" style="font-size:18px"><span>🔎</span></div><div id="wxRes" class="rplist"></div>
     <h4>${t('wxTry')}</h4><div class="quick" id="wxDemo">${Object.keys(WX_IC).map(k => `<button data-k="${k}">${WX_IC[k]} ${t('wx_' + k)}</button>`).join('')}</div>`, []);
-  $('wxSw').addEventListener('click', () => { store.set('nest_wx_off', wxOn() ? '1' : null); $('wxSw').classList.toggle('on', wxOn()); haptic('light'); weatherIntro(); wxSub(); });
+  $('wxSw').addEventListener('click', () => { if (!homeFxSave({ wx: !wxOn() })) return; $('wxSw').classList.toggle('on', wxOn()); haptic('light'); wxSub(); });
   let tm = 0;
   $('wxQ').addEventListener('input', () => { clearTimeout(tm); const q = $('wxQ').value.trim(); if (q.length < 2) return;
     tm = setTimeout(async () => { try { const r = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=5&language=' + LANG + '&name=' + encodeURIComponent(q))).json();
       $('wxRes').innerHTML = (r.results || []).map((c, i) => `<button data-i="${i}"><span class="txt"><b>${esc(c.name)}</b><i>${esc([c.admin1, c.country].filter(Boolean).join(', '))}</i></span></button>`).join('') || `<i class="fnote">${t('wxNone')}</i>`;
       WX.res = r.results || []; } catch (e) { $('wxRes').innerHTML = `<i class="fnote">${t('wxNone')}</i>`; } }, 350); });
   $('wxRes').addEventListener('click', async e => { const b = e.target.closest('[data-i]'); if (!b) return; const c = WX.res[+b.dataset.i];
-    store.set('nest_wx', JSON.stringify({ name: c.name, lat: c.latitude, lon: c.longitude })); haptic('ok'); closeInfo(); toast('🌦 ' + c.name);
-    const w2 = await wxFetch(true); wxChip(w2); wxSub(); if (w2) playWeather(w2.kind); });
+    if (!homeFxSave({ city: { name: c.name, lat: c.latitude, lon: c.longitude } })) return; haptic('ok'); closeInfo(); toast('🌦 ' + c.name);
+    const w2 = await wxFetch(true); wxSub(); if (w2) playWeather(w2.kind); });
   $('wxDemo').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; closeInfo(); setTimeout(() => playWeather(b.dataset.k), 300); });
 }
-function wxSub() { const w = cacheGet('wx'); $('wxSub').textContent = wxOn() ? (w ? WX_IC[w.kind] + ' ' + w.temp + '° · ' : '') + wxLoc().name : t('off'); }
+function wxSub() { $('wxSub').textContent = wxOn() ? wxLoc().name : t('off'); }
 $('mWx').addEventListener('click', () => { haptic('light'); closeMenu(); setTimeout(openWx, 120); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S) setTimeout(() => weatherIntro(), 900); });
 function fireworks(ms) { // canvas rockets that burst into sparks
