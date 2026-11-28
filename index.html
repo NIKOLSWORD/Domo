@@ -560,6 +560,9 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .ro-meals [data-stockscan],.ro-meals [data-stockadd],.ro-meals [data-gen],.ro-meals [data-stdel],.ro-meals [data-dietedit],.ro-meals .diet{display:none!important}
 .ro-diary [data-mealphoto],.ro-diary [data-logmeal],.ro-diary [data-weigh],.ro-diary [data-bodyinfo],.ro-diary [data-share]{display:none!important}
 .ro-notes #noteBtn{display:none!important}
+.qrbox{margin:14px auto 8px;width:min(260px,72vw);aspect-ratio:1;border-radius:26px;padding:12px;background:#fff;box-shadow:var(--clay);animation:pin .4s cubic-bezier(.2,1.5,.4,1)}
+.qrbox svg{width:100%;height:100%;display:block}
+.qrurl{text-align:center;font-size:12px;font-weight:800;color:var(--mute);word-break:break-all;margin:0 10px 4px}
 .hblob{position:fixed;z-index:30;width:0;height:0;pointer-events:none}
 .hblob .neck{position:absolute;left:-8px;bottom:-6px;width:16px;height:70px;border-radius:8px;background:linear-gradient(0deg,var(--orange),var(--orange-l));
   transform-origin:50% 100%;transform:scaleY(0);transition:transform .28s cubic-bezier(.2,1.4,.4,1)}
@@ -745,7 +748,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Nest/';  // where this app lives
 const GOOGLE_CLIENT_ID = '';
-const APP_VERSION = 'app 2026.11.29-a';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.29-b';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -825,7 +828,7 @@ const T = {
     b_mom: 'Mom', b_dad: 'Dad', b_daughter: 'Daughter', b_son: 'Son', b_grandma: 'Grandma', b_grandpa: 'Grandpa', b_partner: 'Partner', b_aunt: 'Aunt', b_uncle: 'Uncle', b_nanny: 'Nanny', b_none: 'No badge',
     area_list: 'Shopping', area_money: 'Money', area_reminders: 'Reminders', area_spent: 'Spending', area_meals: 'Meals', area_diary: 'Diary', area_notes: 'Notes',
     lv_full: 'Can change', lv_ask: 'Asks first', lv_view: 'Can only look', lv_off: 'Hidden', voiceL: 'Talk to Domo', voiceLHint: 'Voice and typing',
-    backExit: 'Press back again to exit',
+    backExit: 'Press back again to exit', inviteT: 'Invite to Nest', qrHint: 'Scan with the phone camera — or share the link', copyL: 'Copy', shareL: 'Share',
     nameL: 'Name', swEdit: 'Edit', swDel: 'Delete', deleted: 'Deleted', amountL: 'Amount', noteL: 'Note', renameT: 'Rename or merge',
     mergeHint: 'Type another person’s name to join them into one', merged: 'Merged', editEntry: 'Edit entry', editSpend: 'Edit spending',
     syncing: 'Updating…', synced: 'Up to date',
@@ -935,7 +938,7 @@ const T = {
     b_mom: 'Мама', b_dad: 'Папа', b_daughter: 'Дочь', b_son: 'Сын', b_grandma: 'Бабушка', b_grandpa: 'Дедушка', b_partner: 'Партнёр', b_aunt: 'Тётя', b_uncle: 'Дядя', b_nanny: 'Няня', b_none: 'Без значка',
     area_list: 'Покупки', area_money: 'Деньги', area_reminders: 'Напоминания', area_spent: 'Расходы', area_meals: 'Еда', area_diary: 'Дневник', area_notes: 'Записки',
     lv_full: 'Может менять', lv_ask: 'Спрашивает', lv_view: 'Только смотрит', lv_off: 'Скрыто', voiceL: 'Говорить с Домо', voiceLHint: 'Голос и текст',
-    backExit: 'Нажмите «назад» ещё раз, чтобы выйти',
+    backExit: 'Нажмите «назад» ещё раз, чтобы выйти', inviteT: 'Пригласить в Nest', qrHint: 'Наведите камеру телефона — или отправьте ссылку', copyL: 'Копировать', shareL: 'Отправить',
     nameL: 'Имя', swEdit: 'Изм.', swDel: 'Удалить', deleted: 'Удалено', amountL: 'Сумма', noteL: 'Заметка', renameT: 'Переименовать или объединить',
     mergeHint: 'Впишите имя другого человека, чтобы объединить их', merged: 'Объединено', editEntry: 'Изменить запись', editSpend: 'Изменить расход',
     syncing: 'Обновляю…', synced: 'Всё свежее',
@@ -2881,7 +2884,23 @@ document.querySelectorAll('.sheet').forEach(sh => {
 
 // ---------- 👥 Accounts ----------
 const ACC = { data: null };
+// 🔗 invites: a QR code to scan on the spot, plus share / copy
+const loadQR = () => window.nestQR ? Promise.resolve() : new Promise((ok, bad) => { const s = document.createElement('script'); s.src = 'qr.js'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
+function qrSVG(url) {
+  const q = window.nestQR(url, 'H'), n = q.n, pad = 3, logo = Math.round(n * 0.24), at = (n - logo) / 2;
+  return `<svg viewBox="${-pad} ${-pad} ${n + pad * 2} ${n + pad * 2}" shape-rendering="crispEdges"><rect x="${-pad}" y="${-pad}" width="${n + pad * 2}" height="${n + pad * 2}" rx="3" fill="#fff"/>
+    <path d="${q.path}" fill="#4A1D3F"/><rect x="${at - .6}" y="${at - .6}" width="${logo + 1.2}" height="${logo + 1.2}" rx="2.2" fill="#fff"/>
+    <image href="domo.png" x="${at}" y="${at}" width="${logo}" height="${logo}" preserveAspectRatio="xMidYMid slice"/></svg>`;
+}
 async function shareLink(url, title) {
+  try { await loadQR(); } catch (e) { return shareLinkNow(url, title); }
+  openInfo(`<div class="hd"><div class="big-ic">🔗</div><div><h3>${esc(title ? t('inviteTo', title).replace(/^\S+\s/, '') : t('inviteT'))}</h3>
+      <i style="font-style:normal;color:var(--mute)">${t('qrHint')}</i></div></div>
+    <div class="qrbox">${qrSVG(url)}</div><div class="qrurl">${esc(url.replace(/^https?:\/\//, ''))}</div>`,
+    [{ label: '📋 ' + t('copyL'), fn: async () => { try { await navigator.clipboard.writeText(url); toast(t('copied')); haptic('ok'); } catch (e) { prompt(t('copyThis'), url); } } },
+     { label: '📤 ' + t('shareL'), main: true, fn: () => shareLinkNow(url, title) }]);
+}
+async function shareLinkNow(url, title) {
   try { if (navigator.share) { await navigator.share({ title: title || 'Nest', text: t('shareText'), url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(url); toast(t('copied')); } catch (e) { prompt(t('copyThis'), url); }
 }
