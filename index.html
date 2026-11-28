@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Nest</title>
+<link rel="icon" href="nest.png">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ====== Nest · Domo clay theme ====== */
+:root{
+  --lav:#B99BDA; --lav-d:#9C80C4; --lav-l:#D7C0EE;
+  --cream:#FCF3E7; --cream-2:#F4E4D0; --cream-3:#EAD5BC;
+  --plum:#4A1D3F; --plum-2:#6B3A60; --mute:#8C6F86;
+  --orange:#F28A2E; --orange-l:#FFB76E; --orange-d:#D96F17;
+  --green:#5BB37A;
+  --r:26px;
+  --clay:0 10px 24px rgba(74,29,63,.16), 0 2px 4px rgba(74,29,63,.08), inset 0 -4px 0 rgba(74,29,63,.06), inset 0 2px 0 rgba(255,255,255,.85);
+  --clay-s:0 4px 10px rgba(74,29,63,.14), inset 0 -3px 0 rgba(74,29,63,.07), inset 0 2px 0 rgba(255,255,255,.8);
+  --press:inset 0 3px 6px rgba(74,29,63,.18);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Nunito,system-ui,-apple-system,sans-serif;color:var(--plum);font-weight:700;
+  background:radial-gradient(120% 70% at 20% 0%,var(--lav-l) 0%,var(--lav) 45%,var(--lav-d) 100%) fixed;
+  -webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.app{max-width:560px;margin:0 auto;padding:14px 16px calc(110px + env(safe-area-inset-bottom))}
+
+/* header */
+.top{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
+.avatar{width:58px;height:58px;border-radius:50%;background:var(--cream);box-shadow:var(--clay);overflow:hidden;flex:none;position:relative}
+.avatar img{width:100%;height:100%;object-fit:cover;transform:scale(1.05) translateY(3%)}
+.avatar.think img{animation:bob 1s ease-in-out infinite}
+@keyframes bob{50%{transform:scale(1.05) translateY(-3%)}}
+.hello{flex:1;min-width:0}
+.hello small{display:block;color:var(--plum-2);opacity:.85;font-size:13px;font-weight:700}
+.hello h1{font-size:26px;font-weight:900;letter-spacing:-.3px;line-height:1.1}
+.icon-btn{width:44px;height:44px;border-radius:50%;background:var(--cream);box-shadow:var(--clay-s);display:grid;place-items:center;font-size:18px;transition:transform .15s}
+.icon-btn:active{transform:scale(.92);box-shadow:var(--press)}
+.icon-btn.spin span{display:inline-block;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ask domo */
+.ask{display:flex;align-items:center;gap:8px;background:var(--cream);border-radius:999px;padding:6px 6px 6px 18px;box-shadow:var(--clay);margin-bottom:18px}
+.ask input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:16px;color:var(--plum);outline:none}
+.ask input::placeholder{color:var(--mute);opacity:.75}
+.send{width:44px;height:44px;border-radius:50%;background:linear-gradient(180deg,var(--orange-l),var(--orange));color:#fff;font-size:20px;
+  box-shadow:0 4px 10px rgba(217,111,23,.4),inset 0 -3px 0 rgba(0,0,0,.12),inset 0 2px 0 rgba(255,255,255,.45);display:grid;place-items:center;flex:none}
+.send:active{transform:scale(.92)}
+.send:disabled{opacity:.6}
+.toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-80px);background:var(--plum);color:var(--cream);padding:10px 18px;border-radius:999px;
+  font-size:14px;box-shadow:0 8px 20px rgba(74,29,63,.35);transition:transform .3s cubic-bezier(.2,1.4,.4,1);z-index:50;max-width:90%;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+
+/* cards */
+.card{background:var(--cream);border-radius:var(--r);box-shadow:var(--clay);padding:16px 16px 10px;margin-bottom:14px}
+.card h2{font-size:15px;font-weight:900;display:flex;align-items:center;gap:8px;margin:0 2px 8px;letter-spacing:.2px}
+.card h2 .count{margin-left:auto;background:var(--cream-2);border-radius:999px;padding:2px 10px;font-size:12px;color:var(--plum-2)}
+.hero{background:linear-gradient(160deg,#fff7ec,var(--cream-2));padding:18px}
+.hero .big{font-size:34px;font-weight:900;letter-spacing:-.5px}
+.hero .sub{color:var(--mute);font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--cream-2);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--plum-2);margin:4px 4px 0 0}
+.chip.o{background:#FFE3C6;color:var(--orange-d)}
+
+/* list rows */
+.row{display:flex;align-items:center;gap:12px;padding:9px 2px;border-top:2px dashed rgba(74,29,63,.07)}
+.card h2+.row{border-top:0}
+.emo{width:44px;height:44px;border-radius:16px;background:var(--cream-2);box-shadow:inset 0 -3px 0 rgba(74,29,63,.06),inset 0 2px 0 #fff;
+  display:grid;place-items:center;font-size:23px;flex:none}
+.txt{flex:1;min-width:0}
+.txt b{display:block;font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.txt i{font-style:normal;font-size:12px;color:var(--mute)}
+.check{width:34px;height:34px;border-radius:50%;border:3px solid var(--orange-l);flex:none;display:grid;place-items:center;color:#fff;font-size:17px;transition:all .2s}
+.row.tap{cursor:pointer}
+.row.tap:active .emo{transform:scale(.92)}
+.row.done .txt b{text-decoration:line-through;text-decoration-thickness:2px;color:var(--mute)}
+.row.done .emo{filter:grayscale(.7);opacity:.6}
+.row.done .check{background:var(--green);border-color:var(--green)}
+.row.pop .check{animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.3)}}
+.x{width:30px;height:30px;border-radius:50%;color:var(--mute);font-size:15px;flex:none;opacity:.55}
+.x:active{background:var(--cream-2)}
+.link{font-size:13px;color:var(--orange-d);font-weight:900;margin-left:auto;padding:4px 8px}
+
+/* debts */
+.dpair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.dbox{border-radius:22px;padding:14px;box-shadow:var(--clay)}
+.dbox.owe{background:linear-gradient(160deg,#F7DDE8,#EFCADB)}
+.dbox.owed{background:linear-gradient(160deg,#FFE9D2,#FFD9B3)}
+.dbox small{font-size:12px;color:var(--plum-2)}
+.dbox div{font-size:22px;font-weight:900}
+.ini{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:18px;color:#fff;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12),inset 0 2px 0 rgba(255,255,255,.35)}
+.amt{font-weight:900;font-size:16px;white-space:nowrap}
+.amt.neg{color:#B23A6A}.amt.pos{color:var(--orange-d)}
+
+/* reminders */
+.rem{display:flex;gap:12px;padding:10px 2px;border-top:2px dashed rgba(74,29,63,.07)}
+.card h2+.rem{border-top:0}
+.date{width:52px;flex:none;text-align:center;background:linear-gradient(180deg,var(--orange-l),var(--orange));color:#fff;border-radius:16px;padding:6px 0;
+  box-shadow:0 4px 10px rgba(217,111,23,.3),inset 0 -3px 0 rgba(0,0,0,.1);line-height:1.05}
+.date b{display:block;font-size:20px;font-weight:900}.date small{font-size:11px;text-transform:uppercase}
+
+/* spending bars */
+.bar{margin:10px 2px}
+.bar .l{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px}
+.track{height:12px;border-radius:999px;background:var(--cream-2);box-shadow:inset 0 2px 3px rgba(74,29,63,.1);overflow:hidden}
+.fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--orange-l),var(--orange));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+
+/* empty */
+.empty{text-align:center;padding:26px 10px 30px;color:var(--plum-2)}
+.empty img{width:96px;height:96px;border-radius:50%;box-shadow:var(--clay);margin-bottom:12px;object-fit:cover}
+.empty p{font-size:15px}.empty small{display:block;color:var(--mute);margin-top:4px;font-size:13px}
+
+/* tab bar */
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(528px,calc(100% - 28px));
+  background:var(--cream);border-radius:999px;box-shadow:0 14px 30px rgba(74,29,63,.28),inset 0 -4px 0 rgba(74,29,63,.06),inset 0 2px 0 #fff;
+  display:grid;grid-template-columns:repeat(4,1fr);padding:7px;z-index:20}
+.tab{border-radius:999px;padding:7px 0 6px;font-size:11px;font-weight:800;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:1px;transition:all .2s}
+.tab span{font-size:21px;transition:transform .2s}
+.tab.on{background:linear-gradient(180deg,var(--orange-l),var(--orange));color:#fff;box-shadow:0 4px 10px rgba(217,111,23,.35),inset 0 -3px 0 rgba(0,0,0,.1)}
+.tab.on span{transform:translateY(-1px) scale(1.08)}
+.badge{position:absolute;margin:-4px 0 0 26px;background:var(--plum);color:#fff;font-size:10px;border-radius:999px;padding:1px 6px}
+
+.view{animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.skel{height:64px;border-radius:20px;background:linear-gradient(90deg,var(--cream-2),var(--cream),var(--cream-2));background-size:200% 100%;animation:sh 1.2s infinite;margin-bottom:10px}
+@keyframes sh{to{background-position:-200% 0}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="avatar" id="av"><img src="domo.png" alt="Domo"></div>
+    <div class="hello"><small id="hi">Hi there 👋</small><h1>Nest</h1></div>
+    <button class="icon-btn" id="refresh" aria-label="Refresh"><span>↻</span></button>
+  </div>
+
+  <form class="ask" id="ask">
+    <input id="say" autocomplete="off" placeholder="Tell Domo… “buy milk & bread”">
+    <button class="send" id="sendBtn" aria-label="Send">➜</button>
+  </form>
+
+  <main id="view"><div class="skel"></div><div class="skel"></div><div class="skel"></div></main>
+</div>
+
+<nav class="tabs" id="tabs">
+  <button class="tab on" data-t="list"><span>🛒</span>List</button>
+  <button class="tab" data-t="debts"><span>💳</span>Debts</button>
+  <button class="tab" data-t="rem"><span>⏰</span>Reminders</button>
+  <button class="tab" data-t="spent"><span>💸</span>Spent</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+// ====== CONFIG: your Apps Script web app URL (same as WEBAPP_URL in Code.gs) ======
+const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47EYvYroBAsh1lufenwIYIxcgaJny_0mYmrWieAb6cFVA/exec?api=1';
+// ==================================================================================
+
+const tg = window.Telegram && Telegram.WebApp;
+let S = null, tab = 'list', busy = 0;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const haptic = t => { try { t === 'ok' ? tg.HapticFeedback.notificationOccurred('success') : tg.HapticFeedback.impactOccurred(t || 'light'); } catch (e) {} };
+const num = n => (Math.round(n * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
+const COLORS = ['#F28A2E', '#9C6BC9', '#E0607E', '#4FA98A', '#4A87D6', '#D9A21B'];
+const colorFor = s => COLORS[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+
+if (tg) {
+  tg.ready(); tg.expand();
+  try { tg.setHeaderColor('#C9AEE6'); tg.setBackgroundColor('#B99BDA'); tg.setBottomBarColor && tg.setBottomBarColor('#9C80C4'); } catch (e) {}
+  try { tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {}
+}
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function thinking(on) {
+  busy += on ? 1 : -1;
+  $('av').classList.toggle('think', busy > 0);
+  $('refresh').classList.toggle('spin', busy > 0);
+}
+
+async function call(action, extra) {
+  if (!tg || !tg.initData) throw new Error('Open Nest from Telegram 🙂');
+  thinking(true);
+  try {
+    const r = await fetch(API, { method: 'POST', body: JSON.stringify(Object.assign({ initData: tg.initData, action }, extra || {})) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'Something went wrong');
+    S = j.state;
+    if (j.note) toast(j.note);
+    render();
+    return j;
+  } finally { thinking(false); }
+}
+const safe = p => p.catch(e => { toast('⚠️ ' + e.message); haptic('heavy'); });
+
+// ---------- views ----------
+function empty(title, hint) {
+  return `<div class="card empty"><img src="domo.png" alt=""><p>${title}</p><small>${hint}</small></div>`;
+}
+
+function viewList() {
+  const todo = S.items.filter(i => !i.done), done = S.items.filter(i => i.done);
+  if (!S.items.length) return empty('Your list is empty', 'Send Domo a voice message in the group, or type above ✨');
+  let h = `<div class="card hero"><div class="big">${todo.length ? todo.length + ' to buy' : 'All done! 🎉'}</div>
+    <div class="sub">${done.length ? done.length + ' already in the basket' : 'Tap an item when it’s in the basket'}</div></div>`;
+  S.lists.forEach(g => {
+    const its = todo.filter(i => i.g === g.key);
+    if (!its.length) return;
+    h += `<div class="card"><h2>${g.e} ${esc(g.name)}<span class="count">${its.length}</span></h2>` + its.map(i => `
+      <div class="row tap" data-tick="${i.id}">
+        <div class="emo">${esc(i.e)}</div>
+        <div class="txt"><b>${esc(i.n)}</b>${i.by ? `<i>added by ${esc(i.by)}</i>` : ''}</div>
+        <button class="x" data-del="${i.id}" aria-label="Delete">✕</button>
+        <div class="check"></div>
+      </div>`).join('') + `</div>`;
+  });
+  if (done.length) {
+    h += `<div class="card"><h2>✅ In the basket<button class="link" data-clear>Clear</button></h2>` + done.map(i => `
+      <div class="row tap done" data-untick="${i.id}">
+        <div class="emo">${esc(i.e)}</div>
+        <div class="txt"><b>${esc(i.n)}</b>${i.doneBy ? `<i>by ${esc(i.doneBy)}</i>` : ''}</div>
+        <div class="check">✓</div>
+      </div>`).join('') + `</div>`;
+  }
+  return h;
+}
+
+function viewDebts() {
+  if (!S.debts.length) return empty('No debts — all clear!', 'Try “I borrowed 50 lari from Giorgi”');
+  const owe = S.debts.filter(d => d.amount < 0), owed = S.debts.filter(d => d.amount > 0);
+  const sum = (arr, cur) => arr.filter(d => d.cur === cur).reduce((a, d) => a + Math.abs(d.amount), 0);
+  const curs = [...new Set(S.debts.map(d => d.cur))];
+  let h = `<div class="dpair">
+    <div class="dbox owe"><small>🔻 We owe</small>${curs.filter(c => sum(owe, c)).map(c => `<div>${num(sum(owe, c))} ${c}</div>`).join('') || '<div>0</div>'}</div>
+    <div class="dbox owed"><small>🔺 Owed to us</small>${curs.filter(c => sum(owed, c)).map(c => `<div>${num(sum(owed, c))} ${c}</div>`).join('') || '<div>0</div>'}</div></div>`;
+  const block = (title, arr, cls) => !arr.length ? '' : `<div class="card"><h2>${title}<span class="count">${arr.length}</span></h2>` + arr.map(d => `
+    <div class="row">
+      <div class="ini" style="background:${colorFor(d.person)}">${esc(d.person.charAt(0).toUpperCase())}</div>
+      <div class="txt"><b>${esc(d.person)}</b><i>${cls === 'neg' ? 'we owe them' : 'owes us'}</i></div>
+      <div class="amt ${cls}">${num(Math.abs(d.amount))} ${esc(d.cur)}</div>
+      <button class="x" data-forget="${esc(d.key)}" aria-label="Forget">✕</button>
+    </div>`).join('') + `</div>`;
+  return h + block('🔻 We owe', owe, 'neg') + block('🔺 Owed to us', owed, 'pos');
+}
+
+function viewRem() {
+  if (!S.reminders.length) return empty('No reminders', 'Try “horse riding Saturday at 2, remind me a day before”');
+  return `<div class="card"><h2>⏰ Coming up<span class="count">${S.reminders.length}</span></h2>` + S.reminders.map(r => {
+    const m = r.when.match(/^(\w+) (\d+) (\w+), (.+)$/) || [];
+    return `<div class="rem">
+      <div class="date"><small>${esc(m[3] || '')}</small><b>${esc(m[2] || '•')}</b><small>${esc(m[1] || '')}</small></div>
+      <div class="txt"><b style="white-space:normal">${esc(r.text)}</b>
+        <i>🕑 ${esc(m[4] || r.when)} · ${esc(r.soon)}${r.by ? ' · ' + esc(r.by) : ''}</i><div>
+        ${r.repeat ? `<span class="chip o">🔁 ${esc(r.repeat)}</span>` : ''}
+        ${r.alerts.map(a => `<span class="chip">🔔 ${esc(a)}</span>`).join('')}</div>
+      </div>
+      <button class="x" data-cancel="${r.id}" aria-label="Cancel">✕</button>
+    </div>`;
+  }).join('') + `</div>`;
+}
+
+function viewSpent() {
+  const sp = S.spending;
+  if (!sp) return empty('Spending is warming up', 'Run setupWebhook once so Domo can use the Google Sheet');
+  if (!sp.cats.length) return empty('Nothing spent in ' + esc(sp.month), 'Say “spent 45 lari on groceries” or send a receipt photo 📸');
+  const max = Math.max(...sp.cats.map(c => c.amount));
+  return `<div class="card hero"><div class="sub">${esc(sp.month)} total</div>
+      <div class="big">${sp.totals.map(t => num(t.amount) + ' ' + esc(t.cur)).join(' + ')}</div></div>
+    <div class="card"><h2>📊 By category</h2>${sp.cats.map(c => `
+      <div class="bar"><div class="l"><span>${c.e} ${esc(c.name)}</span><b>${num(c.amount)} ${esc(c.cur)}</b></div>
+      <div class="track"><div class="fill" style="width:${Math.max(6, c.amount / max * 100)}%"></div></div></div>`).join('')}</div>
+    <div class="card"><h2>🧾 Recent</h2>${sp.recent.map(x => `
+      <div class="row"><div class="emo">${x.e}</div>
+      <div class="txt"><b>${esc(x.note)}</b><i>${esc(x.date)}${x.who ? ' · ' + esc(x.who) : ''}</i></div>
+      <div class="amt">${num(x.amount)} ${esc(x.cur)}</div></div>`).join('')}</div>`;
+}
+
+function render() {
+  if (!S) return;
+  $('hi').textContent = 'Hi ' + (S.me || 'there') + ' 👋';
+  const v = { list: viewList, debts: viewDebts, rem: viewRem, spent: viewSpent }[tab]();
+  $('view').innerHTML = `<div class="view">${v}</div>`;
+  const todo = S.items.filter(i => !i.done).length;
+  document.querySelector('[data-t="list"]').innerHTML = `<span>🛒</span>List${todo ? `<b class="badge">${todo}</b>` : ''}`;
+}
+
+// ---------- interactions ----------
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('.tab'); if (!b) return;
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b));
+  tab = b.dataset.t; haptic('light'); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+$('view').addEventListener('click', e => {
+  const t = e.target.closest('[data-del],[data-forget],[data-cancel],[data-clear],[data-tick],[data-untick]');
+  if (!t) return;
+  const d = t.dataset;
+  if (d.del) { e.stopPropagation(); S.items = S.items.filter(i => i.id != d.del); render(); haptic('medium'); safe(call('del_item', { id: +d.del })); }
+  else if (d.forget) { if (confirm('Delete this debt?')) safe(call('forget', { key: d.forget })); }
+  else if (d.cancel) { S.reminders = S.reminders.filter(r => r.id != d.cancel); render(); haptic('medium'); safe(call('cancel_reminder', { id: +d.cancel })); }
+  else if (d.clear !== undefined) { S.items = S.items.filter(i => !i.done); render(); haptic('medium'); safe(call('clear_bought')); }
+  else if (d.tick) {
+    const it = S.items.find(i => i.id == d.tick); if (!it) return;
+    t.classList.add('done', 'pop'); t.querySelector('.check').textContent = '✓'; haptic('ok');
+    setTimeout(() => { it.done = true; it.doneBy = S.me; render(); }, 380);
+    safe(call('tick', { id: +d.tick }));
+  } else if (d.untick) {
+    const it = S.items.find(i => i.id == d.untick); if (!it) return;
+    it.done = false; render(); haptic('light'); safe(call('untick', { id: +d.untick }));
+  }
+});
+
+$('ask').addEventListener('submit', e => {
+  e.preventDefault();
+  const text = $('say').value.trim(); if (!text) return;
+  $('say').value = ''; $('say').blur(); $('sendBtn').disabled = true; haptic('light');
+  safe(call('say', { text }).then(j => { if (!j.note) { toast('✨ Done'); haptic('ok'); } }))
+    .finally(() => { $('sendBtn').disabled = false; });
+});
+
+$('refresh').addEventListener('click', () => { haptic('light'); safe(call('state')); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S) safe(call('state')); });
+setInterval(() => { if (!document.hidden && !busy && S) call('state').catch(() => {}); }, 30000);
+
+if (!tg || !tg.initData) {
+  $('view').innerHTML = empty('Open Nest from Telegram', 'Tap “📱 Open Nest” under the list in your group');
+} else safe(call('state'));
+</script>
+</body>
+</html>
