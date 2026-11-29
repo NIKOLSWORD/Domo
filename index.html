@@ -831,7 +831,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.11.29-zm';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.29-zn';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -3311,7 +3311,7 @@ function adminRender() {
     <div class="card">${kv(t('adminAccts'), esc((A.adminEmail || '—') + (A.adminTelegram ? ' · Telegram ✓' : '')))}${kv('Google', A.google ? t('googleOn') : t('googleOff'))}</div>`;
   v.innerHTML += `<div class="card"><div class="tap" id="forceUpd">${kv('📱 App', esc(APP_VERSION) + ' ↻')}</div>${kv('⚙️ Code.gs', esc((S && S.serverVersion) || 'old — update Code.gs'))}</div>`;
   { const f = $('forceUpd'); if (f) f.addEventListener('click', async () => { haptic('medium'); toast(t('updGetting')); // wipe the saved copy and load the newest version
-    try { (await caches.keys()).forEach(k => caches.delete(k)); const r = await navigator.serviceWorker.getRegistration(); if (r) await r.unregister(); } catch (e) {}
+    try { (await caches.keys()).filter(k => k.indexOf('domo-') === 0).forEach(k => caches.delete(k)); const r = await navigator.serviceWorker.getRegistration(); if (r) await r.unregister(); } catch (e) {}
     setTimeout(() => location.replace(location.pathname + '?v=' + Date.now() + location.hash), 600); }); }
   if (ADM.tab === 'usage') { const mx = Math.max(1, ...A.usage.map(u => u.n));
     v.innerHTML = `<div class="card"><h2>${t('gemini7')}</h2><div class="ubars">${A.usage.map(u => `<div><b style="color:var(--plum)">${u.n}</b><i style="height:${Math.max(4, u.n / mx * 80)}px"></i>${esc(u.day.slice(8))}</div>`).join('')}</div></div>
