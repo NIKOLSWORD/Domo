@@ -317,7 +317,10 @@ button.dbox:not(.sel){opacity:.62}button.dbox.sel{border-color:rgba(255,255,255,
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;align-items:stretch}
 .meal{background:var(--cream);border-radius:24px;box-shadow:var(--clay);padding:14px;text-align:left;display:flex;flex-direction:column;gap:6px;
   animation:rise .5s cubic-bezier(.2,1.15,.35,1) both;animation-delay:calc(var(--i,0) * 70ms)}
-.meal .me,#mealSheet .hd .me{position:relative;overflow:hidden}.meal .me img,#mealSheet .hd .me img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* recipe photo: a soft banner at the top of the opened recipe, fading into the sheet */
+.mban{margin:-18px -18px 0;height:0;opacity:0;overflow:hidden;transition:height .45s ease,opacity .6s ease;-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent);border-radius:28px 28px 0 0}
+.mban.on{height:190px;opacity:1;margin-bottom:-56px}.mban img{width:100%;height:190px;object-fit:cover;display:block}
+.mban+.hd{position:relative}
 .srcbtn{width:100%;margin-top:14px}
 .meal .me{width:56px;height:56px;border-radius:18px;background:linear-gradient(160deg,#FFE9D2,#FFD9B3);display:grid;place-items:center;font-size:30px;box-shadow:var(--clay-s)}
 .meal b{font-size:15px;font-weight:900;line-height:1.2}
@@ -506,9 +509,10 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .schip{display:inline-flex;align-items:center;gap:5px;background:var(--cream-2);border-radius:999px;padding:5px 5px 5px 10px;margin:0 6px 6px 0;font-weight:800;font-size:13px;box-shadow:var(--clay-s)}
 .schip i{font-style:normal;font-size:11px;color:var(--mute);font-weight:800}
 .schip button{width:22px;height:22px;border-radius:50%;font-size:10px;font-weight:900;color:var(--mute);background:rgba(74,29,63,.07);flex:none}
-.stsum{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;width:100%;text-align:left;padding:10px 12px;border-radius:16px;background:var(--cream-2);box-shadow:var(--clay-s);font-size:13px;font-weight:800;color:var(--plum-2)}
-.stsum b{color:var(--plum)}.stsum span{margin-right:6px}
-.stsum .chev{margin-left:auto;font-style:normal;font-size:18px;line-height:1;transition:transform .3s}.stock.open .stsum .chev{transform:rotate(180deg)}
+.stsum{display:grid;grid-template-columns:repeat(var(--n,3),1fr) 26px;align-items:center;gap:6px;width:100%;padding:8px;border-radius:18px;background:var(--cream-2);box-shadow:var(--clay-s);color:var(--plum)}
+.stsum span{display:grid;grid-template-columns:auto auto;justify-content:center;column-gap:6px;row-gap:1px;align-items:center;text-align:center;background:rgba(255,255,255,.55);border-radius:13px;padding:7px 4px;min-width:0}
+.stsum em{font-style:normal;font-size:20px;line-height:1}.stsum span small{grid-column:1/3}.stsum small{font-size:11.5px;font-weight:800;color:var(--plum-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stsum b{font-size:17px;font-weight:900;line-height:1.1}
+.stsum .chev{width:22px;height:22px;color:var(--plum-2);transition:transform .3s;justify-self:center}.stock.open .stsum .chev{transform:rotate(180deg)}
 .stbody.anim{animation:stopen .3s ease}@keyframes stopen{from{opacity:0;transform:translateY(-6px)}}
 .stock .sub2{font-size:12px;color:var(--mute);font-weight:700;margin:-4px 0 6px}
 .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 6px}
@@ -831,7 +835,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.11.29-zn';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.29-zo';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1480,7 +1484,7 @@ function viewMeals() {
   if (!M.list.length) return h + (MEALS.gen ? '<div class="skel"></div><div class="skel"></div>' : empty(t('noMeals'), t('noMealsHint')));
   h += `<div class="mgrid">` + M.list.map((m, i) => {
     const miss = m.ingredients.filter(x => !x.have).length;
-    return `<button class="meal" data-meal="${esc(m.id)}" style="--i:${i}"><div class="me">${esc(m.emoji)}${m.img ? `<img src="${esc(m.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</div><b>${esc(m.title)}</b>
+    return `<button class="meal" data-meal="${esc(m.id)}" style="--i:${i}"><div class="me">${esc(m.emoji)}</div><b>${esc(m.title)}</b>
       <i>⏱ ${t('min', m.minutes)} · ${miss ? '🛒 ' + t('missing', miss) : '✅ ' + t('allHave')}</i>
       <div>${m.tags.slice(0, 2).map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div></button>`;
   }).join('') + `</div><div class="fine">${t('disclaimer')}</div>`;
@@ -2339,7 +2343,7 @@ function viewStock(M) {
   const newest = Math.max(...L.map(x => x.ts));
   const order = ['fridge', 'pantry', 'freezer'], cnt = w => L.filter(x => x.w === w).length;
   // collapsed: just "Fridge · 11 · Cupboard · 10 · Freezer · 6" — tap to see everything
-  const sum = `<button class="stsum" data-stopen aria-expanded="${STOCK.open ? 'true' : 'false'}">${order.filter(cnt).map(w => `<span>${t('place_' + w)} · <b>${cnt(w)}</b></span>`).join('')}<i class="chev">⌄</i></button>`;
+  const sum = `<button class="stsum" data-stopen aria-expanded="${STOCK.open ? 'true' : 'false'}" style="--n:${order.filter(cnt).length}">${order.filter(cnt).map(w => `<span><em>${t('place_' + w).split(' ')[0]}</em><b>${cnt(w)}</b><small>${esc(t('place_' + w).replace(/^\S+\s/, ''))}</small></span>`).join('')}<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
   const groups = !STOCK.open ? '' : `<div class="stbody${Date.now() - (STOCK.at || 0) < 400 ? ' anim' : ''}">` + order.map(w => {
     const its = L.filter(x => x.w === w); if (!its.length) return '';
     return `<div class="grp"><small>${t('place_' + w)} · ${its.length}</small>${its.map(x => `<span class="schip">${esc(x.e)} ${esc(x.n)}${x.q ? ` <i>${esc(x.q)}</i>` : ''}<button data-stdel="${esc(x.id)}" aria-label="Remove">✕</button></span>`).join('')}</div>`;
@@ -2587,7 +2591,7 @@ function openMeal(id) {
   const m = MEALS.data && MEALS.data.list.find(x => x.id === id); if (!m) return;
   MEALS.openId = id;
   const miss = m.ingredients.filter(x => !x.have);
-  $('mealBody').innerHTML = `<div class="hd"><div class="me">${esc(m.emoji)}${m.img ? `<img src="${esc(m.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</div><h3>${esc(m.title)}</h3></div>
+  $('mealBody').innerHTML = `${m.img ? `<div class="mban"><img src="${esc(m.img)}" alt="" referrerpolicy="no-referrer" onload="this.parentNode.classList.add('on')" onerror="this.parentNode.remove()"></div>` : ''}<div class="hd"><div class="me">${esc(m.emoji)}</div><h3>${esc(m.title)}</h3></div>
     <div><span class="chip o">⏱ ${t('min', m.minutes)}</span>${m.servings ? `<span class="chip">🍽 ${t('serves', m.servings)}</span>` : ''}
     ${m.tags.map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div>
     ${m.why ? `<div class="why">💜 ${esc(m.why)}</div>` : ''}
