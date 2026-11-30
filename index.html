@@ -497,6 +497,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .lowchip .add{color:#fff;background:linear-gradient(180deg,var(--orange-l),var(--orange));box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
 .lowchip .no{color:var(--mute);background:transparent}
 .deal{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:2px dashed rgba(74,29,63,.07)}.deal:first-of-type{border-top:0}
+.past-deals-btn{width:100%;margin-top:12px;min-height:44px}
 .deal .txt{flex:1;min-width:0}.deal b{font-weight:900}.deal i{display:block;font-style:normal;font-size:12px;color:var(--mute);font-weight:700}
 .deal .save{font-weight:900;color:#3FA772;font-size:13px;background:#E3F5EA;border-radius:999px;padding:5px 9px;flex:none}
 .dt{display:flex;align-items:center;gap:12px;padding:10px 2px;border-top:2px dashed rgba(74,29,63,.07);position:relative}
@@ -850,7 +851,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.11.30-zu';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.30-zv';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1512,7 +1513,8 @@ function viewSpent() {
     <div class="card"><h2>${t('recent')}</h2>${sp.recent.map(x => `
       <div class="row info" data-exp="${x.id || ''}" data-sw="exp:${x.id || ''}"><div class="emo">${x.e}</div>
       <div class="txt"><b>${esc(x.note)}</b><i>${esc(x.ts ? fmtParts(x.ts).day + ' ' + fmtParts(x.ts).mon : '')}${x.who ? ' · ' + esc(x.who) : ''}</i></div>
-      <div class="amt">${num(x.amount)} ${esc(x.cur)}</div><span class="chev">›</span></div>`).join('')}</div>` + viewDeals();
+      <div class="amt">${num(x.amount)} ${esc(x.cur)}</div><span class="chev">›</span></div>`).join('')}
+      <button type="button" class="small-btn past-deals-btn" data-past-grocery-deals>${pastDealsTitle()}</button></div>` + viewDeals();
 }
 
 function viewMeals() {
@@ -2001,26 +2003,34 @@ function tipLine(id) {
   const x = S.shop && S.shop.tips && S.shop.tips[id]; if (!x || !x.last || !x.last.p) return '';
   return `<span class="tip">💡 ${t('usually')} ${num(x.last.p)} ${esc(x.cur)} · ${esc(x.last.s)}${x.best ? ` — ${t('cheaperAt')} ${esc(x.best.s)} ${num(x.best.p)}` : ''}</span>`;
 }
+const pastDealsTitle = () => LANG === 'ru' ? 'Скидки на прошлые покупки' : 'Deals on past purchases';
 function viewDeals() {
-  const ru = LANG === 'ru';
-  const past = `<div class="card"><button class="small-btn" data-past-grocery-deals>${ru ? 'Скидки на прошлые покупки' : 'Deals on past purchases'}</button></div>`;
-  const D = (S.shop && S.shop.deals) || []; if (!D.length) return past;
+  const D = (S.shop && S.shop.deals) || []; if (!D.length) return '';
   return `<div class="card"><h2>💡 ${t('dealsT')}<small style="font-size:12px;color:var(--mute);margin-left:6px">${t('dealsHint')}</small></h2>${D.map(d => `
-    <div class="deal"><div class="txt"><b>${esc(d.n)}</b><i>${esc(d.best.s)} ${num(d.best.p)} · ${esc(d.worst.s)} ${num(d.worst.p)} ${esc(d.cur)}</i></div><span class="save">−${d.save}%</span></div>`).join('')}</div>` + past;
+    <div class="deal"><div class="txt"><b>${esc(d.n)}</b><i>${esc(d.best.s)} ${num(d.best.p)} · ${esc(d.worst.s)} ${num(d.worst.p)} ${esc(d.cur)}</i></div><span class="save">−${d.save}%</span></div>`).join('')}</div>`;
 }
 async function openPastGroceryDeals() {
-  const ru = LANG === 'ru', title = ru ? 'Скидки на прошлые покупки' : 'Deals on past purchases';
+  const ru = LANG === 'ru', title = pastDealsTitle();
   loadingInfo(title);
   const loading = $('infoBody').firstElementChild;
   const j = await safe(call('grocery_history_deals'));
   if (loading !== $('infoBody').firstElementChild || !$('infoSheet').classList.contains('on')) return;
-  const unavailable = !j || j.unavailable;
-  const rows = unavailable ? [] : j.deals;
-  openInfo(`<h3>${title}</h3>` + (rows.length ? rows.map(deal => `<div class="deal"><div class="txt">
-    <a href="${esc(deal.url)}" target="_blank" rel="noopener noreferrer"><b>${esc(deal.name)}</b></a>
-    <i>${esc(deal.store)} · ${ru ? 'Покупали' : 'Previously bought'} ${esc(deal.bought)}${deal.validUntil ? ' · ' + (ru ? 'до ' : 'valid through ') + esc(deal.validUntil) : ''}</i>
-    </div><span class="save">${num(deal.price)} GEL <del>${num(deal.oldPrice)}</del></span></div>`).join('') :
-    `<p>${unavailable ? (ru ? 'Цены MyPrices временно недоступны.' : 'MyPrices is temporarily unavailable.') : (ru ? 'В MyPrices не найдено цен ниже, чем в недавних покупках.' : 'No lower MyPrices prices matched recent purchases.')}</p>`), []);
+  if (!j || j.unavailable) return openInfo(`<h3>${title}</h3><p>${ru ? 'Цены MyPrices временно недоступны.' : 'MyPrices is temporarily unavailable.'}</p>`, []);
+  const renderOffer = (offer, kind) => `<div class="deal"><div class="txt">
+    <a href="${esc(offer.url)}" target="_blank" rel="noopener noreferrer"><b>${esc(offer.name)}</b></a>
+    <i>${esc(offer.store)} · ${ru ? 'В чеке' : 'On receipt'}: ${esc(offer.bought)}</i>
+    ${kind !== 'similar' && offer.oldPrice > 0 ? `<i>${ru ? 'Прошлая цена' : 'Last paid'}: ${num(offer.oldPrice)} GEL</i>` : ''}
+    </div><span class="${kind === 'deal' ? 'save' : 'amt'}">${num(offer.price)} GEL</span></div>`;
+  const section = (heading, rows, kind) => rows?.length ? `<h4>${heading}</h4>${rows.map(offer => renderOffer(offer, kind)).join('')}` : '';
+  const summary = j.receipts
+    ? (ru ? `Чеков: ${j.receipts}. Проверено товаров: ${j.checked} из ${j.totalItems}.` : `Checked ${j.checked} of ${j.totalItems} products from ${j.receipts} receipts.`)
+    : (ru ? 'В недавних чеках нет распознанных товаров.' : 'No itemized purchases found on recent receipts.');
+  const noDeals = !j.deals.length && j.receipts ? `<p>${ru ? 'Цен ниже прошлых покупок не найдено.' : 'No lower prices found for the products checked.'}</p>` : '';
+  const partial = j.failures ? `<p>${ru ? 'Некоторые запросы к MyPrices не удались.' : 'Some MyPrices lookups failed.'}</p>` : '';
+  openInfo(`<h3>${title}</h3><p>${summary}</p>${partial}
+    ${section(ru ? 'Дешевле прошлой покупки' : 'Lower than last time', j.deals, 'deal')}${noDeals}
+    ${section(ru ? 'Текущие цены' : 'Current prices', j.matches, 'match')}
+    ${section(ru ? 'Похожие товары' : 'Similar products', j.similar, 'similar')}`, []);
 }
 $('view').addEventListener('click', event => {
   if (event.target.closest('[data-past-grocery-deals]')) openPastGroceryDeals();
