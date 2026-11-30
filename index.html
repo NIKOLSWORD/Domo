@@ -326,6 +326,19 @@ button.dbox:not(.sel){opacity:.62}button.dbox.sel{border-color:rgba(255,255,255,
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;align-items:stretch}
 .meal{background:var(--cream);border-radius:24px;box-shadow:var(--clay);padding:14px;text-align:left;display:flex;flex-direction:column;gap:6px;
   animation:rise .5s cubic-bezier(.2,1.15,.35,1) both;animation-delay:calc(var(--i,0) * 70ms)}
+.meal-placeholder{min-height:148px;gap:9px;background:linear-gradient(155deg,#f6eff8,#e9deee);
+  animation:meal-float 2.8s ease-in-out infinite;animation-delay:calc(var(--i) * -170ms)}
+.meal .me.meal-placeholder-icon{position:relative;background:linear-gradient(155deg,#eee2f3,#dac7e5);box-shadow:none}
+.meal-placeholder-icon span{filter:grayscale(.45);font-size:24px;margin-top:10px}
+.meal-placeholder-icon::before,.meal-placeholder-icon::after{content:'';position:absolute;top:10px;
+  height:9px;width:4px;border-left:2px solid #9164a6;border-radius:50%;animation:meal-steam 1.8s ease-out infinite}
+.meal-placeholder-icon::before{left:23px;animation-delay:calc(var(--i) * -140ms)}
+.meal-placeholder-icon::after{left:30px;animation-delay:calc(-500ms + var(--i) * -140ms)}
+.meal-placeholder-line{height:9px;width:78%;border-radius:10px;background:#d9cbe1}
+.meal-placeholder-line.short{width:56%;height:7px;background:#dfd3e6}
+.meal-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@keyframes meal-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes meal-steam{0%{opacity:0;transform:translateY(4px)}35%{opacity:.6}100%{opacity:0;transform:translateY(-6px)}}
 /* recipe photo: a soft banner at the top of the opened recipe, fading into the sheet */
 .mban{margin:-18px -18px 0;height:0;opacity:0;overflow:hidden;transition:height .45s ease,opacity .6s ease;-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent);border-radius:28px 28px 0 0}
 .mban.on{height:190px;opacity:1;margin-bottom:-56px}.mban img{width:100%;height:190px;object-fit:cover;display:block}
@@ -851,7 +864,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.11.30-zv';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.30-zw';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1519,8 +1532,9 @@ function viewSpent() {
 
 function viewMeals() {
   const M = MEALS.data, sc = MEALS.scope;
-  let h = `<div class="seg"><button data-scope="me" class="${sc === 'me' ? 'on' : ''}">${t('me')}</button>
-    <button data-scope="family" class="${sc === 'family' ? 'on' : ''}">${t('family')}</button></div>`;
+  const lock = MEALS.gen ? ' disabled' : '';
+  let h = `<div class="seg"><button data-scope="me"${lock} class="${sc === 'me' ? 'on' : ''}">${t('me')}</button>
+    <button data-scope="family"${lock} class="${sc === 'family' ? 'on' : ''}">${t('family')}</button></div>`;
   if (!M) return h + '<div class="skel"></div><div class="skel"></div>';
   if (M.myNotes && !MEALS.editDiet) h += `<button class="card diet-mini" data-dietedit>
       <span class="dm-ic">🥗</span><span class="txt"><b>${t('myNeeds').replace(/^\S+\s/, '')}</b><i>${esc(M.myNotes)}</i></span><span class="dm-edit">✏️</span></button>`;
@@ -1531,8 +1545,12 @@ function viewMeals() {
     <div class="fam"><div class="ini" style="background:${colorFor(f.name)}">${esc(f.name.charAt(0).toUpperCase())}</div>
     <div class="txt"><b>${esc(f.name)}</b><i>${esc(f.notes || t('noNotes'))}</i></div></div>`).join('') + `</div>`;
   h += viewStock(M);
-  h += `<button class="gen${MEALS.gen ? ' busy' : ''}" data-gen><b>${MEALS.gen ? t('cooking') : t('suggest')}</b><i>${sc === 'family' ? t('suggestHint') : t('suggestMe')}</i></button>`;
-  if (!M.list.length) return h + (MEALS.gen ? '<div class="skel"></div><div class="skel"></div>' : empty(t('noMeals'), t('noMealsHint')));
+  h += `<button class="gen${MEALS.gen ? ' busy' : ''}" data-gen${lock}><b>${MEALS.gen ? t('cooking') : t('suggest')}</b><i>${sc === 'family' ? t('suggestHint') : t('suggestMe')}</i></button>`;
+  if (MEALS.gen) return h + `<span class="meal-status" role="status">${t('cooking')}</span>
+    <div class="mgrid" aria-hidden="true">${Array.from({ length: MEALS.gen }, (_, i) => `<div class="meal meal-placeholder" style="--i:${i}">
+      <div class="me meal-placeholder-icon"><span>🍲</span></div><div class="meal-placeholder-line"></div><div class="meal-placeholder-line short"></div>
+    </div>`).join('')}</div>`;
+  if (!M.list.length) return h + empty(t('noMeals'), t('noMealsHint'));
   h += `<div class="mgrid">` + M.list.map((m, i) => {
     const miss = m.ingredients.filter(x => !x.have).length;
     return `<button class="meal" data-meal="${esc(m.id)}" style="--i:${i}"><div class="me">${esc(m.emoji)}</div><b>${esc(m.title)}</b>
@@ -3127,8 +3145,9 @@ $('view').addEventListener('click', e => {
     return safe(call('diet_save', { notes, scope: MEALS.scope }).then(() => toast(t('saved'))));
   }
   if (e.target.closest('[data-gen]')) {
-    MEALS.gen = true; render(); haptic('medium');
-    return safe(call('meals_generate', { scope: MEALS.scope, count: mealN() })).finally(() => { MEALS.gen = false; render(); });
+    if (MEALS.gen) return;
+    MEALS.gen = mealN(); render(); haptic('medium');
+    return safe(call('meals_generate', { scope: MEALS.scope, count: MEALS.gen })).finally(() => { MEALS.gen = false; render(); });
   }
   const mc = e.target.closest('[data-meal]'); if (mc) return openMeal(mc.dataset.meal);
   const fd = e.target.closest('[data-fday]'); if (fd) { FOOD.day = +fd.dataset.fday; haptic('light'); return render(); }
