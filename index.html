@@ -842,7 +842,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.11.30-zq';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.30-zr';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1255,14 +1255,8 @@ async function call(action, extra, opt) {
     }
     if (j.state) {
       if (!quiet) {
-        const hadState = !!S;
-        const prior = new Map(((S && S.items) || []).map(item => [item.id, item]));
         S = j.state;
-        S.items.forEach(item => {
-          const old = prior.get(item.id);
-          if (old && old.n === item.n && old.ekalataOffer) item.ekalataOffer = old.ekalataOffer;
-          if (!item.done && item.g === 'groceries' && hadState && (!old || old.done || old.n !== item.n)) lookupEkalata(item);
-        });
+        S.items.filter(item => !item.done && item.g === 'groceries').forEach(lookupEkalata);
       }
       cacheSet(stateKey(), j.state);
     }
@@ -1334,7 +1328,7 @@ function viewList() {
     h += `<div class="card"><h2>${g.e} ${esc(g.name)}<span class="count">${its.length}</span></h2>` + its.map(i => `
       <div class="row info" data-item="${i.id}" data-sw="item:${i.id}">
         <div class="emo">${esc(i.e)}</div>
-        <div class="txt"><b>${esc(i.n)}</b>${i.by ? `<i>${esc(t('addedBy', withBadge(i.by)))}</i>` : ''}${i.ekalataOffer ? `<span class="tip">${esc(i.ekalataOffer.store)} ${num(i.ekalataOffer.price)} GEL</span>` : tipLine(i.id)}${!i.done && i.g === 'groceries' ? `<span class="tip">${LANG === 'ru' ? 'Сравнить цены магазинов' : 'Compare store prices'}</span>` : ''}</div>
+        <div class="txt"><b>${esc(i.n)}</b>${i.by ? `<i>${esc(t('addedBy', withBadge(i.by)))}</i>` : ''}${groceryOfferLine(i)}</div>
         <button class="check" data-tick="${i.id}" aria-label="Bought"></button>
       </div>`).join('') + `</div>`;
   });
@@ -2685,19 +2679,39 @@ const loadingInfo = title => openInfo(`<h3>${title}</h3><div class="skel" style=
 
 const ekalataOffers = new Map();
 let ekalataQueue = Promise.resolve();
+function groceryOfferKey(item) {
+  return JSON.stringify([S.household && S.household.id, item.id, item.n]);
+}
+function groceryOfferLine(item) {
+  if (item.g !== 'groceries') return tipLine(item.id);
+  const entry = ekalataOffers.get(groceryOfferKey(item));
+  const offer = entry && entry.offer;
+  if (!offer) return tipLine(item.id) || (entry && entry.pending
+    ? `<span class="tip">${LANG === 'ru' ? 'Ищу цену…' : 'Finding a price…'}</span>` : '');
+  const storeName = offer.store.replace(/(^|[- ])([a-z])/g, (_, space, c) => (space ? ' ' : '') + c.toUpperCase());
+  return `<span class="tip"><strong>${num(offer.price)} GEL · ${esc(storeName)}</strong><br>${esc(offer.name)}</span>
+    <a class="small-btn" data-offer-link href="${esc(offer.url)}" target="_blank" rel="noopener noreferrer">${LANG === 'ru' ? 'Посмотреть' : 'View'}</a>`;
+}
+$('view').addEventListener('click', event => {
+  if (event.target.closest('[data-offer-link]')) event.stopImmediatePropagation();
+}, true);
 function lookupEkalata(item) {
-  const key = item.id + ':' + item.n;
-  if (ekalataOffers.has(key)) return ekalataOffers.get(key);
-  const lookup = ekalataQueue.then(() => call('grocery_prices', { id: item.id }, { quiet: true }))
-    .then(j => j.offer || null).catch(() => null);
-  ekalataQueue = lookup;
-  ekalataOffers.set(key, lookup);
-  lookup.then(offer => {
-    const current = S && S.items.find(i => i.id === item.id && i.n === item.n);
-    if (current && offer) { current.ekalataOffer = offer; if (tab === 'list') render(); }
+  const key = groceryOfferKey(item), existing = ekalataOffers.get(key);
+  if (existing && (existing.pending || existing.expires > Date.now())) return existing.lookup;
+  const entry = { pending: true, offer: null, expires: 0 };
+  entry.lookup = ekalataQueue.then(() => {
+    if (!S.items.some(i => !i.done && groceryOfferKey(i) === key)) return null;
+    return call('grocery_prices', { id: item.id }, { quiet: true }).then(j => j.offer || null);
+  }).catch(() => null).then(offer => {
+    entry.offer = offer;
+    entry.pending = false;
+    entry.expires = Date.now() + (offer ? 15 : 5) * 60000;
+    if (tab === 'list' && S.items.some(i => groceryOfferKey(i) === key)) render();
+    return offer;
   });
-  setTimeout(() => ekalataOffers.delete(key), 15 * 60000);
-  return lookup;
+  ekalataQueue = entry.lookup;
+  ekalataOffers.set(key, entry);
+  return entry.lookup;
 }
 function openGroceryPrices(item) {
   const ru = LANG === 'ru';
