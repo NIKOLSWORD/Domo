@@ -840,6 +840,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
     <div class="mrow"><span data-i="language"></span><div class="mini-seg"><button id="langEn">EN</button><button id="langRu">RU</button></div></div>
     <div class="mrow"><span><b data-i="voice"></b><i data-i="voiceHint"></i></span><button class="switch" id="heyBtn" aria-label="Voice commands"><i></i></button></div>
     <div class="mrow tap" id="mWake"><span><b data-i="wakeT"></b><i id="wakeSub"></i></span><span class="chev">›</span></div>
+    <button type="button" class="mrow tap" id="mVoiceGuide" style="width:100%;text-align:start"><span><b data-i="voiceGuide"></b></span><span class="chev">›</span></button>
     <div class="mrow tap" id="mFx"><span><b data-i="fxSet"></b><i id="fxSub"></i></span><span class="chev">›</span></div>
     <div class="mrow tap" id="mWx"><span><b data-i="wxT"></b><i id="wxSub"></i></span><span class="chev">›</span></div>
     <div class="mrow"><span><b data-i="forecast"></b><i data-i="forecastHint"></i></span><button class="switch" id="fcBtn" aria-label="Weight forecast"><i></i></button></div>
@@ -905,7 +906,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.11.30-zz';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.30-aaa';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1037,6 +1038,8 @@ const T = {
     paid: 'Paid', overdue: '{n} days late', dueToday: 'Due today', dueIn: 'in {n} days', every: 'every {n}', left: '{n} left', pay: 'Pay',
     unpay: '↩️ Not paid', addBill: '＋ Add a bill', lastPaid: 'Last paid', fName: 'Name', billPh: 'e.g. Internet, Bank loan, Tax',
     fAmount: 'Amount', fCur: 'Currency', fDay: 'Day of month', fMonths: 'Payments left', fPerson: 'Who', fIncName: 'What', salary: 'Salary', fDays: 'Pay days (e.g. 5, 20)',
+    voiceGuide: 'Voice commands', oneIncome: 'One-time income', dateReceived: 'Date received', incomeSource: 'From / for',
+    gift: 'Gift', bonus: 'Bonus', freelance: 'Side job', otherIncome: 'Other', otherReceived: 'One-time income received',
     k_bill: 'Bill', k_utility: 'Utility', k_tax: 'Tax', k_loan: 'Loan', k_rent: 'Rent', k_subscription: 'Subscription', k_insurance: 'Insurance', k_other: 'Other' },
   ru: { say: 'Скажите Домо… «купить молоко и хлеб»', tabs: ['Покупки', 'Деньги', 'Напом.', 'Расходы', 'Еда', 'Дневник'], hi: 'Привет, {n} 👋', there: 'друг',
     toBuy: 'Купить: {n}', allDone: 'Всё куплено! 🎉', inBasketN: 'Уже в корзине: {n}', tapHint: 'Нажмите на товар, когда он в корзине',
@@ -1165,6 +1168,8 @@ const T = {
     paid: 'Оплачено', overdue: 'просрочено на {n} дн.', dueToday: 'Оплатить сегодня', dueIn: 'через {n} дн.', every: 'каждое {n}', left: 'осталось {n}', pay: 'Оплатить',
     unpay: '↩️ Не оплачено', addBill: '＋ Добавить платёж', lastPaid: 'Последняя оплата', fName: 'Название', billPh: 'например Интернет, Кредит, Налог',
     fAmount: 'Сумма', fCur: 'Валюта', fDay: 'День месяца', fMonths: 'Осталось платежей', fPerson: 'Кто', fIncName: 'Что', salary: 'Зарплата', fDays: 'Дни выплаты (например 5, 20)',
+    voiceGuide: 'Голосовые команды', oneIncome: 'Разовый доход', dateReceived: 'Дата получения', incomeSource: 'От кого / за что',
+    gift: 'Подарок', bonus: 'Премия', freelance: 'Подработка', otherIncome: 'Другое', otherReceived: 'Получено разовых доходов',
     k_bill: 'Счёт', k_utility: 'Коммуналка', k_tax: 'Налог', k_loan: 'Кредит', k_rent: 'Аренда', k_subscription: 'Подписка', k_insurance: 'Страховка', k_other: 'Другое' },
 };
 let LANG = (() => { try { const v = localStorage.getItem('nest_lang'); if (v === 'en' || v === 'ru') return v; } catch (e) {}
@@ -1414,7 +1419,8 @@ function moneyOverview() {
   const curs = Object.keys(M.totals || {}).sort((a, b) => (b === 'GEL') - (a === 'GEL'));
   if (!curs.length) return '';
   return `<div class="card hero mo"><div class="sub">${esc(M.month)}</div>` + curs.map(c => {
-    const x = M.totals[c], inc = Math.max(x.received, x.expected), left = inc - (x.cashSpent ?? x.spent) - (x.bills - x.billsPaid);
+    const x = M.totals[c], inc = x.expectedRemaining === undefined ? Math.max(x.received, x.expected) : x.received + x.expectedRemaining;
+    const left = inc - (x.cashSpent ?? x.spent) - (x.bills - x.billsPaid);
     return `<div class="mo-left"><span>${t('leftEst')}</span><b class="${left < 0 ? 'neg' : ''}">${left < 0 ? '−' : ''}${num(Math.abs(left))} ${esc(c)}</b></div>
       <div class="mo-grid">
         <div><i>💰 ${t('income')}</i><b>${num(x.received)}</b><small>${t('of', num(x.expected))}</small></div>
@@ -1422,6 +1428,7 @@ function moneyOverview() {
         <div><i>💸 ${t('spentShort')}</i><b>${num(x.spent)}</b><small>${esc(c)}</small></div>
       </div><details class="cash-details"><summary>${LANG === 'ru' ? 'Как рассчитан остаток' : 'How the balance is calculated'}</summary>
         <p>${LANG === 'ru' ? 'Доход для прогноза' : 'Income used for forecast'} · ${num(inc)} ${esc(c)}</p>
+        ${x.otherIncome ? `<p>${t('otherReceived')} · ${num(x.otherIncome)} ${esc(c)}</p>` : ''}
         <p>${LANG === 'ru' ? 'Расходы из своих денег с учётом возврата долгов' : 'Paid from your money, including debt repayments'} · ${num(x.cashSpent ?? x.spent)} ${esc(c)}</p>
         <p>${LANG === 'ru' ? 'Неоплаченные счета' : 'Unpaid bills'} · ${num(x.bills - x.billsPaid)} ${esc(c)}</p>
         <p>${LANG === 'ru' ? 'В общую сумму покупок входят чеки, оплаченные картой друга.' : 'The Spent total includes purchases paid with a friend’s card.'}</p></details>`; }).join('') + `</div>`;
@@ -1453,11 +1460,15 @@ function viewDebts() {
       <span class="chev">›</span>
     </div>`).join('') + `</div><button class="logbtn" data-repay>${t('payBack')}</button>`;
 }
+const oneIncomeTypes = {
+  gift: { label: 'gift', emoji: '🎁' }, bonus: { label: 'bonus', emoji: '✨' },
+  freelance: { label: 'freelance', emoji: '🛠️' }, other: { label: 'otherIncome', emoji: '💰' }
+};
 function viewIncome() {
   const M = S.money || { income: [], incomeLog: [] };
   let h = '';
-  if (!M.income.length) h += empty(t('noIncome'), t('noIncomeHint'));
-  else h += `<div class="card"><h2>💰 ${t('incomeTitle')}<span class="count">${M.income.length}</span></h2>` + M.income.map(i => {
+  if (!M.income.length && !M.incomeLog.length) h += empty(t('noIncome'), t('noIncomeHint'));
+  if (M.income.length) h += `<div class="card"><h2>💰 ${t('incomeTitle')}<span class="count">${M.income.length}</span></h2>` + M.income.map(i => {
     const done = i.amount && i.got >= i.amount;
     return `<div class="row info" data-inc="${i.id}" data-sw="inc:${i.id}">
       <div class="ini" style="background:${colorFor(i.person)}">${esc(i.person.charAt(0).toUpperCase())}</div>
@@ -1466,7 +1477,11 @@ function viewIncome() {
         <span class="st ${done ? 'ok' : 'wait'}">${done ? '✅ ' + t('received') + ' ' + num(i.got) : i.got ? '⏳ ' + num(i.got) + ' / ' + num(i.amount) : '⏳ ' + (i.next ? t('dueOn', ord(i.next)) : t('notYet'))}</span></div>
       ${done ? '<span class="chev">›</span>' : `<button class="pill-btn" data-incgot="${i.id}">${t('gotIt')}</button>`}</div>`; }).join('') + `</div>`;
   h += `<button class="logbtn" data-incadd>${t('addIncome')}</button>`;
-  if (M.incomeLog.length) h += `<div class="card"><h2>${t('history')}</h2>` + M.incomeLog.map(e => `<div class="kv"><span>${esc(e.person)} · ${esc(when(e.ts))}</span><b>+${num(e.amount)} ${esc(e.cur)}</b></div>`).join('') + `</div>`;
+  if (M.incomeLog.length) h += `<div class="card"><h2>${t('history')}</h2>${M.incomeLog.map(e => e.kind
+    ? `<button type="button" class="row info" style="width:100%;text-align:start" data-inclog="${esc(e.id)}">
+        <div class="emo">${oneIncomeTypes[e.kind]?.emoji || '💰'}</div><div class="txt"><b>${esc(e.person)} · ${t(oneIncomeTypes[e.kind]?.label || 'otherIncome')}</b>
+        <i>${e.source ? esc(e.source) + ' · ' : ''}${esc(when(e.ts))}</i></div><div class="amt">+${num(e.amount)} ${esc(e.cur)}</div><span class="chev">›</span></button>`
+    : `<div class="kv"><span>${esc(e.person)} · ${esc(when(e.ts))}</span><b>+${num(e.amount)} ${esc(e.cur)}</b></div>`).join('')}</div>`;
   return h;
 }
 function billStatus(b) {
@@ -1518,6 +1533,55 @@ function openBill(id) {
     { label: '✏️', fn: () => billForm(b) },
     b.paid ? { label: t('unpay'), fn: () => { closeInfo(); safe(call('fin', { op: 'bill_unpaid', data: { id } })); } }
            : { label: t('pay'), main: true, fn: () => { closeInfo(); haptic('ok'); safe(call('fin', { op: 'bill_paid', data: { id } })); } },
+  ]);
+}
+function chooseIncome() {
+  const ru = LANG === 'ru';
+  openInfo(`<h3>${t('addIncome').replace(/^\S+\s/, '')}</h3>`, [
+    { label: ru ? 'Регулярный доход' : 'Recurring income', fn: () => incomeForm() },
+    { label: t('oneIncome'), main: true, fn: () => otherIncomeForm() }
+  ]);
+}
+function otherIncomeForm(entry = null) {
+  const ru = LANG === 'ru';
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tbilisi' }).format(new Date());
+  const i = entry || { kind: 'gift', person: S.me, cur: 'GEL', date: today };
+  if (entry && lvOf('money') !== 'full') {
+    const type = oneIncomeTypes[entry.kind] || oneIncomeTypes.other;
+    openInfo(`<div class="hd"><div class="big-ic">${type.emoji}</div><h3>${t(type.label)}</h3>${voiceDetailButton(entry.voiceId)}</div>
+      ${kv(t('fPerson'), esc(entry.person))}${kv(t('fAmount'), num(entry.amount) + ' ' + esc(entry.cur))}
+      ${kv(t('dateReceived'), esc(entry.date))}${entry.source ? kv(t('incomeSource'), esc(entry.source)) : ''}`, []);
+    return;
+  }
+  openInfo(`<div class="hd"><div class="big-ic">${oneIncomeTypes[i.kind].emoji}</div><h3>${t('oneIncome')}</h3>${voiceDetailButton(i.voiceId)}</div>
+    <label class="fld"><span>${t('fIncName')}</span><select id="oiKind">
+      ${Object.entries(oneIncomeTypes).map(([kind, meta]) => `<option value="${kind}"${kind === i.kind ? ' selected' : ''}>${t(meta.label)}</option>`).join('')}</select></label>
+    ${field('oiPerson', t('fPerson'), i.person, S.me)}
+    ${field('oiSource', t('incomeSource'), i.source, ru ? 'Например, от мамы' : 'For example, from Mom')}
+    <div class="frow">${field('oiAmount', t('fAmount'), i.amount, '100', 'decimal')}${field('oiCur', t('fCur'), i.cur, 'GEL')}</div>
+    <label class="fld"><span>${t('dateReceived')}</span><input id="oiDate" type="date" value="${esc(i.date)}" max="${esc(today)}"></label>`, [
+    ...(entry ? [{ label: '🗑', fn: async () => {
+      if (!confirm(ru ? 'Удалить запись о доходе?' : 'Delete this income entry?')) return;
+      const j = await safe(call('fin', { op: 'income_once_del', data: { id: entry.id } }));
+      if (j) closeInfo();
+    } }] : []),
+    { label: t('cancel'), fn: entry ? closeInfo : chooseIncome },
+    { label: t('save'), main: true, fn: async () => {
+      const save = $('infoActs').querySelector('.main');
+      if (save.disabled) return;
+      const amount = Number($('oiAmount').value.trim().replace(',', '.')), currency = $('oiCur').value.trim().toUpperCase();
+      const date = $('oiDate').value;
+      if (!Number.isFinite(amount) || amount <= 0 || !/^[A-Z]{3}$/.test(currency) || !date || date > today) {
+        return toast(ru ? 'Проверьте сумму, валюту и дату.' : 'Check the amount, currency and date.');
+      }
+      const data = { id: entry?.id, kind: $('oiKind').value, person: $('oiPerson').value.trim() || S.me,
+        source: $('oiSource').value.trim(), amount, currency, date };
+      save.disabled = true;
+      try {
+        const j = await safe(call('fin', { op: 'income_once_save', data }));
+        if (j) { if (save.isConnected) closeInfo(); haptic('ok'); toast(t('saved')); }
+      } finally { save.disabled = false; }
+    } }
   ]);
 }
 function incomeForm(i) {
@@ -3188,7 +3252,12 @@ $('view').addEventListener('click', e => {
   const ig = e.target.closest('[data-incgot]'); if (ig) { e.stopPropagation(); haptic('ok'); return safe(call('fin', { op: 'income_got', data: { id: +ig.dataset.incgot } })); }
   const bp = e.target.closest('[data-billpay]'); if (bp) { e.stopPropagation(); haptic('ok'); return safe(call('fin', { op: 'bill_paid', data: { id: +bp.dataset.billpay } })); }
   if (e.target.closest('[data-billadd]')) return billForm();
-  if (e.target.closest('[data-incadd]')) return incomeForm();
+  if (e.target.closest('[data-incadd]')) return chooseIncome();
+  const il = e.target.closest('[data-inclog]');
+  if (il) {
+    const entry = S.money?.incomeLog.find(x => x.id === il.dataset.inclog);
+    if (entry) return otherIncomeForm(entry);
+  }
   const bl = e.target.closest('[data-bill]'); if (bl) return openBill(+bl.dataset.bill);
   const ic = e.target.closest('[data-inc]'); if (ic) return incomeForm(S.money.income.find(x => x.id === +ic.dataset.inc));
   if (e.target.closest('[data-scan]')) { haptic('light'); return $('receiptIn').click(); }
@@ -3620,6 +3689,24 @@ function saveTrain() {
   safe(call('wake_save', { phrases }, { quiet: true }).then(j => { if (j && j.wake && S) S.wake = j.wake; }));
 }
 $('mWake').addEventListener('click', () => { haptic('light'); trainWake(); });
+$('mVoiceGuide').addEventListener('click', () => {
+  closeMenu();
+  const examples = LANG === 'ru' ? [
+    ['Покупки', 'Купи молоко и хлеб', 'Мы купили яйца'],
+    ['Напоминания и даты', 'Напомни завтра в 14:00 позвонить маме', 'Перенеси звонок на 15:00', 'Отмени напоминание о звонке', 'У Никки день рождения 4 февраля'],
+    ['Деньги', 'Мама подарила мне 100 лари', 'Никке дали премию 300 лари', 'Мне заплатили 80 лари за подработку', 'Я получил зарплату', 'Поставь зарплату 2000 лари пятого числа', 'Потратил 35 лари на продукты', 'Я одолжил Георгию 50 лари', 'Георгий вернул 50 лари', 'Интернет 45 лари десятого числа', 'Я оплатил интернет', 'Убери счёт за интернет', 'Чек из Калаты оплатила Марго'],
+    ['Еда и дневник', 'Мы с Никкой вчера ели лобио', 'Я вешу 72 килограмма', 'В морозилке есть пельмени', 'Яйца закончились'],
+    ['Записки и экраны', 'Оставь Никке записку: хорошего дня', 'Открой доходы', 'Покажи покупки, долги или расходы', 'Открой дневник еды или блюда']
+  ] : [
+    ['Shopping', 'Buy milk and bread', 'We bought the eggs'],
+    ['Reminders and dates', 'Remind me to call Mom tomorrow at 2', 'Move that reminder to 3', 'Cancel the call reminder', 'Nikka’s birthday is February 4'],
+    ['Money', 'Mom gave me 100 lari as a gift', 'Nikka received a 300 lari bonus', 'I got 80 lari for a side job', 'I got my salary', 'My salary is 2,000 lari on the 5th', 'I spent 35 lari on groceries', 'I lent Giorgi 50 lari', 'Giorgi paid back 50 lari', 'Internet is 45 lari on the 10th', 'I paid the internet bill', 'Stop tracking the internet bill', 'Margo paid for the Kalata receipt'],
+    ['Food and diary', 'Nikka and I ate lobio yesterday', 'I weigh 72 kilos', 'We have dumplings in the freezer', 'We ran out of eggs'],
+    ['Notes and navigation', 'Leave Nikka a note: have a good day', 'Open Income', 'Show my shopping list, debts, or spending', 'Open my food diary or Meals']
+  ];
+  openInfo(`<h3>${t('voiceGuide')}</h3>` + examples.map(([title, ...phrases]) =>
+    `<h4>${esc(title)}</h4><ul style="margin:0;padding-inline-start:22px">${phrases.map(phrase => `<li style="margin:5px 0">${esc(phrase)}</li>`).join('')}</ul>`).join(''), []);
+});
 $('heyBtn').addEventListener('click', () => {
   haptic('light'); heySet(!HEY.on);
   toast(HEY.on ? t('voiceOn') : t('voiceOff'));
