@@ -842,7 +842,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.11.30-zp';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.30-zq';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -2707,7 +2707,7 @@ function openGroceryPrices(item) {
       ${kv(esc(history.last.s), num(history.last.p) + ' ' + esc(history.cur))}
       ${history.best ? kv(esc(history.best.s), num(history.best.p) + ' ' + esc(history.cur)) : ''}` : ''}
     <div id="groceryLiveOffer" role="status"></div>
-    <p><a id="groceryPriceLink" href="https://ekalata.gov.ge/ka" target="_blank" rel="noopener noreferrer">${ru ? 'Открыть на Ekalata' : 'View on Ekalata'}</a></p>`,
+    <p><a id="groceryPriceLink" href="https://myprices.ge/ka/" target="_blank" rel="noopener noreferrer">${ru ? 'Открыть на MyPrices' : 'View on MyPrices'}</a></p>`,
     [{ label: ru ? 'Назад' : 'Back', fn: () => openItem(item.id) }]);
   const link = $('groceryPriceLink'), live = $('groceryLiveOffer');
   if (!item.done) lookupEkalata(item).then(offer => {
@@ -2715,6 +2715,8 @@ function openGroceryPrices(item) {
     live.innerHTML = kv(esc(offer.store) + '<br><small>' + esc(offer.name) + '</small>', num(offer.price) + ' GEL');
     if (offer.validUntil) live.insertAdjacentHTML('beforeend', `<small>${ru ? 'До' : 'Valid through'} ${esc(offer.validUntil)}</small>`);
     link.href = offer.url;
+    const source = offer.source === 'myprices' ? 'MyPrices' : 'Ekalata';
+    link.textContent = (ru ? 'Открыть на ' : 'View on ') + source;
   });
 }
 
