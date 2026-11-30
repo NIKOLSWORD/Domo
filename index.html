@@ -611,7 +611,13 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .ro-list .check,.ro-list [data-clear],.ro-list .lowchip button{display:none!important}
 .ro-money [data-incadd],.ro-money [data-billadd],.ro-money .pill-btn,.ro-money [data-repay]{display:none!important}
 .ro-reminders .rem .x,.ro-reminders [data-dateadd]{display:none!important}
-.ro-spent [data-scan]{display:none!important}
+.ro-spent .spent-actions{display:none!important}
+.spent-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:14px;align-items:stretch}
+.spent-actions .scan{margin:0}
+.spent-actions .spent-add{display:grid;place-items:center;min-width:82px;max-width:120px;padding:10px;border-radius:20px;
+  color:var(--plum-2);background:var(--cream);box-shadow:var(--clay);font-weight:900;text-align:center}
+.spent-actions .spent-add span{display:block;font-size:20px;line-height:1.1}
+@media(max-width:360px){.spent-actions .scan{gap:8px;padding:12px 10px}.spent-actions .scan .ic{width:36px;height:36px}.spent-actions .spent-add{min-width:70px}}
 .ro-meals [data-stockscan],.ro-meals [data-stockadd],.ro-meals [data-gen],.ro-meals [data-stdel],.ro-meals [data-dietedit],.ro-meals .diet{display:none!important}
 .ro-diary [data-mealphoto],.ro-diary [data-logmeal],.ro-diary [data-manualmeal],.ro-diary [data-weigh],.ro-diary [data-bodyinfo],.ro-diary [data-share]{display:none!important}
 .ro-notes #noteBtn{display:none!important}
@@ -906,7 +912,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.11.30-aaa';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.30-aab';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1619,7 +1625,8 @@ const SCAN_HTML = () => `<button class="scan" data-scan><span class="ic"><svg vi
   <span><b>${t('scan')}</b><i>${t('scanHint')}</i></span></button>`;
 function viewSpent() {
   const sp = S.spending;
-  const SCAN = SCAN_HTML();
+  const SCAN = `<div class="spent-actions">${SCAN_HTML()}<button type="button" class="spent-add" data-exp-add><span aria-hidden="true">＋</span>
+    ${LANG === 'ru' ? 'Добавить запись' : 'Add entry'}</button></div>`;
   if (!sp) return SCAN + empty(t('warming'), t('warmingHint'));
   if (!sp.cats.length) return SCAN + empty(t('nothingSpent', esc(sp.month)), t('nothingSpentHint'));
   const max = Math.max(...sp.cats.map(c => c.amount));
@@ -1627,11 +1634,11 @@ function viewSpent() {
       <div class="big">${sp.totals.map(t => num(t.amount) + ' ' + esc(t.cur)).join(' + ')}</div></div>
     <div class="card"><h2>${t('byCat')}</h2>${sp.cats.map(c => `
       <div class="bar" data-cat="${esc(c.key || '')}"><div class="l"><span>${c.e} ${esc(c.name)}</span><b>${num(c.amount)} ${esc(c.cur)}</b></div>
-      <div class="track"><div class="fill" data-w="${Math.max(6, c.amount / max * 100)}"></div></div></div>`).join('')}</div>
+      <div class="track"><div class="fill" data-w="${max > 0 ? Math.max(6, c.amount / max * 100) : 0}"></div></div></div>`).join('')}</div>
     <div class="card"><h2>${t('recent')}</h2>${sp.recent.map(x => `
       <div class="row info" data-exp="${x.id || ''}" data-sw="exp:${x.id || ''}"><div class="emo">${x.e}</div>
       <div class="txt"><b>${esc(x.note)}</b><i>${esc(x.ts ? fmtParts(x.ts).day + ' ' + fmtParts(x.ts).mon : '')}${x.who ? ' · ' + esc(x.who) : ''}</i></div>
-      <div class="amt">${num(x.amount)} ${esc(x.cur)}</div><span class="chev">›</span></div>`).join('')}
+      <div class="amt">${expenseAmountLabel(x)} </div><span class="chev">›</span></div>`).join('')}
       <button type="button" class="small-btn past-deals-btn" data-past-grocery-deals>${pastDealsTitle()}</button></div>` + viewDeals();
 }
 
@@ -3056,6 +3063,9 @@ function editReceipt(r) {
         }
       } finally { controls.forEach(control => { control.disabled = false; }); }
     } }]);
+  bindReceiptItems('1');
+}
+function bindReceiptItems(defaultQty = '') {
   $('receiptEditItems').addEventListener('click', e => {
     const button = e.target.closest('[data-remove-receipt-item]');
     if (button) button.parentElement.remove();
@@ -3063,9 +3073,55 @@ function editReceipt(r) {
   $('receiptAddItem').addEventListener('click', () => {
     const list = $('receiptEditItems');
     if (list.children.length >= 40) return;
-    list.insertAdjacentHTML('beforeend', receiptItemFields({ name: '', qty: '1', price: '' }, -1));
+    list.insertAdjacentHTML('beforeend', receiptItemFields({ name: '', qty: defaultQty, price: '' }, -1));
     list.lastElementChild.querySelector('input').focus();
   });
+}
+const expenseCategories = [
+  ['groceries', 'Groceries', 'Продукты'], ['eating_out', 'Eating out', 'Кафе'], ['transport', 'Transport', 'Транспорт'],
+  ['home', 'Home', 'Дом'], ['bills', 'Bills', 'Счета'], ['health', 'Health', 'Здоровье'], ['kids', 'Kids', 'Дети'], ['other', 'Other', 'Другое']
+];
+function expenseAmountLabel(entry) {
+  return entry.hasTotal === false ? '—' : num(entry.amount) + ' ' + esc(entry.currency || entry.cur);
+}
+function manualExpenseForm(r = null) {
+  const ru = LANG === 'ru', today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tbilisi' }).format(new Date());
+  const requestId = window.crypto?.randomUUID?.() || (Date.now().toString(36) + Math.random().toString(36).slice(2));
+  openInfo(`<h3>${r ? t('editEntry') : (ru ? 'Добавить расход' : 'Add expense')}</h3>
+    <div class="frow">${field('manualTotal', t('total'), r?.totalInput, ru ? 'Необязательно' : 'Optional', 'decimal')}
+      ${field('manualCurrency', t('fCur'), r?.currency, 'GEL')}</div>
+    <div class="frow">
+      <label class="fld"><span>${ru ? 'Дата покупки' : 'Purchase date'}</span><input id="manualDate" type="date" value="${esc(r?.expenseDate || today)}" max="${esc(today)}"></label>
+      <label class="fld"><span>${ru ? 'Категория' : 'Category'}</span><select id="manualCat">
+        <option value="">${ru ? 'Автоматически' : 'Automatic'}</option>
+        ${expenseCategories.map(([key, en, rus]) => `<option value="${key}"${r?.category === key ? ' selected' : ''}>${ru ? rus : en}</option>`).join('')}
+      </select></label>
+    </div>
+    ${field('manualStore', ru ? 'Магазин' : 'Store', r?.store)}
+    ${field('manualNote', ru ? 'Что купили / заметка' : 'What you bought / note', r?.manualNote)}
+    <h4>${t('items')}</h4><div id="receiptEditItems">${(r?.items || []).map(receiptItemFields).join('')}</div>
+    <button type="button" class="small-btn ghost" id="receiptAddItem">＋ ${ru ? 'Добавить товар' : 'Add item'}</button>`,
+    [{ label: t('cancel'), fn: () => r ? showReceipt(r) : closeInfo() }, { label: t('save'), main: true, fn: async () => {
+      const save = $('infoActs').querySelector('.main');
+      if (save.disabled) return;
+      const items = [...$('receiptEditItems').children].map(row => {
+        const [name, qty, price] = row.querySelectorAll('input');
+        return { name: name.value.trim(), qty: qty.value.trim(), price: price.value.trim() };
+      });
+      const data = { id: r?.id, ts: r?.ts, requestId, items, total: $('manualTotal').value.trim(), currency: $('manualCurrency').value.trim(),
+        date: $('manualDate').value, category: $('manualCat').value, store: $('manualStore').value.trim(), note: $('manualNote').value.trim() };
+      if (!data.total && !data.store && !data.note && !items.some(item => item.name || item.qty || item.price)) {
+        return toast(ru ? 'Добавьте сумму, товар, магазин или заметку.' : 'Add an amount, item, store or note.');
+      }
+      save.disabled = true;
+      try {
+        const j = await safe(call('expense_manual', data));
+        if (j?.receipt && save.isConnected && $('infoSheet').classList.contains('on')) {
+          showReceipt(j.receipt); toast(t('saved'));
+        }
+      } finally { save.disabled = false; }
+    } }]);
+  bindReceiptItems();
 }
 function receiptItemFields(item, index) {
   const ru = LANG === 'ru';
@@ -3088,11 +3144,13 @@ async function openReceipt(id) {
 }
 function showReceipt(r) {
   const people = [...new Set(S.debts.map(d => d.person))];
-  const body = `<div class="hd"><div class="big-ic">${r.isReceipt ? '🧾' : '💸'}</div>
-      <div><h3>${esc(r.store || (r.isReceipt ? t('receipt') : t('expense')))}</h3><i style="font-style:normal;color:var(--mute)">${esc(when(r.ts))}${r.who ? ' · ' + esc(r.who) : ''}</i></div>${r.hasPhoto ? receiptPhotoButton() : voiceDetailButton(r.voiceId)}</div>
-    <div class="card hero" style="margin:6px 0 4px"><div class="sub">${t('total')}</div><div class="big">${num(r.amount)} ${esc(r.currency)}</div></div>
+  const title = r.displayName || r.store || (r.isReceipt && !r.manual ? t('receipt') : t('expense'));
+  const body = `<div class="hd"><div class="big-ic">${r.isReceipt && !r.manual ? '🧾' : '💸'}</div>
+      <div><h3>${esc(title)}</h3><i style="font-style:normal;color:var(--mute)">${esc(when(r.ts))}${r.who ? ' · ' + esc(r.who) : ''}</i></div>${r.hasPhoto ? receiptPhotoButton() : voiceDetailButton(r.voiceId)}</div>
+    ${r.hasTotal === false ? '' : `<div class="card hero" style="margin:6px 0 4px"><div class="sub">${t('total')}</div><div class="big">${expenseAmountLabel(r)}</div></div>`}
+    ${r.manualNote && r.manualNote !== title ? `<p>${esc(r.manualNote)}</p>` : ''}
     ${r.paidBy.length ? `<div class="chip o" style="margin:8px 0 0">${esc(t('paidWith', r.paidBy.join(', ')))}</div>` : ''}
-    ${r.items.length ? `<h4>${t('items')}</h4>` + r.items.map(i => `<div class="kv"><span>${esc(i.name)}${i.qty && i.qty !== '1' ? ' × ' + esc(i.qty) : ''}</span><b>${i.price ? num(i.price) : ''}</b></div>`).join('') : ''}
+    ${r.items.length ? `<h4>${t('items')}</h4>` + r.items.map(i => `<div class="kv"><span>${esc(i.name || (LANG === 'ru' ? 'Позиция' : 'Item'))}${i.qty && i.qty !== '1' ? ' × ' + esc(i.qty) : ''}</span><b>${i.price == null ? '' : num(i.price)}</b></div>`).join('') : ''}
     ${r.ticked.length ? `<h4>${t('ticked')}</h4><div>${r.ticked.map(x => `<span class="chip">✓ ${esc(x)}</span>`).join('')}</div>` : ''}
     <div id="payPick" style="display:none"><h4>${t('whoseCard')}</h4>
       <div class="pick">${people.map(p => `<button data-pp="${esc(p)}">${esc(p)}</button>`).join('')}</div>
@@ -3101,8 +3159,8 @@ function showReceipt(r) {
   if (r.isReceipt && !r.hasPhoto && lvOf('spent') === 'full') acts.push({
     label: LANG === 'ru' ? 'Прикрепить фото' : 'Attach photo', fn: () => $('receiptAttachIn').click()
   });
-  if (r.isReceipt && lvOf('spent') === 'full') acts.push({ label: t('editEntry'), fn: () => editReceipt(r) });
-  if (!r.paidBy.length && lvOf('money') === 'full') acts.push({ label: t('paidCard'), main: true, fn: () => { $('payPick').style.display = ''; $('ppIn').focus(); $('infoSheet').scrollTop = 1e5; } });
+  if (r.isReceipt && lvOf('spent') === 'full') acts.push({ label: t('editEntry'), fn: () => r.manual ? manualExpenseForm(r) : editReceipt(r) });
+  if (r.amount > 0 && !r.paidBy.length && lvOf('money') === 'full') acts.push({ label: t('paidCard'), main: true, fn: () => { $('payPick').style.display = ''; $('ppIn').focus(); $('infoSheet').scrollTop = 1e5; } });
   openInfo(body + '<input type="file" id="receiptAttachIn" accept="image/*" hidden>', acts);
   $('receiptPhotoButton')?.addEventListener('click', () => openReceiptPhoto(r));
   const attachInput = $('receiptAttachIn');
@@ -3155,7 +3213,7 @@ function showCategory(x) {
     <div class="card hero" style="margin:6px 0 4px"><div class="sub">${t('total')}</div><div class="big">${num(sum)} ${esc((x.list[0] || {}).cur || '')}</div></div>
     <div id="catList">${x.list.map(r => `<div class="hrow tap" data-rc="${r.id}" data-sw="exp:${r.id}"><div class="emo">${r.isReceipt ? '🧾' : '💸'}</div>
       <div class="txt"><b>${esc(r.note || x.name)}</b><i>${esc(when(r.ts))}${r.who ? ' · ' + esc(r.who) : ''}</i></div>
-      <div class="amt">${num(r.amount)} ${esc(r.cur)}</div><span class="chev">›</span></div>`).join('')}</div>`);
+      <div class="amt">${expenseAmountLabel(r)}</div><span class="chev">›</span></div>`).join('')}</div>`);
   swPrune($('catList'));
   $('catList').addEventListener('click', e => { const r = e.target.closest('[data-rc]'); if (r) openReceipt(+r.dataset.rc); });
 }
@@ -3261,6 +3319,7 @@ $('view').addEventListener('click', e => {
   const bl = e.target.closest('[data-bill]'); if (bl) return openBill(+bl.dataset.bill);
   const ic = e.target.closest('[data-inc]'); if (ic) return incomeForm(S.money.income.find(x => x.id === +ic.dataset.inc));
   if (e.target.closest('[data-scan]')) { haptic('light'); return $('receiptIn').click(); }
+  if (e.target.closest('[data-exp-add]')) return manualExpenseForm();
   const scB = e.target.closest('[data-scope]');
   if (scB) { MEALS.scope = scB.dataset.scope; try { localStorage.setItem('nest_mealscope', MEALS.scope); } catch (x) {} MEALS.data = cacheGet(mealsKey()); haptic('light'); render();
     return tab === 'diary' ? null : loadMeals(); }
