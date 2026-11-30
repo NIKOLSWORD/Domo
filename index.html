@@ -236,6 +236,19 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   background:linear-gradient(#e4f3ff,#b6dcff);box-shadow:inset 0 2px 0 #fff,inset 0 -3px 0 #a4ccec,0 4px 9px #416d9d26}
 .rem-transcript-button[hidden]{display:none}
 .rem-transcript-button svg{width:23px;height:23px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ask .rem-transcript-button{width:36px;height:36px;border-radius:13px}
+.ask .rem-transcript-button svg{width:19px;height:19px}
+.ask.typing .rem-transcript-button{display:none}
+#infoSheet .hd .rem-transcript-button{margin-inline-start:auto}
+.transcript-time{display:block;color:#52677f;font-size:12px;margin-bottom:4px}
+#remTranscriptHistory{display:grid;gap:8px;margin-bottom:12px}
+#remTranscriptHistory[hidden]{display:none}
+#remTranscriptHistory blockquote{margin:0}
+#remTranscriptHistory blockquote{padding:10px 12px;border-inline-start:3px solid #6da5de;border-radius:10px;background:#eaf3fb;
+  white-space:pre-wrap;overflow-wrap:anywhere;color:#273d59}
+#remTranscriptDialog.is-photo{width:min(540px,calc(100% - 24px))}
+#receiptPhotoPreview{display:block;width:auto;max-width:100%;max-height:62dvh;margin:0 auto 14px;border-radius:10px}
+#receiptPhotoPreview[hidden]{display:none}
 #remTranscriptDialog{margin:auto;width:min(380px,calc(100% - 32px));max-height:80dvh;overflow:auto;border:0;border-radius:24px;
   background:var(--cream);color:var(--plum);padding:20px;box-shadow:0 16px 48px #35204445;transform-origin:top right}
 #remTranscriptDialog[open]{animation:rem-transcript-open .26s cubic-bezier(.2,.8,.3,1) both}
@@ -784,6 +797,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
   <div class="notes" id="notes"></div>
   <form class="ask" id="ask">
     <input id="say" autocomplete="off" placeholder="">
+    <button type="button" class="rem-transcript-button" id="voiceHistoryButton" aria-haspopup="dialog" hidden></button>
     <button type="button" class="mic" id="micBtn" aria-label="Record voice">
       <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
     <button class="send" id="sendBtn" aria-label="Send">
@@ -880,6 +894,8 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 <dialog id="remTranscriptDialog" aria-labelledby="remTranscriptTitle">
   <h3 id="remTranscriptTitle"></h3>
   <blockquote id="remTranscriptQuote" aria-live="polite"></blockquote>
+  <div id="remTranscriptHistory" hidden></div>
+  <img id="receiptPhotoPreview" alt="" hidden>
   <button type="button" class="btn" id="remTranscriptClose" autofocus></button>
 </dialog>
 
@@ -889,7 +905,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.11.30-zy';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.30-zz';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1496,7 +1512,7 @@ function billForm(b) {
 function openBill(id) {
   const b = S.money.bills.find(x => x.id === id); if (!b) return;
   const [cls, txt] = billStatus(b);
-  openInfo(`<div class="hd"><div class="big-ic">${esc(b.emoji)}</div><div><h3>${esc(b.name)}</h3><span class="st ${cls}">${txt}</span></div></div>
+  openInfo(`<div class="hd"><div class="big-ic">${esc(b.emoji)}</div><div><h3>${esc(b.name)}</h3><span class="st ${cls}">${txt}</span></div>${voiceDetailButton(b.voiceId)}</div>
     ${kv(t('fAmount'), num(b.amount) + ' ' + esc(b.cur))}${kv(t('fDay'), t('every', ord(b.day)))}${b.months ? kv(t('fMonths'), b.months) : ''}
     ${kv(t('lastPaid'), b.lastPaid ? esc(when(b.lastPaid)) : '—')}`, [
     { label: '✏️', fn: () => billForm(b) },
@@ -1506,7 +1522,7 @@ function openBill(id) {
 }
 function incomeForm(i) {
   i = i || { person: S.me, cur: 'GEL', days: [] };
-  openInfo(`<div class="hd"><div class="big-ic" style="background:${colorFor(i.person || '?')}">💰</div><h3>${i.id ? esc(i.person) : t('addIncome').replace(/^\S+\s/, '')}</h3></div>
+  openInfo(`<div class="hd"><div class="big-ic" style="background:${colorFor(i.person || '?')}">💰</div><h3>${i.id ? esc(i.person) : t('addIncome').replace(/^\S+\s/, '')}</h3>${voiceDetailButton(i.voiceId)}</div>
     <div class="frow">${field('fPerson', t('fPerson'), i.person, S.me)}${field('fName', t('fIncName'), i.name, t('salary'))}</div>
     <div class="frow">${field('fAmt', t('fAmount'), i.amount, '2500', 'decimal')}${field('fCur', t('fCur'), i.cur || 'GEL', 'GEL')}</div>
     ${field('fDays', t('fDays'), (i.days || []).join(', '), '5, 20')}`,
@@ -2786,7 +2802,7 @@ function editFood(day, entry) {
 function openFood(id) {
   const D = FOOD.data.days[FOOD.day], e = D.entries.find(x => x.id === id); if (!e) return;
   openInfo(`<div class="hd"><div class="big-ic">${esc(e.emoji)}</div><div><h3>${esc(e.title)}</h3>
-      <i style="font-style:normal;color:var(--mute)">${esc((t('meals')[e.meal] || '') + ' · ' + dayLabel(D.day, FOOD.day))}${e.by ? ' · ' + esc(t('loggedBy', e.by)) : ''}</i></div></div>
+      <i style="font-style:normal;color:var(--mute)">${esc((t('meals')[e.meal] || '') + ' · ' + dayLabel(D.day, FOOD.day))}${e.by ? ' · ' + esc(t('loggedBy', e.by)) : ''}</i></div>${voiceDetailButton(e.voiceId)}</div>
     <div class="card hero" style="margin:6px 0 4px"><div class="sub">${t('perPerson')}</div><div class="big">~${e.per.kcal} <small>${t('kcal')}</small></div>
       <div style="margin-top:6px">${['protein', 'carbs', 'fat', 'fiber'].map(k => `<span class="chip">${t(k)} ${e.per[k]} g</span>`).join('')}</div></div>
     <h4>${t('ate')}</h4><div>${e.eaters.map(n => `<span class="chip o">${esc(n)}</span>`).join('')}</div>
@@ -2907,7 +2923,7 @@ function openGroceryPrices(item) {
 function openItem(id) {
   const it = S.items.find(i => i.id === id); if (!it) return;
   const L = S.lists.find(l => l.key === it.g) || {};
-  openInfo(`<div class="hd"><div class="big-ic">${esc(it.e)}</div><h3>${esc(it.n)}</h3></div>` +
+  openInfo(`<div class="hd"><div class="big-ic">${esc(it.e)}</div><h3>${esc(it.n)}</h3>${voiceDetailButton(it.voiceId)}</div>` +
     kv(t('list'), esc((L.e || '') + ' ' + (L.name || ''))) +
     kv(t('added'), esc((it.by ? it.by + ' · ' : '') + when(it.at))) +
     (it.done ? kv(t('boughtBy'), esc((it.doneBy ? it.doneBy + ' · ' : '') + when(it.doneAt))) : ''), [
@@ -3009,7 +3025,7 @@ async function openReceipt(id) {
 function showReceipt(r) {
   const people = [...new Set(S.debts.map(d => d.person))];
   const body = `<div class="hd"><div class="big-ic">${r.isReceipt ? '🧾' : '💸'}</div>
-      <div><h3>${esc(r.store || (r.isReceipt ? t('receipt') : t('expense')))}</h3><i style="font-style:normal;color:var(--mute)">${esc(when(r.ts))}${r.who ? ' · ' + esc(r.who) : ''}</i></div></div>
+      <div><h3>${esc(r.store || (r.isReceipt ? t('receipt') : t('expense')))}</h3><i style="font-style:normal;color:var(--mute)">${esc(when(r.ts))}${r.who ? ' · ' + esc(r.who) : ''}</i></div>${r.hasPhoto ? receiptPhotoButton() : voiceDetailButton(r.voiceId)}</div>
     <div class="card hero" style="margin:6px 0 4px"><div class="sub">${t('total')}</div><div class="big">${num(r.amount)} ${esc(r.currency)}</div></div>
     ${r.paidBy.length ? `<div class="chip o" style="margin:8px 0 0">${esc(t('paidWith', r.paidBy.join(', ')))}</div>` : ''}
     ${r.items.length ? `<h4>${t('items')}</h4>` + r.items.map(i => `<div class="kv"><span>${esc(i.name)}${i.qty && i.qty !== '1' ? ' × ' + esc(i.qty) : ''}</span><b>${i.price ? num(i.price) : ''}</b></div>`).join('') : ''}
@@ -3018,9 +3034,24 @@ function showReceipt(r) {
       <div class="pick">${people.map(p => `<button data-pp="${esc(p)}">${esc(p)}</button>`).join('')}</div>
       <div class="pick-in"><input id="ppIn" placeholder="${esc(t('namePh'))}"><button class="small-btn" id="ppAdd">${t('add')}</button></div></div>`;
   const acts = [{ label: t('close'), fn: closeInfo }];
+  if (r.isReceipt && !r.hasPhoto && lvOf('spent') === 'full') acts.push({
+    label: LANG === 'ru' ? 'Прикрепить фото' : 'Attach photo', fn: () => $('receiptAttachIn').click()
+  });
   if (r.isReceipt && lvOf('spent') === 'full') acts.push({ label: t('editEntry'), fn: () => editReceipt(r) });
   if (!r.paidBy.length && lvOf('money') === 'full') acts.push({ label: t('paidCard'), main: true, fn: () => { $('payPick').style.display = ''; $('ppIn').focus(); $('infoSheet').scrollTop = 1e5; } });
-  openInfo(body, acts);
+  openInfo(body + '<input type="file" id="receiptAttachIn" accept="image/*" hidden>', acts);
+  $('receiptPhotoButton')?.addEventListener('click', () => openReceiptPhoto(r));
+  const attachInput = $('receiptAttachIn');
+  attachInput.addEventListener('change', async () => {
+    const file = attachInput.files[0]; if (!file) return;
+    attachInput.disabled = true;
+    try {
+      const image = await photoB64(file);
+      const j = await safe(call('receipt_photo_attach', { id: r.id, ts: r.ts, image }, { quiet: true }));
+      if (j?.receipt && attachInput.isConnected && $('infoSheet').classList.contains('on')) showReceipt(j.receipt);
+    } catch (_) { toast(t('badPhoto')); }
+    finally { attachInput.disabled = false; attachInput.value = ''; }
+  });
   const picker = $('payPick');
   let linking = false;
   const go = async (person, button) => {
@@ -3079,6 +3110,8 @@ function loadMeals() {
 
 function render() {
   if (!S) return;
+  $('voiceHistoryButton').hidden = !S.voiceIds?.length;
+  $('voiceHistoryButton').setAttribute('aria-label', LANG === 'ru' ? 'История голосовых команд' : 'Voice command history');
   $('hi').textContent = t('hi', S.me || t('there'));
   { const h = S.household || {}, name = h.title && !/^(Personal|Family|Личный|Семья)$/i.test(h.title) ? h.title : 'Domo'; // the app is Domo; the title is your household
     if ($('brand').textContent !== name) $('brand').textContent = name; }
@@ -3227,6 +3260,19 @@ const LEAD_MINS = [0, 10, 30, 60, 120, 180, 1440, 2880, 10080];
 const leadText = m => m ? t('before', t('leads')[m] || m + ' min') : t('atTime');
 let sheetId = null, picked = new Set();
 let transcriptRequest = 0;
+const voiceIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6l-5 3v-3H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M7 9h10M7 13h7"/></svg>';
+const photoIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.4"/><path d="m3 16 5-4 4 3 3-4 6 5"/></svg>';
+function mediaButton(icon, label, attributes) {
+  return `<button type="button" class="rem-transcript-button" aria-haspopup="dialog" aria-label="${esc(label)}" title="${esc(label)}" ${attributes}>${icon}</button>`;
+}
+function voiceDetailButton(id) {
+  return id && S.voiceIds?.includes(id) ? mediaButton(voiceIcon, LANG === 'ru' ? 'Показать расшифровку' : 'Show voice transcript',
+    `data-voice-id="${esc(id)}"`) : '';
+}
+function receiptPhotoButton() {
+  return mediaButton(photoIcon, LANG === 'ru' ? 'Фото чека' : 'View receipt photo', 'id="receiptPhotoButton"');
+}
+$('voiceHistoryButton').innerHTML = voiceIcon;
 function openSheet(id) {
   const r = S.reminders.find(x => x.id === id); if (!r) return;
   sheetId = id; picked = new Set(r.leads && r.leads.length ? r.leads : [0]);
@@ -3256,24 +3302,81 @@ function closeSheet() {
   if ($('remTranscriptDialog').open) $('remTranscriptDialog').close();
   $('shade').classList.remove('on'); $('sheet').classList.remove('on'); sheetId = null;
 }
-$('remTranscriptButton').addEventListener('click', async () => {
-  const id = sheetId, token = ++transcriptRequest;
-  const dialog = $('remTranscriptDialog'), quote = $('remTranscriptQuote'), ru = LANG === 'ru';
-  if (id === null || dialog.open) return;
-  $('remTranscriptTitle').textContent = ru ? 'Что услышал Домо' : 'What Domo heard';
+function openMediaDialog(title, photo = false) {
+  const dialog = $('remTranscriptDialog');
+  if (dialog.open) return null;
+  const token = ++transcriptRequest;
+  $('remTranscriptTitle').textContent = title;
   $('remTranscriptClose').textContent = t('close');
-  quote.textContent = ru ? 'Загрузка…' : 'Loading…';
+  $('remTranscriptQuote').hidden = false;
+  $('remTranscriptQuote').textContent = LANG === 'ru' ? 'Загрузка…' : 'Loading…';
+  $('remTranscriptHistory').hidden = true;
+  $('remTranscriptHistory').replaceChildren();
+  $('receiptPhotoPreview').hidden = true;
+  $('receiptPhotoPreview').removeAttribute('src');
+  dialog.classList.toggle('is-photo', photo);
   dialog.showModal();
   haptic('light');
+  return () => dialog.open && transcriptRequest === token;
+}
+const heardTitle = () => LANG === 'ru' ? 'Что услышал Домо' : 'What Domo heard';
+const noTranscript = () => LANG === 'ru' ? 'Расшифровка недоступна.' : 'Transcript unavailable.';
+$('remTranscriptButton').addEventListener('click', async () => {
+  const id = sheetId;
+  if (id === null) return;
+  const stillOpen = openMediaDialog(heardTitle());
+  if (!stillOpen) return;
   const result = await safe(call('reminder_transcript', { id }, { quiet: true }));
-  if (dialog.open && sheetId === id && transcriptRequest === token) {
-    quote.textContent = result?.transcript || (ru ? 'Расшифровка недоступна.' : 'Transcript unavailable.');
-  }
+  if (stillOpen() && sheetId === id) $('remTranscriptQuote').textContent = result?.transcript || noTranscript();
 });
+async function openVoiceHistory(id) {
+  const stillOpen = openMediaDialog(heardTitle());
+  if (!stillOpen) return;
+  const j = await safe(call('voice_history', {}, { quiet: true }));
+  if (!stillOpen()) return;
+  const history = j?.history || [];
+  const quote = $('remTranscriptQuote');
+  if (id) { quote.textContent = history.find(entry => entry.id === id)?.text || noTranscript(); return; }
+  if (!history.length) { quote.textContent = noTranscript(); return; }
+  const list = $('remTranscriptHistory');
+  history.forEach(entry => {
+    const card = document.createElement('blockquote'), time = document.createElement('small');
+    time.className = 'transcript-time';
+    time.textContent = when(entry.ts) + (entry.source === 'telegram' ? ' · Telegram' : '');
+    card.append(time, document.createTextNode(entry.text));
+    list.appendChild(card);
+  });
+  quote.hidden = true;
+  list.hidden = false;
+}
+$('voiceHistoryButton').addEventListener('click', () => openVoiceHistory());
+$('infoBody').addEventListener('click', e => {
+  const button = e.target.closest('[data-voice-id]');
+  if (button) openVoiceHistory(button.dataset.voiceId);
+});
+async function openReceiptPhoto(receipt) {
+  const ru = LANG === 'ru', title = ru ? 'Фото чека' : 'Receipt photo';
+  const stillOpen = openMediaDialog(title, true);
+  if (!stillOpen) return;
+  const result = await safe(call('receipt_photo', { id: receipt.id, ts: receipt.ts }, { quiet: true }));
+  if (!stillOpen()) return;
+  if (!result?.image || !/^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(result.image)) {
+    $('remTranscriptQuote').textContent = ru ? 'Фото недоступно.' : 'Photo unavailable.';
+    return;
+  }
+  const image = $('receiptPhotoPreview');
+  image.alt = title;
+  image.src = 'data:image/jpeg;base64,' + result.image;
+  image.hidden = false;
+  $('remTranscriptQuote').hidden = true;
+}
 $('remTranscriptClose').addEventListener('click', () => $('remTranscriptDialog').close());
 $('remTranscriptDialog').addEventListener('close', () => {
+  if ($('remTranscriptDialog').open) return;
   transcriptRequest++;
   $('remTranscriptQuote').textContent = '';
+  $('remTranscriptHistory').replaceChildren();
+  $('receiptPhotoPreview').removeAttribute('src');
 });
 $('opts').addEventListener('click', e => {
   const b = e.target.closest('.opt'); if (!b) return;
@@ -3530,12 +3633,15 @@ document.addEventListener('pointerdown', function unlock() {
 document.addEventListener('visibilitychange', () => { if (document.hidden) heyPause(); else if (HEY.on) setTimeout(heyListen, 500); });
 
 // ---------- meal photo → diary ----------
-async function photoB64(f) {
-  const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = URL.createObjectURL(f); });
-  const k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas');
-  c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-  return c.toDataURL('image/jpeg', 0.8).split(',')[1];
+async function photoB64(f, maxSide = 1280, quality = 0.8) {
+  const url = URL.createObjectURL(f);
+  try {
+    const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = url; });
+    const k = Math.min(1, maxSide / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', quality).split(',')[1];
+  } finally { URL.revokeObjectURL(url); }
 }
 $('mealIn').addEventListener('change', async () => {
   const f = $('mealIn').files[0]; $('mealIn').value = ''; if (!f) return;
@@ -3552,11 +3658,7 @@ $('receiptIn').addEventListener('change', async () => {
   const f = $('receiptIn').files[0]; $('receiptIn').value = ''; if (!f) return;
   toast(t('readingReceipt'));
   try {
-    const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = URL.createObjectURL(f); });
-    const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
-    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    const b64 = c.toDataURL('image/jpeg', 0.82).split(',')[1];
+    const b64 = await photoB64(f, 1600, 0.82);
     await submitToDomo('receipt', { image: b64, mime: 'image/jpeg' }, j => { if (j.receipt) { haptic('ok'); showReceipt(j.receipt); } });
   } catch (e) { toast(t('badPhoto')); }
 });
