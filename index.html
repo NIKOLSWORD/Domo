@@ -289,6 +289,14 @@ button.dbox:not(.sel){opacity:.62}button.dbox.sel{border-color:rgba(255,255,255,
 .fnote{display:block;font-style:normal;font-size:13px;color:var(--plum-2);margin-top:10px}.fnote.warn{color:#B23A6A}
 .logrow{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
 .logrow .logbtn{margin:0}
+.diary-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.diary-actions .logbtn{padding:10px 4px;min-height:48px;font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+.offer-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.offer-row strong{flex:1}
+.offer-row a{display:inline-flex;align-items:center;min-height:44px}
+.cash-details{margin-top:10px;font-size:13px}
+.cash-details summary{cursor:pointer}
+.cash-details p{margin:6px 0}
 .logbtn.photo{color:#fff;border:0;background:linear-gradient(180deg,var(--orange-l),var(--orange));box-shadow:0 6px 14px rgba(217,111,23,.35),inset 0 -3px 0 rgba(0,0,0,.1)}
 .logbtn{width:100%;border-radius:18px;padding:14px;margin-bottom:14px;font-weight:900;font-size:15px;color:var(--plum-2);
   background:var(--cream);box-shadow:var(--clay);border:2px dashed rgba(74,29,63,.12)}
@@ -842,7 +850,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.11.30-zs';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.30-zt';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1357,7 +1365,11 @@ function moneyOverview() {
         <div><i>💰 ${t('income')}</i><b>${num(x.received)}</b><small>${t('of', num(x.expected))}</small></div>
         <div><i>🧾 ${t('bills')}</i><b>${num(x.billsPaid)}</b><small>${t('of', num(x.bills))}</small></div>
         <div><i>💸 ${t('spentShort')}</i><b>${num(x.spent)}</b><small>${esc(c)}</small></div>
-      </div>`; }).join('') + `</div>`;
+      </div><details class="cash-details"><summary>${LANG === 'ru' ? 'Как рассчитан остаток' : 'How the balance is calculated'}</summary>
+        <p>${LANG === 'ru' ? 'Доход для прогноза' : 'Income used for forecast'} · ${num(inc)} ${esc(c)}</p>
+        <p>${LANG === 'ru' ? 'Расходы из своих денег с учётом возврата долгов' : 'Paid from your money, including debt repayments'} · ${num(x.cashSpent ?? x.spent)} ${esc(c)}</p>
+        <p>${LANG === 'ru' ? 'Неоплаченные счета' : 'Unpaid bills'} · ${num(x.bills - x.billsPaid)} ${esc(c)}</p>
+        <p>${LANG === 'ru' ? 'В общую сумму покупок входят чеки, оплаченные картой друга.' : 'The Spent total includes purchases paid with a friend’s card.'}</p></details>`; }).join('') + `</div>`;
 }
 function viewMoney() {
   const sub = MONEY.sub;
@@ -2628,7 +2640,7 @@ function viewDiary() {
           <div class="track mini"><div class="fill" data-w="${Math.min(100, Math.max(3, P.kcal / REF.kcal * 100))}"></div></div></div>
         <div class="kc"><b>${P.kcal}</b><small>${t('kcal')}</small></div></div>`; }).join('') + `</div>`;
   }
-  h += `<div class="logrow"><button class="logbtn" data-logmeal>${t('logMealShort')}</button><button class="logbtn photo" data-mealphoto>${t('mealPhoto')}</button><button class="logbtn" data-manualmeal>${LANG === 'ru' ? 'Добавить запись' : 'Add entry'}</button></div>`;
+  h += `<div class="logrow diary-actions"><button class="logbtn" data-logmeal>${t('logMealShort')}</button><button class="logbtn photo" data-mealphoto>${t('mealPhoto')}</button><button class="logbtn" data-manualmeal>📝 ${LANG === 'ru' ? 'Добавить запись' : 'Add entry'}</button></div>`;
   if (!entries.length) return h + empty(t('nothingEaten'), t('nothingEatenHint'));
   h += entries.map((e, i) => `<button class="card fcard" data-food="${esc(e.id)}" data-sw="food:${esc(e.id)}" style="--i:${i}">
       <span class="fe">${esc(e.emoji)}</span>
@@ -2790,12 +2802,8 @@ function groceryOfferLine(item) {
   if (!offer) return tipLine(item.id) || (entry && entry.pending
     ? `<span class="tip">${LANG === 'ru' ? 'Ищу цену…' : 'Finding a price…'}</span>` : '');
   const storeName = offer.store.replace(/(^|[- ])([a-z])/g, (_, space, c) => (space ? ' ' : '') + c.toUpperCase());
-  return `<span class="tip"><strong>${num(offer.price)} GEL · ${esc(storeName)}</strong><br>${esc(offer.name)}</span>
-    <a class="small-btn" data-offer-link href="${esc(offer.url)}" target="_blank" rel="noopener noreferrer">${LANG === 'ru' ? 'Посмотреть' : 'View'}</a>`;
+  return `<span class="tip"><strong>${num(offer.price)} GEL · ${esc(storeName)}</strong><br>${esc(offer.name)}</span>`;
 }
-$('view').addEventListener('click', event => {
-  if (event.target.closest('[data-offer-link]')) event.stopImmediatePropagation();
-}, true);
 function lookupEkalata(item) {
   const key = groceryOfferKey(item), existing = ekalataOffers.get(key);
   if (existing && (existing.pending || existing.expires > Date.now())) return existing.lookup;
@@ -2821,17 +2829,25 @@ function openGroceryPrices(item) {
     ${history && history.last && history.last.p ? `<h4>${t('dealsHint')}</h4>
       ${kv(esc(history.last.s), num(history.last.p) + ' ' + esc(history.cur))}
       ${history.best ? kv(esc(history.best.s), num(history.best.p) + ' ' + esc(history.cur)) : ''}` : ''}
-    <div id="groceryLiveOffer" role="status"></div>
-    <p><a id="groceryPriceLink" href="https://myprices.ge/ka/" target="_blank" rel="noopener noreferrer">${ru ? 'Открыть на MyPrices' : 'View on MyPrices'}</a></p>`,
+    <div id="groceryLiveOffer" role="status">${item.done ? '' : (ru ? 'Ищу цену…' : 'Finding a price…')}</div>`,
     [{ label: ru ? 'Назад' : 'Back', fn: () => openItem(item.id) }]);
-  const link = $('groceryPriceLink'), live = $('groceryLiveOffer');
+  const live = $('groceryLiveOffer');
   if (!item.done) lookupEkalata(item).then(offer => {
-    if (!offer || !live.isConnected) return;
-    live.innerHTML = kv(esc(offer.store) + '<br><small>' + esc(offer.name) + '</small>', num(offer.price) + ' GEL');
+    if (!live.isConnected) return;
+    if (!offer) {
+      live.textContent = ru ? 'Текущая цена не найдена.' : 'No current price found.';
+      return;
+    }
+    const store = offer.store.replace(/(^|[- ])([a-z])/g, (_, space, c) => (space ? ' ' : '') + c.toUpperCase());
+    live.innerHTML = `<p>${esc(offer.name)}</p><div class="offer-row"><strong>${esc(store)} · ${num(offer.price)} GEL</strong>
+      <a class="small-btn" href="${esc(offer.url)}" target="_blank" rel="noopener noreferrer">${ru ? 'Посмотреть' : 'View'} ↗</a></div>`;
+    live.querySelector('a').addEventListener('click', event => {
+      const tg = window.Telegram?.WebApp;
+      if (tg?.initData && tg.openLink) {
+        try { tg.openLink(offer.url); event.preventDefault(); } catch (_) {}
+      }
+    });
     if (offer.validUntil) live.insertAdjacentHTML('beforeend', `<small>${ru ? 'До' : 'Valid through'} ${esc(offer.validUntil)}</small>`);
-    link.href = offer.url;
-    const source = offer.source === 'myprices' ? 'MyPrices' : 'Ekalata';
-    link.textContent = (ru ? 'Открыть на ' : 'View on ') + source;
   });
 }
 
