@@ -231,6 +231,20 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .grab::before{content:'';position:absolute;inset:-14px -60px}  /* bigger area to grab */
 .sheet.dragging{transition:none!important}
 .sheet h3{font-size:19px;font-weight:900;line-height:1.2}
+.rem-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.rem-transcript-button{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:15px;color:#154d88;
+  background:linear-gradient(#e4f3ff,#b6dcff);box-shadow:inset 0 2px 0 #fff,inset 0 -3px 0 #a4ccec,0 4px 9px #416d9d26}
+.rem-transcript-button[hidden]{display:none}
+.rem-transcript-button svg{width:23px;height:23px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#remTranscriptDialog{margin:auto;width:min(380px,calc(100% - 32px));max-height:80dvh;overflow:auto;border:0;border-radius:24px;
+  background:var(--cream);color:var(--plum);padding:20px;box-shadow:0 16px 48px #35204445;transform-origin:top right}
+#remTranscriptDialog[open]{animation:rem-transcript-open .26s cubic-bezier(.2,.8,.3,1) both}
+#remTranscriptDialog::backdrop{background:#30214466}
+#remTranscriptDialog h3{margin:0 0 12px;font-size:19px}
+#remTranscriptQuote{margin:0 0 16px;padding:12px 14px;border-inline-start:3px solid #6da5de;border-radius:10px;background:#eaf3fb;
+  white-space:pre-wrap;overflow-wrap:anywhere;color:#273d59;line-height:1.5}
+#remTranscriptClose{width:100%}
+@keyframes rem-transcript-open{from{opacity:0;transform:translate(12px,8px) scale(.92)}to{opacity:1;transform:none}}
 .sheet .sub{color:var(--mute);font-size:13px;margin:4px 0 14px}
 .sheet .lbl{font-size:13px;font-weight:900;color:var(--plum-2);margin:4px 2px 8px}
 .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:16px}
@@ -842,7 +856,12 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 </div>
 <div class="sheet" id="sheet">
   <div class="grab"></div>
-  <h3 id="shTitle"></h3>
+  <div class="rem-sheet-head">
+    <h3 id="shTitle"></h3>
+    <button type="button" class="rem-transcript-button" id="remTranscriptButton" aria-haspopup="dialog" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6l-5 3v-3H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M7 9h10M7 13h7"/></svg>
+    </button>
+  </div>
   <div id="remEdit">
     <label class="fld"><span id="remTextLabel"></span><input id="remText" maxlength="250"></label>
     <label class="fld"><span id="remTimeLabel"></span><input id="remTime" type="datetime-local"></label>
@@ -858,13 +877,19 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
   </div>
 </div>
 
+<dialog id="remTranscriptDialog" aria-labelledby="remTranscriptTitle">
+  <h3 id="remTranscriptTitle"></h3>
+  <blockquote id="remTranscriptQuote" aria-live="polite"></blockquote>
+  <button type="button" class="btn" id="remTranscriptClose" autofocus></button>
+</dialog>
+
 <script>
 // ====== CONFIG: your Apps Script web app URL (same as WEBAPP_URL in Code.gs) ======
 const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47EYvYroBAsh1lufenwIYIxcgaJny_0mYmrWieAb6cFVA/exec?api=1';
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.11.30-zx';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.30-zy';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -3201,11 +3226,17 @@ $('ask').addEventListener('submit', e => {
 const LEAD_MINS = [0, 10, 30, 60, 120, 180, 1440, 2880, 10080];
 const leadText = m => m ? t('before', t('leads')[m] || m + ' min') : t('atTime');
 let sheetId = null, picked = new Set();
+let transcriptRequest = 0;
 function openSheet(id) {
   const r = S.reminders.find(x => x.id === id); if (!r) return;
   sheetId = id; picked = new Set(r.leads && r.leads.length ? r.leads : [0]);
   const ru = LANG === 'ru';
   $('shTitle').textContent = r.text;
+  const voiceButton = $('remTranscriptButton');
+  voiceButton.hidden = !r.hasVoiceTranscript;
+  const voiceLabel = ru ? 'Показать расшифровку' : 'Show voice transcript';
+  voiceButton.setAttribute('aria-label', voiceLabel);
+  voiceButton.title = voiceLabel;
   $('remEdit').hidden = !r.repeatCode;
   $('remTextLabel').textContent = ru ? 'Текст напоминания' : 'Reminder text';
   $('remTimeLabel').textContent = ru ? 'Дата и время на устройстве' : 'Date and time on this device';
@@ -3221,7 +3252,29 @@ function openSheet(id) {
   $('opts').innerHTML = LEAD_MINS.map(m => `<button class="opt${picked.has(m) ? ' on' : ''}" data-m="${m}">${leadText(m)}</button>`).join('');
   $('shade').classList.add('on'); $('sheet').classList.add('on'); haptic('light');
 }
-function closeSheet() { $('shade').classList.remove('on'); $('sheet').classList.remove('on'); sheetId = null; }
+function closeSheet() {
+  if ($('remTranscriptDialog').open) $('remTranscriptDialog').close();
+  $('shade').classList.remove('on'); $('sheet').classList.remove('on'); sheetId = null;
+}
+$('remTranscriptButton').addEventListener('click', async () => {
+  const id = sheetId, token = ++transcriptRequest;
+  const dialog = $('remTranscriptDialog'), quote = $('remTranscriptQuote'), ru = LANG === 'ru';
+  if (id === null || dialog.open) return;
+  $('remTranscriptTitle').textContent = ru ? 'Что услышал Домо' : 'What Domo heard';
+  $('remTranscriptClose').textContent = t('close');
+  quote.textContent = ru ? 'Загрузка…' : 'Loading…';
+  dialog.showModal();
+  haptic('light');
+  const result = await safe(call('reminder_transcript', { id }, { quiet: true }));
+  if (dialog.open && sheetId === id && transcriptRequest === token) {
+    quote.textContent = result?.transcript || (ru ? 'Расшифровка недоступна.' : 'Transcript unavailable.');
+  }
+});
+$('remTranscriptClose').addEventListener('click', () => $('remTranscriptDialog').close());
+$('remTranscriptDialog').addEventListener('close', () => {
+  transcriptRequest++;
+  $('remTranscriptQuote').textContent = '';
+});
 $('opts').addEventListener('click', e => {
   const b = e.target.closest('.opt'); if (!b) return;
   const m = +b.dataset.m;
