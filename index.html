@@ -842,7 +842,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.11.30-tarifi';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.11.30-zp';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1260,8 +1260,8 @@ async function call(action, extra, opt) {
         S = j.state;
         S.items.forEach(item => {
           const old = prior.get(item.id);
-          if (old && old.n === item.n && old.tarifiOffer) item.tarifiOffer = old.tarifiOffer;
-          if (!item.done && item.g === 'groceries' && hadState && (!old || old.n !== item.n)) lookupTarifi(item);
+          if (old && old.n === item.n && old.ekalataOffer) item.ekalataOffer = old.ekalataOffer;
+          if (!item.done && item.g === 'groceries' && hadState && (!old || old.done || old.n !== item.n)) lookupEkalata(item);
         });
       }
       cacheSet(stateKey(), j.state);
@@ -1334,7 +1334,7 @@ function viewList() {
     h += `<div class="card"><h2>${g.e} ${esc(g.name)}<span class="count">${its.length}</span></h2>` + its.map(i => `
       <div class="row info" data-item="${i.id}" data-sw="item:${i.id}">
         <div class="emo">${esc(i.e)}</div>
-        <div class="txt"><b>${esc(i.n)}</b>${i.by ? `<i>${esc(t('addedBy', withBadge(i.by)))}</i>` : ''}${i.tarifiOffer ? `<span class="tip">Tarifi · ${esc(i.tarifiOffer.store)} ${num(i.tarifiOffer.price)} GEL</span>` : tipLine(i.id)}${!i.done && i.g === 'groceries' ? `<span class="tip">${LANG === 'ru' ? 'Сравнить цены магазинов' : 'Compare store prices'}</span>` : ''}</div>
+        <div class="txt"><b>${esc(i.n)}</b>${i.by ? `<i>${esc(t('addedBy', withBadge(i.by)))}</i>` : ''}${i.ekalataOffer ? `<span class="tip">${esc(i.ekalataOffer.store)} ${num(i.ekalataOffer.price)} GEL</span>` : tipLine(i.id)}${!i.done && i.g === 'groceries' ? `<span class="tip">${LANG === 'ru' ? 'Сравнить цены магазинов' : 'Compare store prices'}</span>` : ''}</div>
         <button class="check" data-tick="${i.id}" aria-label="Bought"></button>
       </div>`).join('') + `</div>`;
   });
@@ -2683,20 +2683,20 @@ const when = ts => { if (!ts) return '—'; const p = fmtParts(ts); return p.wd 
 const kv = (k, v) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`;
 const loadingInfo = title => openInfo(`<h3>${title}</h3><div class="skel" style="margin-top:14px"></div><div class="skel"></div>`, []);
 
-const tarifiOffers = new Map();
-let tarifiQueue = Promise.resolve();
-function lookupTarifi(item) {
+const ekalataOffers = new Map();
+let ekalataQueue = Promise.resolve();
+function lookupEkalata(item) {
   const key = item.id + ':' + item.n;
-  if (tarifiOffers.has(key)) return tarifiOffers.get(key);
-  const lookup = tarifiQueue.then(() => call('grocery_prices', { id: item.id }, { quiet: true }))
+  if (ekalataOffers.has(key)) return ekalataOffers.get(key);
+  const lookup = ekalataQueue.then(() => call('grocery_prices', { id: item.id }, { quiet: true }))
     .then(j => j.offer || null).catch(() => null);
-  tarifiQueue = lookup;
-  tarifiOffers.set(key, lookup);
+  ekalataQueue = lookup;
+  ekalataOffers.set(key, lookup);
   lookup.then(offer => {
     const current = S && S.items.find(i => i.id === item.id && i.n === item.n);
-    if (current && offer) { current.tarifiOffer = offer; if (tab === 'list') render(); }
+    if (current && offer) { current.ekalataOffer = offer; if (tab === 'list') render(); }
   });
-  setTimeout(() => tarifiOffers.delete(key), 15 * 60000);
+  setTimeout(() => ekalataOffers.delete(key), 15 * 60000);
   return lookup;
 }
 function openGroceryPrices(item) {
@@ -2707,21 +2707,17 @@ function openGroceryPrices(item) {
       ${kv(esc(history.last.s), num(history.last.p) + ' ' + esc(history.cur))}
       ${history.best ? kv(esc(history.best.s), num(history.best.p) + ' ' + esc(history.cur)) : ''}` : ''}
     <div id="groceryLiveOffer" role="status"></div>
-    <form id="groceryPriceForm">${field('groceryPriceQuery', ru ? 'Поиск на Tarifi' : 'Search Tarifi', item.n)}
-      <p><a id="groceryPriceLink" target="_blank" rel="noopener noreferrer">${ru ? 'Открыть на Tarifi' : 'View on Tarifi'}</a></p>
-    </form>`,
+    <p><a id="groceryPriceLink" href="https://ekalata.gov.ge/ka" target="_blank" rel="noopener noreferrer">${ru ? 'Открыть на Ekalata' : 'View on Ekalata'}</a></p>`,
     [{ label: ru ? 'Назад' : 'Back', fn: () => openItem(item.id) }]);
-  const input = $('groceryPriceQuery'), link = $('groceryPriceLink'), live = $('groceryLiveOffer');
-  if (!item.done) lookupTarifi(item).then(offer => {
+  const link = $('groceryPriceLink'), live = $('groceryLiveOffer');
+  if (!item.done) lookupEkalata(item).then(offer => {
     if (!offer || !live.isConnected) return;
     live.innerHTML = kv(esc(offer.store) + '<br><small>' + esc(offer.name) + '</small>', num(offer.price) + ' GEL');
-    if (input.value === item.n) link.href = offer.url;
+    if (offer.validUntil) live.insertAdjacentHTML('beforeend', `<small>${ru ? 'До' : 'Valid through'} ${esc(offer.validUntil)}</small>`);
+    link.href = offer.url;
   });
-  const updateLink = () => { link.href = 'https://tarifi.ge/search?q=' + encodeURIComponent(input.value.trim() || item.n); };
-  input.addEventListener('input', updateLink);
-  $('groceryPriceForm').addEventListener('submit', e => { e.preventDefault(); link.click(); });
-  updateLink();
 }
+
 function openItem(id) {
   const it = S.items.find(i => i.id === id); if (!it) return;
   const L = S.lists.find(l => l.key === it.g) || {};
