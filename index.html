@@ -141,6 +141,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 @keyframes spop{0%{transform:scale(.3)}100%{transform:scale(1)}}
 .toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,calc(-100% - 40px - env(safe-area-inset-top)));opacity:0;visibility:hidden;transition:transform .3s cubic-bezier(.2,1.4,.4,1),opacity .25s,visibility 0s .3s;background:var(--plum);color:var(--cream);padding:10px 18px;border-radius:999px;
   font-size:14px;box-shadow:0 8px 20px rgba(74,29,63,.35);z-index:50;max-width:90%;text-align:center}
+#payPick :disabled{opacity:.45;cursor:wait}
 .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .3s cubic-bezier(.2,1.4,.4,1),opacity .2s,visibility 0s}
 
 /* cards */
@@ -773,7 +774,8 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
   <button class="tab" data-t="meals"><span>🍽</span>Meals</button>
   <button class="tab" data-t="diary"><span>📒</span>Diary</button>
 </nav>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="toast" id="domoProgress" role="status"></div>
 <div class="fxtop" id="fxTop"></div><canvas class="fxsnow" id="fxSnow"></canvas><div class="wx" id="wxLayer"></div>
 <div class="sync" id="sync"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></span><span id="syncTx"></span></div>
 <button class="balloon" id="balloon"></button>
@@ -819,6 +821,11 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 <div class="sheet" id="sheet">
   <div class="grab"></div>
   <h3 id="shTitle"></h3>
+  <div id="remEdit">
+    <label class="fld"><span id="remTextLabel"></span><input id="remText" maxlength="250"></label>
+    <label class="fld"><span id="remTimeLabel"></span><input id="remTime" type="datetime-local"></label>
+    <label class="fld"><span id="remRepeatLabel"></span><select id="remRepeat"></select></label>
+  </div>
   <div class="sub" id="shSub"></div>
   <div class="lbl" data-i="remindMe"></div>
   <div class="opts" id="opts"></div>
@@ -1185,6 +1192,30 @@ function toast(msg) {
   const box = $('toast'); box.textContent = msg; box.classList.add('show');
   clearTimeout(toast.h); toast.h = setTimeout(() => box.classList.remove('show'), 2600);
 }
+let domoRequests = 0;
+async function submitToDomo(action, data, onResult) {
+  const progress = $('domoProgress');
+  progress.textContent = LANG === 'ru' ? '🏠 Домо обрабатывает запрос…' : '🏠 Domo is processing…';
+  progress.classList.add('show');
+  domoRequests++;
+  let result, failure;
+  try {
+    result = await call(action, data, { suppressNote: true });
+    if (result.failed) failure = result.note;
+  } catch (error) {
+    failure = error.message;
+  } finally {
+    if (--domoRequests === 0) progress.classList.remove('show');
+  }
+  if (failure) {
+    haptic('heavy');
+    openInfo(`<h3>${LANG === 'ru' ? 'Запрос не выполнен' : 'Domo couldn’t complete that'}</h3><p>${esc(failure)}</p>`,
+      [{ label: LANG === 'ru' ? 'Хорошо' : 'OK', main: true, fn: closeInfo }]);
+    return;
+  }
+  if (result.note) toast(result.note);
+  onResult(result);
+}
 function syncPill(on, ok) {
   const el = $('sync'); syncPill.n = (syncPill.n || 0) + (on ? 1 : -1); clearTimeout(syncPill.h);
   const arrow = '<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/>', tick = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
@@ -1231,7 +1262,7 @@ async function call(action, extra, opt) {
     if (j.body) { cacheSet('body', j.body); const was = BODY.data && BODY.data.current; BODY.data = j.body; if (was !== j.body.current && j.go === 'food') MEALS.scope = 'me'; }
     fine = true;
     if (quiet) return j;
-    if (j.note) toast(j.note);
+    if (j.note && !(opt && opt.suppressNote)) toast(j.note);
     render();
     return j;
   } finally { if (!quiet) thinking(false); if (pill) syncPill(false, fine); }
@@ -1388,7 +1419,7 @@ function viewBills() {
 // forms (in the details sheet)
 const KINDS = ['bill', 'utility', 'tax', 'loan', 'rent', 'subscription', 'insurance', 'other'];
 const KIND_E = { bill: '🧾', tax: '🏛', loan: '🏦', rent: '🏠', subscription: '📺', utility: '💡', insurance: '🛡', other: '📌' };
-const field = (id, label, val, ph, type) => `<label class="fld"><span>${label}</span><input id="${id}" ${type ? 'inputmode="' + type + '"' : ''} value="${esc(val == null ? '' : val)}" placeholder="${esc(ph || '')}"></label>`;
+const field = (id, label, val, ph, type) => `<label class="fld"><span>${label}</span><input ${id ? 'id="' + id + '"' : ''} ${type ? 'inputmode="' + type + '"' : ''} value="${esc(val == null ? '' : val)}" placeholder="${esc(ph || '')}"></label>`;
 function billForm(b) {
   b = b || { kind: 'bill', cur: 'GEL' };
   openInfo(`<div class="hd"><div class="big-ic">${esc(b.emoji || KIND_E[b.kind] || '🧾')}</div><h3>${b.id ? esc(b.name) : t('addBill').replace(/^\S+\s/, '')}</h3></div>
@@ -1818,7 +1849,16 @@ function swAct(what, kind, id, row) {
         const merge = S.debts.some(x => x.key !== id && x.cur === d.cur && x.person.toLowerCase() === name.toLowerCase());
         closeInfo(); haptic('ok'); safe(call('person_rename', { key: id, name }).then(() => toast(merge ? '🔗 ' + t('merged') : t('saved'))));
       } }]);
-    if ($('pPick')) $('pPick').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('pName').value = b.textContent; haptic('light'); } });
+    const updateMergeLabel = () => {
+      const name = $('pName').value.trim().toLowerCase();
+      $('infoActs').querySelector('.main').textContent = others.some(o => o.person.toLowerCase() === name)
+        ? (LANG === 'ru' ? 'Объединить' : 'Merge') : t('save');
+    };
+    $('pName').addEventListener('input', updateMergeLabel);
+    if ($('pPick')) $('pPick').addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (b) { $('pName').value = b.textContent; updateMergeLabel(); haptic('light'); }
+    });
     return;
   }
   if (kind === 'dent') {
@@ -2671,12 +2711,66 @@ function showPerson(p) {
   if (keepScroll) $('infoSheet').scrollTop = keepScroll;
 }
 
+function editReceipt(r) {
+  const ru = LANG === 'ru';
+  const rows = r.items.map((item, index) => receiptItemFields(item, index));
+  openInfo(`<h3>${t('editEntry')}</h3>
+    ${field('receiptStore', ru ? 'Магазин' : 'Store', r.store)}
+    ${field('receiptTotal', t('total'), r.amount, '', 'decimal')}
+    <h4>${t('items')}</h4><div id="receiptEditItems">${rows.join('')}</div>
+    <button class="small-btn" id="receiptAddItem">${ru ? 'Добавить товар' : 'Add item'}</button>`,
+    [{ label: t('cancel'), fn: () => showReceipt(r) }, { label: t('save'), main: true, fn: async () => {
+      const save = $('infoActs').querySelector('.main');
+      if (!save || save.disabled) return;
+      const total = Number($('receiptTotal').value.trim().replace(',', '.'));
+      const items = [...$('receiptEditItems').children].map(row => {
+        const [name, qty, price] = row.querySelectorAll('input');
+        return { index: Number(row.dataset.index), name: name.value.trim(), qty: qty.value.trim(),
+          price: Number(price.value.trim().replace(',', '.')) };
+      });
+      if (!Number.isFinite(total) || total <= 0 || items.some(item => !item.name || !Number.isFinite(item.price))) {
+        return toast(ru ? 'Проверьте названия и суммы' : 'Check the item names and amounts');
+      }
+      const store = $('receiptStore').value.trim();
+      const controls = [...$('infoBody').querySelectorAll('input, button'), ...$('infoActs').querySelectorAll('button')];
+      controls.forEach(control => { control.disabled = true; });
+      try {
+        const j = await safe(call('receipt_edit', { id: r.id, ts: r.ts, total, store, items }));
+        if (j && j.receipt && save.isConnected && $('infoSheet').classList.contains('on')) {
+          showReceipt(j.receipt);
+          toast(t('saved'));
+        }
+      } finally { controls.forEach(control => { control.disabled = false; }); }
+    } }]);
+  $('receiptEditItems').addEventListener('click', e => {
+    const button = e.target.closest('[data-remove-receipt-item]');
+    if (button) button.parentElement.remove();
+  });
+  $('receiptAddItem').addEventListener('click', () => {
+    const list = $('receiptEditItems');
+    if (list.children.length >= 40) return;
+    list.insertAdjacentHTML('beforeend', receiptItemFields({ name: '', qty: '1', price: '' }, -1));
+    list.lastElementChild.querySelector('input').focus();
+  });
+}
+function receiptItemFields(item, index) {
+  const ru = LANG === 'ru';
+  return `<div class="card" data-index="${index}">
+    ${field('', ru ? 'Товар' : 'Item', item.name)}
+    ${field('', ru ? 'Количество' : 'Quantity', item.qty)}
+    ${field('', ru ? 'Сумма позиции' : 'Line amount', item.price, '', 'decimal')}
+    <button class="small-btn" data-remove-receipt-item>${t('del')}</button>
+  </div>`;
+}
 async function openReceipt(id) {
   if (!id) return;
   const c = cacheGet('r_' + id);
   if (c) showReceipt(c); else loadingInfo(t('receipt'));
+  const content = $('infoBody').firstElementChild;
   const j = await safe(call('receipt_get', { id }, { quiet: !!c }));
-  if (j && j.receipt && $('infoSheet').classList.contains('on') && (!c || JSON.stringify(c) !== JSON.stringify(j.receipt))) showReceipt(j.receipt);
+  if (j && j.receipt && $('infoBody').firstElementChild === content &&
+      !$('payPick')?.hasAttribute('aria-busy') && $('payPick')?.style.display !== '' &&
+      $('infoSheet').classList.contains('on') && (!c || JSON.stringify(c) !== JSON.stringify(j.receipt))) showReceipt(j.receipt);
 }
 function showReceipt(r) {
   const people = [...new Set(S.debts.map(d => d.person))];
@@ -2690,13 +2784,31 @@ function showReceipt(r) {
       <div class="pick">${people.map(p => `<button data-pp="${esc(p)}">${esc(p)}</button>`).join('')}</div>
       <div class="pick-in"><input id="ppIn" placeholder="${esc(t('namePh'))}"><button class="small-btn" id="ppAdd">${t('add')}</button></div></div>`;
   const acts = [{ label: t('close'), fn: closeInfo }];
-  if (!r.paidBy.length) acts.push({ label: t('paidCard'), main: true, fn: () => { $('payPick').style.display = ''; $('ppIn').focus(); $('infoSheet').scrollTop = 1e5; } });
+  if (r.isReceipt && lvOf('spent') === 'full') acts.push({ label: t('editEntry'), fn: () => editReceipt(r) });
+  if (!r.paidBy.length && lvOf('money') === 'full') acts.push({ label: t('paidCard'), main: true, fn: () => { $('payPick').style.display = ''; $('ppIn').focus(); $('infoSheet').scrollTop = 1e5; } });
   openInfo(body, acts);
-  const go = person => { if (!person) return; haptic('ok');
-    safe(call('receipt_to_debt', { id: r.id, person }).then(j => { if (j && j.receipt) showReceipt(j.receipt); })); };
+  const picker = $('payPick');
+  let linking = false;
+  const go = async (person, button) => {
+    if (!person || linking) return;
+    linking = true;
+    button.disabled = true;
+    picker.setAttribute('aria-busy', 'true');
+    try {
+      const j = await safe(call('receipt_to_debt', { id: r.id, ts: r.ts, person }));
+      if (j && j.receipt && picker.isConnected && $('infoSheet').classList.contains('on')) {
+        haptic('ok');
+        showReceipt(j.receipt);
+      }
+    } finally {
+      linking = false;
+      button.disabled = false;
+      picker.removeAttribute('aria-busy');
+    }
+  };
   if ($('payPick')) {
-    $('payPick').addEventListener('click', e => { const b = e.target.closest('[data-pp]'); if (b) go(b.dataset.pp); });
-    $('ppAdd').addEventListener('click', () => go($('ppIn').value.trim()));
+    $('payPick').addEventListener('click', e => { const b = e.target.closest('[data-pp]'); if (b) go(b.dataset.pp, b); });
+    $('ppAdd').addEventListener('click', e => go($('ppIn').value.trim(), e.currentTarget));
   }
 }
 
@@ -2867,10 +2979,10 @@ $('view').addEventListener('click', e => {
 
 $('ask').addEventListener('submit', e => {
   e.preventDefault();
-  const text = $('say').value.trim(); if (!text) return;
+  const text = $('say').value.trim(); if (!text || $('sendBtn').disabled) return;
   $('say').value = ''; $('say').blur(); $('ask').classList.remove('typing'); $('say').placeholder = t('say'); $('sendBtn').disabled = true; haptic('light');
   $('sendBtn').classList.remove('fly'); void $('sendBtn').offsetWidth; $('sendBtn').classList.add('fly');
-  safe(call('say', { text }).then(j => { afterDomo(j); if (!j.note) { toast(t('done')); haptic('ok'); } }))
+  submitToDomo('say', { text }, j => { afterDomo(j); if (!j.note) { toast(t('done')); haptic('ok'); } })
     .finally(() => { $('sendBtn').disabled = false; });
 });
 
@@ -2881,7 +2993,18 @@ let sheetId = null, picked = new Set();
 function openSheet(id) {
   const r = S.reminders.find(x => x.id === id); if (!r) return;
   sheetId = id; picked = new Set(r.leads && r.leads.length ? r.leads : [0]);
+  const ru = LANG === 'ru';
   $('shTitle').textContent = r.text;
+  $('remEdit').hidden = !r.repeatCode;
+  $('remTextLabel').textContent = ru ? 'Текст напоминания' : 'Reminder text';
+  $('remTimeLabel').textContent = ru ? 'Дата и время на устройстве' : 'Date and time on this device';
+  $('remRepeatLabel').textContent = ru ? 'Повтор' : 'Repeat';
+  $('remText').value = r.originalText || r.text;
+  const date = new Date(r.ts);
+  $('remTime').value = new Date(r.ts - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  $('remRepeat').replaceChildren(...['none', 'daily', 'weekly', 'monthly'].map((code, i) =>
+    new Option((ru ? ['Нет', 'Каждый день', 'Каждую неделю', 'Каждый месяц'] : ['None', 'Daily', 'Weekly', 'Monthly'])[i], code)));
+  $('remRepeat').value = r.repeatCode || 'none';
   const p = fmtParts(r.ts);
   $('shSub').textContent = '🗓 ' + p.wd + ' ' + p.day + ' ' + p.mon + ', ' + p.time + (r.repeat ? ' · 🔁 ' + r.repeat : '');
   $('opts').innerHTML = LEAD_MINS.map(m => `<button class="opt${picked.has(m) ? ' on' : ''}" data-m="${m}">${leadText(m)}</button>`).join('');
@@ -2897,12 +3020,20 @@ $('opts').addEventListener('click', e => {
 });
 $('shade').addEventListener('click', closeSheet);
 $('shCancel').addEventListener('click', closeSheet);
-$('shSave').addEventListener('click', () => {
+$('shSave').addEventListener('click', async () => {
   const id = sheetId, leads = [...picked].sort((a, b) => b - a);
-  const r = S.reminders.find(x => x.id === id);
-  if (r) { r.leads = leads; r.alerts = leads.map(leadText); }
-  closeSheet(); render(); haptic('ok');
-  safe(call('set_alerts', { id, leads }).then(() => toast(t('alertsSaved'))));
+  const r = S.reminders.find(x => x.id === id), save = $('shSave');
+  if (!r || save.disabled) return;
+  const text = $('remText').value.trim(), ts = new Date($('remTime').value).getTime();
+  if (r.repeatCode && (!text || !Number.isFinite(ts))) {
+    return toast(LANG === 'ru' ? 'Проверьте текст и дату' : 'Check the text and date');
+  }
+  const action = r.repeatCode ? 'reminder_edit' : 'set_alerts';
+  save.disabled = true;
+  try {
+    const j = await safe(call(action, { id, leads, text, ts, repeat: $('remRepeat').value }));
+    if (j) { if (sheetId === id) closeSheet(); haptic('ok'); toast(t('saved')); }
+  } finally { save.disabled = false; }
 });
 $('shDel').addEventListener('click', () => {
   const id = sheetId; closeSheet();
@@ -2992,10 +3123,11 @@ function finishRec(send) {
   if (!send) { haptic('light'); return resume(); }
   if (secs < 0.8) { toast(t('sayMore')); return resume(); }
   haptic('ok'); if (REC.auto) chime(false);
-  safe(call('voice', { audio: toWavBase64(chunks, rate), mime: 'audio/wav' }).then(j => {
+  submitToDomo('voice', { audio: toWavBase64(chunks, rate), mime: 'audio/wav' }, j => {
     afterDomo(j);
-    if (j.heard) toast('🎙 “' + (j.heard.length > 70 ? j.heard.slice(0, 68) + '…' : j.heard) + '”');
-  })).finally(resume);
+    if (j.heard && !j.note) toast('🎙 “' + (j.heard.length > 70 ? j.heard.slice(0, 68) + '…' : j.heard) + '”');
+    else if (!j.note) toast(t('done'));
+  }).finally(resume);
 }
 $('micBtn').addEventListener('click', () => { heyPause(); startRec(false); });
 $('recSend').addEventListener('click', () => finishRec(true));
@@ -3161,7 +3293,7 @@ $('receiptIn').addEventListener('change', async () => {
     c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
     const b64 = c.toDataURL('image/jpeg', 0.82).split(',')[1];
-    await safe(call('receipt', { image: b64, mime: 'image/jpeg' }).then(j => { haptic('ok'); if (j && j.receipt) showReceipt(j.receipt); }));
+    await submitToDomo('receipt', { image: b64, mime: 'image/jpeg' }, j => { if (j.receipt) { haptic('ok'); showReceipt(j.receipt); } });
   } catch (e) { toast(t('badPhoto')); }
 });
 $('recCancel').addEventListener('click', () => finishRec(false));
