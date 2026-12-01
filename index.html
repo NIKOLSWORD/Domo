@@ -647,9 +647,22 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .mo-detail-caret{width:12px;height:11px;flex:none;fill:currentColor;transition:transform .2s ease}
 .mo-breakdown[aria-expanded="true"] .mo-detail-caret{transform:rotate(180deg)}
 @media(prefers-reduced-motion:reduce){.mo-detail-caret{transition:none}}
-.today-chip{border-radius:999px;padding:6px 10px;background:var(--cream);color:var(--plum);font-weight:800;font-size:12px;white-space:nowrap}
-.today-chip[hidden]{display:none}
-@media(max-width:375px){.today-chip{padding:5px 6px;font-size:11px}.top:has(.today-chip:not([hidden])){gap:6px}.top:has(.today-chip:not([hidden])) .avatar{width:46px;height:46px}.top:has(.today-chip:not([hidden])) .btns{gap:5px}}
+.today-map{position:relative;flex:none;touch-action:manipulation;user-select:none;-webkit-touch-callout:none}
+.today-map[hidden]{display:none}
+.today-map>svg,.today-eta-preview{transition:opacity .22s ease,transform .3s cubic-bezier(.2,.8,.2,1),clip-path .3s cubic-bezier(.2,.8,.2,1)}
+.today-map.eta-visible{z-index:1}
+.today-map.eta-visible>svg{opacity:0;transform:scale(.55)}
+.today-eta-preview{position:absolute;inset-block:-1px;inset-inline-end:-1px;min-width:100%;width:clamp(88px,26vw,112px);padding:4px 8px;display:grid;place-content:center;gap:1px;
+  border-radius:inherit;border:inherit;background:inherit;box-shadow:inherit;clip-path:inset(0 0 0 calc(100% - 42px) round 14px);pointer-events:none;opacity:0;white-space:nowrap}
+.today-eta-preview small,.today-eta-preview b{display:block;overflow:hidden;text-overflow:ellipsis;line-height:1.1}
+.today-eta-preview small{font-size:10px;font-weight:800;color:var(--mute)}
+.today-eta-preview b{font-size:13px}
+.today-map.eta-visible .today-eta-preview{opacity:1;clip-path:inset(-12px -12px -18px -12px round 14px)}
+.today-map::after{content:'';position:absolute;inset-inline:6px;inset-block-end:5px;height:2px;border-radius:8px;background:var(--orange-d);opacity:0;transform:scaleX(0);transform-origin:left}
+.today-map.today-holding::after{opacity:1;transform:scaleX(1);transition:transform 2s linear}
+.today-eta-live{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:375px){.top:has(.today-map:not([hidden])){gap:6px}.top:has(.today-map:not([hidden])) .avatar{width:46px;height:46px}.top:has(.today-map:not([hidden])) .btns{gap:5px}}
+@media(prefers-reduced-motion:reduce){.today-map>svg,.today-eta-preview,.today-map.today-holding::after{transition:none}}
 #mPlaces{width:100%;text-align:start}
 .place-grid,.diary-clock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .place-extra{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:6px;align-items:end}
@@ -847,8 +860,12 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
       <circle class="o" cx="11" cy="14" r="1.7" fill="#E0607E"/><circle class="o" cx="18" cy="12" r="1.7" fill="#FFD24A" style="animation-delay:.4s"/>
       <circle class="o" cx="8" cy="24" r="1.7" fill="#4A87D6" style="animation-delay:.8s"/><circle class="o" cx="16" cy="21" r="1.7" fill="#F28A2E" style="animation-delay:.2s"/>
       <circle class="o" cx="22" cy="24" r="1.7" fill="#E0607E" style="animation-delay:.6s"/></svg></h1></div>
-     <button type="button" class="today-chip" id="todayChip" aria-haspopup="dialog" hidden></button>
     <div class="btns">
+      <button type="button" class="icon-btn today-map" id="todayChip" aria-label="Today" aria-haspopup="dialog" aria-keyshortcuts="Shift+Enter" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/></svg>
+        <span class="today-eta-preview" aria-hidden="true"><small id="todayEtaPlace"></small><b id="todayEtaTime"></b></span>
+      </button>
+      <span class="today-eta-live" id="todayEtaLive" role="status"></span>
       <button class="icon-btn home-btn" id="homeBtn" aria-label="Add to Home Screen">
         <svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 8.5v6M9 11.5h6"/></svg></button>
       <button class="icon-btn" id="noteBtn" aria-label="Leave a note">
@@ -973,7 +990,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.01-aaj';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.01-aak';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1258,13 +1275,36 @@ const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platfo
 const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
 (() => { const m = location.hash.match(/t=([\w.-]+)/); if (m) { store.set('nest_token', m[1]); history.replaceState(null, '', location.pathname + location.search); } })();
-let skyPay = (() => {
-  const params = new URLSearchParams(location.hash.slice(1)), month = params.get('skylabPay');
-  if (!month) return null;
-  history.replaceState(null, '', location.pathname + location.search);
-  const eligible = params.get('eligible'), completed = params.get('completed');
-  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month) || !/^\d{1,5}$/.test(eligible || '') || !/^\d{1,5}$/.test(completed || '') || +eligible > 10000 || +completed > +eligible) return null;
+const skyPayKey = 'nest_skylab_pending';
+function storeSkyPay(value) {
+  try {
+    if (value) sessionStorage.setItem(skyPayKey, JSON.stringify(value));
+    else sessionStorage.removeItem(skyPayKey);
+  } catch (e) {}
+}
+function validateSkyPay(month, eligible, completed) {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month || '') || !/^\d{1,5}$/.test(eligible ?? '') ||
+      !/^\d{1,5}$/.test(completed ?? '') || +eligible > 10000 || +completed > +eligible) return null;
   return { month, eligible: +eligible, completed: +completed };
+}
+let skyPay = (() => {
+  const params = new URLSearchParams(location.hash.slice(1));
+  if (params.has('skylabPay')) {
+    const transfer = validateSkyPay(params.get('skylabPay'), params.get('eligible'), params.get('completed'));
+    if (transfer) transfer.at = Date.now();
+    storeSkyPay(transfer);
+    history.replaceState(null, '', location.pathname + location.search);
+    return transfer;
+  }
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(skyPayKey));
+    if (stored && Date.now() - stored.at >= 0 && Date.now() - stored.at < 30 * 60000) {
+      const transfer = validateSkyPay(stored.month, stored.eligible, stored.completed);
+      if (transfer) return { ...transfer, at: stored.at };
+    }
+  } catch (e) {}
+  storeSkyPay(null);
+  return null;
 })();
 let updateReady = false;
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
@@ -1474,6 +1514,7 @@ async function call(action, extra, opt) {
         cacheSet(stateKey(), j.state);
         if (!quiet) {
           S = projectDomoState(j.state);
+          if (skyPay) skyPay.ready = true;
           appliedState = true;
           if (action === 'state') render.network = true;
           S.items.filter(item => !item.done && item.g === 'groceries').forEach(lookupGroceryOffer);
@@ -1494,6 +1535,7 @@ async function call(action, extra, opt) {
     if (appliedState && SPENT_MONTH.month && tab === 'spent' && /^(state$|expense_|receipt|voice_undo$|fin$)/.test(action)) {
       loadSpentMonth(SPENT_MONTH.month, true);
     } else if (appliedState || action !== 'state') render();
+    if (appliedState && (action === 'state' || action === 'join')) checkTodayPreview();
     return j;
   } finally { if (showSync) thinking(false); if (pill) syncPill(false, fine); }
 }
@@ -1648,7 +1690,7 @@ const oneIncomeTypes = {
 };
 function viewIncome() {
   const M = S.money || { income: [], incomeLog: [] }, ru = LANG === 'ru';
-  let h = skyPay && lvOf('money') === 'full' ? `<div class="logrow"><button class="logbtn" data-sky-pay>🦷 ${localLabel('Review SkyLab estimate','Посмотреть оценку SkyLab')}</button></div>` : '';
+  let h = skyPay?.ready && lvOf('money') === 'full' ? `<button class="logbtn" data-sky-pay>🦷 ${localLabel('Review SkyLab estimate','Посмотреть оценку SkyLab')}</button>` : '';
   if (!M.income.length && !M.incomeLog.length) h += empty(t('noIncome'), t('noIncomeHint'));
   if (M.income.length) h += `<div class="card"><h2>💰 ${t('incomeTitle')}<span class="count">${M.income.length}</span></h2>` + M.income.map(i => {
     const done = i.amount && i.got >= i.amount;
@@ -1798,7 +1840,8 @@ function reviewSkyPay() {
   ];
   openInfo(`<h3>SkyLab · ${localLabel('Pay estimate','Оценка оплаты')}</h3><p>${esc(skyPay.month)} · ${num(rate)} GEL ${localLabel('per tooth','за зуб')}</p>
     ${options.map(([k,label,n]) => `<button class="mrow tap" type="button" style="width:100%;text-align:start" data-skypay="${k}"><span><b>${label} · ${n}</b><i>${num(n * rate)} GEL</i></span><span class="chev">›</span></button>`).join('')}`,
-    [{ label: t('cancel'), fn: closeInfo }]);
+    [{ label: localLabel('Discard estimate', 'Удалить оценку'), fn: () => { skyPay = null; storeSkyPay(null); closeInfo(); render(); } },
+      { label: t('close'), fn: closeInfo }]);
   $('infoBody').querySelectorAll('[data-skypay]').forEach(b => b.onclick = () => {
     const time = todayTbilisi(), transfer = skyPay;
     if (transfer.month !== time.year + '-' + time.month) return toast(localLabel('This SkyLab count is for a different month', 'Данные SkyLab за другой месяц'));
@@ -1834,7 +1877,11 @@ function incomeForm(i, transfer) {
         const button = $('infoActs').querySelector('.main');
         if (button.disabled) return;
         button.disabled = true;
-        safe(call('fin', { op: 'income_save', data })).then(j => { if (j && button.isConnected) { if (transfer && skyPay === transfer) { skyPay = null; render(); } closeInfo(); haptic('ok'); toast(t('saved')); } })
+        safe(call('fin', { op: 'income_save', data })).then(j => {
+          if (!j) return;
+          if (transfer && skyPay === transfer) { skyPay = null; storeSkyPay(null); render(); }
+          if (button.isConnected) { closeInfo(); haptic('ok'); toast(t('saved')); }
+        })
           .finally(() => { button.disabled = false; });
       } }]));
   $('incomeMode').addEventListener('change', e => {
@@ -3326,7 +3373,7 @@ function openInfo(html, acts) {
   });
   $('infoSheet').scrollTop = 0; $('shade').classList.add('on'); $('infoSheet').classList.add('on'); haptic('light');
 }
-function closeInfo() { $('infoSheet').classList.remove('on'); $('shade').classList.remove('on'); if (window.__training) stopTrain(); }
+function closeInfo() { $('infoSheet').classList.remove('on'); $('shade').classList.remove('on'); if (window.__training) stopTrain(); setTimeout(playTodayPreview, 280); }
 $('shade').addEventListener('click', closeInfo);
 const when = ts => { if (!ts) return '—'; const p = fmtParts(ts); return p.wd + ' ' + p.day + ' ' + p.mon + ', ' + p.time; };
 const kv = (k, v) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`;
@@ -3701,8 +3748,12 @@ function render() {
   if (wait > 0) { clearTimeout(render.t); render.t = setTimeout(render, wait + 10); return; } // let animations finish
   $('hi').textContent = t('hi', S.me || t('there'));
   applyAccess();
-  if (skyPay && !skyPay.presented && lvOf('money') === 'full') {
+  if (skyPay?.ready && !skyPay.presented && lvOf('money') === 'full') {
     skyPay.presented = true;
+    const pending = skyPay;
+    setTimeout(() => {
+      if (skyPay === pending && tab === 'debts' && MONEY.sub === 'income' && !$('shade').classList.contains('on')) reviewSkyPay();
+    }, 0);
     MONEY.sub = 'income';
     if (tab !== 'debts') { goTab('debts', true); return; }
   }
@@ -4583,6 +4634,8 @@ if (inTG) $('homeBtn').classList.add('on'); // in the browser, the Install banne
 // ---------- connect (installed app, first launch) ----------
 function showConnect() {
   $('todayChip').hidden = true;
+  todayEtaCheck = todayEtaPending = null;
+  clearTodayPreview();
   $('tabs').style.display = 'none'; $('ask').style.display = 'none';
   document.querySelector('.top').style.display = 'none'; $('notes').style.display = 'none'; document.body.classList.add('signin'); // just the welcome card
   $('view').innerHTML = `<div class="card connect">
@@ -4647,7 +4700,7 @@ function placesSettings() {
     <div class="place-grid">${field('placeHome', home, saved.home)}${field('placeWork', work, saved.work)}</div>
     <div id="placeExtra">${saved.extra.map(extraRow).join('')}</div>
     <button type="button" class="small-btn ghost" id="placeAdd">${localLabel('＋ Add place', '＋ Добавить место')}</button>
-    <label class="mrow"><span><b>${localLabel('Show ETA in Today', 'Показывать время в пути')}</b><i>${localLabel('Send the route addresses to Google Maps when you open Today.', 'При открытии «Сегодня» адреса маршрута передаются в Google Карты.')}</i></span>
+    <label class="mrow"><span><b>${localLabel('Show commute ETA', 'Показывать время в пути')}</b><i>${localLabel('Check your saved route with Google Maps when you open DOMO or Today.', 'При открытии Домо или раздела «Сегодня» маршрут проверяется в Google Картах.')}</i></span>
       <input id="placeEta" type="checkbox"${saved.eta ? ' checked' : ''}></label>
     <label class="mrow"><span><b>${localLabel('Use my location', 'Использовать геолокацию')}</b><i>${localLabel('Send my position to Google Maps when I choose it for a route', 'Передавать геолокацию в Google Карты, когда я выбираю её для маршрута')}</i></span>
       <input id="placeGPS" type="checkbox"${saved.gps ? ' checked' : ''}></label>`,
@@ -4657,12 +4710,13 @@ function placesSettings() {
       const key = placesKey();
       if (!key) return closeInfo();
       const data = JSON.stringify({
-        home: $('placeHome').value.trim().slice(0, 240), work: $('placeWork').value.trim().slice(0, 240), gps: $('placeGPS').checked, eta: $('placeEta').checked,
+        home: $('placeHome').value.trim().slice(0, 240), work: $('placeWork').value.trim().slice(0, 240), gps: $('placeGPS').checked, eta: $('placeEta').checked, etaOnOpen: $('placeEta').checked,
         extra: extra.filter(([n,a]) => n && a).map(([name,address]) => ({ name: name.slice(0, 60), address: address.slice(0, 240) }))
       });
       store.set(key, data);
       if (store.get(key) !== data) return toast(localLabel('Could not save places on this device', 'Не удалось сохранить места на устройстве'));
-      closeInfo(); paintToday(); toast(t('saved'));
+      todayEtaCheck = todayEtaPending = null;
+      clearTodayPreview(); closeInfo(); paintToday(); checkTodayPreview(); toast(t('saved'));
     } }]);
   $('placeExtra').addEventListener('click', e => e.target.closest('[data-place-remove]')?.closest('.place-extra').remove());
   $('placeAdd').addEventListener('click', () => {
@@ -4708,18 +4762,21 @@ function etaDescription(eta) {
     localLabel('no significant delays', 'без заметных задержек'));
 }
 
-async function showEta(origin, place, target) {
+async function showEta(origin, place, target, onResult) {
   const check = (target.etaCheck || 0) + 1;
   target.etaCheck = check;
   target.textContent = localLabel('Checking drive time…', 'Проверяем время в пути…');
-  let description;
+  let description, eta;
   try {
-    const result = await call('traffic_eta', { origin, destination: place.address }, { quiet: true });
-    description = etaDescription(result.eta);
+    eta = await requestRouteEta(origin, place);
+    description = etaDescription(eta);
   } catch (e) {
     description = localLabel('Drive time is temporarily unavailable.', 'Время в пути временно недоступно.');
   }
-  if (target.isConnected && target.etaCheck === check) target.textContent = description;
+  if (target.isConnected && target.etaCheck === check) {
+    target.textContent = description;
+    if (eta) onResult?.(eta);
+  }
 }
 
 function openTraffic() {
@@ -4785,19 +4842,122 @@ function todayActions() {
       openTraffic, saved.eta && place.origin ? place : null]
   ].filter(Boolean);
 }
+function requestRouteEta(origin, place) {
+  const key = JSON.stringify([placesKey(), origin, place.address]);
+  if (!routeEtaRequests.has(key)) {
+    const request = call('traffic_eta', { origin, destination: place.address }, { quiet: true })
+      .then(result => result.eta).finally(() => routeEtaRequests.delete(key));
+    routeEtaRequests.set(key, request);
+  }
+  return routeEtaRequests.get(key);
+}
+const routeEtaRequests = new Map();
+
+let todayEtaCheck = null, todayEtaPending = null, todayEtaTimer;
+function headerEtaRoute() {
+  const places = readPlaces();
+  const place = places.eta && preferredDestination(savedDestinations(places));
+  return place?.origin ? { place, key: JSON.stringify([placesKey(), place.origin, place.address]) } : null;
+}
+function clearTodayPreview() {
+  clearTimeout(todayEtaTimer);
+  $('todayChip').classList.remove('eta-visible');
+  $('todayEtaLive').textContent = '';
+}
+function queueTodayPreview(route, eta) {
+  if (!Number.isFinite(eta?.seconds) || headerEtaRoute()?.key !== route.key) return;
+  todayEtaPending = { ...route, eta, until: Date.now() + 20000 };
+  playTodayPreview();
+}
+function playTodayPreview() {
+  const preview = todayEtaPending, button = $('todayChip');
+  if (!preview) return;
+  if (preview.until < Date.now() || headerEtaRoute()?.key !== preview.key) {
+    todayEtaPending = null;
+    return;
+  }
+  if (document.hidden || button.hidden || $('shade').classList.contains('on') || button.classList.contains('today-holding')) return;
+  todayEtaPending = null;
+  const minutes = Math.max(1, Math.ceil(preview.eta.seconds / 60));
+  const delay = Math.round(preview.eta.delay / 60);
+  $('todayEtaPlace').textContent = preview.place.name;
+  $('todayEtaTime').textContent = localLabel(minutes + ' min', minutes + ' мин') +
+    (preview.eta.delay != null && delay > 0 ? ' · +' + delay : '');
+  $('todayEtaLive').textContent = preview.place.name + '. ' + etaDescription(preview.eta) + '. Google Maps.';
+  button.classList.add('eta-visible');
+  clearTimeout(todayEtaTimer);
+  todayEtaTimer = setTimeout(clearTodayPreview, 4400);
+}
+function checkTodayPreview() {
+  if (document.hidden || S?.needsSetup || !readPlaces().etaOnOpen) return;
+  const route = headerEtaRoute();
+  if (!route || (todayEtaCheck?.key === route.key && Date.now() - todayEtaCheck.at < 5 * 60000)) return;
+  todayEtaCheck = { key: route.key, at: Date.now() };
+  requestRouteEta(route.place.origin, route.place)
+    .then(eta => queueTodayPreview(route, eta)).catch(() => {});
+}
+function bindTodayMap() {
+  const button = $('todayChip');
+  let down, holdTimer, swallowClick = false;
+  const end = () => {
+    clearTimeout(holdTimer);
+    down = null;
+    button.classList.remove('today-holding');
+  };
+  const settings = () => { clearTodayPreview(); todayEtaPending = null; haptic('ok'); placesSettings(); };
+  button.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    end();
+    swallowClick = false;
+    down = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    button.classList.add('today-holding');
+    holdTimer = setTimeout(() => { swallowClick = true; end(); settings(); }, 2000);
+  });
+  document.addEventListener('pointermove', e => {
+    if (down?.id === e.pointerId && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12) end();
+  });
+  for (const event of ['pointerup', 'pointercancel']) document.addEventListener(event, e => {
+    if (down?.id === e.pointerId) { end(); playTodayPreview(); }
+  });
+  button.addEventListener('pointerleave', end);
+  window.addEventListener('blur', end);
+  button.addEventListener('contextmenu', e => e.preventDefault());
+  button.addEventListener('keydown', e => {
+    if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'Enter')) {
+      e.preventDefault();
+      settings();
+    }
+  });
+  button.addEventListener('click', e => {
+    if (swallowClick && e.detail) { swallowClick = false; return; }
+    clearTodayPreview();
+    openToday();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { end(); clearTodayPreview(); }
+    else { playTodayPreview(); checkTodayPreview(); }
+  });
+}
+
 function paintToday() {
   const chip = $('todayChip');
-  chip.textContent = localLabel('Today', 'Сегодня');
-  chip.hidden = !todayActions().length;
+  chip.setAttribute('aria-label', localLabel('Today', 'Сегодня'));
+  chip.title = localLabel('Today · hold 2 seconds for Places & location', 'Сегодня · удерживайте 2 секунды для настроек мест');
+  chip.hidden = !S || !!S.needsSetup;
 }
 function openToday() {
   const actions = todayActions();
-  if (!actions.length) return;
+  if (!actions.length) {
+    if (!S || S.needsSetup) return;
+    return openInfo(`<h3>${localLabel('Today', 'Сегодня')}</h3><p>${localLabel('Hold the map button for 2 seconds to set up your places.', 'Удерживайте кнопку карты 2 секунды, чтобы настроить места.')}</p>`,
+      [{ label: localLabel('Places & location', 'Места и геолокация'), fn: placesSettings }, { label: t('close'), fn: closeInfo }]);
+  }
   openInfo(`<h3>${localLabel('Today', 'Сегодня')}</h3>${actions.map(([icon,label,detail,,route], i) =>
     `<button type="button" class="mrow tap" style="width:100%;text-align:start" data-today="${i}"><span><b>${icon} ${esc(label)}</b>${detail ? `<i${route ? ' data-today-eta aria-live="polite"' : ''}>${esc(detail)}</i>` : ''}${route ? '<small class="eta-attribution" translate="no">Google Maps</small>' : ''}</span><span class="chev">›</span></button>`).join('')}`,
     [{ label: t('close'), fn: closeInfo }]);
   const route = actions.find(action => action[4])?.[4], eta = $('infoBody').querySelector('[data-today-eta]');
-  if (route && eta) showEta(route.origin, route, eta);
+  const previewRoute = headerEtaRoute();
+  if (route && eta && previewRoute) showEta(route.origin, route, eta, result => queueTodayPreview(previewRoute, result));
   $('infoBody').querySelectorAll('[data-today]').forEach(b => b.onclick = () => { closeInfo(); actions[+b.dataset.today][3](); });
 }
 
@@ -4819,7 +4979,7 @@ function openMenu() {
 function closeMenu() { $('menuSheet').classList.remove('on'); $('shade').classList.remove('on'); }
 $('menuBtn').addEventListener('click', openMenu);
 $('mPlaces').addEventListener('click', () => { closeMenu(); placesSettings(); });
-$('todayChip').addEventListener('click', openToday);
+bindTodayMap();
 $('menuClose').addEventListener('click', closeMenu);
 $('shade').addEventListener('click', closeMenu);
 $('mInstall').addEventListener('click', () => { closeMenu(); doInstall(); });
@@ -4827,7 +4987,7 @@ $('fcBtn').classList.toggle('on', fcOn());
 fxRowSub(); wxSub();
 $('fcBtn').addEventListener('click', () => { store.set('nest_forecast', fcOn() ? null : '1'); $('fcBtn').classList.toggle('on', fcOn()); haptic('light');
   toast(fcOn() ? t('fcOnToast') : t('fcOffToast')); if (S) render(); });
-$('mSignOut').addEventListener('click', () => { store.set('nest_token', null); cacheClear(); closeMenu(); S = null; domoRowWrites.clear(); domoWriteEpoch++; spentMonthContext(); showConnect(); });
+$('mSignOut').addEventListener('click', () => { skyPay = null; storeSkyPay(null); store.set('nest_token', null); cacheClear(); closeMenu(); S = null; domoRowWrites.clear(); domoWriteEpoch++; spentMonthContext(); showConnect(); });
 
 const ADM = { tab: null, data: null }; // nothing open until you tap Access or Usage
 async function adminLoad(action, extra) {
