@@ -636,14 +636,29 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .voice-result-quote{background:var(--cream-2);border-radius:12px;padding:8px 10px;margin:6px 0}
 .voice-result-actions .small-btn{font-size:13px;padding:7px 11px}
 .transcript-review{display:block;margin-top:8px}
-.diary-family-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.diary-family-head .small-btn{font-size:12px;padding:6px 9px;white-space:nowrap}
+#trainWakeOption,#trainNamesOption{width:100%;text-align:start}
+.alias-list{margin:10px 0}
+.alias-list .mrow{padding-inline:0}
+.alias-list .small-btn{flex:none}
 .mo .mo-left b{font-size:clamp(22px,5.4vw,28px);text-align:end}
 .mo-detail-caret{width:12px;height:11px;flex:none;fill:currentColor;transition:transform .2s ease}
 .mo-breakdown[aria-expanded="true"] .mo-detail-caret{transform:rotate(180deg)}
 @media(prefers-reduced-motion:reduce){.mo-detail-caret{transition:none}}
-.spent-period{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 12px;color:var(--mute);font-size:13px;font-weight:800}
-.spent-period select{max-width:72%;padding:6px 9px;border:1px solid var(--cream-3);border-radius:12px;color:var(--plum);background:var(--cream);font:inherit}
+.spent-period{padding:0;margin:0 0 14px;overflow:hidden}
+.spent-period summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;list-style:none;cursor:pointer}
+.spent-period summary::-webkit-details-marker{display:none}
+.spent-period-current{display:flex;align-items:center;gap:9px;min-width:0;color:var(--plum)}
+.spent-period-current>span{display:grid;gap:1px}
+.spent-period-current small{font-size:11px;font-weight:800;color:var(--mute)}
+.spent-period-current b{font-size:15px}
+.spent-period-icon{width:33px;height:33px;border-radius:11px;background:var(--cream-2);display:grid;place-items:center;color:var(--plum-2);flex:none}
+.spent-period-icon svg{width:18px;height:18px}
+.spent-period[open] summary .mo-detail-caret{transform:rotate(180deg)}
+.spent-period-choices{display:grid;gap:3px;max-height:220px;overflow:auto;margin:0 10px 10px;padding:4px}
+.spent-period-choices button{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:start;padding:8px 10px;border-radius:10px;color:var(--plum);font:inherit;font-size:14px}
+.spent-period-choices button[aria-pressed="true"]{background:var(--cream-2)}
+.spent-period-choices button:focus-visible,.spent-period summary:focus-visible{outline:2px solid var(--orange-d);outline-offset:-2px}
+.receipt-review-tag{display:block;color:#844A00;font-size:12px}
 .spent-actions .spent-add{display:grid;place-items:center;min-width:82px;max-width:120px;padding:10px;border-radius:20px;
   color:var(--plum-2);background:var(--cream);box-shadow:var(--clay);font-weight:900;text-align:center}
 .spent-actions .spent-add span{display:block;font-size:20px;line-height:1.1}
@@ -875,7 +890,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
     <div class="mrow tap" id="mAccounts"><span><b data-i="accounts"></b><i data-i="accountsHint"></i></span><span class="chev">›</span></div>
     <div class="mrow"><span data-i="language"></span><div class="mini-seg"><button id="langEn">EN</button><button id="langRu">RU</button></div></div>
     <div class="mrow"><span><b data-i="voice"></b><i data-i="voiceHint"></i></span><button class="switch" id="heyBtn" aria-label="Voice commands"><i></i></button></div>
-    <div class="mrow tap" id="mWake"><span><b data-i="wakeT"></b><i id="wakeSub"></i></span><span class="chev">›</span></div>
+    <div class="mrow tap" id="mWake"><span><b id="trainMenuLabel"></b><i id="wakeSub"></i></span><span class="chev">›</span></div>
     <button type="button" class="mrow tap" id="mVoiceGuide" style="width:100%;text-align:start"><span><b data-i="voiceGuide"></b></span><span class="chev">›</span></button>
     <div class="mrow tap" id="mFx"><span><b data-i="fxSet"></b><i id="fxSub"></i></span><span class="chev">›</span></div>
     <div class="mrow tap" id="mWx"><span><b data-i="wxT"></b><i id="wxSub"></i></span><span class="chev">›</span></div>
@@ -942,7 +957,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.01-aad';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.01-aae';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1710,11 +1725,11 @@ function viewRem() {
 
 const SCAN_HTML = () => `<button class="scan" data-scan><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg></span>
   <span><b>${t('scan')}</b><i>${t('scanHint')}</i></span></button>`;
-const SPENT_MONTH = { context: '', month: '', data: null, pending: false, failed: false, request: 0 };
+const SPENT_MONTH = { context: '', pickerOpen: false, month: '', data: null, pending: false, failed: false, request: 0 };
 function spentMonthContext() {
   const context = (S?.household?.id || '') + '|' + LANG;
   if (SPENT_MONTH.context !== context) {
-    Object.assign(SPENT_MONTH, { context, month: '', data: null, pending: false, failed: false });
+    Object.assign(SPENT_MONTH, { context, pickerOpen: false, month: '', data: null, pending: false, failed: false });
     SPENT_MONTH.request++;
   }
   return context;
@@ -1751,8 +1766,13 @@ function viewSpent() {
   const sp = visibleSpending(), months = S.spending?.months || [], ru = LANG === 'ru';
   const SCAN = `<div class="spent-actions">${SCAN_HTML()}<button type="button" class="spent-add" data-exp-add><span aria-hidden="true">＋</span>
     ${LANG === 'ru' ? 'Добавить запись' : 'Add entry'}</button></div>`;
-  const period = months.length ? `<label class="spent-period">${ru ? 'Месяц' : 'Month'}
-    <select data-spent-month>${months.map((ym, i) => `<option value="${i ? esc(ym) : ''}"${(i ? SPENT_MONTH.month === ym : !SPENT_MONTH.month) ? ' selected' : ''}>${esc(spentMonthLabel(ym))}</option>`).join('')}</select></label>` : '';
+  const selected = SPENT_MONTH.month || months[0];
+  const period = months.length ? `<details class="card spent-period" data-spent-picker${SPENT_MONTH.pickerOpen ? ' open' : ''}>
+    <summary><span class="spent-period-current"><span class="spent-period-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="14" rx="3"/><path d="M8 4v4m8-4v4M4 10h16"/></svg>
+      </span><span><small>${ru ? 'Месяц расходов' : 'Spending month'}</small><b>${esc(spentMonthLabel(selected))}</b></span></span>${DISCLOSURE_TRIANGLE}</summary>
+    <div class="spent-period-choices" role="group" aria-label="${ru ? 'Выбрать месяц' : 'Choose a month'}">${months.map((ym, index) =>
+      `<button type="button" data-spent-month="${index ? esc(ym) : ''}" aria-pressed="${selected === ym}"><span>${esc(spentMonthLabel(ym))}</span>${selected === ym ? '<span aria-hidden="true">✓</span>' : ''}</button>`).join('')}</div></details>` : '';
   const head = SCAN + period;
   if (SPENT_MONTH.failed) return head + `<div class="card"><p>${ru ? 'Не удалось загрузить расходы.' : 'Couldn’t load spending.'}</p>
     <button type="button" class="small-btn" data-spent-retry>${ru ? 'Повторить' : 'Try again'}</button></div>`;
@@ -2937,7 +2957,7 @@ function viewDiary() {
   } else {
     const names = F.family.slice();
     Object.keys(D.people).forEach(n => { if (!names.some(x => x.toLowerCase() === n.toLowerCase())) names.push(n); });
-    h += `<div class="card"><div class="diary-family-head"><h2>👨‍👩‍👧 ${esc(dayLabel(D.day, FOOD.day))}</h2>${canDo('diary') ? `<button type="button" class="small-btn ghost" data-diary-alias>${LANG === 'ru' ? 'Имена' : 'Names'}</button>` : ''}</div>` + names.map(n => {
+    h += `<div class="card"><h2>👨‍👩‍👧 ${esc(dayLabel(D.day, FOOD.day))}</h2>` + names.map(n => {
       const key = Object.keys(D.people).find(k => k.toLowerCase() === n.toLowerCase()), P = (key && D.people[key]) || { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 };
       return `<div class="prow"><div class="ini" style="background:${colorFor(n)}">${esc(n.charAt(0).toUpperCase())}</div>
         <div class="txt"><b>${esc(n)}${isMe(n) ? ` <span class="badge2">${t('you')}</span>` : ''}</b>
@@ -3007,27 +3027,38 @@ function openManualFood() {
     if (button && list.children.length > 1) button.parentElement.remove();
   });
 }
-function diaryAliasesForm(initial = '') {
-  const F = FOOD.data, ru = LANG === 'ru';
-  if (!F?.family?.length) return;
-  openInfo(`<h3>${ru ? 'Имена в дневнике' : 'Diary name aliases'}</h3>
-    ${Object.entries(F.aliases || {}).map(([alias, name]) => `<div class="row"><div class="txt"><b>${esc(alias)}</b><i>${esc(name)}</i></div>
-      <button type="button" class="small-btn" data-remove-alias="${esc(alias)}" data-alias-target="${esc(name)}">${ru ? 'Убрать' : 'Remove'}</button></div>`).join('')}
-    ${field('diaryAlias', ru ? 'Как сказал Домо' : 'Name Domo heard', initial, 'Никкой')}
-    <label class="fld"><span>${ru ? 'Кто это' : 'Household member'}</span><select id="diaryAliasTarget">${F.family.map(name => `<option>${esc(name)}</option>`).join('')}</select></label>`,
-    [{ label: t('close'), fn: closeInfo }, { label: t('save'), main: true, fn: async () => {
-      const alias = $('diaryAlias').value.trim(), target = $('diaryAliasTarget').value;
-      if (!alias) return $('diaryAlias').focus();
-      const button = $('infoActs').querySelector('.main');
-      if (button.disabled) return;
-      button.disabled = true;
-      try { if (await safe(call('food_alias', { alias, target }))) diaryAliasesForm(); } finally { button.disabled = false; }
-    } }]);
-  $('infoBody').querySelectorAll('[data-remove-alias]').forEach(button => button.addEventListener('click', async () => {
+async function nameAliasesForm(initial = '', data) {
+  const ru = LANG === 'ru', title = ru ? 'Другие варианты имён' : 'Name aliases';
+  if (isKid()) return;
+  if (!data) {
+    loadingInfo(title);
+    const loader = $('infoBody').firstElementChild, household = S?.household?.id;
+    const j = await safe(call('name_alias_get', {}, { quiet: true }));
+    if (loader !== $('infoBody').firstElementChild || !$('infoSheet').classList.contains('on') || household !== S?.household?.id) return;
+    if (!j?.nameAliases) return openInfo(`<h3>${title}</h3><p>${ru ? 'Не удалось загрузить имена.' : 'Couldn’t load name aliases.'}</p>`,
+      [{ label: t('close'), fn: closeInfo }, { label: ru ? 'Повторить' : 'Try again', main: true, fn: () => nameAliasesForm(initial) }]);
+    return nameAliasesForm(initial, j.nameAliases);
+  }
+  const update = async (alias, target, remove, button) => {
+    if (button.disabled) return;
     button.disabled = true;
-    try { if (await safe(call('food_alias', { alias: button.dataset.removeAlias, target: button.dataset.aliasTarget, remove: true }))) diaryAliasesForm(); }
-    finally { button.disabled = false; }
-  }));
+    try {
+      const j = await safe(call('name_alias_save', { alias, target, remove }));
+      if (j?.nameAliases && button.isConnected && $('infoSheet').classList.contains('on')) nameAliasesForm('', j.nameAliases);
+    } finally { button.disabled = false; }
+  };
+  openInfo(`<h3>${title}</h3><p>${ru ? 'Домо будет узнавать это имя в командах для всей семьи.' : 'Domo will recognize these names in household commands.'}</p>
+    <div class="alias-list">${Object.entries(data.aliases || {}).map(([alias, name]) => `<div class="mrow"><span><b>${esc(alias)}</b><i>${esc(name)}</i></span>
+      <button type="button" class="small-btn ghost" data-remove-alias="${esc(alias)}" data-alias-target="${esc(name)}">${ru ? 'Убрать' : 'Remove'}</button></div>`).join('')}</div>
+    ${field('personAlias', ru ? 'Другое имя или прозвище' : 'Alternate name or nickname', initial, 'Никкой')}
+    <label class="fld"><span>${ru ? 'Кто это' : 'Link to'}</span><select id="personAliasTarget">${data.names.map(name => `<option>${esc(name)}</option>`).join('')}</select></label>`,
+    [{ label: ru ? 'Назад' : 'Back', fn: openTrainMenu }, { label: t('save'), main: true, fn: () => {
+      const input = $('personAlias'), alias = input.value.trim(), target = $('personAliasTarget').value;
+      if (!alias) return input.focus();
+      return update(alias, target, false, $('infoActs').querySelector('.main'));
+    } }]);
+  $('infoBody').querySelectorAll('[data-remove-alias]').forEach(button => button.addEventListener('click',
+    () => update(button.dataset.removeAlias, button.dataset.aliasTarget, true, button)));
 }
 function editFood(day, entry) {
   const ru = LANG === 'ru', F = FOOD.data;
@@ -3039,7 +3070,7 @@ function editFood(day, entry) {
     </select></label>
     <h4>${t('ate')}</h4>
     <div id="foodEditPeople">${names.map(name => `<label class="chip"><input type="checkbox" value="${esc(name)}" ${entry.eaters.includes(name) ? 'checked' : ''}> ${esc(name)}</label>`).join('')}</div>
-    ${unknown.length ? `<div class="meal-plan-favorites">${unknown.map(name => `<button type="button" class="small-btn ghost" data-link-diary-name="${esc(name)}">${ru ? 'Связать' : 'Link'} ${esc(name)}</button>`).join('')}</div>` : ''}`,
+    ${unknown.length && !isKid() ? `<div class="meal-plan-favorites">${unknown.map(name => `<button type="button" class="small-btn ghost" data-link-diary-name="${esc(name)}">${ru ? 'Связать' : 'Link'} ${esc(name)}</button>`).join('')}</div>` : ''}`,
     [{ label: t('cancel'), fn: () => openFood(entry.id) }, { label: t('save'), main: true, fn: async () => {
       const save = $('infoActs').querySelector('.main');
       if (save.disabled) return;
@@ -3058,7 +3089,7 @@ function editFood(day, entry) {
         toast(t('saved'));
       } finally { save.disabled = false; }
     } }]);
-  $('infoBody').querySelectorAll('[data-link-diary-name]').forEach(button => button.addEventListener('click', () => diaryAliasesForm(button.dataset.linkDiaryName)));
+  $('infoBody').querySelectorAll('[data-link-diary-name]').forEach(button => button.addEventListener('click', () => nameAliasesForm(button.dataset.linkDiaryName)));
 }
 function openFood(id) {
   const D = FOOD.data.days[FOOD.day], e = D.entries.find(x => x.id === id); if (!e) return;
@@ -3379,7 +3410,7 @@ function showReceipt(r) {
     ${r.hasTotal === false ? '' : `<div class="card hero" style="margin:6px 0 4px"><div class="sub">${t('total')}</div><div class="big">${expenseAmountLabel(r)}</div></div>`}
     ${r.manualNote && r.manualNote !== title ? `<p>${esc(r.manualNote)}</p>` : ''}
     ${r.paidBy.length ? `<div class="chip o" style="margin:8px 0 0">${esc(t('paidWith', r.paidBy.join(', ')))}</div>` : ''}
-    ${r.items.length ? `<h4>${t('items')}</h4>` + r.items.map(i => `<div class="kv"><span>${esc(i.name || (LANG === 'ru' ? 'Позиция' : 'Item'))}${i.qty && i.qty !== '1' ? ' × ' + esc(i.qty) : ''}</span><b>${i.price == null ? '' : num(i.price)}</b></div>`).join('') : ''}
+    ${r.items.length ? `<h4>${t('items')}</h4>` + r.items.map(i => `<div class="kv"><span>${esc(i.name || (LANG === 'ru' ? 'Позиция' : 'Item'))}${i.qty && i.qty !== '1' ? ' × ' + esc(i.qty) : ''}${i.unclear ? `<small class="receipt-review-tag">${LANG === 'ru' ? 'Проверьте название' : 'Check this item name'}</small>` : ''}</span><b>${i.price == null ? '' : num(i.price)}</b></div>`).join('') : ''}
     ${r.ticked.length ? `<h4>${t('ticked')}</h4><div>${r.ticked.map(x => `<span class="chip">✓ ${esc(x)}</span>`).join('')}</div>` : ''}
     <div id="payPick" style="display:none"><h4>${t('whoseCard')}</h4>
       <div class="pick">${people.map(p => `<button data-pp="${esc(p)}">${esc(p)}</button>`).join('')}</div>
@@ -3536,9 +3567,9 @@ document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.datase
 $('view').addEventListener('toggle', e => {
   const key = e.target.dataset?.mealFold;
   if (key === 'planOpen' || key === 'needsOpen') MEALS[key] = e.target.open;
+  if (e.target.matches?.('[data-spent-picker]')) SPENT_MONTH.pickerOpen = e.target.open;
 }, true);
 $('view').addEventListener('change', e => {
-  if (e.target.matches('[data-spent-month]')) loadSpentMonth(e.target.value);
   if (e.target.matches('[data-plan-fav]') && e.target.value) saveMealPlan('pin', e.target.value, e.target.dataset.planFav, e.target);
 });
 $('view').addEventListener('click', e => {
@@ -3580,8 +3611,15 @@ $('view').addEventListener('click', e => {
     shopPlan.disabled = true;
     return safe(call('meal_plan_shop')).finally(() => { shopPlan.disabled = false; });
   }
-  if (e.target.closest('[data-diary-alias]')) return diaryAliasesForm();
   if (e.target.closest('[data-exp-add]')) return manualExpenseForm();
+  const period = e.target.closest('[data-spent-month]');
+  if (period) {
+    SPENT_MONTH.pickerOpen = false;
+    haptic('light');
+    loadSpentMonth(period.dataset.spentMonth);
+    $('view').querySelector('[data-spent-picker] summary')?.focus();
+    return;
+  }
   if (e.target.closest('[data-spent-retry]')) return loadSpentMonth(SPENT_MONTH.month);
   const scB = e.target.closest('[data-scope]');
   if (scB) { MEALS.scope = scB.dataset.scope; try { localStorage.setItem('nest_mealscope', MEALS.scope); } catch (x) {} MEALS.data = cacheGet(mealsKey()); haptic('light'); render();
@@ -4065,7 +4103,10 @@ function heySet(on) {
 }
 // 🎯 train "Hey Domo" on your voice: say it 5 times, keep what the recognizer heard
 const TRAIN = { n: 5, heard: [], rec: null, on: false };
-function wakeSub() { const k = myWake().length; $('wakeSub').textContent = k ? t('wakeTrained', k) : t('wakeHint'); }
+function wakeSub() {
+  $('trainMenuLabel').textContent = LANG === 'ru' ? 'Обучить Домо' : 'Train Domo';
+  $('wakeSub').textContent = LANG === 'ru' ? 'Фраза активации и имена' : 'Wake phrase and name aliases';
+}
 function trainWake() {
   if (!SR) return toast(t('heyNoSR'));
   window.__training = true; closeMenu(); heyPause(); TRAIN.heard = []; TRAIN.alts = []; TRAIN.on = true; drawTrain();
@@ -4099,7 +4140,18 @@ function saveTrain() {
   store.set('nest_wake', JSON.stringify(phrases)); if (S) S.wake = phrases; wakeSub(); haptic('ok'); toast('🎯 ' + t('wakeSaved'));
   safe(call('wake_save', { phrases }, { quiet: true }).then(j => { if (j && j.wake && S) S.wake = j.wake; }));
 }
-$('mWake').addEventListener('click', () => { haptic('light'); trainWake(); });
+function openTrainMenu() {
+  closeMenu();
+  wakeSub();
+  const ru = LANG === 'ru', count = myWake().length;
+  openInfo(`<h3>${ru ? 'Обучить Домо' : 'Train Domo'}</h3>
+    <button type="button" class="mrow tap" id="trainWakeOption"><span><b>${t('wakeT')}</b><i>${count ? t('wakeTrained', count) : t('wakeHint')}</i></span><span class="chev" aria-hidden="true">›</span></button>
+    ${!isKid() ? `<button type="button" class="mrow tap" id="trainNamesOption"><span><b>${ru ? 'Другие варианты имён' : 'Name aliases'}</b><i>${ru ? 'Связать прозвища и варианты написания' : 'Link nicknames and alternate spellings'}</i></span><span class="chev" aria-hidden="true">›</span></button>` : ''}`,
+    [{ label: t('close'), fn: closeInfo }]);
+  $('trainWakeOption').onclick = trainWake;
+  $('trainNamesOption')?.addEventListener('click', () => nameAliasesForm());
+}
+$('mWake').addEventListener('click', () => { haptic('light'); openTrainMenu(); });
 $('mVoiceGuide').addEventListener('click', () => {
   closeMenu();
   const examples = LANG === 'ru' ? [
