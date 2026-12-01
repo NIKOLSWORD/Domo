@@ -316,6 +316,9 @@ button.dbox:not(.sel){opacity:.62}button.dbox.sel{border-color:rgba(255,255,255,
 .fnote{display:block;font-style:normal;font-size:13px;color:var(--plum-2);margin-top:10px}.fnote.warn{color:#B23A6A}
 .logrow{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
 .logrow .logbtn{margin:0}
+.list-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.list-actions .logbtn{min-height:48px;padding:10px 6px;font-size:14px;line-height:1.2}
+.eta-attribution{color:var(--plum);display:block;font-size:12px;margin:0 0 8px}
 .diary-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .diary-actions .logbtn{padding:10px 4px;min-height:48px;font-size:14px;line-height:1.2;overflow-wrap:anywhere}
 .offer-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -970,7 +973,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.01-aai';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.01-aaj';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1540,13 +1543,16 @@ function empty(title, hint) {
 
 function viewList() {
   const todo = S.items.filter(i => !i.done), done = S.items.filter(i => i.done);
-  const repeat = lvOf('list') === 'full' ? `<div class="logrow"><button type="button" class="logbtn" data-buy-again>🔁 ${localLabel('Buy again', 'Купить снова')}</button></div>` : '';
-  if (!S.items.length) return installBanner() + repeat + viewLow() + empty(t('emptyList'), t('emptyListHint'));
+  const byStore = store.get('nest_list_by_store') === '1', canBuyAgain = lvOf('list') === 'full';
+  const actions = `<div class="logrow list-actions">
+    <button type="button" class="logbtn" data-list-store aria-pressed="${byStore}">🏪 ${byStore ? localLabel('Group by category','По категории') : localLabel('Group by store','По магазинам')}</button>
+    ${canBuyAgain ? `<button type="button" class="logbtn" data-buy-again>🔁 ${localLabel('Buy again', 'Купить снова')}</button>` : ''}
+  </div>`;
+  if (!S.items.length) return installBanner() + actions + viewLow() + empty(t('emptyList'), t('emptyListHint'));
   let h = installBanner() + `<div class="card hero"><div class="big">${todo.length ? t('toBuy', todo.length) : t('allDone')}</div>
-    <div class="sub">${done.length ? t('inBasketN', done.length) : t('tapCheck')}</div></div>` + repeat + viewLow();
-  const byStore = store.get('nest_list_by_store') === '1';
+    <div class="sub">${done.length ? t('inBasketN', done.length) : t('tapCheck')}</div></div>` + actions + viewLow();
   const grouped = new Map();
-  if (todo.length) h += `<div class="logrow"><button type="button" class="logbtn" data-list-store aria-pressed="${byStore}">🏪 ${byStore ? localLabel('Group by category','По категории') : localLabel('Group by store','По магазинам')}</button></div>`;
+
   const labels = new Map(S.lists.map(g => [g.key,g]));
   todo.forEach(i => {
     const offer = byStore && i.g === 'groceries' ? groceryOffers.get(groceryOfferKey(i))?.offer : null;
@@ -2401,8 +2407,8 @@ function repayForm(key) {
   draw();
 }
 $('view').addEventListener('click', e => {
-  if (e.target.closest('[data-buy-again]')) return openBuyAgain();
-  if (e.target.closest('[data-list-store]')) { store.set('nest_list_by_store', store.get('nest_list_by_store') === '1' ? null : '1'); render(); return; } if (e.target.closest('[data-repay]')) { e.stopPropagation(); haptic('light'); repayForm(); } }, true);
+  if (e.target.closest('[data-repay]')) { e.stopPropagation(); haptic('light'); repayForm(); }
+}, true);
 
 // ---------- 🍽 how many meal ideas (☰ Settings) · 📣 Telegram group settings ----------
 const mealN = () => { const n = +store.get('nest_mealn'); return [6, 8, 10].indexOf(n) !== -1 ? n : 6; };
@@ -3900,6 +3906,11 @@ $('view').addEventListener('click', e => {
   const ig = e.target.closest('[data-incgot]'); if (ig) { e.stopPropagation(); haptic('ok'); return incomeReceived(+ig.dataset.incgot); }
   const bp = e.target.closest('[data-billpay]'); if (bp) { e.stopPropagation(); haptic('ok'); return safe(call('fin', { op: 'bill_paid', data: { id: +bp.dataset.billpay } })); }
   if (e.target.closest('[data-billadd]')) return billForm();
+  if (e.target.closest('[data-buy-again]')) return openBuyAgain();
+  if (e.target.closest('[data-list-store]')) {
+    store.set('nest_list_by_store', store.get('nest_list_by_store') === '1' ? null : '1');
+    return render();
+  }
   if (e.target.closest('[data-sky-pay]')) return reviewSkyPay();
   if (e.target.closest('[data-incadd]')) return chooseIncome();
   const il = e.target.closest('[data-inclog]');
@@ -4632,11 +4643,13 @@ function placesSettings() {
     <button type="button" class="small-btn ghost" data-place-remove aria-label="${localLabel('Remove place', 'Удалить место')}">✕</button></div>`;
   if (!placesKey()) return toast(localLabel('Refresh DOMO to load your account', 'Обновите Домо, чтобы загрузить профиль'));
   openInfo(`<h3>📍 ${heading}</h3>
-    <p>${localLabel('Places are saved on this device. Google Maps receives your route when you open it.', 'Места сохраняются на этом устройстве. Маршрут передаётся в Google Карты при их открытии.')}</p>
+    <p>${localLabel('Places are saved on this device.', 'Места сохраняются на этом устройстве.')}</p>
     <div class="place-grid">${field('placeHome', home, saved.home)}${field('placeWork', work, saved.work)}</div>
     <div id="placeExtra">${saved.extra.map(extraRow).join('')}</div>
     <button type="button" class="small-btn ghost" id="placeAdd">${localLabel('＋ Add place', '＋ Добавить место')}</button>
-    <label class="mrow"><span><b>${localLabel('Use my location', 'Использовать геолокацию')}</b><i>${localLabel('Ask for my position when I check a route', 'Запрашивать местоположение при проверке маршрута')}</i></span>
+    <label class="mrow"><span><b>${localLabel('Show ETA in Today', 'Показывать время в пути')}</b><i>${localLabel('Send the route addresses to Google Maps when you open Today.', 'При открытии «Сегодня» адреса маршрута передаются в Google Карты.')}</i></span>
+      <input id="placeEta" type="checkbox"${saved.eta ? ' checked' : ''}></label>
+    <label class="mrow"><span><b>${localLabel('Use my location', 'Использовать геолокацию')}</b><i>${localLabel('Send my position to Google Maps when I choose it for a route', 'Передавать геолокацию в Google Карты, когда я выбираю её для маршрута')}</i></span>
       <input id="placeGPS" type="checkbox"${saved.gps ? ' checked' : ''}></label>`,
     [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
       const extra = [...$('placeExtra').children].map(row => [...row.querySelectorAll('input')].map(i => i.value.trim()));
@@ -4644,7 +4657,7 @@ function placesSettings() {
       const key = placesKey();
       if (!key) return closeInfo();
       const data = JSON.stringify({
-        home: $('placeHome').value.trim().slice(0, 240), work: $('placeWork').value.trim().slice(0, 240), gps: $('placeGPS').checked,
+        home: $('placeHome').value.trim().slice(0, 240), work: $('placeWork').value.trim().slice(0, 240), gps: $('placeGPS').checked, eta: $('placeEta').checked,
         extra: extra.filter(([n,a]) => n && a).map(([name,address]) => ({ name: name.slice(0, 60), address: address.slice(0, 240) }))
       });
       store.set(key, data);
@@ -4660,16 +4673,10 @@ function placesSettings() {
 }
 function savedDestinations(places) {
   return [
-    { name: localLabel('Home', 'Дом'), address: places.home, origin: places.work },
-    { name: localLabel('Work', 'Работа'), address: places.work, origin: places.home },
+    { id: 'home', name: localLabel('Home', 'Дом'), address: places.home, origin: places.work },
+    { id: 'work', name: localLabel('Work', 'Работа'), address: places.work, origin: places.home },
     ...places.extra.map(place => ({ ...place, origin: places.home }))
   ].filter(place => place.address);
-}
-function mapsDirections(place, origin) {
-  const url = new URL('https://www.google.com/maps/dir/');
-  url.search = new URLSearchParams({ api: '1', destination: place.address, travelmode: 'driving' });
-  if (origin) url.searchParams.set('origin', origin);
-  return url.href;
 }
 function domoPosition() {
   if (inTG && tg.isVersionAtLeast?.('8.0') && tg.LocationManager) {
@@ -4691,37 +4698,71 @@ function domoPosition() {
     navigator.geolocation.getCurrentPosition(({ coords }) => resolve(coords), reject, { maximumAge: 30000, timeout: 10000 });
   });
 }
+function etaDescription(eta) {
+  if (!eta) return localLabel('Could not calculate a route. Check the saved addresses.', 'Не удалось рассчитать маршрут. Проверьте адреса.');
+  const minutes = Math.max(1, Math.ceil(eta.seconds / 60));
+  const drive = localLabel('About ' + minutes + ' min', 'Около ' + minutes + ' мин');
+  if (eta.delay == null) return drive + ' · ' + localLabel('traffic data unavailable', 'нет данных о пробках');
+  const delay = Math.round(eta.delay / 60);
+  return drive + ' · ' + (delay > 0 ? localLabel('+' + delay + ' min in traffic', '+' + delay + ' мин из-за пробок') :
+    localLabel('no significant delays', 'без заметных задержек'));
+}
+
+async function showEta(origin, place, target) {
+  const check = (target.etaCheck || 0) + 1;
+  target.etaCheck = check;
+  target.textContent = localLabel('Checking drive time…', 'Проверяем время в пути…');
+  let description;
+  try {
+    const result = await call('traffic_eta', { origin, destination: place.address }, { quiet: true });
+    description = etaDescription(result.eta);
+  } catch (e) {
+    description = localLabel('Drive time is temporarily unavailable.', 'Время в пути временно недоступно.');
+  }
+  if (target.isConnected && target.etaCheck === check) target.textContent = description;
+}
+
 function openTraffic() {
-  const saved = readPlaces(), dest = savedDestinations(saved);
-  if (!dest.length) return placesSettings();
-  openInfo(`<h3>🚗 ${localLabel('Traffic & directions', 'Пробки и маршрут')}</h3>
-    <label class="fld"><span>${localLabel('Destination', 'Куда')}</span><select id="routePlace">${dest.map((p, i) => `<option value="${i}"${p.address === saved.work && p.name === localLabel('Work','Работа') ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
-    <div class="place-actions">${saved.gps ? `<button type="button" id="routeLocate" class="small-btn ghost">${localLabel('Use my current location', 'Использовать геолокацию')}</button>` : ''}
-    <a id="routeLink" class="btn main" target="_blank" rel="noopener noreferrer">${localLabel('Check traffic in Google Maps', 'Посмотреть пробки в Google Картах')}</a>
-    <small id="routeStatus" aria-live="polite"></small></div>`, [{ label: t('close'), fn: closeInfo }]);
-  const select = $('routePlace'), link = $('routeLink'), status = $('routeStatus'), gps = $('routeLocate');
-  let current = '';
+  const saved = readPlaces(), places = savedDestinations(saved);
+  if (!places.length || !saved.eta) return placesSettings();
+  const preferred = preferredDestination(places);
+  openInfo(`<h3>🚗 ${localLabel('Drive time', 'Время в пути')}</h3>
+    <label class="fld"><span>${localLabel('Destination', 'Куда')}</span><select id="routePlace">${places.map((p, i) =>
+      `<option value="${i}"${p === preferred ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
+    <p id="routeStatus" aria-live="polite"></p>
+    <small class="eta-attribution" translate="no">Google Maps</small>
+    ${saved.gps ? `<button type="button" id="routeLocate" class="small-btn ghost">${localLabel('Use current location', 'Использовать геолокацию')}</button>` : ''}`,
+    [{ label: t('close'), fn: closeInfo }]);
+  const select = $('routePlace'), status = $('routeStatus'), gps = $('routeLocate');
   const update = () => {
-    const place = dest[Number(select.value)];
-    link.href = mapsDirections(place, current || place.origin);
-    status.textContent = current ? localLabel('Starting at your current location', 'От вашего текущего местоположения') :
-      place.origin ? localLabel('Starting from a saved address', 'От сохранённого адреса') : localLabel('Choose your starting point in Maps', 'Выберите начальную точку на карте');
+    const place = places[Number(select.value)];
+    if (place.origin) return showEta(place.origin, place, status);
+    status.etaCheck = (status.etaCheck || 0) + 1;
+    status.textContent = saved.gps ? localLabel('Use your location for this route.', 'Используйте геолокацию для этого маршрута.') :
+      localLabel('Save a starting address in Places & location.', 'Сохраните начальный адрес в настройках мест.');
   };
   select.addEventListener('change', update);
-  if (inTG && tg.openLink) link.addEventListener('click', e => { e.preventDefault(); tg.openLink(link.href); });
   update();
   if (gps) gps.addEventListener('click', async () => {
+    const place = places[Number(select.value)];
     gps.disabled = true;
+    select.disabled = true;
+    status.etaCheck = (status.etaCheck || 0) + 1;
     status.textContent = localLabel('Finding your location…', 'Определяем местоположение…');
     try {
       const point = await domoPosition();
-      current = point.latitude.toFixed(5) + ',' + point.longitude.toFixed(5);
-      update();
+      if (status.isConnected && $('infoSheet').classList.contains('on')) {
+        await showEta({ lat: +point.latitude.toFixed(5), lng: +point.longitude.toFixed(5) }, place, status);
+      }
     } catch (e) {
-      update();
-      status.textContent = localLabel('Location unavailable. You can choose a starting point in Maps.', 'Геолокация недоступна. Начальную точку можно выбрать на карте.');
-    } finally { gps.disabled = false; }
+      if (status.isConnected) status.textContent = localLabel('Current location unavailable.', 'Геолокация недоступна.');
+    } finally { gps.disabled = false; select.disabled = false; }
   });
+}
+
+function preferredDestination(places) {
+  return places.find(p => p.id === 'work' && p.origin) || places.find(p => p.origin) ||
+    places.find(p => p.id === 'work') || places[0];
 }
 const todayTbilisi = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tbilisi', year: 'numeric', month: '2-digit', day: '2-digit' })
   .formatToParts(new Date()).filter(p => p.type !== 'literal').map(p => [p.type,p.value]).reduce((o, [k,v]) => ({ ...o, [k]:v }), {});
@@ -4734,11 +4775,14 @@ function todayActions() {
   const mealData = MEALS.data || cacheGet(mealsKey());
   const mealId = mealData?.plan?.[day];
   const meal = lvOf('meals') !== 'none' && mealId ? [...(mealData.savedMeals || []), ...(mealData.list || [])].find(m => m.id === mealId) : null;
+  const saved = readPlaces(), place = preferredDestination(savedDestinations(saved));
   return [
     next && ['⏰', labels('Next reminder', 'Следующее напоминание'), next.text + ' · ' + next.when, () => { goTab('rem'); openSheet(next.id); }],
     bill && ['🧾', labels('Bill due', 'Счёт к оплате'), bill.name, () => { goTab('debts'); openBill(bill.id); }],
     meal && ['🍲', labels('Planned meal', 'Блюдо по плану'), meal.title, () => { goTab('meals'); openMeal(meal.id); }],
-    savedDestinations(readPlaces()).length && ['🚗', labels('Traffic & directions', 'Пробки и маршрут'), '', openTraffic]
+    place && ['🚗', saved.eta ? place.name : labels('Drive time', 'Время в пути'),
+      saved.eta ? labels('Choose a route', 'Выберите маршрут') : labels('Turn on ETA in Places & location', 'Включить оценку в настройках мест'),
+      openTraffic, saved.eta && place.origin ? place : null]
   ].filter(Boolean);
 }
 function paintToday() {
@@ -4749,9 +4793,11 @@ function paintToday() {
 function openToday() {
   const actions = todayActions();
   if (!actions.length) return;
-  openInfo(`<h3>${localLabel('Today', 'Сегодня')}</h3>${actions.map(([icon,label,detail], i) =>
-    `<button type="button" class="mrow tap" style="width:100%;text-align:start" data-today="${i}"><span><b>${icon} ${esc(label)}</b>${detail ? `<i>${esc(detail)}</i>` : ''}</span><span class="chev">›</span></button>`).join('')}`,
+  openInfo(`<h3>${localLabel('Today', 'Сегодня')}</h3>${actions.map(([icon,label,detail,,route], i) =>
+    `<button type="button" class="mrow tap" style="width:100%;text-align:start" data-today="${i}"><span><b>${icon} ${esc(label)}</b>${detail ? `<i${route ? ' data-today-eta aria-live="polite"' : ''}>${esc(detail)}</i>` : ''}${route ? '<small class="eta-attribution" translate="no">Google Maps</small>' : ''}</span><span class="chev">›</span></button>`).join('')}`,
     [{ label: t('close'), fn: closeInfo }]);
+  const route = actions.find(action => action[4])?.[4], eta = $('infoBody').querySelector('[data-today-eta]');
+  if (route && eta) showEta(route.origin, route, eta);
   $('infoBody').querySelectorAll('[data-today]').forEach(b => b.onclick = () => { closeInfo(); actions[+b.dataset.today][3](); });
 }
 
