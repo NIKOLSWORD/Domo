@@ -957,7 +957,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.01-aae';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.01-aaf';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1360,11 +1360,71 @@ const cacheClear = () => { try { Object.keys(localStorage).filter(x => x.indexOf
 const stateKey = () => 'state_' + LANG, mealsKey = () => 'meals_' + MEALS.scope + '_' + LANG;
 
 const categoryCacheKey = (cat, ym, context = spentMonthContext()) => 'c_' + context + '_' + ym + '_' + cat;
+const domoRowWrites = new Map();
+let domoRowQueue = Promise.resolve(), domoRequest = 0, latestDomoState = 0, domoWriteEpoch = 0;
+const rowWriteGroup = action => action === 'cancel_reminder' ? 'reminders' : 'items';
+const domoRowKey = (group, id, home) => JSON.stringify([home || S?.household?.id || '', group, Number(id)]);
+function optimisticDomoRow(state, op) {
+  if (state?.household?.id !== op.household) return;
+  if (op.action === 'cancel_reminder' || op.action === 'del_item') state[op.group] = state[op.group].filter(r => r.id !== op.id);
+  else {
+    const current = state.items.find(r => r.id === op.id);
+    if (current) {
+      current.done = op.action === 'tick';
+      if (current.done) { current.doneAt = op.at; current.doneBy = state.me; }
+      else { delete current.doneAt; delete current.doneBy; }
+    }
+  }
+}
+function projectDomoState(state) {
+  if (!domoRowWrites.size) return state;
+  const preview = Object.assign({}, state, { items: state.items.map(item => Object.assign({}, item)), reminders: state.reminders.slice() });
+  domoRowWrites.forEach(op => optimisticDomoRow(preview, op));
+  return preview;
+}
+function domoRowBusy(group, id) { return domoRowWrites.has(domoRowKey(group, id)); }
+function domoItemsBusy() {
+  return [...domoRowWrites.values()].some(op => op.household === S?.household?.id && op.group === 'items');
+}
+function queueDomoRow(action, id) {
+  const household = S?.household?.id, group = rowWriteGroup(action), key = domoRowKey(group, id, household);
+  if (!household || domoRowWrites.has(key)) return false;
+  const index = S[group].findIndex(row => row.id === id);
+  if (index < 0) return false;
+  const op = { action, id, group, household, actor: S.me, original: Object.assign({}, S[group][index]), index, at: Date.now(), key };
+  domoRowWrites.set(key, op);
+  optimisticDomoRow(S, op);
+  render();
+  domoRowQueue = domoRowQueue.then(async () => {
+    if (domoRowWrites.get(key) !== op || S?.household?.id !== household || S?.me !== op.actor) {
+      if (domoRowWrites.get(key) === op) domoRowWrites.delete(key);
+      return;
+    }
+    try {
+      await call(action, { id }, { background: true, rowWrite: op });
+    } catch (error) {
+      domoRowWrites.delete(key);
+      if (S?.household?.id === household && S?.me === op.actor) {
+        const rows = S[group].slice(), found = rows.findIndex(row => row.id === id);
+        if (found < 0) rows.splice(Math.min(op.index, rows.length), 0, op.original);
+        else rows[found] = op.original;
+        S[group] = rows;
+        render();
+        toast('⚠️ ' + error.message);
+        haptic('heavy');
+        safe(call('state', null, { background: true, silent: true }));
+      }
+    }
+  });
+  return true;
+}
 async function call(action, extra, opt) {
   const auth = inTG ? { initData: tg.initData } : store.get('nest_token') ? { token: store.get('nest_token') } : null;
   if (!auth) { showConnect(); throw new Error(t('connectFirst')); }
   const quiet = opt && opt.quiet; // background prefetch: no spinner, no re-render, no toasts
-  if (!quiet) thinking(true);
+  const showSync = !quiet && !opt?.background, started = ++domoRequest, epoch = domoWriteEpoch;
+  if (opt?.rowWrite) domoWriteEpoch++;
+  if (showSync) thinking(true);
   const categoryContext = action === 'expenses' ? spentMonthContext() : '';
   const pill = action === 'state' && !(opt && opt.silent); let fine = false;
   if (pill) syncPill(true);
@@ -1375,12 +1435,26 @@ async function call(action, extra, opt) {
       if (/connect (Nest|Domo) again/i.test(j.error || '') && !inTG) { store.set('nest_token', null); showConnect(); }
       throw new Error(j.error || 'Something went wrong');
     }
+    let appliedState = false;
     if (j.state) {
-      if (!quiet) {
-        S = j.state;
-        S.items.filter(item => !item.done && item.g === 'groceries').forEach(lookupGroceryOffer);
+      if (opt?.rowWrite) {
+        domoRowWrites.delete(opt.rowWrite.key);
+        if (S?.household?.id !== opt.rowWrite.household || S?.me !== opt.rowWrite.actor) return j;
       }
-      cacheSet(stateKey(), j.state);
+      // Ignore refreshes that crossed a write and older responses that finish late.
+      if (started >= latestDomoState && (action !== 'state' || epoch === domoWriteEpoch)) {
+        latestDomoState = started;
+        if (action !== 'state') domoWriteEpoch++;
+        cacheSet(stateKey(), j.state);
+        if (!quiet) {
+          S = projectDomoState(j.state);
+          appliedState = true;
+          if (action === 'state') render.network = true;
+          S.items.filter(item => !item.done && item.g === 'groceries').forEach(lookupGroceryOffer);
+        }
+      } else if (opt?.rowWrite) {
+        safe(call('state', null, { background: true, silent: true }));
+      }
     }
     if (j.meals) { cacheSet('meals_' + (j.meals.scope === 'me' ? 'me' : 'family') + '_' + LANG, j.meals); if (!quiet) MEALS.data = j.meals; }
     if (j.person) cacheSet('p_' + j.person.key + '_' + LANG, j.person);
@@ -1391,11 +1465,11 @@ async function call(action, extra, opt) {
     fine = true;
     if (quiet) return j;
     if (j.note && !(opt && opt.suppressNote)) toast(j.note);
-    if (j.state && SPENT_MONTH.month && tab === 'spent' && /^(state$|expense_|receipt|voice_undo$|fin$)/.test(action)) {
-      loadSpentMonth(SPENT_MONTH.month);
-    } else render();
+    if (appliedState && SPENT_MONTH.month && tab === 'spent' && /^(state$|expense_|receipt|voice_undo$|fin$)/.test(action)) {
+      loadSpentMonth(SPENT_MONTH.month, true);
+    } else if (appliedState || action !== 'state') render();
     return j;
-  } finally { if (!quiet) thinking(false); if (pill) syncPill(false, fine); }
+  } finally { if (showSync) thinking(false); if (pill) syncPill(false, fine); }
 }
 
 /** After the app opens: quietly fetch the things you're likely to tap next. */
@@ -1453,15 +1527,15 @@ function viewList() {
       <div class="row info" data-item="${i.id}" data-sw="item:${i.id}">
         <div class="emo">${esc(i.e)}</div>
         <div class="txt"><b>${esc(i.n)}</b>${i.by ? `<i>${esc(t('addedBy', withBadge(i.by)))}</i>` : ''}${groceryOfferLine(i)}</div>
-        <button class="check" data-tick="${i.id}" aria-label="Bought"></button>
+        <button class="check" data-tick="${i.id}" aria-label="Bought"${domoRowBusy('items', i.id) ? ' disabled aria-busy="true"' : ''}></button>
       </div>`).join('') + `</div>`;
   });
   if (done.length) {
-    h += `<div class="card"><h2>${t('inBasket')}<button class="link" data-clear>${t('clear')}</button></h2>` + done.map(i => `
+    h += `<div class="card"><h2>${t('inBasket')}<button class="link" data-clear${domoItemsBusy() ? ' disabled' : ''}>${t('clear')}</button></h2>` + done.map(i => `
       <div class="row info done" data-item="${i.id}" data-sw="item:${i.id}">
         <div class="emo">${esc(i.e)}</div>
         <div class="txt"><b>${esc(i.n)}</b>${i.doneBy ? `<i>${esc(t('by', i.doneBy))}</i>` : ''}</div>
-        <button class="check" data-untick="${i.id}" aria-label="Back to list">✓</button>
+        <button class="check" data-untick="${i.id}" aria-label="Back to list"${domoRowBusy('items', i.id) ? ' disabled aria-busy="true"' : ''}>✓</button>
       </div>`).join('') + `</div>`;
   }
   return h;
@@ -1742,10 +1816,11 @@ function spentMonthLabel(ym) {
   return new Intl.DateTimeFormat(LANG === 'ru' ? 'ru-RU' : 'en', { month: 'long', year: 'numeric', timeZone: 'UTC' })
     .format(new Date(ym + '-15T12:00:00Z'));
 }
-async function loadSpentMonth(month) {
+async function loadSpentMonth(month, retain = false) {
   const context = spentMonthContext(), request = ++SPENT_MONTH.request;
-  Object.assign(SPENT_MONTH, { month, data: null, pending: !!month, failed: false });
-  if (tab === 'spent') render();
+  const existing = retain && month && SPENT_MONTH.month === month ? SPENT_MONTH.data : null;
+  Object.assign(SPENT_MONTH, { month, data: existing, pending: !!month && !existing, failed: false });
+  if (tab === 'spent' && !existing) render();
   if (!month) return;
   try {
     const j = await call('expenses', { month }, { quiet: true });
@@ -1754,11 +1829,11 @@ async function loadSpentMonth(month) {
       SPENT_MONTH.data = j.spending;
     }
   } catch (error) {
-    if (context === spentMonthContext() && request === SPENT_MONTH.request) SPENT_MONTH.failed = true;
+    if (context === spentMonthContext() && request === SPENT_MONTH.request) SPENT_MONTH.failed = !existing;
   } finally {
     if (context === spentMonthContext() && request === SPENT_MONTH.request) {
       SPENT_MONTH.pending = false;
-      if (tab === 'spent') render();
+      if (tab === 'spent') { if (existing) render.network = true; render(); }
     }
   }
 }
@@ -2153,8 +2228,8 @@ function swAct(what, kind, id, row, providedExpense) {
   if (what === 'del') swTomb(key);
   const go = p => safe(p.catch(e => { delete SWX.gone[key]; render(); throw e; })); // failed → show it again
   if (what === 'del') return swGone(row, () => {
-    if (kind === 'item') { S.items = S.items.filter(i => i.id != id); render(); go(call('del_item', { id: +id })); }
-    else if (kind === 'rem') { S.reminders = S.reminders.filter(r => r.id != id); render(); go(call('cancel_reminder', { id: +id })); }
+    if (kind === 'item') queueDomoRow('del_item', +id);
+    else if (kind === 'rem') queueDomoRow('cancel_reminder', +id);
     else if (kind === 'date') { S.dates = S.dates.filter(d => d.id !== id); render(); go(call('date_del', { id })); }
     else if (kind === 'person') { S.debts = S.debts.filter(d => d.key !== id); render(); go(call('person_del', { key: id }).then(() => toast('🗑 ' + t('deleted')))); }
     else if (kind === 'bill') { S.money.bills = S.money.bills.filter(b => b.id !== +id); render(); go(call('fin', { op: 'bill_del', data: { id: +id } })); }
@@ -3200,7 +3275,7 @@ function lookupGroceryOffer(item) {
     entry.offer = offer;
     entry.pending = false;
     entry.expires = Date.now() + (offer ? 15 : 5) * 60000;
-    if (tab === 'list' && S?.items.some(i => groceryOfferKey(i) === key)) render();
+    if (tab === 'list' && S?.items.some(i => groceryOfferKey(i) === key)) { render.network = true; render(); }
     return offer;
   });
   groceryOfferQueue = entry.lookup;
@@ -3259,9 +3334,9 @@ function openItem(id) {
     (it.done ? kv(t('boughtBy'), esc((it.doneBy ? it.doneBy + ' · ' : '') + when(it.doneAt))) : ''), [
     ...(canDo('list') ? [{ label: t('editEntry'), fn: () => editListItem(id) }] : []),
     ...(it.g === 'groceries' ? [{ label: LANG === 'ru' ? 'Сравнить цены магазинов' : 'Compare store prices', fn: () => openGroceryPrices(it) }] : []),
-    { label: t('del'), fn: () => { closeInfo(); S.items = S.items.filter(i => i.id !== id); render(); safe(call('del_item', { id })); } },
-    it.done ? { label: t('putBack'), main: true, fn: () => { closeInfo(); it.done = false; render(); safe(call('untick', { id })); } }
-            : { label: t('markBought'), main: true, fn: () => { closeInfo(); it.done = true; it.doneBy = S.me; render(); haptic('ok'); safe(call('tick', { id })); } },
+    { label: t('del'), fn: () => { closeInfo(); queueDomoRow('del_item', id); } },
+    it.done ? { label: t('putBack'), main: true, fn: () => { closeInfo(); queueDomoRow('untick', id); } }
+            : { label: t('markBought'), main: true, fn: () => { closeInfo(); if (queueDomoRow('tick', id)) haptic('ok'); } },
   ]);
 }
 
@@ -3488,14 +3563,46 @@ function loadDiary() {
   loadBody();
   const c = cacheGet('food');
   if (c && !FOOD.data) { FOOD.data = c; render(); }
-  return safe(call('food_get', {}, { quiet: !!c }).then(j => { if (j && j.food) { FOOD.data = j.food; if (tab === 'diary') render(); } }));
+  return safe(call('food_get', {}, { quiet: !!c }).then(j => { if (j && j.food) { FOOD.data = j.food; if (tab === 'diary') { render.network = true; render(); } } }));
 }
 function loadMeals() {
   const c = cacheGet(mealsKey());
   if (c) { MEALS.data = c; render(); }
-  safe(call('meals_get', { scope: MEALS.scope }, { quiet: !!c }).then(j => { if (c && j && j.meals) { MEALS.data = j.meals; if (tab === 'meals') render(); } }));
+  safe(call('meals_get', { scope: MEALS.scope }, { quiet: !!c }).then(j => { if (c && j && j.meals) { MEALS.data = j.meals; if (tab === 'meals') { render.network = true; render(); } } }));
 }
 
+function domoLayout(root) {
+  const result = new Map();
+  if (!root) return result;
+  const identities = new Map();
+  [...root.children].forEach(el => {
+    if (result.size >= 28) return;
+    const r = el.getBoundingClientRect();
+    if (!r.width || r.top > innerHeight + 100 || r.bottom < -100) return;
+    const head = el.querySelector('h2,h3'), directText = head ? [...head.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim() : '';
+    const base = el.dataset.food ? 'food:'+el.dataset.food : el.dataset.refreshKey || el.className+':'+directText;
+    const index = identities.get(base) || 0;
+    identities.set(base,index+1);
+    result.set(base+':'+index,{el,r});
+  });
+  return result;
+}
+function animateDomoRefresh(before, root) {
+  if (!before.size) return;
+  const after = domoLayout(root);
+  after.forEach(({el,r},key) => {
+    if (!el.animate) return;
+    const old = before.get(key);
+    const timing = { duration: 300, easing: 'cubic-bezier(.2,.8,.25,1)' };
+    if (old) {
+      const x = old.r.left-r.left, y = old.r.top-r.top, scaleY = Math.max(.65,Math.min(1.4,old.r.height / Math.max(1,r.height)));
+      if (Math.abs(x)+Math.abs(y)>1 || Math.abs(1-scaleY)>.05) el.animate([
+        {transformOrigin:'top left',transform:'translate('+x+'px,'+y+'px) scaleY('+scaleY+')'},
+        {transformOrigin:'top left',transform:'none'}
+      ],timing);
+    } else el.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],timing);
+  });
+}
 function render() {
   if (!S) return;
   syncVoiceHistoryButton();
@@ -3516,7 +3623,12 @@ function render() {
   render.last = tab; render.drawn = true;
   const typing = document.activeElement && document.activeElement.id === 'dietIn';
   if (typing && tab === 'meals') return; // don't wipe what you're typing
-  $('view').innerHTML = `<div class="view ${render.swap ? 'swap' : fresh ? dir : ''}">${v}</div>`; render.swap = 0;
+  const network = render.network, host = $('view');
+  render.network = false;
+  const before = network && !fresh && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? domoLayout(host.firstElementChild) : null;
+  if (network && !fresh && !render.swap && render.html === v) { renderNotes(); showBalloon(); return; }
+  host.innerHTML = `<div class="view ${render.swap ? 'swap' : fresh ? dir : ''}">${v}</div>`;
+  render.html = v; render.swap = 0;
   renderNotes(); showBalloon(); swPrune($('view')); celebrate(); segPills();
   if (!WX.started && S && !S.needsSetup) { WX.started = 1; setTimeout(() => weatherIntro(), 1400); }
   if (!render.booted && S && !S.needsSetup) { render.booted = 1; if (tab === 'meals') loadMeals(); if (tab === 'diary') loadDiary(); } // app reopened on Meals/Diary: load them like a tab switch would
@@ -3530,6 +3642,7 @@ function render() {
     f.style.transition = fresh ? '' : 'none'; f.style.width = f.dataset.w + '%';
   })));
   if (fresh) view.querySelectorAll('.hero .big').forEach(countUp);
+  if (before) animateDomoRefresh(before, view);
   const todo = S.items.filter(i => !i.done).length;
   const lt = document.querySelector('[data-t="list"]'), lh = `<span>🛒</span>${t('tabs')[0]}${todo ? `<b class="badge">${todo}</b>` : ''}`;
   if (lt.dataset.h !== lh) { lt.innerHTML = lh; lt.dataset.h = lh; } // only when it changed, so its pop animation isn't restarted
@@ -3658,26 +3771,25 @@ $('view').addEventListener('click', e => {
   let el = e.target.closest('[data-del],[data-forget],[data-cancel],[data-clear],[data-tick],[data-untick],[data-open],[data-item],[data-person],[data-exp],[data-cat]');
   if (!el) return;
   const d = el.dataset;
-  if (d.del) { e.stopPropagation(); S.items = S.items.filter(i => i.id != d.del); render(); haptic('medium'); safe(call('del_item', { id: +d.del })); }
+  if (d.del) { e.stopPropagation(); if (queueDomoRow('del_item', +d.del)) haptic('medium'); }
   else if (d.forget) { if (confirm(t('delDebt'))) safe(call('forget', { key: d.forget })); }
   else if (d.open) { openSheet(+d.open); }
   else if (d.item) { openItem(+d.item); }
   else if (d.person) { openPerson(d.person); }
   else if (d.exp) { openReceipt(+d.exp); }
   else if (d.cat) { openCategory(d.cat); }
-  else if (d.cancel) { S.reminders = S.reminders.filter(r => r.id != d.cancel); render(); haptic('medium'); safe(call('cancel_reminder', { id: +d.cancel })); }
-  else if (d.clear !== undefined) { S.items = S.items.filter(i => !i.done); render(); haptic('medium'); safe(call('clear_bought')); }
+  else if (d.cancel) { if (queueDomoRow('cancel_reminder', +d.cancel)) haptic('medium'); }
+  else if (d.clear !== undefined) { if (domoItemsBusy()) return; S.items = S.items.filter(i => !i.done); render(); haptic('medium'); safe(call('clear_bought')); }
   else if (d.tick) {
-    const it = S.items.find(i => i.id == d.tick); if (!it) return;
-    e.stopPropagation(); const rowEl = el.closest('.row'); const el0 = el; el = rowEl;
-    el.classList.add('done', 'pop'); el.querySelector('.check').textContent = '✓'; haptic('ok'); burst(el.querySelector('.check'));
-    el.style.height = el.offsetHeight + 'px'; requestAnimationFrame(() => el.classList.add('leave'));
-    holdUntil = Date.now() + 580;
-    it.done = true; it.doneBy = S.me; render();
-    safe(call('tick', { id: +d.tick }));
+    const id = +d.tick, row = el.closest('.row');
+    if (domoRowBusy('items', id) || !row) return;
+    e.stopPropagation(); el.disabled = true;
+    row.classList.add('done', 'pop'); el.textContent = '✓'; haptic('ok'); burst(el);
+    row.style.height = row.offsetHeight + 'px'; requestAnimationFrame(() => row.classList.add('leave'));
+    holdUntil = Math.max(holdUntil, Date.now() + 580);
+    queueDomoRow('tick', id);
   } else if (d.untick) {
-    const it = S.items.find(i => i.id == d.untick); if (!it) return;
-    it.done = false; render(); haptic('light'); safe(call('untick', { id: +d.untick }));
+    if (queueDomoRow('untick', +d.untick)) haptic('light');
   }
 });
 
@@ -4329,7 +4441,7 @@ $('fcBtn').classList.toggle('on', fcOn());
 fxRowSub(); wxSub();
 $('fcBtn').addEventListener('click', () => { store.set('nest_forecast', fcOn() ? null : '1'); $('fcBtn').classList.toggle('on', fcOn()); haptic('light');
   toast(fcOn() ? t('fcOnToast') : t('fcOffToast')); if (S) render(); });
-$('mSignOut').addEventListener('click', () => { store.set('nest_token', null); cacheClear(); closeMenu(); S = null; spentMonthContext(); showConnect(); });
+$('mSignOut').addEventListener('click', () => { store.set('nest_token', null); cacheClear(); closeMenu(); S = null; domoRowWrites.clear(); domoWriteEpoch++; spentMonthContext(); showConnect(); });
 
 const ADM = { tab: null, data: null }; // nothing open until you tap Access or Usage
 async function adminLoad(action, extra) {
