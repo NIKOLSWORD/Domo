@@ -614,6 +614,9 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .ro-spent .spent-actions{display:none!important}
 .spent-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:14px;align-items:stretch}
 .spent-actions .scan{margin:0}
+.mo-breakdown{width:100%;background:none;border:0;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.spent-period{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 12px;color:var(--mute);font-size:13px;font-weight:800}
+.spent-period select{max-width:72%;padding:6px 9px;border:1px solid var(--cream-3);border-radius:12px;color:var(--plum);background:var(--cream);font:inherit}
 .spent-actions .spent-add{display:grid;place-items:center;min-width:82px;max-width:120px;padding:10px;border-radius:20px;
   color:var(--plum-2);background:var(--cream);box-shadow:var(--clay);font-weight:900;text-align:center}
 .spent-actions .spent-add span{display:block;font-size:20px;line-height:1.1}
@@ -912,7 +915,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.11.30-aab';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.01-aac';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1226,6 +1229,7 @@ function goTab(name, quiet, fromBack) {
   window.scrollTo(0, 0); render(); // jump to the top BEFORE the shorter page is drawn: Android otherwise 'stretches' the screen (tab bar included) as the page shrinks under you
   if (tab === 'meals') loadMeals();
   if (tab === 'diary') loadDiary();
+  if (tab === 'spent') { spentMonthContext(); if (SPENT_MONTH.month) loadSpentMonth(SPENT_MONTH.month); }
 }
 const PAGE = { list: 'list', debts: 'debts', reminders: 'rem', expenses: 'spent', food: 'diary', meals: 'meals' };
 function afterDomo(j) {
@@ -1313,11 +1317,13 @@ const cacheSet = (k, v) => { try { localStorage.setItem('nc_' + k, JSON.stringif
 const cacheClear = () => { try { Object.keys(localStorage).filter(x => x.indexOf('nc_') === 0).forEach(x => localStorage.removeItem(x)); } catch (e) {} };
 const stateKey = () => 'state_' + LANG, mealsKey = () => 'meals_' + MEALS.scope + '_' + LANG;
 
+const categoryCacheKey = (cat, ym, context = spentMonthContext()) => 'c_' + context + '_' + ym + '_' + cat;
 async function call(action, extra, opt) {
   const auth = inTG ? { initData: tg.initData } : store.get('nest_token') ? { token: store.get('nest_token') } : null;
   if (!auth) { showConnect(); throw new Error(t('connectFirst')); }
   const quiet = opt && opt.quiet; // background prefetch: no spinner, no re-render, no toasts
   if (!quiet) thinking(true);
+  const categoryContext = action === 'expenses' ? spentMonthContext() : '';
   const pill = action === 'state' && !(opt && opt.silent); let fine = false;
   if (pill) syncPill(true);
   try {
@@ -1337,13 +1343,15 @@ async function call(action, extra, opt) {
     if (j.meals) { cacheSet('meals_' + (j.meals.scope === 'me' ? 'me' : 'family') + '_' + LANG, j.meals); if (!quiet) MEALS.data = j.meals; }
     if (j.person) cacheSet('p_' + j.person.key + '_' + LANG, j.person);
     if (j.receipt) cacheSet('r_' + j.receipt.id, j.receipt);
-    if (j.expenses) cacheSet('c_' + j.expenses.cat + '_' + LANG, j.expenses);
+    if (j.expenses?.ym) cacheSet(categoryCacheKey(j.expenses.cat, j.expenses.ym, categoryContext), j.expenses);
     if (j.food) { cacheSet('food', j.food); if (!quiet) FOOD.data = j.food; }
     if (j.body) { cacheSet('body', j.body); const was = BODY.data && BODY.data.current; BODY.data = j.body; if (was !== j.body.current && j.go === 'food') MEALS.scope = 'me'; }
     fine = true;
     if (quiet) return j;
     if (j.note && !(opt && opt.suppressNote)) toast(j.note);
-    render();
+    if (j.state && SPENT_MONTH.month && tab === 'spent' && /^(state$|expense_|receipt|voice_undo$|fin$)/.test(action)) {
+      loadSpentMonth(SPENT_MONTH.month);
+    } else render();
     return j;
   } finally { if (!quiet) thinking(false); if (pill) syncPill(false, fine); }
 }
@@ -1358,7 +1366,7 @@ function prefetch() {
     try {
       if (cacheAge(mealsKey()) > 10 * 60000) await call('meals_get', { scope: MEALS.scope }, { quiet: true });
       for (const d of S.debts.slice(0, 12)) if (cacheAge('p_' + d.key + '_' + LANG) > 10 * 60000) await call('person', { key: d.key }, { quiet: true });
-      for (const c of ((S.spending && S.spending.cats) || []).slice(0, 8)) if (c.key && cacheAge('c_' + c.key + '_' + LANG) > 10 * 60000) await call('expenses', { cat: c.key }, { quiet: true });
+      for (const c of ((S.spending && S.spending.cats) || []).slice(0, 8)) if (c.key && cacheAge(categoryCacheKey(c.key, S.spending?.ym)) > 10 * 60000) await call('expenses', { cat: c.key }, { quiet: true });
     } catch (e) {}
   });
 }
@@ -1427,15 +1435,20 @@ function moneyOverview() {
   return `<div class="card hero mo"><div class="sub">${esc(M.month)}</div>` + curs.map(c => {
     const x = M.totals[c], inc = x.expectedRemaining === undefined ? Math.max(x.received, x.expected) : x.received + x.expectedRemaining;
     const left = inc - (x.cashSpent ?? x.spent) - (x.bills - x.billsPaid);
-    return `<div class="mo-left"><span>${t('leftEst')}</span><b class="${left < 0 ? 'neg' : ''}">${left < 0 ? '−' : ''}${num(Math.abs(left))} ${esc(c)}</b></div>
+    return `<button type="button" class="mo-left mo-breakdown" data-money-detail="${esc(c)}" aria-expanded="false"><span>${t('leftEst')} ⌄</span><b class="${left < 0 ? 'neg' : ''}">${left < 0 ? '−' : ''}${num(Math.abs(left))} ${esc(c)}</b></button>
       <div class="mo-grid">
         <div><i>💰 ${t('income')}</i><b>${num(x.received)}</b><small>${t('of', num(x.expected))}</small></div>
         <div><i>🧾 ${t('bills')}</i><b>${num(x.billsPaid)}</b><small>${t('of', num(x.bills))}</small></div>
         <div><i>💸 ${t('spentShort')}</i><b>${num(x.spent)}</b><small>${esc(c)}</small></div>
-      </div><details class="cash-details"><summary>${LANG === 'ru' ? 'Как рассчитан остаток' : 'How the balance is calculated'}</summary>
-        <p>${LANG === 'ru' ? 'Доход для прогноза' : 'Income used for forecast'} · ${num(inc)} ${esc(c)}</p>
+      </div><details class="cash-details" data-money-details="${esc(c)}"><summary>${LANG === 'ru' ? 'Как рассчитан остаток' : 'How the balance is calculated'}</summary>
+        ${kv(LANG === 'ru' ? 'Получено' : 'Received', num(x.received) + ' ' + esc(c))}
+        ${kv(LANG === 'ru' ? 'Ещё ожидается' : 'Still expected', num(inc - x.received) + ' ' + esc(c))}
+        ${kv(LANG === 'ru' ? 'Остаток из полученного' : 'Received minus cash spent', num(x.received - (x.cashSpent ?? x.spent)) + ' ' + esc(c))}
         ${x.otherIncome ? `<p>${t('otherReceived')} · ${num(x.otherIncome)} ${esc(c)}</p>` : ''}
-        <p>${LANG === 'ru' ? 'Расходы из своих денег с учётом возврата долгов' : 'Paid from your money, including debt repayments'} · ${num(x.cashSpent ?? x.spent)} ${esc(c)}</p>
+        ${kv(LANG === 'ru' ? 'Оплачено своими деньгами' : 'Paid from your money', num((x.cashSpent ?? x.spent) - (x.repayments || 0)) + ' ' + esc(c))}
+        ${kv(LANG === 'ru' ? 'Возврат долгов' : 'Debt repayments', num(x.repayments || 0) + ' ' + esc(c))}
+        ${kv(LANG === 'ru' ? 'Покупки по карте друга' : 'Purchases on a friend’s card', num(x.friendCardSpent || 0) + ' ' + esc(c))}
+        ${kv(LANG === 'ru' ? 'Всего должны' : 'Total owed to others', num(S.debts.filter(d => d.amount < 0 && d.cur === c).reduce((sum, d) => sum - d.amount, 0)) + ' ' + esc(c))}
         <p>${LANG === 'ru' ? 'Неоплаченные счета' : 'Unpaid bills'} · ${num(x.bills - x.billsPaid)} ${esc(c)}</p>
         <p>${LANG === 'ru' ? 'В общую сумму покупок входят чеки, оплаченные картой друга.' : 'The Spent total includes purchases paid with a friend’s card.'}</p></details>`; }).join('') + `</div>`;
 }
@@ -1471,7 +1484,7 @@ const oneIncomeTypes = {
   freelance: { label: 'freelance', emoji: '🛠️' }, other: { label: 'otherIncome', emoji: '💰' }
 };
 function viewIncome() {
-  const M = S.money || { income: [], incomeLog: [] };
+  const M = S.money || { income: [], incomeLog: [] }, ru = LANG === 'ru';
   let h = '';
   if (!M.income.length && !M.incomeLog.length) h += empty(t('noIncome'), t('noIncomeHint'));
   if (M.income.length) h += `<div class="card"><h2>💰 ${t('incomeTitle')}<span class="count">${M.income.length}</span></h2>` + M.income.map(i => {
@@ -1480,8 +1493,11 @@ function viewIncome() {
       <div class="ini" style="background:${colorFor(i.person)}">${esc(i.person.charAt(0).toUpperCase())}</div>
       <div class="txt"><b>${esc(i.person)}${i.name ? ' · ' + esc(i.name) : ''}</b>
         <i>${num(i.amount)} ${esc(i.cur)}${i.days.length ? ' · ' + i.days.map(ord).join(', ') : ''}</i>
+        ${i.payMode === 'teeth' ? `<i>${i.teeth == null ? (ru ? 'Укажите число зубов за месяц' : 'Enter this month’s tooth count') : esc(i.teeth) + ' × ' + num(i.perTooth) + ' GEL'}</i>` : ''}
+        ${i.estGel != null ? `<i>≈ ${num(i.estGel)} GEL · NBG${M.fx?.date ? ' · ' + esc(M.fx.date) : ''}</i>` : ''}
+        ${i.actualGel ? `<i>✓ ${num(i.actualGel)} GEL</i>` : ''}
         <span class="st ${done ? 'ok' : 'wait'}">${done ? '✅ ' + t('received') + ' ' + num(i.got) : i.got ? '⏳ ' + num(i.got) + ' / ' + num(i.amount) : '⏳ ' + (i.next ? t('dueOn', ord(i.next)) : t('notYet'))}</span></div>
-      ${done ? '<span class="chev">›</span>' : `<button class="pill-btn" data-incgot="${i.id}">${t('gotIt')}</button>`}</div>`; }).join('') + `</div>`;
+      ${done || (i.payMode === 'teeth' && !i.amount) ? '<span class="chev">›</span>' : `<button class="pill-btn" data-incgot="${i.id}">${t('gotIt')}</button>`}</div>`; }).join('') + `</div>`;
   h += `<button class="logbtn" data-incadd>${t('addIncome')}</button>`;
   if (M.incomeLog.length) h += `<div class="card"><h2>${t('history')}</h2>${M.incomeLog.map(e => e.kind
     ? `<button type="button" class="row info" style="width:100%;text-align:start" data-inclog="${esc(e.id)}">
@@ -1590,17 +1606,56 @@ function otherIncomeForm(entry = null) {
     } }
   ]);
 }
+function incomeReceived(id) {
+  const i = S.money.income.find(x => x.id === id);
+  if (!i) return;
+  if (i.cur !== 'USD') return safe(call('fin', { op: 'income_got', data: { id } }));
+  const ru = LANG === 'ru';
+  openInfo(`<h3>${ru ? 'Получен доход' : 'Income received'}</h3>
+    ${field('actualGel', ru ? 'Сумма, полученная в GEL' : 'Amount received in GEL', '', '0', 'decimal')}`,
+  [{ label: t('cancel'), fn: closeInfo }, { label: ru ? 'Получено в USD' : 'Received in USD', fn: async () => {
+    if (await safe(call('fin', { op: 'income_got', data: { id } }))) closeInfo();
+  } }, { label: t('save'), main: true, fn: async () => {
+    const amount = Number($('actualGel').value.trim().replace(',', '.'));
+    if (!Number.isFinite(amount) || amount <= 0) return $('actualGel').focus();
+    const button = $('infoActs').querySelector('.main');
+    if (button.disabled) return;
+    button.disabled = true;
+    try { if (await safe(call('fin', { op: 'income_got', data: { id, amount, currency: 'GEL', settleInGel: true } }))) closeInfo(); }
+    finally { button.disabled = false; }
+  } }]);
+}
 function incomeForm(i) {
   i = i || { person: S.me, cur: 'GEL', days: [] };
+  const ru = LANG === 'ru', piece = i.payMode === 'teeth';
   openInfo(`<div class="hd"><div class="big-ic" style="background:${colorFor(i.person || '?')}">💰</div><h3>${i.id ? esc(i.person) : t('addIncome').replace(/^\S+\s/, '')}</h3>${voiceDetailButton(i.voiceId)}</div>
     <div class="frow">${field('fPerson', t('fPerson'), i.person, S.me)}${field('fName', t('fIncName'), i.name, t('salary'))}</div>
-    <div class="frow">${field('fAmt', t('fAmount'), i.amount, '2500', 'decimal')}${field('fCur', t('fCur'), i.cur || 'GEL', 'GEL')}</div>
+    <label class="fld"><span>${ru ? 'Расчёт дохода' : 'How income is calculated'}</span><select id="incomeMode">
+      <option value="fixed">${ru ? 'Фиксированная сумма' : 'Fixed amount'}</option><option value="teeth" ${piece ? 'selected' : ''}>${ru ? 'Оплата за зуб' : 'Paid per tooth'}</option></select></label>
+    <div id="incomeFixed" ${piece ? 'hidden' : ''}><div class="frow">${field('fAmt', t('fAmount'), i.amount, '2500', 'decimal')}${field('fCur', t('fCur'), i.cur || 'GEL', 'GEL')}</div></div>
+    <div id="incomePiece" ${piece ? '' : 'hidden'}><div class="frow">${field('incomeCount', ru ? 'Мои зубы за этот месяц' : 'My teeth this month', i.teeth, '0', 'numeric')}
+      ${field('incomePerTooth', ru ? 'GEL за зуб' : 'GEL per tooth', i.perTooth || 10, '10', 'decimal')}</div>
+      <small>${ru ? 'Введите количество из «Мои работы» в SkyLab.' : 'Enter the eligible count from My Work in SkyLab.'}</small></div>
     ${field('fDays', t('fDays'), (i.days || []).join(', '), '5, 20')}`,
     [].concat(i.id ? [{ label: '🗑', fn: () => { closeInfo(); safe(call('fin', { op: 'income_del', data: { id: i.id } })); } }] : [],
       [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
         const data = { id: i.id, person: $('fPerson').value.trim() || S.me, name: $('fName').value.trim(), amount: $('fAmt').value.replace(',', '.'), currency: $('fCur').value.trim(), days: $('fDays').value };
-        closeInfo(); haptic('ok'); safe(call('fin', { op: 'income_save', data }).then(() => toast(t('saved'))));
+        data.payMode = $('incomeMode').value;
+        if (data.payMode === 'teeth') {
+          data.teeth = $('incomeCount').value.trim(); data.perTooth = $('incomePerTooth').value.replace(',', '.');
+          if (!/^[0-9]+$/.test(data.teeth)) return $('incomeCount').focus();
+          if (!(Number(data.perTooth) > 0)) return $('incomePerTooth').focus();
+        }
+        const button = $('infoActs').querySelector('.main');
+        if (button.disabled) return;
+        button.disabled = true;
+        safe(call('fin', { op: 'income_save', data })).then(j => { if (j && button.isConnected) { closeInfo(); haptic('ok'); toast(t('saved')); } })
+          .finally(() => { button.disabled = false; });
       } }]));
+  $('incomeMode').addEventListener('change', e => {
+    $('incomeFixed').hidden = e.target.value === 'teeth';
+    $('incomePiece').hidden = e.target.value !== 'teeth';
+  });
 }
 
 function viewRem() {
@@ -1623,14 +1678,56 @@ function viewRem() {
 
 const SCAN_HTML = () => `<button class="scan" data-scan><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg></span>
   <span><b>${t('scan')}</b><i>${t('scanHint')}</i></span></button>`;
+const SPENT_MONTH = { context: '', month: '', data: null, pending: false, failed: false, request: 0 };
+function spentMonthContext() {
+  const context = (S?.household?.id || '') + '|' + LANG;
+  if (SPENT_MONTH.context !== context) {
+    Object.assign(SPENT_MONTH, { context, month: '', data: null, pending: false, failed: false });
+    SPENT_MONTH.request++;
+  }
+  return context;
+}
+function visibleSpending() {
+  spentMonthContext();
+  return SPENT_MONTH.month ? SPENT_MONTH.data : S?.spending;
+}
+function spentMonthLabel(ym) {
+  return new Intl.DateTimeFormat(LANG === 'ru' ? 'ru-RU' : 'en', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+    .format(new Date(ym + '-15T12:00:00Z'));
+}
+async function loadSpentMonth(month) {
+  const context = spentMonthContext(), request = ++SPENT_MONTH.request;
+  Object.assign(SPENT_MONTH, { month, data: null, pending: !!month, failed: false });
+  if (tab === 'spent') render();
+  if (!month) return;
+  try {
+    const j = await call('expenses', { month }, { quiet: true });
+    if (context === spentMonthContext() && request === SPENT_MONTH.request) {
+      if (j.spending?.ym !== month) throw new Error('Unexpected spending month');
+      SPENT_MONTH.data = j.spending;
+    }
+  } catch (error) {
+    if (context === spentMonthContext() && request === SPENT_MONTH.request) SPENT_MONTH.failed = true;
+  } finally {
+    if (context === spentMonthContext() && request === SPENT_MONTH.request) {
+      SPENT_MONTH.pending = false;
+      if (tab === 'spent') render();
+    }
+  }
+}
 function viewSpent() {
-  const sp = S.spending;
+  const sp = visibleSpending(), months = S.spending?.months || [], ru = LANG === 'ru';
   const SCAN = `<div class="spent-actions">${SCAN_HTML()}<button type="button" class="spent-add" data-exp-add><span aria-hidden="true">＋</span>
     ${LANG === 'ru' ? 'Добавить запись' : 'Add entry'}</button></div>`;
-  if (!sp) return SCAN + empty(t('warming'), t('warmingHint'));
-  if (!sp.cats.length) return SCAN + empty(t('nothingSpent', esc(sp.month)), t('nothingSpentHint'));
+  const period = months.length ? `<label class="spent-period">${ru ? 'Месяц' : 'Month'}
+    <select data-spent-month>${months.map((ym, i) => `<option value="${i ? esc(ym) : ''}"${(i ? SPENT_MONTH.month === ym : !SPENT_MONTH.month) ? ' selected' : ''}>${esc(spentMonthLabel(ym))}</option>`).join('')}</select></label>` : '';
+  const head = SCAN + period;
+  if (SPENT_MONTH.failed) return head + `<div class="card"><p>${ru ? 'Не удалось загрузить расходы.' : 'Couldn’t load spending.'}</p>
+    <button type="button" class="small-btn" data-spent-retry>${ru ? 'Повторить' : 'Try again'}</button></div>`;
+  if (!sp) return head + (SPENT_MONTH.pending ? `<div class="card" role="status">${ru ? 'Загрузка расходов…' : 'Loading spending…'}</div>` : empty(t('warming'), t('warmingHint')));
+  if (!sp.cats.length) return head + empty(t('nothingSpent', esc(sp.month)), t('nothingSpentHint'));
   const max = Math.max(...sp.cats.map(c => c.amount));
-  return SCAN + `<div class="card hero"><div class="sub">${t('monthTotal', esc(sp.month))}</div>
+  return head + `<div class="card hero"><div class="sub">${t('monthTotal', esc(sp.month))}</div>
       <div class="big">${sp.totals.map(t => num(t.amount) + ' ' + esc(t.cur)).join(' + ')}</div></div>
     <div class="card"><h2>${t('byCat')}</h2>${sp.cats.map(c => `
       <div class="bar" data-cat="${esc(c.key || '')}"><div class="l"><span>${c.e} ${esc(c.name)}</span><b>${num(c.amount)} ${esc(c.cur)}</b></div>
@@ -1642,6 +1739,30 @@ function viewSpent() {
       <button type="button" class="small-btn past-deals-btn" data-past-grocery-deals>${pastDealsTitle()}</button></div>` + viewDeals();
 }
 
+function mealFromData(id) {
+  return MEALS.data?.savedMeals?.find(m => m.id === id) || MEALS.data?.list.find(m => m.id === id);
+}
+function mealPlanView(M) {
+  if (!M.plan) return '';
+  const ru = LANG === 'ru', date = new Intl.DateTimeFormat(ru ? 'ru-RU' : 'en', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const dayLabel = day => date.format(new Date(day + 'T12:00:00Z'));
+  const days = Object.entries(M.plan);
+  return `<div class="card"><details><summary>${ru ? '📅 План на неделю и избранное' : '📅 Weekly plan and favorites'}</summary>
+    ${days.map(([day, id]) => { const m = mealFromData(id); return `<div class="row"><div class="txt"><i>${esc(dayLabel(day))}</i><b>${m ? esc(m.title) : '—'}</b></div>
+    ${m ? `<button class="small-btn ghost" data-meal="${esc(id)}">${ru ? 'Открыть' : 'Open'}</button><button type="button" class="small-btn ghost" data-meal-unpin="${esc(day)}" data-meal-id="${esc(id)}" aria-label="${ru ? 'Убрать блюдо' : 'Remove meal'}">✕</button>`
+      : (M.favorites || []).length ? `<label><select data-plan-fav="${esc(day)}" aria-label="${ru ? 'Выбрать блюдо' : 'Choose meal'}"><option value="">＋</option>${M.favorites.map(f => `<option value="${esc(f)}">${esc(mealFromData(f)?.title || '')}</option>`).join('')}</select></label>` : ''}</div>`; }).join('')}
+    ${days.some(([, id]) => id) ? `<button class="small-btn" data-plan-shop>${ru ? 'В список: недостающие продукты' : 'Add missing ingredients'}</button>` : ''}
+    <h4>${ru ? 'Избранное' : 'Favorites'}</h4>
+    ${(M.favorites || []).map(id => `<button class="small-btn ghost" data-meal="${esc(id)}">${esc(mealFromData(id)?.title || '')}</button>`).join('') ||
+      `<small>${ru ? 'Откройте блюдо, чтобы сохранить его.' : 'Open a meal to save it here.'}</small>`}
+    </details></div>`;
+}
+async function saveMealPlan(op, id, day, button) {
+  if (button?.disabled) return;
+  if (button) button.disabled = true;
+  try { return await safe(call('meal_plan', { op, id, day, scope: MEALS.scope })); }
+  finally { if (button) button.disabled = false; }
+}
 function viewMeals() {
   const M = MEALS.data, sc = MEALS.scope;
   const lock = MEALS.gen ? ' disabled' : '';
@@ -1657,6 +1778,7 @@ function viewMeals() {
     <div class="fam"><div class="ini" style="background:${colorFor(f.name)}">${esc(f.name.charAt(0).toUpperCase())}</div>
     <div class="txt"><b>${esc(f.name)}</b><i>${esc(f.notes || t('noNotes'))}</i></div></div>`).join('') + `</div>`;
   h += viewStock(M);
+  if (sc === 'family') h += mealPlanView(M);
   h += `<button class="gen${MEALS.gen ? ' busy' : ''}" data-gen${lock}><b>${MEALS.gen ? t('cooking') : t('suggest')}</b><i>${sc === 'family' ? t('suggestHint') : t('suggestMe')}</i></button>`;
   if (MEALS.gen) return h + `<span class="meal-status" role="status">${t('cooking')}</span>
     <div class="mgrid" aria-hidden="true">${Array.from({ length: MEALS.gen }, (_, i) => `<div class="meal meal-placeholder" style="--i:${i}">
@@ -1962,7 +2084,7 @@ function swGone(row, then) { // fold the row away, then update
   row.style.height = row.offsetHeight + 'px'; void row.offsetHeight; row.classList.add('gone'); row.style.height = '0px';
   haptic('medium'); setTimeout(then, 240);
 }
-function swAct(what, kind, id, row) {
+function swAct(what, kind, id, row, providedExpense) {
   const fin = (op, data) => safe(call('fin', { op, data }));
   const key = kind + ':' + id;
   if (what === 'del' && SWX.gone[key]) return; // already deleting this one
@@ -2022,7 +2144,7 @@ function swAct(what, kind, id, row) {
     return;
   }
   if (kind === 'exp') {
-    const x = (S.spending && S.spending.recent || []).find(r => r.id === +id) || (SWX.cat && SWX.cat.list.find(r => r.id === +id)); if (!x) return;
+    const x = providedExpense || (visibleSpending()?.recent || []).find(r => r.id === +id) || (SWX.cat && SWX.cat.list.find(r => r.id === +id)); if (!x) return;
     openInfo(`<div class="hd"><div class="big-ic">✏️</div><h3>${t('editSpend')}</h3></div>
       ${field('eAmt', t('amountL') + ' (' + esc(x.cur) + ')', x.amount, '0', 'decimal')}${field('eNote', t('noteL'), String(x.note || '').split(' · 💳 ')[0], '')}`,
       [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
@@ -2780,7 +2902,7 @@ function viewDiary() {
           <div class="track mini"><div class="fill" data-w="${Math.min(100, Math.max(3, P.kcal / REF.kcal * 100))}"></div></div></div>
         <div class="kc"><b>${P.kcal}</b><small>${t('kcal')}</small></div></div>`; }).join('') + `</div>`;
   }
-  h += `<div class="logrow diary-actions"><button class="logbtn" data-logmeal>${t('logMealShort')}</button><button class="logbtn photo" data-mealphoto>${t('mealPhoto')}</button><button class="logbtn" data-manualmeal>📝 ${LANG === 'ru' ? 'Добавить запись' : 'Add entry'}</button></div>`;
+  h += `<div class="logrow diary-actions"><button class="logbtn" data-logmeal>${t('logMealShort')}</button><button class="logbtn photo" data-mealphoto>${t('mealPhoto')}</button><button class="logbtn" data-manualmeal>📝 ${LANG === 'ru' ? 'Добавить запись' : 'Add entry'}</button></div><button type="button" class="small-btn ghost" data-diary-alias>${LANG === 'ru' ? 'Имена в дневнике' : 'Diary name aliases'}</button>`;
   if (!entries.length) return h + empty(t('nothingEaten'), t('nothingEatenHint'));
   h += entries.map((e, i) => `<button class="card fcard" data-food="${esc(e.id)}" data-sw="food:${esc(e.id)}" style="--i:${i}">
       <span class="fe">${esc(e.emoji)}</span>
@@ -2842,6 +2964,28 @@ function openManualFood() {
     if (button && list.children.length > 1) button.parentElement.remove();
   });
 }
+function diaryAliasesForm() {
+  const F = FOOD.data, ru = LANG === 'ru';
+  if (!F?.family?.length) return;
+  openInfo(`<h3>${ru ? 'Имена в дневнике' : 'Diary name aliases'}</h3>
+    ${Object.entries(F.aliases || {}).map(([alias, name]) => `<div class="row"><div class="txt"><b>${esc(alias)}</b><i>${esc(name)}</i></div>
+      <button type="button" class="small-btn" data-remove-alias="${esc(alias)}" data-alias-target="${esc(name)}">${ru ? 'Убрать' : 'Remove'}</button></div>`).join('')}
+    ${field('diaryAlias', ru ? 'Как сказал Домо' : 'Name Domo heard', '', 'Никкой')}
+    <label class="fld"><span>${ru ? 'Кто это' : 'Household member'}</span><select id="diaryAliasTarget">${F.family.map(name => `<option>${esc(name)}</option>`).join('')}</select></label>`,
+    [{ label: t('close'), fn: closeInfo }, { label: t('save'), main: true, fn: async () => {
+      const alias = $('diaryAlias').value.trim(), target = $('diaryAliasTarget').value;
+      if (!alias) return $('diaryAlias').focus();
+      const button = $('infoActs').querySelector('.main');
+      if (button.disabled) return;
+      button.disabled = true;
+      try { if (await safe(call('food_alias', { alias, target }))) diaryAliasesForm(); } finally { button.disabled = false; }
+    } }]);
+  $('infoBody').querySelectorAll('[data-remove-alias]').forEach(button => button.addEventListener('click', async () => {
+    button.disabled = true;
+    try { if (await safe(call('food_alias', { alias: button.dataset.removeAlias, target: button.dataset.aliasTarget, remove: true }))) diaryAliasesForm(); }
+    finally { button.disabled = false; }
+  }));
+}
 function editFood(day, entry) {
   const ru = LANG === 'ru', F = FOOD.data;
   const names = [...new Set(F.family.concat(entry.eaters).filter(Boolean))];
@@ -2887,21 +3031,39 @@ function openFood(id) {
 }
 
 function openMeal(id) {
-  const m = MEALS.data && MEALS.data.list.find(x => x.id === id); if (!m) return;
+  const m = mealFromData(id); if (!m) return;
   MEALS.openId = id;
-  const miss = m.ingredients.filter(x => !x.have);
+  const miss = m.ingredients.filter(x => !x.have), ru = LANG === 'ru';
+  const planned = Object.entries(MEALS.data?.plan || {}).find(([, value]) => value === id);
+  const favorite = MEALS.data?.favorites?.includes(id);
+  const days = Object.keys(MEALS.data?.plan || {});
   $('mealBody').innerHTML = `${m.img ? `<div class="mban"><img src="${esc(m.img)}" alt="" referrerpolicy="no-referrer" onload="this.parentNode.classList.add('on')" onerror="this.parentNode.remove()"></div>` : ''}<div class="hd"><div class="me">${esc(m.emoji)}</div><h3>${esc(m.title)}</h3></div>
     <div><span class="chip o">⏱ ${t('min', m.minutes)}</span>${m.servings ? `<span class="chip">🍽 ${t('serves', m.servings)}</span>` : ''}
     ${m.tags.map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div>
     ${m.why ? `<div class="why">💜 ${esc(m.why)}</div>` : ''}
+    ${days.length && MEALS.scope === 'family' ? `<div class="rowb"><button type="button" class="small-btn ghost" data-meal-favorite>${favorite ? (ru ? '★ Убрать из избранного' : '★ Remove favorite') : (ru ? '☆ В избранное' : '☆ Save favorite')}</button>
+      <select data-meal-pin aria-label="${ru ? 'День в плане' : 'Plan day'}"><option value="">${ru ? 'День в плане' : 'Plan a day'}</option>
+      ${days.map(day => `<option value="${esc(day)}" ${day === planned?.[0] ? 'selected' : ''}>${esc(when(Date.parse(day + 'T12:00:00Z')).split(',')[0])}</option>`).join('')}</select></div>` : ''}
     <h4>${t('ingredients')}</h4>${m.ingredients.map(x => `<div class="ing"><div class="emo">${esc(x.emoji || '▫️')}</div>
       <div>${esc(x.name)}<span class="q">${esc(x.qty)}</span></div><span class="tagh ${x.have ? 'y' : 'n'}">${x.have ? '✓ ' + t('have') : '＋ ' + t('need')}</span></div>`).join('')}
     <h4>${t('steps')}</h4>${m.steps.map((x, i) => `<div class="stp"><span class="n">${i + 1}</span><span>${esc(x)}</span></div>`).join('')}
     ${m.url ? `<button class="logbtn srcbtn" data-src="${esc(m.url)}">📖 ${t('fullRecipe', esc(m.url.replace(/^https:\/\/([^/]+).*/, '$1')))} ↗</button>` : ''}`;
   { const sb = $('mealBody').querySelector('[data-src]'); if (sb) sb.addEventListener('click', () => { const u = sb.dataset.src; haptic('light');
     try { if (window.Telegram && Telegram.WebApp && Telegram.WebApp.initData) return Telegram.WebApp.openLink(u); } catch (e) {} window.open(u, '_blank', 'noopener'); }); }
+  $('mealBody').querySelector('[data-meal-favorite]')?.addEventListener('click', async e => {
+    if (await saveMealPlan(favorite ? 'unfavorite' : 'favorite', id, '', e.currentTarget)) {
+      if (mealFromData(id)) openMeal(id); else closeMeal();
+    }
+  });
+  $('mealBody').querySelector('[data-meal-pin]')?.addEventListener('change', async e => {
+    const day = e.target.value;
+    if (!day && !planned) return;
+    if (await saveMealPlan(day ? 'pin' : 'unpin', id, day || planned[0], e.target)) {
+      if (mealFromData(id)) openMeal(id); else closeMeal();
+    }
+  });
   $('mealClose').textContent = t('close');
-  $('mealAdd').textContent = t('addMissing', miss.length); $('mealAdd').style.display = miss.length ? '' : 'none';
+  $('mealAdd').textContent = t('addMissing', miss.length); $('mealAdd').style.display = miss.length && (planned || MEALS.data.list.some(x => x.id === id)) ? '' : 'none';
   $('mealSheet').scrollTop = 0;
   $('shade').classList.add('on'); $('mealSheet').classList.add('on'); haptic('light');
 }
@@ -2909,7 +3071,8 @@ function closeMeal() { $('mealSheet').classList.remove('on'); $('shade').classLi
 $('mealClose').addEventListener('click', closeMeal);
 $('shade').addEventListener('click', closeMeal);
 $('mealAdd').addEventListener('click', () => {
-  const id = MEALS.openId; closeMeal(); haptic('ok');
+  const id = MEALS.openId, day = Object.keys(MEALS.data?.plan || {}).find(d => MEALS.data.plan[d] === id); closeMeal(); haptic('ok');
+  if (day) return safe(call('meal_plan_shop', { day }));
   safe(call('meal_add_missing', { scope: MEALS.scope, id }).then(() => toast(t('addedMissing'))));
 });
 // ---------- details for anything you tap ----------
@@ -2987,10 +3150,24 @@ function openGroceryPrices(item) {
         try { tg.openLink(offer.url); event.preventDefault(); } catch (_) {}
       }
     });
+    if (offer.pack) live.insertAdjacentHTML('beforeend', `<small>${num(offer.pack.size)} ${esc(offer.pack.unit)} · ${num(offer.pack.pricePerUnit)} GEL/${esc(offer.pack.unit)}</small>`);
     if (offer.validUntil) live.insertAdjacentHTML('beforeend', `<small>${ru ? 'До' : 'Valid through'} ${esc(offer.validUntil)}</small>`);
   });
 }
 
+function editListItem(id) {
+  const item = S.items.find(row => row.id === id);
+  if (!item || !canDo('list')) return;
+  openInfo(`<h3>${t('editEntry')}</h3>${field('listEditName', t('nameL'), item.n, '')}`,
+    [{ label: t('cancel'), fn: () => openItem(id) }, { label: t('save'), main: true, fn: async () => {
+      const input = $('listEditName'), button = $('infoActs').querySelector('.main'), name = input.value.trim();
+      if (!name) return input.focus();
+      if (button.disabled) return;
+      button.disabled = true;
+      try { if ((await safe(call('item_edit', { id, name }))) && button.isConnected) openItem(id); }
+      finally { button.disabled = false; }
+    } }]);
+}
 function openItem(id) {
   const it = S.items.find(i => i.id === id); if (!it) return;
   const L = S.lists.find(l => l.key === it.g) || {};
@@ -2998,6 +3175,7 @@ function openItem(id) {
     kv(t('list'), esc((L.e || '') + ' ' + (L.name || ''))) +
     kv(t('added'), esc((it.by ? it.by + ' · ' : '') + when(it.at))) +
     (it.done ? kv(t('boughtBy'), esc((it.doneBy ? it.doneBy + ' · ' : '') + when(it.doneAt))) : ''), [
+    ...(canDo('list') ? [{ label: t('editEntry'), fn: () => editListItem(id) }] : []),
     ...(it.g === 'groceries' ? [{ label: LANG === 'ru' ? 'Сравнить цены магазинов' : 'Compare store prices', fn: () => openGroceryPrices(it) }] : []),
     { label: t('del'), fn: () => { closeInfo(); S.items = S.items.filter(i => i.id !== id); render(); safe(call('del_item', { id })); } },
     it.done ? { label: t('putBack'), main: true, fn: () => { closeInfo(); it.done = false; render(); safe(call('untick', { id })); } }
@@ -3201,16 +3379,22 @@ function showReceipt(r) {
 
 async function openCategory(cat) {
   if (!cat) return;
-  const c = cacheGet('c_' + cat + '_' + LANG);
+  const month = visibleSpending()?.ym, context = spentMonthContext();
+  const c = SPENT_MONTH.month ? null : cacheGet(categoryCacheKey(cat, month));
   if (c) showCategory(c); else loadingInfo('…');
-  const j = await safe(call('expenses', { cat }, { quiet: !!c }));
-  if (j && j.expenses && $('infoSheet').classList.contains('on') && (!c || JSON.stringify(c) !== JSON.stringify(j.expenses))) showCategory(j.expenses);
+  const content = $('infoBody').firstElementChild;
+  const j = await safe(call('expenses', { cat, month }, { quiet: true }));
+  if (j?.expenses && context === spentMonthContext() && month === visibleSpending()?.ym &&
+      $('infoBody').firstElementChild === content && $('infoSheet').classList.contains('on') &&
+      (!c || JSON.stringify(c) !== JSON.stringify(j.expenses))) showCategory(j.expenses);
 }
 function showCategory(x) {
   SWX.cat = x;
-  const sum = x.list.reduce((a, r) => a + r.amount, 0);
+  const totals = new Map();
+  x.list.forEach(r => { if (r.hasTotal !== false) totals.set(r.cur, (totals.get(r.cur) || 0) + r.amount); });
+  const totalLabel = [...totals].map(([cur, amount]) => num(amount) + ' ' + esc(cur)).join(' + ') || '—';
   openInfo(`<div class="hd"><div class="big-ic">${esc(x.e)}</div><h3>${esc(t('allIn', x.name))}</h3></div>
-    <div class="card hero" style="margin:6px 0 4px"><div class="sub">${t('total')}</div><div class="big">${num(sum)} ${esc((x.list[0] || {}).cur || '')}</div></div>
+    <div class="card hero" style="margin:6px 0 4px"><div class="sub">${t('total')}</div><div class="big">${totalLabel}</div></div>
     <div id="catList">${x.list.map(r => `<div class="hrow tap" data-rc="${r.id}" data-sw="exp:${r.id}"><div class="emo">${r.isReceipt ? '🧾' : '💸'}</div>
       <div class="txt"><b>${esc(r.note || x.name)}</b><i>${esc(when(r.ts))}${r.who ? ' · ' + esc(r.who) : ''}</i></div>
       <div class="amt">${expenseAmountLabel(r)}</div><span class="chev">›</span></div>`).join('')}</div>`);
@@ -3299,15 +3483,25 @@ $('tabs').addEventListener('click', e => {
 });
 document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.t === tab)); tabPill(true);
 
+$('view').addEventListener('change', e => {
+  if (e.target.matches('[data-spent-month]')) loadSpentMonth(e.target.value);
+  if (e.target.matches('[data-plan-fav]') && e.target.value) saveMealPlan('pin', e.target.value, e.target.dataset.planFav, e.target);
+});
 $('view').addEventListener('click', e => {
   if (e.target.closest('[data-install]')) return doInstall();
   const su = e.target.closest('[data-setup]');
   if (su) { const mode = su.dataset.setup, name = mode === 'household' ? ($('homeNameIn').value.trim() || '') : '';
     if (mode === 'household' && !name) { $('homeNameIn').focus(); return; }
     haptic('ok'); return safe(call('setup', { mode, name }).then(() => toast(mode === 'household' ? '🏠 ' + name : t('justMe')))); }
+  const balance = e.target.closest('[data-money-detail]');
+  if (balance) {
+    const details = [...$('view').querySelectorAll('[data-money-details]')].find(d => d.dataset.moneyDetails === balance.dataset.moneyDetail);
+    if (details) { details.open = !details.open; balance.setAttribute('aria-expanded', String(details.open)); }
+    return;
+  }
   const ms = e.target.closest('[data-msub]'); if (ms) { MONEY.sub = ms.dataset.msub; try { localStorage.setItem('nest_money', MONEY.sub); } catch (x) {} haptic('light'); render.drawn = false; return render(); }
   const sd = e.target.closest('[data-side]'); if (sd) { MONEY.side = sd.dataset.side; haptic('light'); return render(); }
-  const ig = e.target.closest('[data-incgot]'); if (ig) { e.stopPropagation(); haptic('ok'); return safe(call('fin', { op: 'income_got', data: { id: +ig.dataset.incgot } })); }
+  const ig = e.target.closest('[data-incgot]'); if (ig) { e.stopPropagation(); haptic('ok'); return incomeReceived(+ig.dataset.incgot); }
   const bp = e.target.closest('[data-billpay]'); if (bp) { e.stopPropagation(); haptic('ok'); return safe(call('fin', { op: 'bill_paid', data: { id: +bp.dataset.billpay } })); }
   if (e.target.closest('[data-billadd]')) return billForm();
   if (e.target.closest('[data-incadd]')) return chooseIncome();
@@ -3319,7 +3513,17 @@ $('view').addEventListener('click', e => {
   const bl = e.target.closest('[data-bill]'); if (bl) return openBill(+bl.dataset.bill);
   const ic = e.target.closest('[data-inc]'); if (ic) return incomeForm(S.money.income.find(x => x.id === +ic.dataset.inc));
   if (e.target.closest('[data-scan]')) { haptic('light'); return $('receiptIn').click(); }
+  const pin = e.target.closest('[data-meal-unpin]');
+  if (pin) return saveMealPlan('unpin', pin.dataset.mealId, pin.dataset.mealUnpin, pin);
+  const shopPlan = e.target.closest('[data-plan-shop]');
+  if (shopPlan) {
+    if (shopPlan.disabled) return;
+    shopPlan.disabled = true;
+    return safe(call('meal_plan_shop')).finally(() => { shopPlan.disabled = false; });
+  }
+  if (e.target.closest('[data-diary-alias]')) return diaryAliasesForm();
   if (e.target.closest('[data-exp-add]')) return manualExpenseForm();
+  if (e.target.closest('[data-spent-retry]')) return loadSpentMonth(SPENT_MONTH.month);
   const scB = e.target.closest('[data-scope]');
   if (scB) { MEALS.scope = scB.dataset.scope; try { localStorage.setItem('nest_mealscope', MEALS.scope); } catch (x) {} MEALS.data = cacheGet(mealsKey()); haptic('light'); render();
     return tab === 'diary' ? null : loadMeals(); }
@@ -3379,7 +3583,7 @@ $('ask').addEventListener('submit', e => {
   const text = $('say').value.trim(); if (!text || $('sendBtn').disabled) return;
   $('say').value = ''; $('say').blur(); $('ask').classList.remove('typing'); $('say').placeholder = t('say'); $('sendBtn').disabled = true; haptic('light');
   $('sendBtn').classList.remove('fly'); void $('sendBtn').offsetWidth; $('sendBtn').classList.add('fly');
-  submitToDomo('say', { text }, j => { afterDomo(j); if (!j.note) { toast(t('done')); haptic('ok'); } })
+  submitToDomo('say', { text }, j => { afterDomo(j); if (showVoiceResult(j.voiceResult, j.heard)) return; if (!j.note) { toast(t('done')); haptic('ok'); } })
     .finally(() => { $('sendBtn').disabled = false; });
 });
 
@@ -3610,6 +3814,49 @@ function toWavBase64(chunks, inRate) {
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
   return btoa(bin);
 }
+function showVoiceResult(result, heard) {
+  if (!result?.effects?.length) return false;
+  const ru = LANG === 'ru', kinds = ru ? { item: 'Покупка', expense: 'Расход', reminder: 'Напоминание', meal: 'Дневник' } :
+    { item: 'Shopping', expense: 'Expense', reminder: 'Reminder', meal: 'Diary' };
+  openInfo(`<h3>${result.clarify ? (ru ? 'Что нужно исправить?' : 'What should I change?') : (ru ? 'Голосовая команда' : 'Voice command')}</h3>
+    ${heard ? `<blockquote>${esc(heard)}</blockquote>` : ''}
+    ${result.effects.map((e, i) => `<div class="card">
+      <b>${esc(e.title || kinds[e.kind])}${e.amount != null ? ' · ' + num(e.amount) + ' ' + esc(e.currency) : ''}</b>
+      ${e.time || e.day ? `<small>${esc((e.time || e.day).replace('T', ' · '))}</small>` : ''}
+      <div class="rowb"><button type="button" class="small-btn ghost" data-voice-view="${i}">${ru ? 'Открыть' : 'View'}</button>
+      <button type="button" class="small-btn ghost" data-voice-edit="${i}">${ru ? 'Изменить' : 'Edit'}</button>
+      <button type="button" class="small-btn ghost" data-voice-undo="${i}"${e.done ? ' disabled' : ''}>${ru ? 'Отменить' : 'Undo'}</button></div></div>`).join('')}`,
+    [{ label: t('close'), fn: closeInfo }]);
+  const open = async (effect, edit) => {
+    closeInfo();
+    if (effect.kind === 'item') { goTab('list', true); if (edit) editListItem(+effect.id); else openItem(+effect.id); }
+    if (effect.kind === 'reminder') { goTab('rem', true); openSheet(+effect.id); }
+    if (effect.kind === 'expense') { goTab('spent', true); if (edit) swAct('edit', 'exp', effect.id, null, { ...effect, cur: effect.currency, note: effect.title }); else openReceipt(+effect.id); }
+    if (effect.kind === 'meal') {
+      goTab('diary', true);
+      const j = await loadDiary(), F = j?.food || FOOD.data;
+      const index = F?.days.findIndex(d => d.day === effect.day && d.entries.some(e => e.id === effect.id));
+      if (index == null || index < 0) return;
+      FOOD.day = index; render();
+      if (DIARY.mode === 'weight') setDiaryMode('food');
+      if (edit) editFood(effect.day, F.days[index].entries.find(e => e.id === effect.id)); else openFood(effect.id);
+    }
+  };
+  $('infoBody').querySelectorAll('[data-voice-view],[data-voice-edit],[data-voice-undo]').forEach(button => button.addEventListener('click', async () => {
+    const { voiceView, voiceEdit, voiceUndo } = button.dataset;
+    const effect = result.effects[+(voiceView ?? voiceEdit ?? voiceUndo)];
+    if (voiceUndo == null) return open(effect, voiceEdit != null);
+    if (!confirm(ru ? 'Отменить эту запись?' : 'Undo this entry?')) return;
+    button.disabled = true;
+    try {
+      const j = await safe(call('voice_undo', { voiceId: result.id, kind: effect.kind, id: effect.id }));
+      if (!j) return;
+      if (!showVoiceResult(j.voiceResult, heard)) closeInfo();
+      toast(ru ? 'Отменено' : 'Undone');
+    } finally { button.disabled = false; }
+  }));
+  return true;
+}
 function finishRec(send) {
   if (!REC.ctx) return;
   const secs = (Date.now() - REC.t0) / 1000, rate = stopRec(), chunks = REC.chunks;
@@ -3620,6 +3867,7 @@ function finishRec(send) {
   haptic('ok'); if (REC.auto) chime(false);
   submitToDomo('voice', { audio: toWavBase64(chunks, rate), mime: 'audio/wav' }, j => {
     afterDomo(j);
+    if (showVoiceResult(j.voiceResult, j.heard)) return;
     if (j.heard && !j.note) toast('🎙 “' + (j.heard.length > 70 ? j.heard.slice(0, 68) + '…' : j.heard) + '”');
     else if (!j.note) toast(t('done'));
   }).finally(resume);
@@ -3925,7 +4173,7 @@ $('fcBtn').classList.toggle('on', fcOn());
 fxRowSub(); wxSub();
 $('fcBtn').addEventListener('click', () => { store.set('nest_forecast', fcOn() ? null : '1'); $('fcBtn').classList.toggle('on', fcOn()); haptic('light');
   toast(fcOn() ? t('fcOnToast') : t('fcOffToast')); if (S) render(); });
-$('mSignOut').addEventListener('click', () => { store.set('nest_token', null); cacheClear(); closeMenu(); S = null; showConnect(); });
+$('mSignOut').addEventListener('click', () => { store.set('nest_token', null); cacheClear(); closeMenu(); S = null; spentMonthContext(); showConnect(); });
 
 const ADM = { tab: null, data: null }; // nothing open until you tap Access or Usage
 async function adminLoad(action, extra) {
