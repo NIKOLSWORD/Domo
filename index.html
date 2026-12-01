@@ -646,7 +646,8 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .mo-detail-caret{width:12px;height:11px;flex:none;fill:currentColor;transition:transform .2s ease}
 .mo-breakdown[aria-expanded="true"] .mo-detail-caret{transform:rotate(180deg)}
 @media(prefers-reduced-motion:reduce){.mo-detail-caret{transition:none}}
-.today-map{position:relative;flex:none;touch-action:manipulation;user-select:none;-webkit-touch-callout:none}
+.today-map{position:relative;flex:none;touch-action:manipulation;user-select:none;-webkit-touch-callout:none;transition:transform .12s ease}
+.today-map:active{transform:scale(.94)}
 .today-map[hidden]{display:none}
 .today-map>svg,.today-eta-preview{transition:opacity .22s ease,transform .3s cubic-bezier(.2,.8,.2,1),clip-path .3s cubic-bezier(.2,.8,.2,1)}
 .today-map.eta-visible{z-index:1}
@@ -663,7 +664,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .today-map.today-holding::after{opacity:1;transform:scaleX(1);transition:transform 2s linear}
 .today-eta-live{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:375px){.top:has(.today-map:not([hidden])){gap:6px}.top:has(.today-map:not([hidden])) .avatar{width:46px;height:46px}.top:has(.today-map:not([hidden])) .btns{gap:5px}}
-@media(prefers-reduced-motion:reduce){.today-map>svg,.today-eta-preview,.today-map.today-holding::after{transition:none}}
+@media(prefers-reduced-motion:reduce){.today-map,.today-map>svg,.today-eta-preview,.today-map.today-holding::after{transition:none}.today-map:active{transform:none}}
 #mPlaces{width:100%;text-align:start}
 .place-grid,.diary-clock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .place-extra{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:6px;align-items:end}
@@ -860,7 +861,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
       <circle class="o" cx="8" cy="24" r="1.7" fill="#4A87D6" style="animation-delay:.8s"/><circle class="o" cx="16" cy="21" r="1.7" fill="#F28A2E" style="animation-delay:.2s"/>
       <circle class="o" cx="22" cy="24" r="1.7" fill="#E0607E" style="animation-delay:.6s"/></svg></h1></div>
     <div class="btns">
-      <button type="button" class="icon-btn today-map" id="todayChip" aria-label="Check drive time" aria-keyshortcuts="Shift+Enter" hidden>
+      <button type="button" class="icon-btn today-map" id="todayChip" aria-label="Check drive time" aria-pressed="false" aria-keyshortcuts="Shift+Enter" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/></svg>
         <span class="today-eta-preview" aria-hidden="true"><small id="todayEtaPlace"></small><b id="todayEtaTime"></b><small class="today-eta-source" id="todayEtaSource" translate="no" hidden>Google Maps</small></span>
       </button>
@@ -989,7 +990,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.01-aal';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.01-aam';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1274,37 +1275,65 @@ const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platfo
 const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
 (() => { const m = location.hash.match(/t=([\w.-]+)/); if (m) { store.set('nest_token', m[1]); history.replaceState(null, '', location.pathname + location.search); } })();
-const skyPayKey = 'nest_skylab_pending';
-function storeSkyPay(value) {
-  try {
-    if (value) sessionStorage.setItem(skyPayKey, JSON.stringify(value));
-    else sessionStorage.removeItem(skyPayKey);
-  } catch (e) {}
-}
-function validateSkyPay(month, eligible, completed) {
-  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month || '') || !/^\d{1,5}$/.test(eligible ?? '') ||
-      !/^\d{1,5}$/.test(completed ?? '') || +eligible > 10000 || +completed > +eligible) return null;
-  return { month, eligible: +eligible, completed: +completed };
-}
-let skyPay = (() => {
+let skySalaryCode = (() => {
   const params = new URLSearchParams(location.hash.slice(1));
-  if (params.has('skylabPay')) {
-    const transfer = validateSkyPay(params.get('skylabPay'), params.get('eligible'), params.get('completed'));
-    if (transfer) transfer.at = Date.now();
-    storeSkyPay(transfer);
-    history.replaceState(null, '', location.pathname + location.search);
-    return transfer;
-  }
+  const key = 'nest_skylab_salary_link', code = params.get('skylabSalary');
   try {
-    const stored = JSON.parse(sessionStorage.getItem(skyPayKey));
-    if (stored && Date.now() - stored.at >= 0 && Date.now() - stored.at < 30 * 60000) {
-      const transfer = validateSkyPay(stored.month, stored.eligible, stored.completed);
-      if (transfer) return { ...transfer, at: stored.at };
+    sessionStorage.removeItem('nest_skylab_pending');
+    if (code !== null) {
+      if (/^[a-f0-9]{64}$/.test(code)) sessionStorage.setItem(key, JSON.stringify({ code, at: Date.now() }));
+      else sessionStorage.removeItem(key);
     }
-  } catch (e) {}
-  storeSkyPay(null);
+    if (params.has('skylabPay') || params.has('skylabSalary')) history.replaceState(null, '', location.pathname + location.search);
+    const stored = JSON.parse(sessionStorage.getItem(key));
+    if (stored && /^[a-f0-9]{64}$/.test(stored.code) && Date.now() - stored.at < 600000) return stored.code;
+    sessionStorage.removeItem(key);
+  } catch (_) { if (code && /^[a-f0-9]{64}$/.test(code)) return code; }
   return null;
 })();
+let skySalaryOffered = false, skySalaryRequest = false, skySalaryTried = 0, skySalaryReady = false;
+function clearSkySalaryLink() {
+  skySalaryCode = null;
+  try { sessionStorage.removeItem('nest_skylab_salary_link'); } catch (_) {}
+}
+function offerSkySalary() {
+  if (!skySalaryCode || skySalaryOffered || !skySalaryReady) return;
+  if (!S?.canUseSkySalary || lvOf('money') !== 'full') return;
+  if ($('shade').classList.contains('on')) return;
+  skySalaryOffered = true;
+  MONEY.sub = 'income';
+  if (tab !== 'debts') goTab('debts', true); else render();
+  openInfo(`<h3>SkyLab · ${localLabel('Connect salary', 'Подключить зарплату')}</h3><p>${localLabel('Link your SkyLab My Work totals to your private DOMO income.', 'Подключите итоги «Мои работы» к вашему личному доходу в Домо.')}</p>`,
+    [{ label: t('cancel'), fn: () => { clearSkySalaryLink(); closeInfo(); render(); } },
+      { label: localLabel('Connect', 'Подключить'), main: true, fn: async () => {
+        const button = $('infoActs').querySelector('.main');
+        if (button.disabled || !skySalaryCode) return;
+        button.disabled = true;
+        try {
+          if (await safe(call('sky_salary_connect', { code: skySalaryCode }))) {
+            clearSkySalaryLink();
+            closeInfo();
+            render();
+            toast(localLabel('SkyLab connected', 'SkyLab подключён'));
+
+          }
+        } finally { button.disabled = false; }
+      } }]);
+}
+async function refreshSkySalary(manual = false) {
+  if (!skySalaryReady || !S?.canUseSkySalary || lvOf('money') !== 'full' || !S.money?.skyLinked ||
+      !S.money.income.some(i => i.payMode === 'teeth') || skySalaryRequest) return;
+  if (!manual && (tab !== 'debts' || MONEY.sub !== 'income' || Date.now() - skySalaryTried < 120000)) return;
+  skySalaryRequest = true;
+  skySalaryTried = Date.now();
+  try {
+    await call('sky_salary_sync', {}, { background: !manual });
+  } catch (_) {
+    if (manual) toast(localLabel('Could not refresh SkyLab', 'Не удалось обновить SkyLab'));
+  } finally { skySalaryRequest = false; }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshSkySalary(); });
+
 let updateReady = false;
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {}); // check for a new version on every open
@@ -1513,7 +1542,7 @@ async function call(action, extra, opt) {
         cacheSet(stateKey(), j.state);
         if (!quiet) {
           S = projectDomoState(j.state);
-          if (skyPay) skyPay.ready = true;
+          skySalaryReady = true;
           appliedState = true;
           if (action === 'state') render.network = true;
           S.items.filter(item => !item.done && item.g === 'groceries').forEach(lookupGroceryOffer);
@@ -1534,7 +1563,10 @@ async function call(action, extra, opt) {
     if (appliedState && SPENT_MONTH.month && tab === 'spent' && /^(state$|expense_|receipt|voice_undo$|fin$)/.test(action)) {
       loadSpentMonth(SPENT_MONTH.month, true);
     } else if (appliedState || action !== 'state') render();
-    if (appliedState && (action === 'state' || action === 'join')) checkTodayPreview();
+    if (appliedState && (action === 'state' || action === 'join')) {
+      checkTodayPreview();
+      if (skySalaryCode) setTimeout(offerSkySalary, 0);
+    }
     return j;
   } finally { if (showSync) thinking(false); if (pill) syncPill(false, fine); }
 }
@@ -1689,19 +1721,26 @@ const oneIncomeTypes = {
 };
 function viewIncome() {
   const M = S.money || { income: [], incomeLog: [] }, ru = LANG === 'ru';
-  let h = skyPay?.ready && lvOf('money') === 'full' ? `<button class="logbtn" data-sky-pay>🦷 ${localLabel('Review SkyLab estimate','Посмотреть оценку SkyLab')}</button>` : '';
+  let h = S.canUseSkySalary && skySalaryCode && !skySalaryOffered ? `<button class="logbtn" data-sky-pay>🦷 ${localLabel('Connect SkyLab salary','Подключить зарплату SkyLab')}</button>` : '';
+  if (S.canUseSkySalary && M.skyLinked && !M.income.some(i => i.payMode === 'teeth')) h +=
+    `<div class="card"><b>SkyLab · ${localLabel('Connected','Подключён')}</b><div class="sub">${localLabel('Edit your recurring salary and choose Paid per tooth · SkyLab.', 'Откройте регулярную зарплату и выберите «Оплата за зуб · SkyLab».')}</div></div>`;
   if (!M.income.length && !M.incomeLog.length) h += empty(t('noIncome'), t('noIncomeHint'));
   if (M.income.length) h += `<div class="card"><h2>💰 ${t('incomeTitle')}<span class="count">${M.income.length}</span></h2>` + M.income.map(i => {
-    const done = i.amount && i.got >= i.amount;
+    const piece = i.payMode === 'teeth', done = piece ? i.got > 0 : i.amount && i.got >= i.amount;
     return `<div class="row info" data-inc="${i.id}" data-sw="inc:${i.id}">
       <div class="ini" style="background:${colorFor(i.person)}">${esc(i.person.charAt(0).toUpperCase())}</div>
       <div class="txt"><b>${esc(i.person)}${i.name ? ' · ' + esc(i.name) : ''}</b>
-        <i>${num(i.amount)} ${esc(i.cur)}${i.days.length ? ' · ' + i.days.map(ord).join(', ') : ''}</i>
-        ${i.payMode === 'teeth' ? `<i>${i.teeth == null ? (ru ? 'Укажите число зубов за месяц' : 'Enter this month’s tooth count') : esc(i.teeth) + ' × ' + num(i.perTooth) + ' GEL'}</i>` : ''}
+        ${piece ? '' : `<i>${num(i.amount)} ${esc(i.cur)}${i.days.length ? ' · ' + i.days.map(ord).join(', ') : ''}</i>`}
+        ${piece ? (i.earned == null ?
+          `<i>${M.skyLinked ? localLabel('Waiting for SkyLab totals', 'Ожидаем итоги SkyLab') : localLabel('Tap Domo in SkyLab → My Work to connect', 'Нажмите Домо в SkyLab → Мои работы')}</i>` :
+          `<i>${localLabel('Estimated', 'Оценка')} · ${num(i.amount)} GEL · ${i.eligible} ${localLabel('teeth', 'зубов')}</i>
+          <i>${localLabel('Earned', 'Заработано')} · ${num(i.earned)} GEL · ${i.completed} ${localLabel('completed', 'готово')}</i>`) : ''}
         ${i.estGel != null ? `<i>≈ ${num(i.estGel)} GEL · NBG${M.fx?.date ? ' · ' + esc(M.fx.date) : ''}</i>` : ''}
         ${i.actualGel ? `<i>✓ ${num(i.actualGel)} GEL</i>` : ''}
         <span class="st ${done ? 'ok' : 'wait'}">${done ? '✅ ' + t('received') + ' ' + num(i.got) : i.got ? '⏳ ' + num(i.got) + ' / ' + num(i.amount) : '⏳ ' + (i.next ? t('dueOn', ord(i.next)) : t('notYet'))}</span></div>
-      ${done || (i.payMode === 'teeth' && !i.amount) ? '<span class="chev">›</span>' : `<button class="pill-btn" data-incgot="${i.id}">${t('gotIt')}</button>`}</div>`; }).join('') + `</div>`;
+      ${!piece && done ? '<span class="chev">›</span>' : `<button class="pill-btn" data-incgot="${i.id}">${piece && done ? localLabel('Edit received', 'Изменить выплату') : t('gotIt')}</button>`}</div>`; }).join('') + `</div>`;
+  if (S.canUseSkySalary && M.skyLinked && M.income.some(i => i.payMode === 'teeth')) h +=
+    `<button type="button" class="small-btn ghost" data-sky-sync>↻ ${localLabel('Refresh SkyLab', 'Обновить SkyLab')}</button>`;
   h += `<button class="logbtn" data-incadd>${t('addIncome')}</button>`;
   if (M.incomeLog.length) h += `<div class="card"><h2>${t('history')}</h2>${M.incomeLog.map(e => e.kind
     ? `<button type="button" class="row info" style="width:100%;text-align:start" data-inclog="${esc(e.id)}">
@@ -1813,80 +1852,57 @@ function otherIncomeForm(entry = null) {
 function incomeReceived(id) {
   const i = S.money.income.find(x => x.id === id);
   if (!i) return;
-  if (i.cur !== 'USD') return safe(call('fin', { op: 'income_got', data: { id } }));
-  const ru = LANG === 'ru';
+  const piece = i.payMode === 'teeth';
+  if (i.cur !== 'USD' && !piece) return safe(call('fin', { op: 'income_got', data: { id } }));
+  const ru = LANG === 'ru', month = S.money.monthKey;
   openInfo(`<h3>${ru ? 'Получен доход' : 'Income received'}</h3>
-    ${field('actualGel', ru ? 'Сумма, полученная в GEL' : 'Amount received in GEL', '', '0', 'decimal')}`,
-  [{ label: t('cancel'), fn: closeInfo }, { label: ru ? 'Получено в USD' : 'Received in USD', fn: async () => {
+    ${field('actualGel', ru ? 'Сумма, полученная в GEL' : 'Amount received in GEL', piece && i.got ? i.got : '', '0', 'decimal')}`,
+  [{ label: t('cancel'), fn: closeInfo }, ...(piece ? [] : [{ label: ru ? 'Получено в USD' : 'Received in USD', fn: async () => {
     if (await safe(call('fin', { op: 'income_got', data: { id } }))) closeInfo();
-  } }, { label: t('save'), main: true, fn: async () => {
+  } }]), { label: t('save'), main: true, fn: async () => {
     const amount = Number($('actualGel').value.trim().replace(',', '.'));
     if (!Number.isFinite(amount) || amount <= 0) return $('actualGel').focus();
     const button = $('infoActs').querySelector('.main');
     if (button.disabled) return;
     button.disabled = true;
-    try { if (await safe(call('fin', { op: 'income_got', data: { id, amount, currency: 'GEL', settleInGel: true } }))) closeInfo(); }
+    try { if (await safe(call('fin', { op: 'income_got', data: { id, amount, currency: 'GEL', month, settleInGel: !piece } }))) closeInfo(); }
     finally { button.disabled = false; }
   } }]);
 }
-function reviewSkyPay() {
-  if (!skyPay || lvOf('money') !== 'full') return;
-  const item = S.money?.income.find(i => i.payMode === 'teeth' && i.person === S.me);
-  const rate = item?.perTooth || 10;
-  const options = [
-    ['completed',localLabel('Completed teeth','Завершённые зубы'),skyPay.completed],
-    ['eligible',localLabel('All my eligible teeth','Все мои зубы к оплате'),skyPay.eligible]
-  ];
-  openInfo(`<h3>SkyLab · ${localLabel('Pay estimate','Оценка оплаты')}</h3><p>${esc(skyPay.month)} · ${num(rate)} GEL ${localLabel('per tooth','за зуб')}</p>
-    ${options.map(([k,label,n]) => `<button class="mrow tap" type="button" style="width:100%;text-align:start" data-skypay="${k}"><span><b>${label} · ${n}</b><i>${num(n * rate)} GEL</i></span><span class="chev">›</span></button>`).join('')}`,
-    [{ label: localLabel('Discard estimate', 'Удалить оценку'), fn: () => { skyPay = null; storeSkyPay(null); closeInfo(); render(); } },
-      { label: t('close'), fn: closeInfo }]);
-  $('infoBody').querySelectorAll('[data-skypay]').forEach(b => b.onclick = () => {
-    const time = todayTbilisi(), transfer = skyPay;
-    if (transfer.month !== time.year + '-' + time.month) return toast(localLabel('This SkyLab count is for a different month', 'Данные SkyLab за другой месяц'));
-    incomeForm({ ...(item || { person: S.me, cur: 'GEL', days: [], name: 'SkyLab' }), payMode: 'teeth', teeth: transfer[b.dataset.skypay], perTooth: rate }, transfer);
-  });
-}
-function incomeForm(i, transfer) {
+function incomeForm(i) {
   i = i || { person: S.me, cur: 'GEL', days: [] };
-  const ru = LANG === 'ru', piece = i.payMode === 'teeth';
+  const ru = LANG === 'ru', piece = i.payMode === 'teeth', allowed = !!S.canUseSkySalary;
   openInfo(`<div class="hd"><div class="big-ic" style="background:${colorFor(i.person || '?')}">💰</div><h3>${i.id ? esc(i.person) : t('addIncome').replace(/^\S+\s/, '')}</h3>${voiceDetailButton(i.voiceId)}</div>
     <div class="frow">${field('fPerson', t('fPerson'), i.person, S.me)}${field('fName', t('fIncName'), i.name, t('salary'))}</div>
-    <label class="fld"><span>${ru ? 'Расчёт дохода' : 'How income is calculated'}</span><select id="incomeMode">
-      <option value="fixed">${ru ? 'Фиксированная сумма' : 'Fixed amount'}</option><option value="teeth" ${piece ? 'selected' : ''}>${ru ? 'Оплата за зуб' : 'Paid per tooth'}</option></select></label>
+    ${allowed ? `<label class="fld"><span>${ru ? 'Расчёт дохода' : 'How income is calculated'}</span><select id="incomeMode">
+      <option value="fixed">${ru ? 'Фиксированная сумма' : 'Fixed amount'}</option><option value="teeth" ${piece ? 'selected' : ''}>${ru ? 'Оплата за зуб · SkyLab' : 'Paid per tooth · SkyLab'}</option></select></label>` : ''}
     <div id="incomeFixed" ${piece ? 'hidden' : ''}><div class="frow">${field('fAmt', t('fAmount'), i.amount, '2500', 'decimal')}${field('fCur', t('fCur'), i.cur || 'GEL', 'GEL')}</div></div>
-    <div id="incomePiece" ${piece ? '' : 'hidden'}><div class="frow">${field('incomeCount', ru ? 'Мои зубы за этот месяц' : 'My teeth this month', i.teeth, '0', 'numeric')}
-      ${field('incomePerTooth', ru ? 'GEL за зуб' : 'GEL per tooth', i.perTooth || 10, '10', 'decimal')}</div>
-      <small>${ru ? 'Введите количество из «Мои работы» в SkyLab.' : 'Enter the eligible count from My Work in SkyLab.'}</small></div>
+    ${allowed ? `<div id="incomePiece" ${piece ? '' : 'hidden'}><p>${S.money?.skyLinked ?
+      localLabel('SkyLab supplies the estimate and what you have earned. You enter the actual payment when it arrives.', 'Итоги берутся из SkyLab. Фактическую выплату укажите при получении.') :
+      localLabel('Save your recurring salary, then tap Domo in SkyLab → My Work to connect.', 'Сохраните зарплату, затем нажмите Домо в SkyLab → Мои работы.')}</p></div>` : ''}
     ${field('fDays', t('fDays'), (i.days || []).join(', '), '5, 20')}`,
     [].concat(i.id ? [{ label: '🗑', fn: () => { closeInfo(); safe(call('fin', { op: 'income_del', data: { id: i.id } })); } }] : [],
       [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
-        if (transfer) {
-          const time = todayTbilisi();
-          if (transfer.month !== time.year + '-' + time.month) return toast(localLabel('This SkyLab count is for a different month', 'Данные SkyLab за другой месяц'));
-        }
         const data = { id: i.id, person: $('fPerson').value.trim() || S.me, name: $('fName').value.trim(), amount: $('fAmt').value.replace(',', '.'), currency: $('fCur').value.trim(), days: $('fDays').value };
-        data.payMode = $('incomeMode').value;
-        if (data.payMode === 'teeth') {
-          if (transfer) data.countMonth = transfer.month;
-          data.teeth = $('incomeCount').value.trim(); data.perTooth = $('incomePerTooth').value.replace(',', '.');
-          if (!/^[0-9]+$/.test(data.teeth)) return $('incomeCount').focus();
-          if (!(Number(data.perTooth) > 0)) return $('incomePerTooth').focus();
-        }
+        data.payMode = $('incomeMode')?.value || 'fixed';
         const button = $('infoActs').querySelector('.main');
         if (button.disabled) return;
         button.disabled = true;
         safe(call('fin', { op: 'income_save', data })).then(j => {
           if (!j) return;
-          if (transfer && skyPay === transfer) { skyPay = null; storeSkyPay(null); render(); }
+          if (data.payMode === 'teeth') { skySalaryTried = 0; refreshSkySalary(true); }
           if (button.isConnected) { closeInfo(); haptic('ok'); toast(t('saved')); }
         })
           .finally(() => { button.disabled = false; });
       } }]));
-  $('incomeMode').addEventListener('change', e => {
-    $('incomeFixed').hidden = e.target.value === 'teeth';
-    $('incomePiece').hidden = e.target.value !== 'teeth';
-  });
+  const syncIncomeMode = () => {
+    const isPiece = $('incomeMode').value === 'teeth';
+    $('incomeFixed').hidden = isPiece;
+    $('incomePiece').hidden = !isPiece;
+    $('fPerson').readOnly = isPiece;
+    if (isPiece) $('fPerson').value = S.me;
+  };
+  if (allowed) { $('incomeMode').addEventListener('change', syncIncomeMode); syncIncomeMode(); }
 }
 
 function viewRem() {
@@ -3372,7 +3388,7 @@ function openInfo(html, acts) {
   });
   $('infoSheet').scrollTop = 0; $('shade').classList.add('on'); $('infoSheet').classList.add('on'); haptic('light');
 }
-function closeInfo() { $('infoSheet').classList.remove('on'); $('shade').classList.remove('on'); if (window.__training) stopTrain(); setTimeout(playTodayPreview, 280); }
+function closeInfo() { $('infoSheet').classList.remove('on'); $('shade').classList.remove('on'); if (window.__training) stopTrain(); }
 $('shade').addEventListener('click', closeInfo);
 const when = ts => { if (!ts) return '—'; const p = fmtParts(ts); return p.wd + ' ' + p.day + ' ' + p.mon + ', ' + p.time; };
 const kv = (k, v) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`;
@@ -3747,15 +3763,7 @@ function render() {
   if (wait > 0) { clearTimeout(render.t); render.t = setTimeout(render, wait + 10); return; } // let animations finish
   $('hi').textContent = t('hi', S.me || t('there'));
   applyAccess();
-  if (skyPay?.ready && !skyPay.presented && lvOf('money') === 'full') {
-    skyPay.presented = true;
-    const pending = skyPay;
-    setTimeout(() => {
-      if (skyPay === pending && tab === 'debts' && MONEY.sub === 'income' && !$('shade').classList.contains('on')) reviewSkyPay();
-    }, 0);
-    MONEY.sub = 'income';
-    if (tab !== 'debts') { goTab('debts', true); return; }
-  }
+  refreshSkySalary();
   const v = viewPending() + { list: viewList, debts: viewMoney, rem: viewRem, spent: viewSpent, meals: viewMeals, diary: viewDiary }[tab]();
   const order = ['list', 'debts', 'rem', 'spent', 'meals', 'diary'], dir = render.last && render.last !== tab
     ? (order.indexOf(tab) > order.indexOf(render.last) ? 'r' : 'l') : '';
@@ -3961,7 +3969,8 @@ $('view').addEventListener('click', e => {
     store.set('nest_list_by_store', store.get('nest_list_by_store') === '1' ? null : '1');
     return render();
   }
-  if (e.target.closest('[data-sky-pay]')) return reviewSkyPay();
+  if (e.target.closest('[data-sky-pay]')) return offerSkySalary();
+  if (e.target.closest('[data-sky-sync]')) return refreshSkySalary(true);
   if (e.target.closest('[data-incadd]')) return chooseIncome();
   const il = e.target.closest('[data-inclog]');
   if (il) {
@@ -4633,7 +4642,7 @@ if (inTG) $('homeBtn').classList.add('on'); // in the browser, the Install banne
 // ---------- connect (installed app, first launch) ----------
 function showConnect() {
   $('todayChip').hidden = true;
-  todayEtaCheck = todayEtaPending = null;
+  todayEtaCheck = todayEtaCached = null;
   clearTodayPreview();
   $('tabs').style.display = 'none'; $('ask').style.display = 'none';
   document.querySelector('.top').style.display = 'none'; $('notes').style.display = 'none'; document.body.classList.add('signin'); // just the welcome card
@@ -4700,7 +4709,7 @@ function placesSettings() {
     <div id="placeExtra">${saved.extra.map(extraRow).join('')}</div>
     <button type="button" class="small-btn ghost" id="placeAdd">${localLabel('＋ Add place', '＋ Добавить место')}</button>
     <label class="fld"><span>${localLabel('Map button destination', 'Куда ведёт кнопка карты')}</span><select id="placeDestination"></select></label>
-    <label class="mrow"><span><b>${localLabel('Show commute ETA', 'Показывать время в пути')}</b><i>${localLabel('Check your saved route with Google Maps when you open DOMO or tap the map button.', 'При открытии Домо или нажатии кнопки карты маршрут проверяется в Google Картах.')}</i></span>
+    <label class="mrow"><span><b>${localLabel('Show commute ETA', 'Показывать время в пути')}</b><i>${localLabel('Keep the saved route ready with Google Maps while DOMO is open.', 'Домо обновляет маршрут через Google Карты, пока приложение открыто.')}</i></span>
       <input id="placeEta" type="checkbox"${saved.eta ? ' checked' : ''}></label>
     <label class="mrow"><span><b>${localLabel('Use my location', 'Использовать геолокацию')}</b><i>${localLabel('Use my position with Google Maps if there is no saved starting address', 'Передавать геолокацию в Google Карты, если начальный адрес не сохранён')}</i></span>
       <input id="placeGPS" type="checkbox"${saved.gps ? ' checked' : ''}></label>`,
@@ -4719,7 +4728,7 @@ function placesSettings() {
       });
       store.set(key, data);
       if (store.get(key) !== data) return toast(localLabel('Could not save places on this device', 'Не удалось сохранить места на устройстве'));
-      todayEtaCheck = todayEtaPending = null;
+      todayEtaCheck = todayEtaCached = null;
       clearTodayPreview(); closeInfo(); paintToday(); checkTodayPreview(); toast(t('saved'));
     } }]);
   const syncDestinations = preferred => {
@@ -4790,8 +4799,6 @@ function preferredDestination(places, preferred) {
   return places.find(place => preferred && place.id === preferred) || places.find(place => place.id === 'work' && place.origin) ||
     places.find(place => place.origin) || places.find(place => place.id === 'work') || places[0];
 }
-const todayTbilisi = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tbilisi', year: 'numeric', month: '2-digit', day: '2-digit' })
-  .formatToParts(new Date()).filter(p => p.type !== 'literal').map(p => [p.type,p.value]).reduce((o, [k,v]) => ({ ...o, [k]:v }), {});
 function requestRouteEta(origin, place) {
   const key = JSON.stringify([placesKey(), origin, place.address]);
   if (!routeEtaRequests.has(key)) {
@@ -4803,15 +4810,19 @@ function requestRouteEta(origin, place) {
 }
 const routeEtaRequests = new Map();
 
-let todayEtaCheck = null, todayEtaPending = null, todayEtaTimer, todayTapCheck = 0;
+const TODAY_ETA_INTERVAL = 5 * 60000;
+let todayEtaCheck = null, todayEtaCached = null, todayEtaTimer, todayEtaOpen = false, todayTapCheck = 0;
 function headerEtaRoute() {
   const places = readPlaces();
   const place = places.eta && preferredDestination(savedDestinations(places), places.etaDestination);
   return place ? { place, gps: places.gps, key: JSON.stringify([placesKey(), place.origin, place.address, places.gps]) } : null;
 }
 function clearTodayPreview() {
+  todayTapCheck++;
+  todayEtaOpen = false;
   clearTimeout(todayEtaTimer);
   $('todayChip').classList.remove('eta-visible');
+  $('todayChip').setAttribute('aria-pressed', 'false');
   $('todayEtaLive').textContent = '';
 }
 function showTodayMessage(title, value, announcement, hasAttribution = false) {
@@ -4822,71 +4833,70 @@ function showTodayMessage(title, value, announcement, hasAttribution = false) {
   $('todayEtaSource').hidden = !hasAttribution;
   button.classList.add('eta-visible');
 }
-function queueTodayPreview(route, eta) {
-  if (!Number.isFinite(eta?.seconds) || headerEtaRoute()?.key !== route.key) return;
-  todayEtaPending = { ...route, eta, until: Date.now() + 20000 };
-  playTodayPreview();
-}
-function playTodayPreview() {
-  const preview = todayEtaPending, button = $('todayChip');
-  if (!preview) return;
-  if (preview.until < Date.now() || headerEtaRoute()?.key !== preview.key) {
-    todayEtaPending = null;
-    return;
-  }
-  if (document.hidden || button.hidden || $('shade').classList.contains('on') || button.classList.contains('today-holding')) return;
-  todayEtaPending = null;
-  const minutes = Math.max(1, Math.ceil(preview.eta.seconds / 60));
-  const delay = Math.round(preview.eta.delay / 60);
+function playTodayPreview(place, eta) {
+  const button = $('todayChip'), minutes = Math.max(1, Math.ceil(eta.seconds / 60)), delay = Math.round(eta.delay / 60);
   clearTimeout(todayEtaTimer);
-  showTodayMessage(preview.place.name, localLabel(minutes + ' min', minutes + ' мин'),
-    preview.place.name + '. ' + etaDescription(preview.eta) + '. Google Maps.', true);
+  showTodayMessage(place.name, localLabel(minutes + ' min', minutes + ' мин'),
+    place.name + '. ' + etaDescription(eta) + '. Google Maps.', true);
   todayEtaTimer = setTimeout(() => {
-    if (preview.eta.delay == null || delay < 1) return clearTodayPreview();
+    if (eta.delay == null || delay < 1) return clearTodayPreview();
     button.classList.remove('eta-visible');
     todayEtaTimer = setTimeout(() => {
       showTodayMessage(localLabel('Traffic', 'Пробки'), localLabel('+' + delay + ' min', '+' + delay + ' мин'), '', true);
       todayEtaTimer = setTimeout(clearTodayPreview, 2700);
     }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300);
-  }, 3000);
+  }, eta.delay != null && delay >= 1 ? 3000 : 5500);
+}
+async function getSavedTodayEta(route) {
+  const eta = await requestRouteEta(route.place.origin, route.place);
+  if (headerEtaRoute()?.key === route.key && Number.isFinite(eta?.seconds)) {
+    todayEtaCached = { key: route.key, eta, at: Date.now() };
+  }
+  return eta;
 }
 function checkTodayPreview() {
-  if (document.hidden || S?.needsSetup || !readPlaces().etaOnOpen) return;
+  if (document.hidden || !S || S.needsSetup || !readPlaces().etaOnOpen) return;
   const route = headerEtaRoute();
-  if (!route?.place.origin || (todayEtaCheck?.key === route.key && Date.now() - todayEtaCheck.at < 5 * 60000)) return;
+  if (!route?.place.origin || (todayEtaCheck?.key === route.key && Date.now() - todayEtaCheck.at < TODAY_ETA_INTERVAL)) return;
   todayEtaCheck = { key: route.key, at: Date.now() };
-  requestRouteEta(route.place.origin, route.place)
-    .then(eta => queueTodayPreview(route, eta)).catch(() => {});
+  getSavedTodayEta(route).catch(() => {});
 }
 async function tapTodayMap() {
+  haptic('light');
+  if (todayEtaOpen) return clearTodayPreview();
   const request = ++todayTapCheck;
-  todayEtaPending = null;
-  clearTodayPreview();
+  todayEtaOpen = true;
+  $('todayChip').setAttribute('aria-pressed', 'true');
   const brief = (title, message) => {
     showTodayMessage(title, message, title + '. ' + message);
-    todayEtaTimer = setTimeout(clearTodayPreview, 3200);
+    todayEtaTimer = setTimeout(clearTodayPreview, 5500);
   };
   const route = headerEtaRoute();
   if (!route || (!route.place.origin && !route.gps)) {
     return brief(localLabel('Set up route', 'Настройте маршрут'), localLabel('Hold for settings', 'Удерживайте'));
   }
+  if (todayEtaCached?.key === route.key && Date.now() - todayEtaCached.at < TODAY_ETA_INTERVAL * 2) {
+    return playTodayPreview(route.place, todayEtaCached.eta);
+  }
+  showTodayMessage(route.place.name, localLabel('Checking…', 'Проверяем…'), localLabel('Checking drive time', 'Проверяем время в пути'));
   const active = () => todayTapCheck === request && headerEtaRoute()?.key === route.key && !document.hidden;
   try {
-    let origin = route.place.origin;
-    if (!origin) {
+    let eta;
+    if (route.place.origin) {
+      todayEtaCheck = { key: route.key, at: Date.now() };
+      eta = await getSavedTodayEta(route);
+    } else {
       const point = await domoPosition();
       if (!active()) return;
-      origin = { lat: +point.latitude.toFixed(5), lng: +point.longitude.toFixed(5) };
+      eta = await requestRouteEta({ lat: +point.latitude.toFixed(5), lng: +point.longitude.toFixed(5) }, route.place);
     }
-    const eta = await requestRouteEta(origin, route.place);
     if (!active()) return;
-    if (Number.isFinite(eta?.seconds)) queueTodayPreview(route, eta);
+    if (Number.isFinite(eta?.seconds)) playTodayPreview(route.place, eta);
     else brief(route.place.name, localLabel('No route found', 'Нет маршрута'));
   } catch (e) {
     if (active()) brief(route.place.name, localLabel('ETA unavailable', 'Время недоступно'));
   }
 }
-
 function bindTodayMap() {
   const button = $('todayChip');
   let down, holdTimer, swallowClick = false;
@@ -4895,7 +4905,7 @@ function bindTodayMap() {
     down = null;
     button.classList.remove('today-holding');
   };
-  const settings = () => { todayTapCheck++; clearTodayPreview(); todayEtaPending = null; haptic('ok'); placesSettings(); };
+  const settings = () => { clearTodayPreview(); haptic('ok'); placesSettings(); };
   button.addEventListener('pointerdown', e => {
     if (!e.isPrimary || e.button !== 0) return;
     end();
@@ -4908,7 +4918,7 @@ function bindTodayMap() {
     if (down?.id === e.pointerId && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12) end();
   });
   for (const event of ['pointerup', 'pointercancel']) document.addEventListener(event, e => {
-    if (down?.id === e.pointerId) { end(); playTodayPreview(); }
+    if (down?.id === e.pointerId) end();
   });
   button.addEventListener('pointerleave', end);
   window.addEventListener('blur', end);
@@ -4925,8 +4935,9 @@ function bindTodayMap() {
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { end(); clearTodayPreview(); }
-    else { playTodayPreview(); checkTodayPreview(); }
+    else checkTodayPreview();
   });
+  setInterval(checkTodayPreview, 30000);
 }
 
 function paintToday() {
@@ -4961,7 +4972,7 @@ $('fcBtn').classList.toggle('on', fcOn());
 fxRowSub(); wxSub();
 $('fcBtn').addEventListener('click', () => { store.set('nest_forecast', fcOn() ? null : '1'); $('fcBtn').classList.toggle('on', fcOn()); haptic('light');
   toast(fcOn() ? t('fcOnToast') : t('fcOffToast')); if (S) render(); });
-$('mSignOut').addEventListener('click', () => { skyPay = null; storeSkyPay(null); store.set('nest_token', null); cacheClear(); closeMenu(); S = null; domoRowWrites.clear(); domoWriteEpoch++; spentMonthContext(); showConnect(); });
+$('mSignOut').addEventListener('click', () => { clearSkySalaryLink(); skySalaryReady = false; skySalaryOffered = false; store.set('nest_token', null); cacheClear(); closeMenu(); S = null; domoRowWrites.clear(); domoWriteEpoch++; spentMonthContext(); showConnect(); });
 
 const ADM = { tab: null, data: null }; // nothing open until you tap Access or Usage
 async function adminLoad(action, extra) {
