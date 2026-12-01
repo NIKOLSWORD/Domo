@@ -644,6 +644,17 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .mo-detail-caret{width:12px;height:11px;flex:none;fill:currentColor;transition:transform .2s ease}
 .mo-breakdown[aria-expanded="true"] .mo-detail-caret{transform:rotate(180deg)}
 @media(prefers-reduced-motion:reduce){.mo-detail-caret{transition:none}}
+.today-chip{border-radius:999px;padding:6px 10px;background:var(--cream);color:var(--plum);font-weight:800;font-size:12px;white-space:nowrap}
+.today-chip[hidden]{display:none}
+@media(max-width:375px){.today-chip{padding:5px 6px;font-size:11px}.top:has(.today-chip:not([hidden])){gap:6px}.top:has(.today-chip:not([hidden])) .avatar{width:46px;height:46px}.top:has(.today-chip:not([hidden])) .btns{gap:5px}}
+#mPlaces{width:100%;text-align:start}
+.place-grid,.diary-clock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.place-extra{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:6px;align-items:end}
+.place-extra button{margin-bottom:8px}
+.place-actions{display:grid;gap:6px}
+.place-actions a{display:block;text-align:center;text-decoration:none}
+.diary-date-dot{font-size:9px;color:var(--orange-d)}
+#tabs .tab:not([data-t="diary"]){touch-action:manipulation;user-select:none;-webkit-touch-callout:none}
 .spent-period{padding:0;margin:0 0 14px;overflow:hidden}
 .spent-period summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;list-style:none;cursor:pointer}
 .spent-period summary::-webkit-details-marker{display:none}
@@ -833,6 +844,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
       <circle class="o" cx="11" cy="14" r="1.7" fill="#E0607E"/><circle class="o" cx="18" cy="12" r="1.7" fill="#FFD24A" style="animation-delay:.4s"/>
       <circle class="o" cx="8" cy="24" r="1.7" fill="#4A87D6" style="animation-delay:.8s"/><circle class="o" cx="16" cy="21" r="1.7" fill="#F28A2E" style="animation-delay:.2s"/>
       <circle class="o" cx="22" cy="24" r="1.7" fill="#E0607E" style="animation-delay:.6s"/></svg></h1></div>
+     <button type="button" class="today-chip" id="todayChip" aria-haspopup="dialog" hidden></button>
     <div class="btns">
       <button class="icon-btn home-btn" id="homeBtn" aria-label="Add to Home Screen">
         <svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 8.5v6M9 11.5h6"/></svg></button>
@@ -897,6 +909,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
     <div class="mrow"><span><b data-i="forecast"></b><i data-i="forecastHint"></i></span><button class="switch" id="fcBtn" aria-label="Weight forecast"><i></i></button></div>
     <div class="mrow"><span><b data-i="mealsSet"></b><i data-i="mealsSetHint"></i></span><div class="mini-seg" id="mealNSeg"><button data-mn="6">6</button><button data-mn="8">8</button><button data-mn="10">10</button></div></div>
     <div class="mrow tap" id="mTg" style="display:none"><span class="tgrow"><svg class="tglogo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2AABEE"/><path d="M17.6 7.4 15.8 16.3c-.1.6-.5.8-1 .5l-2.8-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-2.9 5.2-4.7c.2-.2-.1-.3-.4-.1l-6.4 4-2.8-.9c-.6-.2-.6-.6.1-.9l10.9-4.2c.5-.2 1 .1.8.8z" fill="#fff"/></svg><span><b data-i="tgT"></b><i id="tgSub"></i></span></span><span class="chev">›</span></div>
+    <button type="button" class="mrow tap" id="mPlaces"><span><b></b><i></i></span><span class="chev">›</span></button>
     <div class="mrow tap" id="mInstall"><span data-i="installApp"></span><span class="chev">›</span></div>
     <div class="mrow tap" id="mSignOut"><span data-i="signOut"></span><span class="chev">›</span></div>
   </div>
@@ -957,7 +970,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.01-aag';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.01-aah';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1030,7 +1043,7 @@ const T = {
     fxSeason: 'Festive season', fxSeasonHint: 'For the whole household — Domo wears his Christmas tree on these days', fromL: 'From', toL: 'Until', fxPreview: '👀 Preview now', fxPreviewing: '🎄 Preview for 25 seconds', off: 'Off',
     wxT: 'Weather', wxHint: 'A short animation at the top when you open Domo', wxOnL: 'Weather animations', wxForAll: 'For the whole household', fullRecipe: 'Full recipe on {n}', updReady: '✨ New version ready — pull down to update', updGetting: '↻ Getting the newest version…', askGrown: '🔒 Ask a grown-up to change this', wxCity: 'Our city', wxTry: 'Try one', wxNone: 'Nothing found',
     wx_sun: 'Sunny', wx_partly: 'Partly sunny', wx_clouds: 'Cloudy', wx_rain: 'Rain', wx_snow: 'Snow', wx_storm: 'Storm', wx_fog: 'Fog', wx_wind: 'Windy', wx_night: 'Clear night',
-    holdBackRem: 'hold 🎂 to go back', holdRemHint: 'hold ⏰ 1 sec for 🎂 important dates', bdayL: '🎂 Birthday', bdayHint: 'Domo puts on his party hat on this day and the family gets reminded', noYear: 'Year (optional)', dayNone: '—',
+    holdBackRem: 'hold 🎂 to go back', holdRemHint: 'hold ⏰ for quick actions', bdayL: '🎂 Birthday', bdayHint: 'Domo puts on his party hat on this day and the family gets reminded', noYear: 'Year (optional)', dayNone: '—',
     haveT: '🧊 What we have', haveN: '{n} items', haveEmpty: 'Snap your fridge and shelves — Domo lists what you have and plans meals around it',
     scanHave: '📸 Scan fridge & shelves', addHave: '＋ Add', scanT: 'Scan what you have', stockHint: 'Start with the fridge, then add the freezer or cupboard — up to 5 photos',
     addPhoto: 'Add photo', scanN: 'Scan {n} photos', scan1: 'Scan photo', scanning: '🔍 Domo is looking at your photos…', foundN: '🧊 Found {n} items', place_fridge: '🧊 Fridge',
@@ -1160,7 +1173,7 @@ const T = {
     fxSeason: 'Праздничный сезон', fxSeasonHint: 'Для всей семьи — в эти дни Домо в ёлочном наряде', fromL: 'С', toL: 'По', fxPreview: '👀 Посмотреть сейчас', fxPreviewing: '🎄 Показ на 25 секунд', off: 'Выкл',
     wxT: 'Погода', wxHint: 'Короткая анимация вверху, когда открываете Домо', wxOnL: 'Анимация погоды', wxForAll: 'Для всей семьи', fullRecipe: 'Полный рецепт на {n}', updReady: '✨ Новая версия готова — потяните вниз', updGetting: '↻ Загружаю новую версию…', askGrown: '🔒 Попросите взрослого', wxCity: 'Наш город', wxTry: 'Попробовать', wxNone: 'Ничего не найдено',
     wx_sun: 'Солнечно', wx_partly: 'Переменная облачность', wx_clouds: 'Облачно', wx_rain: 'Дождь', wx_snow: 'Снег', wx_storm: 'Гроза', wx_fog: 'Туман', wx_wind: 'Ветрено', wx_night: 'Ясная ночь',
-    holdBackRem: 'зажмите 🎂, чтобы вернуться', holdRemHint: 'зажмите ⏰ на 1 сек — 🎂 важные даты', bdayL: '🎂 День рождения', bdayHint: 'В этот день Домо надевает праздничный колпак, а семье придёт напоминание', noYear: 'Год (необяз.)', dayNone: '—',
+    holdBackRem: 'зажмите 🎂, чтобы вернуться', holdRemHint: 'зажмите ⏰ для быстрых действий', bdayL: '🎂 День рождения', bdayHint: 'В этот день Домо надевает праздничный колпак, а семье придёт напоминание', noYear: 'Год (необяз.)', dayNone: '—',
     haveT: '🧊 Что есть дома', haveN: '{n} шт.', haveEmpty: 'Сфотографируйте холодильник и полки — Домо запишет, что есть, и предложит блюда',
     scanHave: '📸 Снять холодильник и полки', addHave: '＋ Добавить', scanT: 'Что есть дома', stockHint: 'Сначала холодильник, потом морозилка или шкаф — до 5 фото',
     addPhoto: 'Фото', scanN: 'Распознать {n} фото', scan1: 'Распознать фото', scanning: '🔍 Домо смотрит фото…', foundN: '🧊 Нашёл {n} продуктов', place_fridge: '🧊 Холодильник',
@@ -1519,9 +1532,10 @@ function empty(title, hint) {
 
 function viewList() {
   const todo = S.items.filter(i => !i.done), done = S.items.filter(i => i.done);
-  if (!S.items.length) return installBanner() + viewLow() + empty(t('emptyList'), t('emptyListHint'));
+  const repeat = lvOf('list') === 'full' ? `<div class="logrow"><button type="button" class="logbtn" data-buy-again>🔁 ${localLabel('Buy again', 'Купить снова')}</button></div>` : '';
+  if (!S.items.length) return installBanner() + repeat + viewLow() + empty(t('emptyList'), t('emptyListHint'));
   let h = installBanner() + `<div class="card hero"><div class="big">${todo.length ? t('toBuy', todo.length) : t('allDone')}</div>
-    <div class="sub">${done.length ? t('inBasketN', done.length) : t('tapCheck')}</div></div>` + viewLow();
+    <div class="sub">${done.length ? t('inBasketN', done.length) : t('tapCheck')}</div></div>` + repeat + viewLow();
   S.lists.forEach(g => {
     const its = todo.filter(i => i.g === g.key);
     if (!its.length) return;
@@ -1533,7 +1547,7 @@ function viewList() {
       </div>`).join('') + `</div>`;
   });
   if (done.length) {
-    h += `<div class="card"><h2>${t('inBasket')}<button class="link" data-clear${domoItemsBusy() ? ' disabled' : ''}>${t('clear')}</button></h2>` + done.map(i => `
+    h += `<div class="card" data-list-basket><h2>${t('inBasket')}<button class="link" data-clear${domoItemsBusy() ? ' disabled' : ''}>${t('clear')}</button></h2>` + done.map(i => `
       <div class="row info done" data-item="${i.id}" data-sw="item:${i.id}">
         <div class="emo">${esc(i.e)}</div>
         <div class="txt"><b>${esc(i.n)}</b>${i.doneBy ? `<i>${esc(t('by', i.doneBy))}</i>` : ''}</div>
@@ -1782,9 +1796,9 @@ function incomeForm(i) {
 }
 
 function viewRem() {
-  if (REMSUB.v === 'dates') return `<div class="whead"><h2>🎂 ${t('datesTab').replace(/^\S+\s/, '')}</h2><i>${t('holdBackRem')}</i></div>` + viewDates();
-  const seg = '', hint = `<i class="fnote holdnote">${t('holdRemHint')}</i>`;
-  if (!S.reminders.length) return empty(t('noRem'), t('noRemHint')) + hint;
+  if (REMSUB.v === 'dates') return `<div class="whead"><h2>🎂 ${t('datesTab').replace(/^\S+\s/, '')}</h2><button class="small-btn ghost" data-quick-rem-mode>⏰ ${localLabel('Reminders', 'Напоминания')}</button></div>` + viewDates();
+  const seg = `<div class="logrow"><button class="logbtn" data-quick-rem-mode>🎂 ${localLabel('Important dates', 'Важные даты')}</button></div>`, hint = '';
+  if (!S.reminders.length) return seg + empty(t('noRem'), t('noRemHint')) + hint;
   return seg + `<div class="card"><h2>⏰ ${t('comingUp')}<span class="count">${S.reminders.length}</span></h2>` + S.reminders.map(r => {
     const p = fmtParts(r.ts), m = [null, p.wd, p.day, p.mon, p.time];
     return `<div class="rem tap" data-open="${r.id}" data-sw="rem:${r.id}">
@@ -2051,8 +2065,8 @@ function tabBurst(b) { {
       d.style.setProperty('--x', Math.cos(a) * 26 + 'px'); d.style.setProperty('--y', Math.sin(a) * 22 + 'px');
       d.style.background = k % 2 ? 'var(--orange)' : '#9C6BC9'; b.appendChild(d); setTimeout(() => d.remove(), 600); } }
 }
-(() => { // press & hold: after 0.3 s a blob grows out of the Diary / Remind tab above your finger and fills up
-  const WAIT = 300, FILL = 800, HOLD = '[data-t="diary"],[data-t="rem"]'; let t0 = 0, raf = 0, done = false, b = null, sx = 0, sy = 0, shown = false;
+(() => { // press & hold: the Diary / Weight switch retains its existing animation
+  const WAIT = 300, FILL = 800, HOLD = '[data-t="diary"]'; let t0 = 0, raf = 0, done = false, b = null, sx = 0, sy = 0, shown = false;
   const blob = $('hblob'), bub = blob.querySelector('.bub');
   const stop = () => { cancelAnimationFrame(raf); if (b) b.classList.remove('holding'); t0 = 0;
     if (shown && !done) { blob.classList.remove('on'); } shown = false; $('balloon').style.visibility = ''; };
@@ -2060,9 +2074,7 @@ function tabBurst(b) { {
     const el = Date.now() - t0;
     if (el >= WAIT && !shown) { shown = true; const r = b.getBoundingClientRect(), nav = $('tabs').getBoundingClientRect();
       blob.style.left = (r.left + r.width / 2) + 'px'; blob.style.top = nav.top + 'px';
-      if (b.dataset.t === 'rem') { const toD = REMSUB.v !== 'dates'; bub.querySelector('b').textContent = toD ? '🎂' : '⏰';
-        bub.querySelector('small').textContent = toD ? t('datesTab').replace(/^\S+\s/, '') : t('tabs')[2]; }
-      else { const toW = DIARY.mode !== 'weight'; bub.querySelector('b').textContent = toW ? '⚖️' : '📒';
+      { const toW = DIARY.mode !== 'weight'; bub.querySelector('b').textContent = toW ? '⚖️' : '📒';
         bub.querySelector('small').textContent = toW ? t('weightTab') : t('tabs')[5]; }
       $('balloon').style.visibility = 'hidden'; blob.classList.remove('pop'); bub.style.setProperty('--p', 0); void blob.offsetWidth; blob.classList.add('on'); haptic('light'); }
     const p = Math.max(0, Math.min(1, (el - WAIT) / FILL)); bub.style.setProperty('--p', p);
@@ -2070,8 +2082,7 @@ function tabBurst(b) { {
     done = true; cancelAnimationFrame(raf); b.classList.remove('holding'); t0 = 0; shown = false;
     blob.classList.add('pop'); setTimeout(() => blob.classList.remove('on', 'pop'), 320); $('balloon').style.visibility = '';
     haptic('ok'); popBalloon(true);
-    if (b.dataset.t === 'rem') { setRemMode(REMSUB.v === 'dates' ? 'rem' : 'dates'); remTab(true); }
-    else { setDiaryMode(DIARY.mode === 'weight' ? 'food' : 'weight'); diaryTab(true); } };
+    setDiaryMode(DIARY.mode === 'weight' ? 'food' : 'weight'); diaryTab(true); };
   let touchTap = false; // on phones we own the touch (no text-selection / copy menu), so a short tap is handled here
   $('tabs').addEventListener('touchstart', e => { if (e.target.closest(HOLD)) { e.preventDefault(); touchTap = true; } }, { passive: false });
   $('tabs').addEventListener('pointerdown', e => { b = e.target.closest(HOLD); if (!b) return;
@@ -2347,7 +2358,8 @@ function repayForm(key) {
   };
   draw();
 }
-$('view').addEventListener('click', e => { if (e.target.closest('[data-repay]')) { e.stopPropagation(); haptic('light'); repayForm(); } }, true);
+$('view').addEventListener('click', e => {
+  if (e.target.closest('[data-buy-again]')) return openBuyAgain(); if (e.target.closest('[data-repay]')) { e.stopPropagation(); haptic('light'); repayForm(); } }, true);
 
 // ---------- 🍽 how many meal ideas (☰ Settings) · 📣 Telegram group settings ----------
 const mealN = () => { const n = +store.get('nest_mealn'); return [6, 8, 10].indexOf(n) !== -1 ? n : 6; };
@@ -2473,6 +2485,7 @@ function dateForm(d) {
     leads = leads.indexOf(n) !== -1 ? leads.filter(x => x !== n) : leads.concat(n); b.classList.toggle('on'); haptic('light'); });
 }
 $('view').addEventListener('click', e => {
+  if (e.target.closest('[data-quick-rem-mode]')) { setRemMode(REMSUB.v === 'dates' ? 'rem' : 'dates'); remTab(true); return; }
   if (e.target.closest('[data-dateadd]')) { haptic('light'); return dateForm(); }
   const dt = e.target.closest('[data-date]'); if (dt) { haptic('light'); return dateForm((S.dates || []).find(x => x.id === dt.dataset.date)); }
 });
@@ -3023,7 +3036,15 @@ function viewDiary() {
     <button data-scope="family" class="${sc === 'family' ? 'on' : ''}">${t('family')}</button></div>`;
   if (!F) return `<div class="drow">${seg}</div><div class="skel"></div><div class="skel"></div>`;
   const D = F.days[FOOD.day] || F.days[0];
-  let h = `<div class="drow">${seg}<div class="days">${F.days.map((d, i) => `<button data-fday="${i}" class="${i === FOOD.day ? 'on' : ''}">${esc(dayLabel(d.day, i))}</button>`).join('')}</div></div>`;
+  const dayTitle = localLabel('Diary date', 'Дата дневника');
+  let h = `<div class="drow">${seg}</div>
+    <details class="card spent-period" data-diary-picker${FOOD.pickerOpen ? ' open' : ''}>
+    <summary><span class="spent-period-current"><span class="spent-period-icon" aria-hidden="true">🗓</span>
+    <span><small>${dayTitle}</small><b>${esc(dayLabel(D.day, FOOD.day))}</b></span></span>${DISCLOSURE_TRIANGLE}</summary>
+    <div class="spent-period-choices" role="group" aria-label="${dayTitle}">${F.days.map((d, i) => {
+      const hasEntries = sc === 'me' ? d.entries.some(e => e.eaters.some(isMe)) : d.entries.length > 0;
+      return `<button type="button" data-fday="${i}" aria-pressed="${i === FOOD.day}">${esc(dayLabel(d.day, i))}${hasEntries ? `<span class="diary-date-dot" aria-label="${localLabel('Has entries', 'Есть записи')}">●</span>` : ''}</button>`;
+    }).join('')}</div></details>`;
   const entries = sc === 'me' ? D.entries.filter(e => e.eaters.some(isMe)) : D.entries;
   if (sc === 'me') {
     const me = Object.keys(D.people).find(isMe), P = (me && D.people[me]) || { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 };
@@ -3051,6 +3072,11 @@ function viewDiary() {
       <span class="kc"><b>~${e.per.kcal}</b><small>${t('kcal')} ${e.eaters.length > 1 ? t('each') : ''}</small></span></button>`).join('');
   return h;
 }
+function diaryClock(prefix, time, meal) {
+  return `<div class="diary-clock"><label class="fld"><span>${localLabel('Time in Tbilisi', 'Время в Тбилиси')}</span><input type="time" id="${prefix}Time" value="${esc(time)}" required></label>
+    <label class="fld"><span>${localLabel('Meal', 'Приём пищи')}</span><select id="${prefix}Kind"><option value="">${localLabel('Auto by time', 'По времени')}</option>
+    ${['breakfast','lunch','dinner','snack'].map(k => `<option value="${k}"${meal === k ? ' selected' : ''}>${esc(t('meals')[k])}</option>`).join('')}</select></label></div>`;
+}
 function openManualFood() {
   const F = FOOD.data, ru = LANG === 'ru';
   const names = [...new Set(F.family.filter(Boolean))], day = F.days[FOOD.day] || F.days[0];
@@ -3063,6 +3089,7 @@ function openManualFood() {
     <label class="fld"><span>${ru ? 'Дата' : 'Date'}</span><select id="manualFoodDay">
       ${F.days.map((d, i) => `<option value="${esc(d.day)}" ${d.day === day.day ? 'selected' : ''}>${esc(dayLabel(d.day, i))}</option>`).join('')}
     </select></label>
+    ${diaryClock("manualFood", fmtParts(Date.now()).time)}
     <h4>${t('ate')}</h4>
     <div id="manualFoodPeople">${names.map(name => `<label class="chip"><input type="checkbox" value="${esc(name)}" ${isMe(name) ? 'checked' : ''}> ${esc(name)}</label>`).join('')}</div>
     <div id="manualFoodRows">${row()}</div>
@@ -3070,7 +3097,8 @@ function openManualFood() {
     [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: async () => {
       const save = $('infoActs').querySelector('.main');
       if (save.disabled) return;
-      const day = $('manualFoodDay').value;
+      const day = $('manualFoodDay').value, time = $('manualFoodTime').value, kind = $('manualFoodKind').value;
+       if (!time) return $('manualFoodTime').focus();
       const eaters = [...$('manualFoodPeople').querySelectorAll('input:checked')].map(input => input.value);
       const items = [...$('manualFoodRows').children].map(row => {
         const [name, quantity] = row.querySelectorAll('input');
@@ -3081,7 +3109,7 @@ function openManualFood() {
       controls.forEach(control => { control.disabled = true; });
       save.textContent = ru ? 'Домо считает…' : 'Domo is estimating…';
       try {
-        const j = await safe(call('food_manual', { day, eaters, items }));
+        const j = await safe(call('food_manual', { day, time, meal: kind, eaters, items }));
         if (!j || !j.food) return;
         FOOD.data = j.food;
         FOOD.day = Math.max(0, j.food.days.findIndex(d => d.day === day));
@@ -3145,18 +3173,20 @@ function editFood(day, entry) {
     <label class="fld"><span>${ru ? 'Дата' : 'Date'}</span><select id="foodEditDay">
       ${F.days.map((d, i) => `<option value="${esc(d.day)}" ${d.day === day ? 'selected' : ''}>${esc(dayLabel(d.day, i))}</option>`).join('')}
     </select></label>
+    ${diaryClock("foodEdit", fmtParts(entry.ts).time, entry.meal)}
     <h4>${t('ate')}</h4>
     <div id="foodEditPeople">${names.map(name => `<label class="chip"><input type="checkbox" value="${esc(name)}" ${entry.eaters.includes(name) ? 'checked' : ''}> ${esc(name)}</label>`).join('')}</div>
     ${unknown.length && !isKid() ? `<div class="meal-plan-favorites">${unknown.map(name => `<button type="button" class="small-btn ghost" data-link-diary-name="${esc(name)}">${ru ? 'Связать' : 'Link'} ${esc(name)}</button>`).join('')}</div>` : ''}`,
     [{ label: t('cancel'), fn: () => openFood(entry.id) }, { label: t('save'), main: true, fn: async () => {
       const save = $('infoActs').querySelector('.main');
       if (save.disabled) return;
-      const toDay = $('foodEditDay').value;
+      const toDay = $('foodEditDay').value, time = $('foodEditTime').value, kind = $('foodEditKind').value;
+       if (!time) return $('foodEditTime').focus();
       const eaters = [...$('foodEditPeople').querySelectorAll('input:checked')].map(input => input.value);
       if (!eaters.length) return toast(ru ? 'Выберите, кто ел' : 'Choose who ate');
       save.disabled = true;
       try {
-        const j = await safe(call('food_edit', { id: entry.id, day, toDay, eaters }));
+        const j = await safe(call('food_edit', { id: entry.id, day, toDay, eaters, time, meal: kind }));
         if (!j || !j.food) return;
         FOOD.data = j.food;
         const index = j.food.days.findIndex(d => d.day === toDay);
@@ -3166,6 +3196,7 @@ function editFood(day, entry) {
         toast(t('saved'));
       } finally { save.disabled = false; }
     } }]);
+  $('foodEditTime').addEventListener('input', () => { $('foodEditKind').value = ''; });
   $('infoBody').querySelectorAll('[data-link-diary-name]').forEach(button => button.addEventListener('click', () => nameAliasesForm(button.dataset.linkDiaryName)));
 }
 function openFood(id) {
@@ -3608,6 +3639,7 @@ function animateDomoRefresh(before, root) {
 function render() {
   if (!S) return;
   syncVoiceHistoryButton();
+  paintToday();
   $('hi').textContent = t('hi', S.me || t('there'));
   { const h = S.household || {}, name = h.title && !/^(Personal|Family|Личный|Семья)$/i.test(h.title) ? h.title : 'Domo'; // the app is Domo; the title is your household
     if ($('brand').textContent !== name) $('brand').textContent = name; }
@@ -3673,6 +3705,114 @@ function setLang(L) {
 $('langEn').addEventListener('click', () => setLang('en'));
 $('langRu').addEventListener('click', () => setLang('ru'));
 
+function quickListAdd() {
+  openInfo(`<h3>🛒 ${localLabel('Add item', 'Добавить покупку')}</h3>${field('quickListName', localLabel('Item', 'Что купить'), '')}`,
+    [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
+      const name = $('quickListName').value.trim();
+      if (!name) return $('quickListName').focus();
+      saveQuickList('list_manual_add', { name });
+    } }]);
+}
+async function saveQuickList(action, data) {
+  const button = $('infoActs').querySelector('.main');
+  if (button.disabled) return;
+  button.disabled = true;
+  try { if (await safe(call(action, data)) && button.isConnected) { closeInfo(); toast(t('saved')); } }
+  finally { button.disabled = false; }
+}
+async function openBuyAgain() {
+  const token = document.createElement('div');
+  token.className = 'buy-again-loading';
+  openInfo(`<h3>🛒 ${localLabel('Buy again', 'Купить снова')}</h3><div id="buyAgainLoading" class="skel"></div>`,
+    [{ label: t('close'), fn: closeInfo }]);
+  $('buyAgainLoading').appendChild(token);
+  const j = await safe(call('repeat_buys_get', {}, { quiet: true }));
+  if (!token.isConnected || !$('infoSheet').classList.contains('on')) return;
+  const items = j?.buys || [];
+  const emptyMessage = j ? localLabel('Products bought on more than one day will appear here.', 'Здесь появятся продукты, купленные в разные дни.') :
+    localLabel('Could not load past purchases.', 'Не удалось загрузить покупки.');
+  openInfo(`<h3>🛒 ${localLabel('Buy again', 'Купить снова')}</h3>${items.length ?
+    `<div id="buyAgainItems">${items.map(x => `<label class="mrow"><span><b>${esc(x.name)}</b><i>${localLabel('Purchase days', 'Дней покупок')} · ${x.count}</i></span><input type="checkbox" value="${esc(x.key)}"></label>`).join('')}</div>`
+    : `<p>${emptyMessage}</p>`}`,
+    [{ label: t('close'), fn: closeInfo }, ...(items.length ? [{ label: localLabel('Add to list', 'Добавить в список'), main: true, fn: () => {
+      const keys = [...$('buyAgainItems').querySelectorAll('input:checked')].map(x => x.value);
+      if (!keys.length) return toast(localLabel('Choose an item', 'Выберите покупку'));
+      saveQuickList('repeat_buys_add', { keys });
+    } }] : [])]);
+}
+function openTabQuickActions(name) {
+  if (!S || S.needsSetup || lvOf(TAB_AREA[name]) === 'none') return false;
+  const full = lvOf(TAB_AREA[name]) === 'full';
+  const jump = (selector, hint) => {
+    const element = $('view').querySelector(selector);
+    if (element) element.scrollIntoView({ block:'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    else if (hint) toast(hint);
+  };
+  const input = cue => { $('say').placeholder = cue; window.scrollTo(0, 0); $('say').focus(); };
+  const groups = {
+    list: [
+      full && ['🛒','Add item','Добавить покупку',quickListAdd],
+      full && ['🔁','Buy again','Купить снова',openBuyAgain],
+      ['🧺','Open basket','Открыть корзину',() => jump('[data-list-basket]',localLabel('Basket is empty','Корзина пуста'))]
+    ],
+    debts: [
+      full && ['💵','Add income','Добавить доход',chooseIncome],
+      full && ['🧾','Add bill','Добавить счёт',billForm],
+      full && S.debts?.length && ['💸','Record repayment','Записать возврат',repayForm]
+    ],
+    rem: [
+      full && ['⏰','New reminder','Новое напоминание',() => input(localLabel('Remind me tomorrow at 9…','Напомни завтра в 9…'))],
+      full && ['🎂','Add important date','Добавить важную дату',dateForm],
+      ['🗓','Open important dates','Открыть важные даты',() => { setRemMode('dates'); remTab(true); }]
+    ],
+    spent: [
+      full && ['📷','Scan receipt','Сканировать чек',() => $('receiptIn').click()],
+      full && ['📝','Add entry','Добавить запись',manualExpenseForm],
+      ['🗓','Choose month','Выбрать месяц',() => { const picker = $('view').querySelector('[data-spent-picker]'); if (picker) { picker.open = true; jump('[data-spent-picker]'); } }]
+    ],
+    meals: [
+      full && ['✨','Suggest meals','Предложить блюда',() => $('view').querySelector('[data-gen]')?.click()],
+      ['📅','Open weekly plan','Открыть план на неделю',() => { MEALS.planOpen = true; render(); jump('[data-meal-fold="planOpen"]'); }],
+      full && ['🥕','Add food at home','Добавить продукты дома',stockAddForm]
+    ]
+  };
+  const actions = groups[name]?.filter(Boolean);
+  if (!actions?.length) return false;
+  openInfo(`<h3>${localLabel('Quick actions', 'Быстрые действия')}</h3>${actions.map(([icon,en,ru], i) =>
+    `<button type="button" class="mrow tap" style="width:100%;text-align:start" data-quick-action="${i}"><b>${icon} ${localLabel(en,ru)}</b><span class="chev">›</span></button>`).join('')}`,
+    [{ label: t('close'), fn: closeInfo }]);
+  $('infoBody').querySelectorAll('[data-quick-action]').forEach(b => b.onclick = () => {
+    closeInfo(); goTab(name, true); actions[+b.dataset.quickAction][3]();
+  });
+  return true;
+}
+(() => {
+  const nav = $('tabs');
+  const target = e => e.target.closest('.tab:not([data-t="diary"])');
+  let timer, down, consumed;
+  const clear = () => { clearTimeout(timer); down = null; };
+  nav.addEventListener('pointerdown', e => {
+    const button = target(e);
+    if (!button || !e.isPrimary || e.button !== 0) return;
+    clear(); consumed = null;
+    down = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    timer = setTimeout(() => {
+      if (openTabQuickActions(button.dataset.t)) { haptic('ok'); consumed = button; }
+    }, 500);
+  });
+  nav.addEventListener('pointermove', e => {
+    if (down?.id === e.pointerId && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12) clear();
+  });
+  for (const type of ['pointerup','pointercancel','pointerleave']) nav.addEventListener(type, clear);
+  nav.addEventListener('contextmenu', e => { if (target(e)) e.preventDefault(); });
+  nav.addEventListener('click', e => {
+    if (e.detail && consumed && target(e) === consumed) { consumed = null; e.stopImmediatePropagation(); }
+  }, true);
+  nav.addEventListener('keydown', e => {
+    if ((e.key === 'ContextMenu' || e.shiftKey && e.key === 'Enter') && target(e) && openTabQuickActions(target(e).dataset.t)) e.preventDefault();
+  });
+})();
+
 $('tabs').addEventListener('click', e => {
   const b = e.target.closest('.tab'); if (!b) return;
   goTab(b.dataset.t);
@@ -3683,6 +3823,7 @@ $('view').addEventListener('toggle', e => {
   const key = e.target.dataset?.mealFold;
   if (key === 'planOpen' || key === 'needsOpen') MEALS[key] = e.target.open;
   if (e.target.matches?.('[data-spent-picker]')) SPENT_MONTH.pickerOpen = e.target.open;
+  if (e.target.matches?.('[data-diary-picker]')) FOOD.pickerOpen = e.target.open;
 }, true);
 $('view').addEventListener('change', e => {
   if (e.target.matches('[data-plan-fav]') && e.target.value) saveMealPlan('pin', e.target.value, e.target.dataset.planFav, e.target);
@@ -3758,7 +3899,7 @@ $('view').addEventListener('click', e => {
     return safe(call('meals_generate', { scope: MEALS.scope, count: MEALS.gen })).finally(() => { MEALS.gen = false; render(); });
   }
   const mc = e.target.closest('[data-meal]'); if (mc) return openMeal(mc.dataset.meal);
-  const fd = e.target.closest('[data-fday]'); if (fd) { FOOD.day = +fd.dataset.fday; haptic('light'); return render(); }
+  const fd = e.target.closest('[data-fday]'); if (fd) { FOOD.day = +fd.dataset.fday; FOOD.pickerOpen = false; haptic('light'); render(); $('view').querySelector('[data-diary-picker] summary')?.focus(); return; }
   const fc = e.target.closest('[data-food]'); if (fc) return openFood(fc.dataset.food);
   const sh = e.target.closest('[data-share]');
   if (sh) { const on = !sh.classList.contains('on'); sh.classList.toggle('on', on); haptic('light'); if (BODY.data) BODY.data.share = on;
@@ -4376,6 +4517,7 @@ if (inTG) $('homeBtn').classList.add('on'); // in the browser, the Install banne
 
 // ---------- connect (installed app, first launch) ----------
 function showConnect() {
+  $('todayChip').hidden = true;
   $('tabs').style.display = 'none'; $('ask').style.display = 'none';
   document.querySelector('.top').style.display = 'none'; $('notes').style.display = 'none'; document.body.classList.add('signin'); // just the welcome card
   $('view').innerHTML = `<div class="card connect">
@@ -4421,10 +4563,150 @@ setTimeout(() => $('av').classList.add('hiwave'), 300);
 const ago = ts => { if (!ts) return t('never'); const m = Math.round((Date.now() - ts) / 60000);
   if (m < 2) return t('now');
   return m < 60 ? m + ' min' : m < 1440 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + (LANG === 'ru' ? ' дн.' : ' d'); };
+const localLabel = (en, ru) => LANG === 'ru' ? ru : en;
+const placesKey = () => S?.deviceAccountKey ? 'nest_places_' + S.deviceAccountKey : null;
+function readPlaces() {
+  try { return JSON.parse(placesKey() && store.get(placesKey())) || { home: '', work: '', extra: [], gps: false }; }
+  catch (e) { return { home: '', work: '', extra: [], gps: false }; }
+}
+function placesSettings() {
+  const saved = readPlaces();
+  const heading = localLabel('Places & location', 'Места и геолокация');
+  const home = localLabel('Home', 'Дом'), work = localLabel('Work', 'Работа');
+  const extraRow = (place = {}) => `<div class="place-extra">${field('', localLabel('Name', 'Название'), place.name || '')}
+    ${field('', localLabel('Address', 'Адрес'), place.address || '')}
+    <button type="button" class="small-btn ghost" data-place-remove aria-label="${localLabel('Remove place', 'Удалить место')}">✕</button></div>`;
+  if (!placesKey()) return toast(localLabel('Refresh DOMO to load your account', 'Обновите Домо, чтобы загрузить профиль'));
+  openInfo(`<h3>📍 ${heading}</h3>
+    <p>${localLabel('Places are saved on this device. Google Maps receives your route when you open it.', 'Места сохраняются на этом устройстве. Маршрут передаётся в Google Карты при их открытии.')}</p>
+    <div class="place-grid">${field('placeHome', home, saved.home)}${field('placeWork', work, saved.work)}</div>
+    <div id="placeExtra">${saved.extra.map(extraRow).join('')}</div>
+    <button type="button" class="small-btn ghost" id="placeAdd">${localLabel('＋ Add place', '＋ Добавить место')}</button>
+    <label class="mrow"><span><b>${localLabel('Use my location', 'Использовать геолокацию')}</b><i>${localLabel('Ask for my position when I check a route', 'Запрашивать местоположение при проверке маршрута')}</i></span>
+      <input id="placeGPS" type="checkbox"${saved.gps ? ' checked' : ''}></label>`,
+    [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
+      const extra = [...$('placeExtra').children].map(row => [...row.querySelectorAll('input')].map(i => i.value.trim()));
+      if (extra.some(([name,address]) => !!name !== !!address)) return toast(localLabel('Enter a name and address for each place', 'Укажите название и адрес каждого места'));
+      const key = placesKey();
+      if (!key) return closeInfo();
+      const data = JSON.stringify({
+        home: $('placeHome').value.trim().slice(0, 240), work: $('placeWork').value.trim().slice(0, 240), gps: $('placeGPS').checked,
+        extra: extra.filter(([n,a]) => n && a).map(([name,address]) => ({ name: name.slice(0, 60), address: address.slice(0, 240) }))
+      });
+      store.set(key, data);
+      if (store.get(key) !== data) return toast(localLabel('Could not save places on this device', 'Не удалось сохранить места на устройстве'));
+      closeInfo(); paintToday(); toast(t('saved'));
+    } }]);
+  $('placeExtra').addEventListener('click', e => e.target.closest('[data-place-remove]')?.closest('.place-extra').remove());
+  $('placeAdd').addEventListener('click', () => {
+    if ($('placeExtra').children.length >= 8) return;
+    $('placeExtra').insertAdjacentHTML('beforeend', extraRow());
+    $('placeExtra').lastElementChild.querySelector('input').focus();
+  });
+}
+function savedDestinations(places) {
+  return [
+    { name: localLabel('Home', 'Дом'), address: places.home, origin: places.work },
+    { name: localLabel('Work', 'Работа'), address: places.work, origin: places.home },
+    ...places.extra.map(place => ({ ...place, origin: places.home }))
+  ].filter(place => place.address);
+}
+function mapsDirections(place, origin) {
+  const url = new URL('https://www.google.com/maps/dir/');
+  url.search = new URLSearchParams({ api: '1', destination: place.address, travelmode: 'driving' });
+  if (origin) url.searchParams.set('origin', origin);
+  return url.href;
+}
+function domoPosition() {
+  if (inTG && tg.isVersionAtLeast?.('8.0') && tg.LocationManager) {
+    return new Promise((resolve, reject) => {
+      const manager = tg.LocationManager;
+      const timer = setTimeout(() => reject(new Error('Location timed out')), 15000);
+      const finish = location => {
+        clearTimeout(timer);
+        if (Number.isFinite(location?.latitude) && Number.isFinite(location?.longitude)) resolve(location);
+        else reject(new Error('Location unavailable'));
+      };
+      const get = () => manager.getLocation(finish);
+      try { if (manager.isInited) get(); else manager.init(get); }
+      catch (e) { clearTimeout(timer); reject(e); }
+    });
+  }
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) return reject(new Error('Location unavailable'));
+    navigator.geolocation.getCurrentPosition(({ coords }) => resolve(coords), reject, { maximumAge: 30000, timeout: 10000 });
+  });
+}
+function openTraffic() {
+  const saved = readPlaces(), dest = savedDestinations(saved);
+  if (!dest.length) return placesSettings();
+  openInfo(`<h3>🚗 ${localLabel('Traffic & directions', 'Пробки и маршрут')}</h3>
+    <label class="fld"><span>${localLabel('Destination', 'Куда')}</span><select id="routePlace">${dest.map((p, i) => `<option value="${i}"${p.address === saved.work && p.name === localLabel('Work','Работа') ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
+    <div class="place-actions">${saved.gps ? `<button type="button" id="routeLocate" class="small-btn ghost">${localLabel('Use my current location', 'Использовать геолокацию')}</button>` : ''}
+    <a id="routeLink" class="btn main" target="_blank" rel="noopener noreferrer">${localLabel('Check traffic in Google Maps', 'Посмотреть пробки в Google Картах')}</a>
+    <small id="routeStatus" aria-live="polite"></small></div>`, [{ label: t('close'), fn: closeInfo }]);
+  const select = $('routePlace'), link = $('routeLink'), status = $('routeStatus'), gps = $('routeLocate');
+  let current = '';
+  const update = () => {
+    const place = dest[Number(select.value)];
+    link.href = mapsDirections(place, current || place.origin);
+    status.textContent = current ? localLabel('Starting at your current location', 'От вашего текущего местоположения') :
+      place.origin ? localLabel('Starting from a saved address', 'От сохранённого адреса') : localLabel('Choose your starting point in Maps', 'Выберите начальную точку на карте');
+  };
+  select.addEventListener('change', update);
+  if (inTG && tg.openLink) link.addEventListener('click', e => { e.preventDefault(); tg.openLink(link.href); });
+  update();
+  if (gps) gps.addEventListener('click', async () => {
+    gps.disabled = true;
+    status.textContent = localLabel('Finding your location…', 'Определяем местоположение…');
+    try {
+      const point = await domoPosition();
+      current = point.latitude.toFixed(5) + ',' + point.longitude.toFixed(5);
+      update();
+    } catch (e) {
+      update();
+      status.textContent = localLabel('Location unavailable. You can choose a starting point in Maps.', 'Геолокация недоступна. Начальную точку можно выбрать на карте.');
+    } finally { gps.disabled = false; }
+  });
+}
+const todayTbilisi = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tbilisi', year: 'numeric', month: '2-digit', day: '2-digit' })
+  .formatToParts(new Date()).filter(p => p.type !== 'literal').map(p => [p.type,p.value]).reduce((o, [k,v]) => ({ ...o, [k]:v }), {});
+function todayActions() {
+  if (!S || S.needsSetup) return [];
+  const labels = (en,ru) => localLabel(en,ru);
+  const parts = todayTbilisi(), day = parts.year + '-' + parts.month + '-' + parts.day;
+  const next = lvOf('reminders') === 'none' ? null : (S.reminders || []).filter(r => r.ts > Date.now()).sort((a,b) => a.ts - b.ts)[0];
+  const bill = lvOf('money') === 'none' ? null : (S.money?.bills || []).filter(b => !b.paid && +b.day > 0 && +b.day <= +parts.day).sort((a,b) => a.day - b.day)[0];
+  const mealData = MEALS.data || cacheGet(mealsKey());
+  const mealId = mealData?.plan?.[day];
+  const meal = lvOf('meals') !== 'none' && mealId ? [...(mealData.savedMeals || []), ...(mealData.list || [])].find(m => m.id === mealId) : null;
+  return [
+    next && ['⏰', labels('Next reminder', 'Следующее напоминание'), next.text + ' · ' + next.when, () => { goTab('rem'); openSheet(next.id); }],
+    bill && ['🧾', labels('Bill due', 'Счёт к оплате'), bill.name, () => { goTab('debts'); openBill(bill.id); }],
+    meal && ['🍲', labels('Planned meal', 'Блюдо по плану'), meal.title, () => { goTab('meals'); openMeal(meal.id); }],
+    savedDestinations(readPlaces()).length && ['🚗', labels('Traffic & directions', 'Пробки и маршрут'), '', openTraffic]
+  ].filter(Boolean);
+}
+function paintToday() {
+  const chip = $('todayChip');
+  chip.textContent = localLabel('Today', 'Сегодня');
+  chip.hidden = !todayActions().length;
+}
+function openToday() {
+  const actions = todayActions();
+  if (!actions.length) return;
+  openInfo(`<h3>${localLabel('Today', 'Сегодня')}</h3>${actions.map(([icon,label,detail], i) =>
+    `<button type="button" class="mrow tap" style="width:100%;text-align:start" data-today="${i}"><span><b>${icon} ${esc(label)}</b>${detail ? `<i>${esc(detail)}</i>` : ''}</span><span class="chev">›</span></button>`).join('')}`,
+    [{ label: t('close'), fn: closeInfo }]);
+  $('infoBody').querySelectorAll('[data-today]').forEach(b => b.onclick = () => { closeInfo(); actions[+b.dataset.today][3](); });
+}
+
 function openMenu() {
   try { wakeSub(); } catch (e) {}
   if (!S) return;
   tgRow(); mealSeg(); fxRowSub(); wxSub();
+  $('mPlaces').querySelector('b').textContent = localLabel('Places & location', 'Места и геолокация');
+  $('mPlaces').querySelector('i').textContent = localLabel('Home, work and traffic', 'Дом, работа и пробки');
   const h = S.household || { title: '', members: [] };
   $('meCard').innerHTML = `<div class="card"><div class="me-card"><div class="ini" style="background:${colorFor(S.me || '?')}">${esc((S.me || '?').charAt(0).toUpperCase())}</div>
     <div class="txt"><b>${esc(S.me || '')}${S.admin ? ' 👑' : ''}</b><i>${S.account === 'google' ? t('viaGoogle') : t('viaTg')}</i></div></div>
@@ -4436,6 +4718,8 @@ function openMenu() {
 }
 function closeMenu() { $('menuSheet').classList.remove('on'); $('shade').classList.remove('on'); }
 $('menuBtn').addEventListener('click', openMenu);
+$('mPlaces').addEventListener('click', () => { closeMenu(); placesSettings(); });
+$('todayChip').addEventListener('click', openToday);
 $('menuClose').addEventListener('click', closeMenu);
 $('shade').addEventListener('click', closeMenu);
 $('mInstall').addEventListener('click', () => { closeMenu(); doInstall(); });
