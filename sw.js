@@ -1,5 +1,5 @@
 // Nest service worker: the app opens instantly from the phone, and updates itself in the background.
-const CACHE = 'domo-v67';
+const CACHE = 'domo-v68';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'domo.png', 'nest.png', 'domo-poster.jpg',
   'domo-192.mp4', 'domo-192.webm', 'domo-360.mp4', 'domo-360.webm', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'qr.js'];
 
@@ -57,4 +57,25 @@ self.addEventListener('fetch', e => {
     if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
     return r;
   })));
+});
+
+
+self.addEventListener('push', event => {
+  let message = {};
+  try { message = event.data?.json() || {}; } catch (_) {}
+  event.waitUntil(self.registration.showNotification('DOMO', {
+    body: typeof message.body === 'string' ? message.body : 'You have a new alert.',
+    icon: new URL('icon-192.png', self.registration.scope).href,
+    tag: typeof message.tag === 'string' ? message.tag : undefined
+  }));
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const existing = windows.find(client => client.url.startsWith(self.registration.scope));
+    if (existing) return existing.focus();
+    return self.clients.openWindow(self.registration.scope);
+  })());
 });

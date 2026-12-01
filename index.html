@@ -316,6 +316,8 @@ button.dbox:not(.sel){opacity:.62}button.dbox.sel{border-color:rgba(255,255,255,
 .fnote{display:block;font-style:normal;font-size:13px;color:var(--plum-2);margin-top:10px}.fnote.warn{color:#B23A6A}
 .logrow{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
 .logrow .logbtn{margin:0}
+.push-actions [hidden]{display:none}
+.push-actions button{margin:0}
 .list-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .list-actions .logbtn{min-height:48px;padding:10px 6px;font-size:14px;line-height:1.2}
 .diary-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -929,6 +931,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
     <div class="mrow"><span><b data-i="forecast"></b><i data-i="forecastHint"></i></span><button class="switch" id="fcBtn" aria-label="Weight forecast"><i></i></button></div>
     <div class="mrow"><span><b data-i="mealsSet"></b><i data-i="mealsSetHint"></i></span><div class="mini-seg" id="mealNSeg"><button data-mn="6">6</button><button data-mn="8">8</button><button data-mn="10">10</button></div></div>
     <div class="mrow tap" id="mTg" style="display:none"><span class="tgrow"><svg class="tglogo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2AABEE"/><path d="M17.6 7.4 15.8 16.3c-.1.6-.5.8-1 .5l-2.8-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-2.9 5.2-4.7c.2-.2-.1-.3-.4-.1l-6.4 4-2.8-.9c-.6-.2-.6-.6.1-.9l10.9-4.2c.5-.2 1 .1.8.8z" fill="#fff"/></svg><span><b data-i="tgT"></b><i id="tgSub"></i></span></span><span class="chev">›</span></div>
+    <button type="button" class="mrow tap" id="mNotifications"><span><b></b><i></i></span><span class="chev">›</span></button>
     <button type="button" class="mrow tap" id="mPlaces"><span><b></b><i></i></span><span class="chev">›</span></button>
     <div class="mrow tap" id="mInstall"><span data-i="installApp"></span><span class="chev">›</span></div>
     <div class="mrow tap" id="mSignOut"><span data-i="signOut"></span><span class="chev">›</span></div>
@@ -990,7 +993,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.01-aam';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.01-aan';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -2176,7 +2179,7 @@ function tabBurst(b) { {
       d.style.background = k % 2 ? 'var(--orange)' : '#9C6BC9'; b.appendChild(d); setTimeout(() => d.remove(), 600); } }
 }
 (() => { // press & hold: the Diary / Weight switch retains its existing animation
-  const WAIT = 300, FILL = 800, HOLD = '[data-t="diary"]'; let t0 = 0, raf = 0, done = false, b = null, sx = 0, sy = 0, shown = false;
+  const WAIT = 300, FILL = 800, HOLD = '[data-t="diary"]'; let t0 = 0, raf = 0, done = false, b = null, sx = 0, sy = 0, shown = false, ticks = 0;
   const blob = $('hblob'), bub = blob.querySelector('.bub');
   const stop = () => { cancelAnimationFrame(raf); if (b) b.classList.remove('holding'); t0 = 0;
     if (shown && !done) { blob.classList.remove('on'); } shown = false; $('balloon').style.visibility = ''; };
@@ -2186,18 +2189,22 @@ function tabBurst(b) { {
       blob.style.left = (r.left + r.width / 2) + 'px'; blob.style.top = nav.top + 'px';
       { const toW = DIARY.mode !== 'weight'; bub.querySelector('b').textContent = toW ? '⚖️' : '📒';
         bub.querySelector('small').textContent = toW ? t('weightTab') : t('tabs')[5]; }
-      $('balloon').style.visibility = 'hidden'; blob.classList.remove('pop'); bub.style.setProperty('--p', 0); void blob.offsetWidth; blob.classList.add('on'); haptic('light'); }
+      $('balloon').style.visibility = 'hidden'; blob.classList.remove('pop'); bub.style.setProperty('--p', 0); void blob.offsetWidth; blob.classList.add('on'); }
     const p = Math.max(0, Math.min(1, (el - WAIT) / FILL)); bub.style.setProperty('--p', p);
+    if (shown && p < 1) {
+      const beat = Math.min(7, 1 + Math.floor(p * 7));
+      if (beat > ticks) { ticks = beat; haptic('light'); }
+    }
     if (p < 1) { raf = requestAnimationFrame(step); return; }
     done = true; cancelAnimationFrame(raf); b.classList.remove('holding'); t0 = 0; shown = false;
     blob.classList.add('pop'); setTimeout(() => blob.classList.remove('on', 'pop'), 320); $('balloon').style.visibility = '';
-    haptic('ok'); popBalloon(true);
+    haptic('heavy'); popBalloon(true);
     setDiaryMode(DIARY.mode === 'weight' ? 'food' : 'weight'); diaryTab(true); };
   let touchTap = false; // on phones we own the touch (no text-selection / copy menu), so a short tap is handled here
   $('tabs').addEventListener('touchstart', e => { if (e.target.closest(HOLD)) { e.preventDefault(); touchTap = true; } }, { passive: false });
   $('tabs').addEventListener('pointerdown', e => { b = e.target.closest(HOLD); if (!b) return;
     try { getSelection().removeAllRanges(); } catch (x) {}
-    done = false; shown = false; sx = e.clientX; sy = e.clientY; t0 = Date.now(); b.classList.add('holding'); raf = requestAnimationFrame(step); });
+    done = false; shown = false; ticks = 0; sx = e.clientX; sy = e.clientY; t0 = Date.now(); b.classList.add('holding'); raf = requestAnimationFrame(step); });
   $('tabs').addEventListener('pointermove', e => { if (t0 && Math.hypot(e.clientX - sx, e.clientY - sy) > 14) stop(); });
   $('tabs').addEventListener('pointerup', e => {
     const quick = t0 && !done && Date.now() - t0 < WAIT && e.target.closest(HOLD);
@@ -3377,7 +3384,7 @@ $('mealAdd').addEventListener('click', () => {
   safe(call('meal_add_missing', { scope: MEALS.scope, id }).then(() => toast(t('addedMissing'))));
 });
 // ---------- details for anything you tap ----------
-function openInfo(html, acts) {
+function openInfo(html, acts, feedback = true) {
   $('infoBody').innerHTML = html;
   $('infoActs').innerHTML = '';
   acts = (acts || []).filter(a => a.label !== t('close')); // no Close buttons: swipe down or tap outside
@@ -3386,7 +3393,7 @@ function openInfo(html, acts) {
     const b = document.createElement('button'); b.className = 'btn' + (a.main ? ' main' : ''); b.innerHTML = a.label;
     b.addEventListener('click', a.fn); $('infoActs').appendChild(b);
   });
-  $('infoSheet').scrollTop = 0; $('shade').classList.add('on'); $('infoSheet').classList.add('on'); haptic('light');
+  $('infoSheet').scrollTop = 0; $('shade').classList.add('on'); $('infoSheet').classList.add('on'); if (feedback) haptic('light');
 }
 function closeInfo() { $('infoSheet').classList.remove('on'); $('shade').classList.remove('on'); if (window.__training) stopTrain(); }
 $('shade').addEventListener('click', closeInfo);
@@ -3894,7 +3901,8 @@ function openTabQuickActions(name) {
   if (!actions?.length) return false;
   openInfo(`<h3>${localLabel('Quick actions', 'Быстрые действия')}</h3>${actions.map(([icon,en,ru], i) =>
     `<button type="button" class="mrow tap" style="width:100%;text-align:start" data-quick-action="${i}"><b>${icon} ${localLabel(en,ru)}</b><span class="chev">›</span></button>`).join('')}`,
-    [{ label: t('close'), fn: closeInfo }]);
+    [{ label: t('close'), fn: closeInfo }], false);
+  haptic('heavy');
   $('infoBody').querySelectorAll('[data-quick-action]').forEach(b => b.onclick = () => {
     closeInfo(); goTab(name, true); actions[+b.dataset.quickAction][3]();
   });
@@ -3911,7 +3919,7 @@ function openTabQuickActions(name) {
     clear(); consumed = null;
     down = { id: e.pointerId, x: e.clientX, y: e.clientY };
     timer = setTimeout(() => {
-      if (openTabQuickActions(button.dataset.t)) { haptic('ok'); consumed = button; }
+      if (openTabQuickActions(button.dataset.t)) consumed = button;
     }, 500);
   });
   nav.addEventListener('pointermove', e => {
@@ -4695,7 +4703,7 @@ function readPlaces() {
   try { return JSON.parse(placesKey() && store.get(placesKey())) || { home: '', work: '', extra: [], gps: false }; }
   catch (e) { return { home: '', work: '', extra: [], gps: false }; }
 }
-function placesSettings() {
+function placesSettings(feedback = true) {
   const saved = readPlaces();
   const heading = localLabel('Places & location', 'Места и геолокация');
   const home = localLabel('Home', 'Дом'), work = localLabel('Work', 'Работа');
@@ -4730,7 +4738,7 @@ function placesSettings() {
       if (store.get(key) !== data) return toast(localLabel('Could not save places on this device', 'Не удалось сохранить места на устройстве'));
       todayEtaCheck = todayEtaCached = null;
       clearTodayPreview(); closeInfo(); paintToday(); checkTodayPreview(); toast(t('saved'));
-    } }]);
+    } }], feedback);
   const syncDestinations = preferred => {
     const select = $('placeDestination');
     select.replaceChildren(new Option(localLabel('Automatic', 'Автоматически'), ''));
@@ -4905,7 +4913,7 @@ function bindTodayMap() {
     down = null;
     button.classList.remove('today-holding');
   };
-  const settings = () => { clearTodayPreview(); haptic('ok'); placesSettings(); };
+  const settings = () => { clearTodayPreview(); haptic('heavy'); placesSettings(false); };
   button.addEventListener('pointerdown', e => {
     if (!e.isPrimary || e.button !== 0) return;
     end();
@@ -4946,10 +4954,122 @@ function paintToday() {
   chip.title = localLabel('Drive time · hold 2 seconds for Places & location', 'Время в пути · удерживайте 2 секунды для настроек мест');
   chip.hidden = !S || !!S.needsSetup;
 }
+function pushKeyBytes(value) {
+  const raw = atob((value + '='.repeat((4 - value.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from(raw, character => character.charCodeAt(0));
+}
+function supportsDevicePush() {
+  return !inTG && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+}
+async function openNotifications() {
+  const title = localLabel('Notifications', 'Уведомления');
+  openInfo(`<h3>🔔 ${title}</h3><div id="pushPage"><div class="skel"></div></div>`);
+  const page = $('pushPage'), isOpen = () => page.isConnected && $('infoSheet').classList.contains('on');
+  const cfg = await safe(call('push_config', {}, { quiet: true }));
+  if (!isOpen()) return;
+  if (!cfg?.push) {
+    page.textContent = localLabel('Could not load notification settings.', 'Не удалось открыть настройки уведомлений.');
+    return;
+  }
+  const { push } = cfg;
+  const names = {
+    reminders: localLabel('Reminders', 'Напоминания'),
+    bills: localLabel('Bills due', 'Сроки оплаты'),
+    dates: localLabel('Important dates', 'Важные даты')
+  };
+  page.innerHTML = `<h4>${localLabel('This device', 'Это устройство')}</h4>
+    <p id="pushStatus" role="status"></p>
+    <div class="logrow push-actions"><button type="button" class="small-btn" id="pushToggle" hidden></button>
+      <button type="button" class="small-btn ghost" id="pushTest" hidden>${localLabel('Send test', 'Отправить тест')}</button></div>
+    ${push.admin ? `<h4>${localLabel('Device alerts allowed for DOMO users', 'Какие уведомления рассылать')}</h4>
+      ${Object.entries(names).map(([key,label]) => `<label class="mrow"><b>${label}</b><input type="checkbox" data-push-kind="${key}" ${push.prefs[key] ? 'checked' : ''}></label>`).join('')}
+      <label class="mrow"><span><b>${localLabel('Mute Telegram', 'Без звука в Telegram')}</b><i>${localLabel('Keep posting to this group without sound.', 'Сообщения в этой группе будут приходить без звука.')}</i></span><input type="checkbox" id="pushSilent"${push.silent ? ' checked' : ''}></label>
+      <button type="button" class="small-btn" id="pushSave">${t('save')}</button>` : ''}`;
+  $('pushSave')?.addEventListener('click', async e => {
+    const button = e.currentTarget;
+    if (button.disabled) return;
+    button.disabled = true;
+    const prefs = Object.fromEntries([...page.querySelectorAll('[data-push-kind]')].map(input => [input.dataset.pushKind, input.checked]));
+    try {
+      const result = await safe(call('push_prefs_save', { prefs, silent: $('pushSilent').checked }, { quiet: true }));
+      if (result?.push) {
+        if (S?.tgPrefs) { S.tgPrefs.silent = result.push.silent; tgRow(); }
+        toast(t('saved'));
+      }
+    } finally { button.disabled = false; }
+  });
+  const status = $('pushStatus'), toggle = $('pushToggle'), test = $('pushTest');
+  if (!supportsDevicePush()) {
+    status.textContent = inTG || isIOS ? localLabel('Open the installed DOMO app from your Home Screen to enable alerts.', 'Откройте установленное Домо с домашнего экрана, чтобы включить уведомления.') :
+      localLabel('Device alerts are unavailable in this browser.', 'Этот браузер не поддерживает уведомления.');
+    return;
+  }
+  status.textContent = localLabel('Checking this device…', 'Проверяем устройство…');
+  const reg = await navigator.serviceWorker.getRegistration();
+  if (!isOpen()) return;
+  if (!reg?.active) {
+    status.textContent = localLabel('Reload DOMO to finish setting up device alerts.', 'Перезагрузите Домо для настройки уведомлений.');
+    return;
+  }
+  let sub = await reg.pushManager.getSubscription(), enabled = false;
+  if (sub) enabled = !!(await safe(call('push_status', { endpoint: sub.endpoint }, { quiet: true })))?.enabled;
+  if (!isOpen()) return;
+  const paint = () => {
+    toggle.hidden = false;
+    toggle.textContent = enabled ? localLabel('Turn off on this device', 'Выключить на устройстве') : localLabel('Enable on this device', 'Включить на устройстве');
+    test.hidden = !enabled;
+    status.textContent = enabled ? localLabel('Device alerts are on. Notification text may appear on your lock screen.', 'Уведомления включены. Текст может появляться на экране блокировки.') :
+      (Notification.permission === 'denied' ? localLabel('Allow DOMO notifications in your device settings.', 'Разрешите уведомления Домо в настройках устройства.') :
+      localLabel('Allow DOMO to send alerts on this device.', 'Разрешите уведомления Домо на этом устройстве.'));
+    toggle.disabled = !enabled && Notification.permission === 'denied';
+  };
+  paint();
+  toggle.addEventListener('click', async () => {
+    if (toggle.disabled) return;
+    toggle.disabled = true;
+    try {
+      if (enabled && sub) {
+        await call('push_unsubscribe', { endpoint: sub.endpoint }, { quiet: true });
+        await sub.unsubscribe();
+        enabled = false; sub = null;
+      } else {
+        if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushKeyBytes(push.publicKey) });
+        await call('push_subscribe', sub.toJSON(), { quiet: true });
+        enabled = true;
+      }
+      paint();
+    } catch (_) {
+      paint();
+      toast(localLabel('Could not update device notifications.', 'Не удалось настроить уведомления.'));
+    }
+  });
+  test.addEventListener('click', async () => {
+    if (test.disabled || !sub) return;
+    test.disabled = true;
+    try {
+      if (await safe(call('push_test', { endpoint: sub.endpoint }, { quiet: true }))) {
+        status.textContent = localLabel('Test sent. Check your device notifications.', 'Тест отправлен. Проверьте уведомления устройства.');
+      }
+    } finally { test.disabled = false; }
+  });
+}
+async function detachDevicePush() {
+  if (!supportsDevicePush()) return;
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    const sub = await reg?.pushManager.getSubscription();
+    if (!sub) return;
+    try { await call('push_unsubscribe', { endpoint: sub.endpoint }, { quiet: true }); }
+    finally { await sub.unsubscribe(); }
+  } catch (_) {}
+}
+
 function openMenu() {
   try { wakeSub(); } catch (e) {}
   if (!S) return;
   tgRow(); mealSeg(); fxRowSub(); wxSub();
+  $('mNotifications').querySelector('b').textContent = localLabel('Notifications', 'Уведомления');
+  $('mNotifications').querySelector('i').textContent = localLabel('Device alerts and Telegram', 'Уведомления устройства и Telegram');
   $('mPlaces').querySelector('b').textContent = localLabel('Places & location', 'Места и геолокация');
   $('mPlaces').querySelector('i').textContent = localLabel('Home, work and traffic', 'Дом, работа и пробки');
   const h = S.household || { title: '', members: [] };
@@ -4963,6 +5083,7 @@ function openMenu() {
 }
 function closeMenu() { $('menuSheet').classList.remove('on'); $('shade').classList.remove('on'); }
 $('menuBtn').addEventListener('click', openMenu);
+$('mNotifications').addEventListener('click', () => { closeMenu(); openNotifications(); });
 $('mPlaces').addEventListener('click', () => { closeMenu(); placesSettings(); });
 bindTodayMap();
 $('menuClose').addEventListener('click', closeMenu);
@@ -4972,7 +5093,13 @@ $('fcBtn').classList.toggle('on', fcOn());
 fxRowSub(); wxSub();
 $('fcBtn').addEventListener('click', () => { store.set('nest_forecast', fcOn() ? null : '1'); $('fcBtn').classList.toggle('on', fcOn()); haptic('light');
   toast(fcOn() ? t('fcOnToast') : t('fcOffToast')); if (S) render(); });
-$('mSignOut').addEventListener('click', () => { clearSkySalaryLink(); skySalaryReady = false; skySalaryOffered = false; store.set('nest_token', null); cacheClear(); closeMenu(); S = null; domoRowWrites.clear(); domoWriteEpoch++; spentMonthContext(); showConnect(); });
+$('mSignOut').addEventListener('click', async () => {
+  const button = $('mSignOut');
+  if (button.getAttribute('aria-busy') === 'true') return;
+  button.setAttribute('aria-busy', 'true');
+  await detachDevicePush();
+  button.removeAttribute('aria-busy');
+  clearSkySalaryLink(); skySalaryReady = false; skySalaryOffered = false; store.set('nest_token', null); cacheClear(); closeMenu(); S = null; domoRowWrites.clear(); domoWriteEpoch++; spentMonthContext(); showConnect(); });
 
 const ADM = { tab: null, data: null }; // nothing open until you tap Access or Usage
 async function adminLoad(action, extra) {
