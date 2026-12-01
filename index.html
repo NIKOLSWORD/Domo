@@ -957,7 +957,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.01-aaf';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.01-aag';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1403,6 +1403,7 @@ function queueDomoRow(action, id) {
     try {
       await call(action, { id }, { background: true, rowWrite: op });
     } catch (error) {
+      if (domoRowWrites.get(key) !== op) return;
       domoRowWrites.delete(key);
       if (S?.household?.id === household && S?.me === op.actor) {
         const rows = S[group].slice(), found = rows.findIndex(row => row.id === id);
@@ -1438,6 +1439,7 @@ async function call(action, extra, opt) {
     let appliedState = false;
     if (j.state) {
       if (opt?.rowWrite) {
+        if (domoRowWrites.get(opt.rowWrite.key) !== opt.rowWrite) return j;
         domoRowWrites.delete(opt.rowWrite.key);
         if (S?.household?.id !== opt.rowWrite.household || S?.me !== opt.rowWrite.actor) return j;
       }
@@ -2225,7 +2227,7 @@ function swAct(what, kind, id, row, providedExpense) {
   const fin = (op, data) => safe(call('fin', { op, data }));
   const key = kind + ':' + id;
   if (what === 'del' && SWX.gone[key]) return; // already deleting this one
-  if (what === 'del') swTomb(key);
+  if (what === 'del' && kind !== 'item' && kind !== 'rem') swTomb(key);
   const go = p => safe(p.catch(e => { delete SWX.gone[key]; render(); throw e; })); // failed → show it again
   if (what === 'del') return swGone(row, () => {
     if (kind === 'item') queueDomoRow('del_item', +id);
