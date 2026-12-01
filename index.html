@@ -318,7 +318,6 @@ button.dbox:not(.sel){opacity:.62}button.dbox.sel{border-color:rgba(255,255,255,
 .logrow .logbtn{margin:0}
 .list-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .list-actions .logbtn{min-height:48px;padding:10px 6px;font-size:14px;line-height:1.2}
-.eta-attribution{color:var(--plum);display:block;font-size:12px;margin:0 0 8px}
 .diary-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .diary-actions .logbtn{padding:10px 4px;min-height:48px;font-size:14px;line-height:1.2;overflow-wrap:anywhere}
 .offer-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -654,9 +653,11 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .today-map.eta-visible>svg{opacity:0;transform:scale(.55)}
 .today-eta-preview{position:absolute;inset-block:-1px;inset-inline-end:-1px;min-width:100%;width:clamp(88px,26vw,112px);padding:4px 8px;display:grid;place-content:center;gap:1px;
   border-radius:inherit;border:inherit;background:inherit;box-shadow:inherit;clip-path:inset(0 0 0 calc(100% - 42px) round 14px);pointer-events:none;opacity:0;white-space:nowrap}
-.today-eta-preview small,.today-eta-preview b{display:block;overflow:hidden;text-overflow:ellipsis;line-height:1.1}
+.today-eta-preview small,.today-eta-preview b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;line-height:1.1}
 .today-eta-preview small{font-size:10px;font-weight:800;color:var(--mute)}
 .today-eta-preview b{font-size:13px}
+.today-eta-preview .today-eta-source{font-size:8px;font-weight:700}
+.today-eta-preview .today-eta-source[hidden]{display:none}
 .today-map.eta-visible .today-eta-preview{opacity:1;clip-path:inset(-12px -12px -18px -12px round 14px)}
 .today-map::after{content:'';position:absolute;inset-inline:6px;inset-block-end:5px;height:2px;border-radius:8px;background:var(--orange-d);opacity:0;transform:scaleX(0);transform-origin:left}
 .today-map.today-holding::after{opacity:1;transform:scaleX(1);transition:transform 2s linear}
@@ -667,8 +668,6 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .place-grid,.diary-clock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .place-extra{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:6px;align-items:end}
 .place-extra button{margin-bottom:8px}
-.place-actions{display:grid;gap:6px}
-.place-actions a{display:block;text-align:center;text-decoration:none}
 .diary-date-dot{font-size:9px;color:var(--orange-d)}
 #tabs .tab:not([data-t="diary"]){touch-action:manipulation;user-select:none;-webkit-touch-callout:none}
 .spent-period{padding:0;margin:0 0 14px;overflow:hidden}
@@ -861,9 +860,9 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
       <circle class="o" cx="8" cy="24" r="1.7" fill="#4A87D6" style="animation-delay:.8s"/><circle class="o" cx="16" cy="21" r="1.7" fill="#F28A2E" style="animation-delay:.2s"/>
       <circle class="o" cx="22" cy="24" r="1.7" fill="#E0607E" style="animation-delay:.6s"/></svg></h1></div>
     <div class="btns">
-      <button type="button" class="icon-btn today-map" id="todayChip" aria-label="Today" aria-haspopup="dialog" aria-keyshortcuts="Shift+Enter" hidden>
+      <button type="button" class="icon-btn today-map" id="todayChip" aria-label="Check drive time" aria-keyshortcuts="Shift+Enter" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/></svg>
-        <span class="today-eta-preview" aria-hidden="true"><small id="todayEtaPlace"></small><b id="todayEtaTime"></b></span>
+        <span class="today-eta-preview" aria-hidden="true"><small id="todayEtaPlace"></small><b id="todayEtaTime"></b><small class="today-eta-source" id="todayEtaSource" translate="no" hidden>Google Maps</small></span>
       </button>
       <span class="today-eta-live" id="todayEtaLive" role="status"></span>
       <button class="icon-btn home-btn" id="homeBtn" aria-label="Add to Home Screen">
@@ -990,7 +989,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.01-aak';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.01-aal';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -4691,7 +4690,7 @@ function placesSettings() {
   const saved = readPlaces();
   const heading = localLabel('Places & location', 'Места и геолокация');
   const home = localLabel('Home', 'Дом'), work = localLabel('Work', 'Работа');
-  const extraRow = (place = {}) => `<div class="place-extra">${field('', localLabel('Name', 'Название'), place.name || '')}
+  const extraRow = (place = {}, index = 0) => `<div class="place-extra" data-place-id="${esc(place.id || 'extra-' + index)}">${field('', localLabel('Name', 'Название'), place.name || '')}
     ${field('', localLabel('Address', 'Адрес'), place.address || '')}
     <button type="button" class="small-btn ghost" data-place-remove aria-label="${localLabel('Remove place', 'Удалить место')}">✕</button></div>`;
   if (!placesKey()) return toast(localLabel('Refresh DOMO to load your account', 'Обновите Домо, чтобы загрузить профиль'));
@@ -4700,28 +4699,53 @@ function placesSettings() {
     <div class="place-grid">${field('placeHome', home, saved.home)}${field('placeWork', work, saved.work)}</div>
     <div id="placeExtra">${saved.extra.map(extraRow).join('')}</div>
     <button type="button" class="small-btn ghost" id="placeAdd">${localLabel('＋ Add place', '＋ Добавить место')}</button>
-    <label class="mrow"><span><b>${localLabel('Show commute ETA', 'Показывать время в пути')}</b><i>${localLabel('Check your saved route with Google Maps when you open DOMO or Today.', 'При открытии Домо или раздела «Сегодня» маршрут проверяется в Google Картах.')}</i></span>
+    <label class="fld"><span>${localLabel('Map button destination', 'Куда ведёт кнопка карты')}</span><select id="placeDestination"></select></label>
+    <label class="mrow"><span><b>${localLabel('Show commute ETA', 'Показывать время в пути')}</b><i>${localLabel('Check your saved route with Google Maps when you open DOMO or tap the map button.', 'При открытии Домо или нажатии кнопки карты маршрут проверяется в Google Картах.')}</i></span>
       <input id="placeEta" type="checkbox"${saved.eta ? ' checked' : ''}></label>
-    <label class="mrow"><span><b>${localLabel('Use my location', 'Использовать геолокацию')}</b><i>${localLabel('Send my position to Google Maps when I choose it for a route', 'Передавать геолокацию в Google Карты, когда я выбираю её для маршрута')}</i></span>
+    <label class="mrow"><span><b>${localLabel('Use my location', 'Использовать геолокацию')}</b><i>${localLabel('Use my position with Google Maps if there is no saved starting address', 'Передавать геолокацию в Google Карты, если начальный адрес не сохранён')}</i></span>
       <input id="placeGPS" type="checkbox"${saved.gps ? ' checked' : ''}></label>`,
     [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
-      const extra = [...$('placeExtra').children].map(row => [...row.querySelectorAll('input')].map(i => i.value.trim()));
-      if (extra.some(([name,address]) => !!name !== !!address)) return toast(localLabel('Enter a name and address for each place', 'Укажите название и адрес каждого места'));
+      const extra = [...$('placeExtra').children].map(row => {
+        const [name, address] = [...row.querySelectorAll('input')].map(i => i.value.trim());
+        return { id: row.dataset.placeId, name, address };
+      });
+      if (extra.some(({name,address}) => !!name !== !!address)) return toast(localLabel('Enter a name and address for each place', 'Укажите название и адрес каждого места'));
       const key = placesKey();
       if (!key) return closeInfo();
       const data = JSON.stringify({
         home: $('placeHome').value.trim().slice(0, 240), work: $('placeWork').value.trim().slice(0, 240), gps: $('placeGPS').checked, eta: $('placeEta').checked, etaOnOpen: $('placeEta').checked,
-        extra: extra.filter(([n,a]) => n && a).map(([name,address]) => ({ name: name.slice(0, 60), address: address.slice(0, 240) }))
+        etaDestination: $('placeDestination').value,
+        extra: extra.filter(place => place.name && place.address).map(({id,name,address}) => ({ id, name: name.slice(0, 60), address: address.slice(0, 240) }))
       });
       store.set(key, data);
       if (store.get(key) !== data) return toast(localLabel('Could not save places on this device', 'Не удалось сохранить места на устройстве'));
       todayEtaCheck = todayEtaPending = null;
       clearTodayPreview(); closeInfo(); paintToday(); checkTodayPreview(); toast(t('saved'));
     } }]);
-  $('placeExtra').addEventListener('click', e => e.target.closest('[data-place-remove]')?.closest('.place-extra').remove());
+  const syncDestinations = preferred => {
+    const select = $('placeDestination');
+    select.replaceChildren(new Option(localLabel('Automatic', 'Автоматически'), ''));
+    if ($('placeHome').value.trim()) select.add(new Option(home, 'home'));
+    if ($('placeWork').value.trim()) select.add(new Option(work, 'work'));
+    for (const row of $('placeExtra').children) {
+      const [name,address] = row.querySelectorAll('input');
+      if (name.value.trim() && address.value.trim()) select.add(new Option(name.value.trim(), row.dataset.placeId));
+    }
+    select.value = [...select.options].some(option => option.value === preferred) ? preferred : '';
+  };
+  syncDestinations(saved.etaDestination);
+  const syncPlaceInput = () => syncDestinations($('placeDestination').value);
+  for (const id of ['placeHome', 'placeWork', 'placeExtra']) $(id).addEventListener('input', syncPlaceInput);
+  $('placeExtra').addEventListener('click', e => {
+    const remove = e.target.closest('[data-place-remove]');
+    if (!remove) return;
+    remove.closest('.place-extra').remove();
+    syncDestinations($('placeDestination').value);
+  });
   $('placeAdd').addEventListener('click', () => {
     if ($('placeExtra').children.length >= 8) return;
-    $('placeExtra').insertAdjacentHTML('beforeend', extraRow());
+    const id = 'extra-' + (window.crypto?.randomUUID?.() || Date.now());
+    $('placeExtra').insertAdjacentHTML('beforeend', extraRow({ id }));
     $('placeExtra').lastElementChild.querySelector('input').focus();
   });
 }
@@ -4729,7 +4753,7 @@ function savedDestinations(places) {
   return [
     { id: 'home', name: localLabel('Home', 'Дом'), address: places.home, origin: places.work },
     { id: 'work', name: localLabel('Work', 'Работа'), address: places.work, origin: places.home },
-    ...places.extra.map(place => ({ ...place, origin: places.home }))
+    ...places.extra.map((place, index) => ({ ...place, id: place.id || 'extra-' + index, origin: places.home || places.work }))
   ].filter(place => place.address);
 }
 function domoPosition() {
@@ -4762,86 +4786,12 @@ function etaDescription(eta) {
     localLabel('no significant delays', 'без заметных задержек'));
 }
 
-async function showEta(origin, place, target, onResult) {
-  const check = (target.etaCheck || 0) + 1;
-  target.etaCheck = check;
-  target.textContent = localLabel('Checking drive time…', 'Проверяем время в пути…');
-  let description, eta;
-  try {
-    eta = await requestRouteEta(origin, place);
-    description = etaDescription(eta);
-  } catch (e) {
-    description = localLabel('Drive time is temporarily unavailable.', 'Время в пути временно недоступно.');
-  }
-  if (target.isConnected && target.etaCheck === check) {
-    target.textContent = description;
-    if (eta) onResult?.(eta);
-  }
-}
-
-function openTraffic() {
-  const saved = readPlaces(), places = savedDestinations(saved);
-  if (!places.length || !saved.eta) return placesSettings();
-  const preferred = preferredDestination(places);
-  openInfo(`<h3>🚗 ${localLabel('Drive time', 'Время в пути')}</h3>
-    <label class="fld"><span>${localLabel('Destination', 'Куда')}</span><select id="routePlace">${places.map((p, i) =>
-      `<option value="${i}"${p === preferred ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
-    <p id="routeStatus" aria-live="polite"></p>
-    <small class="eta-attribution" translate="no">Google Maps</small>
-    ${saved.gps ? `<button type="button" id="routeLocate" class="small-btn ghost">${localLabel('Use current location', 'Использовать геолокацию')}</button>` : ''}`,
-    [{ label: t('close'), fn: closeInfo }]);
-  const select = $('routePlace'), status = $('routeStatus'), gps = $('routeLocate');
-  const update = () => {
-    const place = places[Number(select.value)];
-    if (place.origin) return showEta(place.origin, place, status);
-    status.etaCheck = (status.etaCheck || 0) + 1;
-    status.textContent = saved.gps ? localLabel('Use your location for this route.', 'Используйте геолокацию для этого маршрута.') :
-      localLabel('Save a starting address in Places & location.', 'Сохраните начальный адрес в настройках мест.');
-  };
-  select.addEventListener('change', update);
-  update();
-  if (gps) gps.addEventListener('click', async () => {
-    const place = places[Number(select.value)];
-    gps.disabled = true;
-    select.disabled = true;
-    status.etaCheck = (status.etaCheck || 0) + 1;
-    status.textContent = localLabel('Finding your location…', 'Определяем местоположение…');
-    try {
-      const point = await domoPosition();
-      if (status.isConnected && $('infoSheet').classList.contains('on')) {
-        await showEta({ lat: +point.latitude.toFixed(5), lng: +point.longitude.toFixed(5) }, place, status);
-      }
-    } catch (e) {
-      if (status.isConnected) status.textContent = localLabel('Current location unavailable.', 'Геолокация недоступна.');
-    } finally { gps.disabled = false; select.disabled = false; }
-  });
-}
-
-function preferredDestination(places) {
-  return places.find(p => p.id === 'work' && p.origin) || places.find(p => p.origin) ||
-    places.find(p => p.id === 'work') || places[0];
+function preferredDestination(places, preferred) {
+  return places.find(place => preferred && place.id === preferred) || places.find(place => place.id === 'work' && place.origin) ||
+    places.find(place => place.origin) || places.find(place => place.id === 'work') || places[0];
 }
 const todayTbilisi = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tbilisi', year: 'numeric', month: '2-digit', day: '2-digit' })
   .formatToParts(new Date()).filter(p => p.type !== 'literal').map(p => [p.type,p.value]).reduce((o, [k,v]) => ({ ...o, [k]:v }), {});
-function todayActions() {
-  if (!S || S.needsSetup) return [];
-  const labels = (en,ru) => localLabel(en,ru);
-  const parts = todayTbilisi(), day = parts.year + '-' + parts.month + '-' + parts.day;
-  const next = lvOf('reminders') === 'none' ? null : (S.reminders || []).filter(r => r.ts > Date.now()).sort((a,b) => a.ts - b.ts)[0];
-  const bill = lvOf('money') === 'none' ? null : (S.money?.bills || []).filter(b => !b.paid && +b.day > 0 && +b.day <= +parts.day).sort((a,b) => a.day - b.day)[0];
-  const mealData = MEALS.data || cacheGet(mealsKey());
-  const mealId = mealData?.plan?.[day];
-  const meal = lvOf('meals') !== 'none' && mealId ? [...(mealData.savedMeals || []), ...(mealData.list || [])].find(m => m.id === mealId) : null;
-  const saved = readPlaces(), place = preferredDestination(savedDestinations(saved));
-  return [
-    next && ['⏰', labels('Next reminder', 'Следующее напоминание'), next.text + ' · ' + next.when, () => { goTab('rem'); openSheet(next.id); }],
-    bill && ['🧾', labels('Bill due', 'Счёт к оплате'), bill.name, () => { goTab('debts'); openBill(bill.id); }],
-    meal && ['🍲', labels('Planned meal', 'Блюдо по плану'), meal.title, () => { goTab('meals'); openMeal(meal.id); }],
-    place && ['🚗', saved.eta ? place.name : labels('Drive time', 'Время в пути'),
-      saved.eta ? labels('Choose a route', 'Выберите маршрут') : labels('Turn on ETA in Places & location', 'Включить оценку в настройках мест'),
-      openTraffic, saved.eta && place.origin ? place : null]
-  ].filter(Boolean);
-}
 function requestRouteEta(origin, place) {
   const key = JSON.stringify([placesKey(), origin, place.address]);
   if (!routeEtaRequests.has(key)) {
@@ -4853,16 +4803,24 @@ function requestRouteEta(origin, place) {
 }
 const routeEtaRequests = new Map();
 
-let todayEtaCheck = null, todayEtaPending = null, todayEtaTimer;
+let todayEtaCheck = null, todayEtaPending = null, todayEtaTimer, todayTapCheck = 0;
 function headerEtaRoute() {
   const places = readPlaces();
-  const place = places.eta && preferredDestination(savedDestinations(places));
-  return place?.origin ? { place, key: JSON.stringify([placesKey(), place.origin, place.address]) } : null;
+  const place = places.eta && preferredDestination(savedDestinations(places), places.etaDestination);
+  return place ? { place, gps: places.gps, key: JSON.stringify([placesKey(), place.origin, place.address, places.gps]) } : null;
 }
 function clearTodayPreview() {
   clearTimeout(todayEtaTimer);
   $('todayChip').classList.remove('eta-visible');
   $('todayEtaLive').textContent = '';
+}
+function showTodayMessage(title, value, announcement, hasAttribution = false) {
+  const button = $('todayChip');
+  $('todayEtaPlace').textContent = title;
+  $('todayEtaTime').textContent = value;
+  $('todayEtaLive').textContent = announcement;
+  $('todayEtaSource').hidden = !hasAttribution;
+  button.classList.add('eta-visible');
 }
 function queueTodayPreview(route, eta) {
   if (!Number.isFinite(eta?.seconds) || headerEtaRoute()?.key !== route.key) return;
@@ -4880,22 +4838,55 @@ function playTodayPreview() {
   todayEtaPending = null;
   const minutes = Math.max(1, Math.ceil(preview.eta.seconds / 60));
   const delay = Math.round(preview.eta.delay / 60);
-  $('todayEtaPlace').textContent = preview.place.name;
-  $('todayEtaTime').textContent = localLabel(minutes + ' min', minutes + ' мин') +
-    (preview.eta.delay != null && delay > 0 ? ' · +' + delay : '');
-  $('todayEtaLive').textContent = preview.place.name + '. ' + etaDescription(preview.eta) + '. Google Maps.';
-  button.classList.add('eta-visible');
   clearTimeout(todayEtaTimer);
-  todayEtaTimer = setTimeout(clearTodayPreview, 4400);
+  showTodayMessage(preview.place.name, localLabel(minutes + ' min', minutes + ' мин'),
+    preview.place.name + '. ' + etaDescription(preview.eta) + '. Google Maps.', true);
+  todayEtaTimer = setTimeout(() => {
+    if (preview.eta.delay == null || delay < 1) return clearTodayPreview();
+    button.classList.remove('eta-visible');
+    todayEtaTimer = setTimeout(() => {
+      showTodayMessage(localLabel('Traffic', 'Пробки'), localLabel('+' + delay + ' min', '+' + delay + ' мин'), '', true);
+      todayEtaTimer = setTimeout(clearTodayPreview, 2700);
+    }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300);
+  }, 3000);
 }
 function checkTodayPreview() {
   if (document.hidden || S?.needsSetup || !readPlaces().etaOnOpen) return;
   const route = headerEtaRoute();
-  if (!route || (todayEtaCheck?.key === route.key && Date.now() - todayEtaCheck.at < 5 * 60000)) return;
+  if (!route?.place.origin || (todayEtaCheck?.key === route.key && Date.now() - todayEtaCheck.at < 5 * 60000)) return;
   todayEtaCheck = { key: route.key, at: Date.now() };
   requestRouteEta(route.place.origin, route.place)
     .then(eta => queueTodayPreview(route, eta)).catch(() => {});
 }
+async function tapTodayMap() {
+  const request = ++todayTapCheck;
+  todayEtaPending = null;
+  clearTodayPreview();
+  const brief = (title, message) => {
+    showTodayMessage(title, message, title + '. ' + message);
+    todayEtaTimer = setTimeout(clearTodayPreview, 3200);
+  };
+  const route = headerEtaRoute();
+  if (!route || (!route.place.origin && !route.gps)) {
+    return brief(localLabel('Set up route', 'Настройте маршрут'), localLabel('Hold for settings', 'Удерживайте'));
+  }
+  const active = () => todayTapCheck === request && headerEtaRoute()?.key === route.key && !document.hidden;
+  try {
+    let origin = route.place.origin;
+    if (!origin) {
+      const point = await domoPosition();
+      if (!active()) return;
+      origin = { lat: +point.latitude.toFixed(5), lng: +point.longitude.toFixed(5) };
+    }
+    const eta = await requestRouteEta(origin, route.place);
+    if (!active()) return;
+    if (Number.isFinite(eta?.seconds)) queueTodayPreview(route, eta);
+    else brief(route.place.name, localLabel('No route found', 'Нет маршрута'));
+  } catch (e) {
+    if (active()) brief(route.place.name, localLabel('ETA unavailable', 'Время недоступно'));
+  }
+}
+
 function bindTodayMap() {
   const button = $('todayChip');
   let down, holdTimer, swallowClick = false;
@@ -4904,7 +4895,7 @@ function bindTodayMap() {
     down = null;
     button.classList.remove('today-holding');
   };
-  const settings = () => { clearTodayPreview(); todayEtaPending = null; haptic('ok'); placesSettings(); };
+  const settings = () => { todayTapCheck++; clearTodayPreview(); todayEtaPending = null; haptic('ok'); placesSettings(); };
   button.addEventListener('pointerdown', e => {
     if (!e.isPrimary || e.button !== 0) return;
     end();
@@ -4930,8 +4921,7 @@ function bindTodayMap() {
   });
   button.addEventListener('click', e => {
     if (swallowClick && e.detail) { swallowClick = false; return; }
-    clearTodayPreview();
-    openToday();
+    tapTodayMap();
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { end(); clearTodayPreview(); }
@@ -4941,26 +4931,10 @@ function bindTodayMap() {
 
 function paintToday() {
   const chip = $('todayChip');
-  chip.setAttribute('aria-label', localLabel('Today', 'Сегодня'));
-  chip.title = localLabel('Today · hold 2 seconds for Places & location', 'Сегодня · удерживайте 2 секунды для настроек мест');
+  chip.setAttribute('aria-label', localLabel('Check drive time', 'Проверить время в пути'));
+  chip.title = localLabel('Drive time · hold 2 seconds for Places & location', 'Время в пути · удерживайте 2 секунды для настроек мест');
   chip.hidden = !S || !!S.needsSetup;
 }
-function openToday() {
-  const actions = todayActions();
-  if (!actions.length) {
-    if (!S || S.needsSetup) return;
-    return openInfo(`<h3>${localLabel('Today', 'Сегодня')}</h3><p>${localLabel('Hold the map button for 2 seconds to set up your places.', 'Удерживайте кнопку карты 2 секунды, чтобы настроить места.')}</p>`,
-      [{ label: localLabel('Places & location', 'Места и геолокация'), fn: placesSettings }, { label: t('close'), fn: closeInfo }]);
-  }
-  openInfo(`<h3>${localLabel('Today', 'Сегодня')}</h3>${actions.map(([icon,label,detail,,route], i) =>
-    `<button type="button" class="mrow tap" style="width:100%;text-align:start" data-today="${i}"><span><b>${icon} ${esc(label)}</b>${detail ? `<i${route ? ' data-today-eta aria-live="polite"' : ''}>${esc(detail)}</i>` : ''}${route ? '<small class="eta-attribution" translate="no">Google Maps</small>' : ''}</span><span class="chev">›</span></button>`).join('')}`,
-    [{ label: t('close'), fn: closeInfo }]);
-  const route = actions.find(action => action[4])?.[4], eta = $('infoBody').querySelector('[data-today-eta]');
-  const previewRoute = headerEtaRoute();
-  if (route && eta && previewRoute) showEta(route.origin, route, eta, result => queueTodayPreview(previewRoute, result));
-  $('infoBody').querySelectorAll('[data-today]').forEach(b => b.onclick = () => { closeInfo(); actions[+b.dataset.today][3](); });
-}
-
 function openMenu() {
   try { wakeSub(); } catch (e) {}
   if (!S) return;
