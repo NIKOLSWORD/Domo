@@ -722,7 +722,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .mo-detail-caret{width:12px;height:11px;flex:none;fill:currentColor;transition:transform .2s ease}
 .mo-breakdown[aria-expanded="true"] .mo-detail-caret{transform:rotate(180deg)}
 @media(prefers-reduced-motion:reduce){.mo-detail-caret{transition:none}}
-.today-map{position:relative;flex:none;touch-action:manipulation;user-select:none;-webkit-touch-callout:none;transition:transform .12s ease}
+.today-map{position:relative;flex:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .12s ease}
 .today-map:active{transform:scale(.94)}
 .today-map[hidden]{display:none}
 .today-map>svg,.today-eta-preview{transition:opacity .22s ease,transform .3s cubic-bezier(.2,.8,.2,1),clip-path .3s cubic-bezier(.2,.8,.2,1)}
@@ -736,12 +736,23 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .today-eta-preview .today-eta-source{font-size:8px;font-weight:700}
 .today-eta-preview .today-eta-source[hidden]{display:none}
 .today-map.eta-visible .today-eta-preview{opacity:1;pointer-events:auto;clip-path:inset(-12px -12px -18px -12px round 14px)}
-.today-map::after{content:'';position:absolute;inset-inline:6px;inset-block-end:5px;height:2px;border-radius:8px;background:var(--orange-d);opacity:0;transform:scaleX(0);transform-origin:left}
-.today-map.today-holding::after{opacity:1;transform:scaleX(1);transition:transform var(--today-hold-ms,3000ms) linear}
-.today-map.eta-visible.today-holding::after{width:clamp(76px,calc(26vw - 12px),100px);inset-inline-start:auto}
+.today-eta-preview,.today-eta-preview *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.today-hold-progress{display:none;position:absolute;inset-block-start:calc(100% + 13px);inset-inline-end:50%;transform:translateX(50%);width:52px;height:52px;border-radius:50%;background:var(--cream);box-shadow:0 5px 15px rgba(74,29,63,.22);pointer-events:none}
+.today-map[data-hold="route"] .today-hold-progress{inset-inline-end:calc(clamp(88px,26vw,112px) / 2)}
+.today-map.today-holding{z-index:2;transform:none}
+.today-holding .today-hold-progress{display:grid;place-items:center;animation:today-hold-in .14s ease-out both}
+.today-hold-progress .today-hold-ring{position:absolute;inset:0;width:100%;height:100%;stroke-width:3}
+.today-hold-ring .track{stroke:var(--cream-3)}
+.today-hold-ring .fill{stroke:var(--orange-d);stroke-dasharray:100;stroke-dashoffset:100}
+.today-holding .today-hold-ring .fill{animation:today-hold-fill var(--today-hold-ms,3000ms) linear both}
+.today-hold-progress .today-hold-icon{width:20px;height:20px}
+.today-hold-settings,.today-map[data-hold="settings"] .today-hold-icon{display:none}
+.today-map[data-hold="settings"] .today-hold-settings{display:block;font-size:20px}
+@keyframes today-hold-fill{to{stroke-dashoffset:0}}
+@keyframes today-hold-in{from{opacity:0;transform:translate(50%,-6px) scale(.85)}to{opacity:1;transform:translateX(50%)}}
 .today-eta-live{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:375px){.top:has(.today-map:not([hidden])){gap:6px}.top:has(.today-map:not([hidden])) .avatar{width:46px;height:46px}.top:has(.today-map:not([hidden])) .btns{gap:5px}}
-@media(prefers-reduced-motion:reduce){.today-map,.today-map>svg,.today-eta-preview,.today-map.today-holding::after{transition:none}.today-map:active{transform:none}}
+@media(prefers-reduced-motion:reduce){.today-map,.today-map>svg,.today-eta-preview{transition:none}.today-holding .today-hold-progress{animation:none}.today-map:active{transform:none}}
 #mPlaces{width:100%;text-align:start}
 .place-grid,.diary-clock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .place-extra{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:6px;align-items:end}
@@ -941,6 +952,10 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
       <button type="button" class="icon-btn today-map" id="todayChip" aria-label="Check drive time" aria-pressed="false" aria-keyshortcuts="Shift+Enter" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/></svg>
         <span class="today-eta-preview" aria-hidden="true"><small id="todayEtaPlace"></small><b id="todayEtaTime"></b><small class="today-eta-source" id="todayEtaSource" translate="no" hidden>Google Maps</small></span>
+        <span class="today-hold-progress" aria-hidden="true">
+          <svg class="today-hold-ring" viewBox="0 0 52 52"><circle class="track" cx="26" cy="26" r="22"/><circle class="fill" cx="26" cy="26" r="22" pathLength="100" transform="rotate(-90 26 26)"/></svg>
+          <svg class="today-hold-icon" viewBox="0 0 24 24"><path d="m21 3-7 18-3-8-8-3 18-7zM11 13 21 3"/></svg><span class="today-hold-settings">⚙</span>
+        </span>
       </button>
       <span class="today-eta-live" id="todayEtaLive" role="status"></span>
       <button class="icon-btn home-btn" id="homeBtn" aria-label="Add to Home Screen">
@@ -1016,6 +1031,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
     <details class="card menu-group">
       <summary><span class="menu-item-icon" aria-hidden="true">⚙️</span><span data-menu-group="prefs"></span></summary>
       <div class="menu-group-items">
+        <div class="mrow"><span class="menu-item-icon" aria-hidden="true">🔊</span><span><b id="uiSoundLabel"></b></span><button type="button" class="switch" id="uiSoundToggle" aria-labelledby="uiSoundLabel" aria-pressed="true"><i></i></button></div>
         <div class="mrow"><span class="menu-item-icon" aria-hidden="true">🌐</span><span data-i="language"></span><div class="mini-seg"><button id="langEn">EN</button><button id="langRu">RU</button></div></div>
         <div class="mrow"><span class="menu-item-icon" aria-hidden="true">🍽️</span><span><b data-i="mealsSet"></b><i data-i="mealsSetHint"></i></span><div class="mini-seg" id="mealNSeg"><button data-mn="6">6</button><button data-mn="8">8</button><button data-mn="10">10</button></div></div>
         <div class="mrow"><span class="menu-item-icon" aria-hidden="true">⚖️</span><span><b data-i="forecast"></b><i data-i="forecastHint"></i></span><button class="switch" id="fcBtn" aria-label="Weight forecast"><i></i></button></div>
@@ -1089,7 +1105,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.02-aau';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.02-aav';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1474,7 +1490,7 @@ function goTab(name, quiet, fromBack) {
   if (!fromBack && NAV) { NAV.tabs = NAV.tabs.filter(x => x !== tab).concat(tab).slice(-10); navSync(); }
   tab = name; try { localStorage.setItem('nest_tab', tab); } catch (e) {}
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.t === tab)); tabPill();
-  if (!quiet) haptic('light');
+  if (!quiet) uiSound('light');
   window.scrollTo(0, 0); render(); // jump to the top BEFORE the shorter page is drawn: Android otherwise 'stretches' the screen (tab bar included) as the page shrinks under you
   if (tab === 'meals') loadMeals();
   if (tab === 'diary') loadDiary();
@@ -1501,16 +1517,87 @@ const FOOD = { data: null, day: 0 };
 const MEALS = { view: (() => { try { return localStorage.getItem('nest_mealview') || 'ideas'; } catch (e) { return 'ideas'; } })(), data: null, scope: (() => { try { return localStorage.getItem('nest_mealscope') || 'family'; } catch (e) { return 'family'; } })(), gen: false, openId: null };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const haptic = t => {
+const uiSoundsOn = () => store.get('nest_sounds_off') !== '1';
+let uiAudio, uiAudioOutput, uiAudioResume, lastUiSound = -Infinity;
+function unlockUiAudio(event) {
+  if (!event.isTrusted || !uiSoundsOn()) return;
+  if (event.type === 'pointerdown' && event.pointerType === 'touch' && !navigator.userActivation?.isActive) return;
+  if (navigator.userActivation && !navigator.userActivation.isActive && uiAudio?.state !== 'running') return;
   try {
-    if (inTG && tg.isVersionAtLeast?.('6.1') && tg.HapticFeedback) {
-      if (t === 'ok') tg.HapticFeedback.notificationOccurred('success');
-      else tg.HapticFeedback.impactOccurred(t || 'light');
-      return;
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return;
+    if (!uiAudio) {
+      uiAudio = new Audio();
+      uiAudioOutput = uiAudio.createGain();
+      uiAudioOutput.connect(uiAudio.destination);
+    }
+    if (uiAudio.state !== 'running' && !uiAudioResume) {
+      uiAudioResume = uiAudio.resume().catch(() => {}).finally(() => { uiAudioResume = null; });
     }
   } catch (_) {}
-  try { navigator.vibrate && navigator.vibrate(t === 'heavy' ? 30 : t === 'ok' ? [12, 40, 12] : 10); } catch (e) {}
-};
+}
+for (const event of ['pointerdown','pointerup','touchend','keydown','click']) {
+  document.addEventListener(event, unlockUiAudio, { capture: true, passive: true });
+}
+function uiVoice(start, duration, frequency, peak, type = 'sine') {
+  const oscillator = uiAudio.createOscillator(), envelope = uiAudio.createGain();
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(frequency, start);
+  oscillator.frequency.exponentialRampToValueAtTime(frequency * .55, start + duration);
+  envelope.gain.setValueAtTime(.0001, start);
+  envelope.gain.exponentialRampToValueAtTime(peak, start + .003);
+  envelope.gain.exponentialRampToValueAtTime(.0001, start + duration);
+  oscillator.connect(envelope).connect(uiAudioOutput);
+  oscillator.start(start);
+  oscillator.stop(start + duration);
+}
+function uiSound(style = 'light') {
+  if (!uiSoundsOn() || document.hidden || !uiAudio) return;
+  const play = () => {
+    if (!uiSoundsOn() || document.hidden || uiAudio.state !== 'running') return;
+    const start = uiAudio.currentTime;
+    if (start - lastUiSound < .035) return;
+    lastUiSound = start;
+    const [duration, frequency, peak] = style === 'heavy' ? [.064, 244, .12] :
+      style === 'medium' ? [.050, 285, .091] : [.033, 343, .065];
+    uiVoice(start, duration, frequency, peak, style === 'heavy' ? 'triangle' : 'sine');
+    if (style === 'ok') uiVoice(start + .055, .041, 438, .07);
+  };
+  if (uiAudioResume) uiAudioResume.then(play);
+  else play();
+}
+function rollUiSound(durationMs) {
+  if (!uiSoundsOn() || document.hidden || !uiAudio) return () => {};
+  let oscillator, envelope, stopped = false;
+  const play = () => {
+    if (stopped || !uiSoundsOn() || document.hidden || uiAudio.state !== 'running') return;
+    oscillator = uiAudio.createOscillator();
+    envelope = uiAudio.createGain();
+    const start = uiAudio.currentTime, duration = Math.min(durationMs, 900) / 1000;
+    oscillator.type = 'triangle';
+    oscillator.frequency.setValueAtTime(163, start);
+    oscillator.frequency.linearRampToValueAtTime(218, start + duration);
+    for (let beat = 0; beat < duration - .035; beat += .043) {
+      envelope.gain.setValueAtTime(.0001, start + beat);
+      envelope.gain.exponentialRampToValueAtTime(.041, start + beat + .008);
+      envelope.gain.exponentialRampToValueAtTime(.0001, start + beat + .034);
+    }
+    oscillator.connect(envelope).connect(uiAudioOutput);
+    oscillator.start(start);
+    oscillator.stop(start + duration);
+    oscillator.onended = () => { oscillator = null; };
+  };
+  if (uiAudioResume) uiAudioResume.then(play);
+  else play();
+  return () => {
+    stopped = true;
+    if (!oscillator) return;
+    const now = uiAudio.currentTime;
+    envelope.gain.cancelScheduledValues(now);
+    envelope.gain.setTargetAtTime(.0001, now, .008);
+    oscillator.stop(now + .025);
+  };
+}
 const num = n => (Math.round(n * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
 const COLORS = ['#F28A2E', '#9C6BC9', '#E0607E', '#4FA98A', '#4A87D6', '#D9A21B'];
 const colorFor = s => COLORS[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
@@ -1531,6 +1618,7 @@ async function submitToDomo(action, data, onResult) {
   progress.textContent = LANG === 'ru' ? '🏠 Домо обрабатывает запрос…' : '🏠 Domo is processing…';
   progress.classList.add('show');
   domoRequests++;
+  const stopRoll = rollUiSound(460);
   let result, failure;
   try {
     result = await call(action, data, { suppressNote: true });
@@ -1538,10 +1626,11 @@ async function submitToDomo(action, data, onResult) {
   } catch (error) {
     failure = error.message;
   } finally {
+    stopRoll();
     if (--domoRequests === 0) progress.classList.remove('show');
   }
   if (failure) {
-    haptic('heavy');
+    uiSound('heavy');
     openInfo(`<h3>${LANG === 'ru' ? 'Запрос не выполнен' : 'Domo couldn’t complete that'}</h3><p>${esc(failure)}</p>`,
       [{ label: LANG === 'ru' ? 'Хорошо' : 'OK', main: true, fn: closeInfo }]);
     return;
@@ -1625,7 +1714,7 @@ function queueDomoRow(action, id) {
         S[group] = rows;
         render();
         toast('⚠️ ' + error.message);
-        haptic('heavy');
+        uiSound('heavy');
         safe(call('state', null, { background: true, silent: true }));
       }
     }
@@ -1706,7 +1795,7 @@ function prefetch() {
     } catch (e) {}
   });
 }
-const safe = p => p.catch(e => { toast('⚠️ ' + e.message); haptic('heavy'); });
+const safe = p => p.catch(e => { toast('⚠️ ' + e.message); uiSound('heavy'); });
 
 // ---------- motion helpers ----------
 function countUp(el) {
@@ -1934,7 +2023,7 @@ function billForm(b) {
         const kind = (document.querySelector('#fKinds .on') || {}).dataset ? document.querySelector('#fKinds .on').dataset.k : 'bill';
         const data = { id: b.id, name: $('fName').value.trim(), amount: $('fAmt').value.replace(',', '.'), currency: $('fCur').value.trim(), day: $('fDay').value, months: $('fMonths').value, kind: kind, emoji: KIND_E[kind] };
         if (!data.name) return $('fName').focus();
-        closeInfo(); haptic('ok'); safe(call('fin', { op: 'bill_save', data }).then(() => toast(t('saved'))));
+        closeInfo(); uiSound('ok'); safe(call('fin', { op: 'bill_save', data }).then(() => toast(t('saved'))));
       } }]));
   $('fKinds').addEventListener('click', e => { const k = e.target.closest('[data-k]'); if (!k) return; document.querySelectorAll('#fKinds button').forEach(x => x.classList.toggle('on', x === k)); });
 }
@@ -1946,7 +2035,7 @@ function openBill(id) {
     ${kv(t('lastPaid'), b.lastPaid ? esc(when(b.lastPaid)) : '—')}`, [
     { label: '✏️', fn: () => billForm(b) },
     b.paid ? { label: t('unpay'), fn: () => { closeInfo(); safe(call('fin', { op: 'bill_unpaid', data: { id } })); } }
-           : { label: t('pay'), main: true, fn: () => { closeInfo(); haptic('ok'); safe(call('fin', { op: 'bill_paid', data: { id } })); } },
+           : { label: t('pay'), main: true, fn: () => { closeInfo(); uiSound('ok'); safe(call('fin', { op: 'bill_paid', data: { id } })); } },
   ]);
 }
 function chooseIncome() {
@@ -1993,7 +2082,7 @@ function otherIncomeForm(entry = null) {
       save.disabled = true;
       try {
         const j = await safe(call('fin', { op: 'income_once_save', data }));
-        if (j) { if (save.isConnected) closeInfo(); haptic('ok'); toast(t('saved')); }
+        if (j) { if (save.isConnected) closeInfo(); uiSound('ok'); toast(t('saved')); }
       } finally { save.disabled = false; }
     } }
   ]);
@@ -2049,7 +2138,7 @@ function openSkyIncomePager(income, settings, actions) {
     if (syncButton) syncButton.hidden = next !== 0;
     $('infoSheet').scrollTop = 0;
     if (focus) dots[next].focus();
-    haptic('light');
+    uiSound('light');
   };
   syncButton?.addEventListener('click', () => refreshSkySalary(true));
   paintSkyRefresh();
@@ -2102,7 +2191,7 @@ function incomeForm(i) {
         safe(call('fin', { op: 'income_save', data })).then(j => {
           if (!j) return;
           if (data.payMode === 'teeth') { skySalaryTried = 0; refreshSkySalary(true); }
-          if (button.isConnected) { closeInfo(); haptic('ok'); toast(t('saved')); }
+          if (button.isConnected) { closeInfo(); uiSound('ok'); toast(t('saved')); }
         })
           .finally(() => { button.disabled = false; });
       } }]);
@@ -2327,7 +2416,7 @@ function weighForm() {
     <label class="fld"><span>${t('weightKg')}</span><input id="wIn" inputmode="decimal" placeholder="${B.current || 80}" value=""></label>`,
     [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
       const kg = parseFloat($('wIn').value.replace(',', '.')); if (!kg) return $('wIn').focus();
-      closeInfo(); haptic('ok'); safe(call('weight_add', { kg }, { quiet: true }).then(j => { if (j && j.body) { BODY.data = j.body; render(); toast('⚖️ ' + num(kg) + ' kg'); } }));
+      closeInfo(); uiSound('ok'); safe(call('weight_add', { kg }, { quiet: true }).then(j => { if (j && j.body) { BODY.data = j.body; render(); toast('⚖️ ' + num(kg) + ' kg'); } }));
     } }]);
   setTimeout(() => $('wIn') && $('wIn').focus(), 350);
 }
@@ -2343,7 +2432,7 @@ function bodyForm() {
       const pick = id => { const b = document.querySelector('#' + id + ' .on'); return b ? b.dataset.v : ''; };
       const data = { height: $('bH').value, birth: $('bBirth').value, goal: $('bGoal').value.replace(',', '.'), sex: pick('bSex'), activity: pick('bAct'),
         weight: $('bW') ? $('bW').value.replace(',', '.') : '' };
-      closeInfo(); haptic('ok'); safe(call('body_save', { data }, { quiet: true }).then(j => { if (j && j.body) { BODY.data = j.body; render(); toast(t('saved')); } }));
+      closeInfo(); uiSound('ok'); safe(call('body_save', { data }, { quiet: true }).then(j => { if (j && j.body) { BODY.data = j.body; render(); toast(t('saved')); } }));
     } }]);
   ['bSex', 'bAct'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return;
     document.querySelectorAll('#' + id + ' button').forEach(x => x.classList.toggle('on', x === b)); }));
@@ -2352,7 +2441,7 @@ function weightHistory() {
   const B = BODY.data; if (!B || !B.log.length) return;
   openInfo(`<div class="hd"><div class="big-ic">⚖️</div><h3>${t('weight')}</h3></div>${spark(B.log)}
     <div id="wList">${B.log.slice().reverse().map(e => `<div class="kv"><span>${esc(when(e.ts))}</span><b>${num(e.kg)} kg <button class="tiny warn" data-wdel="${e.ts}">✕</button></b></div>`).join('')}</div>`);
-  $('wList').addEventListener('click', e => { const b = e.target.closest('[data-wdel]'); if (!b) return; haptic('medium');
+  $('wList').addEventListener('click', e => { const b = e.target.closest('[data-wdel]'); if (!b) return; uiSound('medium');
     safe(call('weight_del', { ts: +b.dataset.wdel }, { quiet: true }).then(j => { if (j && j.body) { BODY.data = j.body; render(); weightHistory(); } })); });
 }
 
@@ -2389,9 +2478,9 @@ function tabBurst(b) { {
       d.style.background = k % 2 ? 'var(--orange)' : '#9C6BC9'; b.appendChild(d); setTimeout(() => d.remove(), 600); } }
 }
 (() => { // press & hold: the Diary / Weight switch retains its existing animation
-  const WAIT = 300, FILL = 800, HOLD = '[data-t="diary"]'; let t0 = 0, raf = 0, done = false, b = null, sx = 0, sy = 0, shown = false, ticks = 0;
+  const WAIT = 300, FILL = 800, HOLD = '[data-t="diary"]'; let t0 = 0, raf = 0, done = false, b = null, sx = 0, sy = 0, shown = false, stopRoll = () => {};
   const blob = $('hblob'), bub = blob.querySelector('.bub');
-  const stop = () => { cancelAnimationFrame(raf); if (b) b.classList.remove('holding'); t0 = 0;
+  const stop = () => { stopRoll(); stopRoll = () => {}; cancelAnimationFrame(raf); if (b) b.classList.remove('holding'); t0 = 0;
     if (shown && !done) { blob.classList.remove('on'); } shown = false; $('balloon').style.visibility = ''; };
   const step = () => {
     const el = Date.now() - t0;
@@ -2399,22 +2488,18 @@ function tabBurst(b) { {
       blob.style.left = (r.left + r.width / 2) + 'px'; blob.style.top = nav.top + 'px';
       { const toW = DIARY.mode !== 'weight'; bub.querySelector('b').textContent = toW ? '⚖️' : '📒';
         bub.querySelector('small').textContent = toW ? t('weightTab') : t('tabs')[5]; }
-      $('balloon').style.visibility = 'hidden'; blob.classList.remove('pop'); bub.style.setProperty('--p', 0); void blob.offsetWidth; blob.classList.add('on'); }
+      $('balloon').style.visibility = 'hidden'; blob.classList.remove('pop'); bub.style.setProperty('--p', 0); void blob.offsetWidth; blob.classList.add('on'); stopRoll = rollUiSound(FILL); }
     const p = Math.max(0, Math.min(1, (el - WAIT) / FILL)); bub.style.setProperty('--p', p);
-    if (shown && p < 1) {
-      const beat = Math.min(7, 1 + Math.floor(p * 7));
-      if (beat > ticks) { ticks = beat; haptic('light'); }
-    }
     if (p < 1) { raf = requestAnimationFrame(step); return; }
-    done = true; cancelAnimationFrame(raf); b.classList.remove('holding'); t0 = 0; shown = false;
+    done = true; stopRoll(); stopRoll = () => {}; cancelAnimationFrame(raf); b.classList.remove('holding'); t0 = 0; shown = false;
     blob.classList.add('pop'); setTimeout(() => blob.classList.remove('on', 'pop'), 320); $('balloon').style.visibility = '';
-    haptic('heavy'); popBalloon(true);
+    uiSound('heavy'); popBalloon(true);
     setDiaryMode(DIARY.mode === 'weight' ? 'food' : 'weight'); diaryTab(true); };
   let touchTap = false; // on phones we own the touch (no text-selection / copy menu), so a short tap is handled here
   $('tabs').addEventListener('touchstart', e => { if (e.target.closest(HOLD)) { e.preventDefault(); touchTap = true; } }, { passive: false });
   $('tabs').addEventListener('pointerdown', e => { b = e.target.closest(HOLD); if (!b) return;
     try { getSelection().removeAllRanges(); } catch (x) {}
-    done = false; shown = false; ticks = 0; sx = e.clientX; sy = e.clientY; t0 = Date.now(); b.classList.add('holding'); raf = requestAnimationFrame(step); });
+    done = false; shown = false; sx = e.clientX; sy = e.clientY; t0 = Date.now(); b.classList.add('holding'); raf = requestAnimationFrame(step); });
   $('tabs').addEventListener('pointermove', e => { if (t0 && Math.hypot(e.clientX - sx, e.clientY - sy) > 14) stop(); });
   $('tabs').addEventListener('pointerup', e => {
     const quick = t0 && !done && Date.now() - t0 < WAIT && e.target.closest(HOLD);
@@ -2432,7 +2517,7 @@ function showBalloon() {
 function popBalloon(quiet) {
   const el = $('balloon'); if (!el.classList.contains('on')) { store.set('nest_balloon', '1'); return; }
   store.set('nest_balloon', '1'); const r = el.getBoundingClientRect();
-  if (!quiet) haptic('medium');
+  if (!quiet) uiSound('medium');
   const cols = ['#F28A2E', '#FFB76E', '#9C6BC9', '#E0607E', '#FFE59A'];
   for (let k = 0; k < 16; k++) { const c = document.createElement('i'); c.className = 'confetti';
     c.style.left = r.left + r.width / 2 + 'px'; c.style.top = r.top + r.height / 2 + 'px'; c.style.background = cols[k % cols.length];
@@ -2463,7 +2548,7 @@ function openNote(id) {
   store.set('nest_nseen', String(Math.max(seenNotes(), n.ts))); renderNotes();
   openInfo(`<div class="sticky" style="width:auto;transform:rotate(-1deg);--nc:#FFE59A;margin:8px 4px 14px;padding:22px 18px 14px"><p style="-webkit-line-clamp:unset;font-size:18px">${esc(n.text)}</p>
       <small style="font-size:12px">— ${esc(n.by || '?')}${n.to ? ' → ' + esc(n.to) : ''} · ${esc(when(n.ts))}</small></div>`, [
-    { label: t('noteDel'), fn: () => { closeInfo(); haptic('medium'); S.notes = S.notes.filter(x => x.id !== id); renderNotes();
+    { label: t('noteDel'), fn: () => { closeInfo(); uiSound('medium'); S.notes = S.notes.filter(x => x.id !== id); renderNotes();
         safe(call('note_del', { id }, { quiet: true }).then(j => { if (j && j.notes) { S.notes = j.notes; renderNotes(); } })); } },
     { label: t('close'), main: true, fn: closeInfo }]);
 }
@@ -2476,22 +2561,22 @@ function newNote() {
     ${mates.length ? `<h4>${t('noteFor')}</h4><div class="pick" id="nTo"><button data-v="" class="on">${t('everyone')}</button>${mates.map(m => `<button data-v="${esc(m)}">${esc(m)}</button>`).join('')}</div>` : ''}`,
     [{ label: t('cancel'), fn: closeInfo }, { label: t('noteSend'), main: true, fn: () => {
       const text = $('nIn').value.trim(); if (!text) return $('nIn').focus();
-      closeInfo(); haptic('ok');
+      closeInfo(); uiSound('ok');
       S.notes = (S.notes || []).concat({ id: 'tmp' + Date.now(), by: S.me, to, text, ts: Date.now() }); renderNotes();
       safe(call('note_add', { text, to }, { quiet: true }).then(j => { if (j && j.notes) { S.notes = j.notes; renderNotes(); } }));
     } }]);
-  $('nQuick').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('nIn').value = b.textContent; haptic('light'); } });
+  $('nQuick').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('nIn').value = b.textContent; uiSound('light'); } });
   if ($('nTo')) $('nTo').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; to = b.dataset.v;
     document.querySelectorAll('#nTo button').forEach(x => x.classList.toggle('on', x === b)); });
   setTimeout(() => $('nIn') && $('nIn').focus(), 350);
 }
-$('noteBtn').addEventListener('click', () => { if (!S || S.needsSetup) return; haptic('light'); newNote(); });
+$('noteBtn').addEventListener('click', () => { if (!S || S.needsSetup) return; uiSound('light'); newNote(); });
 $('notes').addEventListener('click', e => {
-  if (e.target.closest('[data-party]')) { haptic('ok'); confettiRain(60); fireworks(2000); return; }
-  const n = e.target.closest('[data-note]'); if (n) { haptic('light'); return openNote(n.dataset.note); }
+  if (e.target.closest('[data-party]')) { uiSound('ok'); confettiRain(60); fireworks(2000); return; }
+  const n = e.target.closest('[data-note]'); if (n) { uiSound('light'); return openNote(n.dataset.note); }
   const p = e.target.closest('[data-prog]');
   if (p) { const ps = seenProg(), x = (S.progress || []).find(q => q.uid === p.dataset.prog); if (x) ps[x.uid] = x.last;
-    store.set('nest_pseen', JSON.stringify(ps)); haptic('light'); p.style.transition = 'all .3s'; p.style.transform = 'scale(.6)'; p.style.opacity = 0;
+    store.set('nest_pseen', JSON.stringify(ps)); uiSound('light'); p.style.transition = 'all .3s'; p.style.transform = 'scale(.6)'; p.style.opacity = 0;
     setTimeout(() => { renderNotes(); setDiaryMode('weight'); }, 250); }
 });
 
@@ -2542,7 +2627,7 @@ function swClose(el, now) {
     if (!el) return;
     if (mode === 'h') {
       SWX.swiped = Date.now(); el.classList.remove('swiping');
-      if (off < -W * .4) { el.classList.add('swback'); el.style.transform = `translateX(${-W}px)`; SWX.open = el; haptic('light');
+      if (off < -W * .4) { el.classList.add('swback'); el.style.transform = `translateX(${-W}px)`; SWX.open = el; uiSound('light');
         const r = el; setTimeout(() => r.classList.remove('swback'), 330); }
       else swClose(el);
     }
@@ -2559,7 +2644,7 @@ function swClose(el, now) {
 })();
 function swGone(row, then) { // fold the row away, then update
   row.style.height = row.offsetHeight + 'px'; void row.offsetHeight; row.classList.add('gone'); row.style.height = '0px';
-  haptic('medium'); setTimeout(then, 240);
+  uiSound('medium'); setTimeout(then, 240);
 }
 function swAct(what, kind, id, row, providedExpense) {
   const fin = (op, data) => safe(call('fin', { op, data }));
@@ -2596,7 +2681,7 @@ function swAct(what, kind, id, row, providedExpense) {
       [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
         const name = $('pName').value.trim(); if (!name || name === d.person) return closeInfo();
         const merge = S.debts.some(x => x.key !== id && x.cur === d.cur && x.person.toLowerCase() === name.toLowerCase());
-        closeInfo(); haptic('ok'); safe(call('person_rename', { key: id, name }).then(() => toast(merge ? '🔗 ' + t('merged') : t('saved'))));
+        closeInfo(); uiSound('ok'); safe(call('person_rename', { key: id, name }).then(() => toast(merge ? '🔗 ' + t('merged') : t('saved'))));
       } }]);
     const updateMergeLabel = () => {
       const name = $('pName').value.trim().toLowerCase();
@@ -2606,7 +2691,7 @@ function swAct(what, kind, id, row, providedExpense) {
     $('pName').addEventListener('input', updateMergeLabel);
     if ($('pPick')) $('pPick').addEventListener('click', e => {
       const b = e.target.closest('button');
-      if (b) { $('pName').value = b.textContent; updateMergeLabel(); haptic('light'); }
+      if (b) { $('pName').value = b.textContent; updateMergeLabel(); uiSound('light'); }
     });
     return;
   }
@@ -2616,7 +2701,7 @@ function swAct(what, kind, id, row, providedExpense) {
       <div class="frow">${field('eAmt', t('amountL') + ' (' + esc(h.cur) + ')', h.amount, '0', 'decimal')}</div>${field('eNote', t('noteL'), h.note, '')}`,
       [{ label: t('cancel'), fn: () => showPerson(p) }, { label: t('save'), main: true, fn: () => {
         const amount = parseFloat($('eAmt').value.replace(',', '.')); if (isNaN(amount)) return $('eAmt').focus();
-        haptic('ok'); safe(call('debt_entry_edit', { ts: +id, amount, note: $('eNote').value }).then(j => { toast(t('saved')); if (j && j.person) showPerson(j.person); }));
+        uiSound('ok'); safe(call('debt_entry_edit', { ts: +id, amount, note: $('eNote').value }).then(j => { toast(t('saved')); if (j && j.person) showPerson(j.person); }));
       } }]);
     return;
   }
@@ -2626,7 +2711,7 @@ function swAct(what, kind, id, row, providedExpense) {
       ${field('eAmt', t('amountL') + ' (' + esc(x.cur) + ')', x.amount, '0', 'decimal')}${field('eNote', t('noteL'), String(x.note || '').split(' · 💳 ')[0], '')}`,
       [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
         const amount = parseFloat($('eAmt').value.replace(',', '.')); if (!(amount > 0)) return $('eAmt').focus();
-        closeInfo(); haptic('ok'); safe(call('expense_edit', { id: +id, amount, note: $('eNote').value }).then(() => toast(t('saved'))));
+        closeInfo(); uiSound('ok'); safe(call('expense_edit', { id: +id, amount, note: $('eNote').value }).then(() => toast(t('saved'))));
       } }]);
   }
 }
@@ -2678,21 +2763,21 @@ function repayForm(key) {
       <div class="quick" id="rpQuick"><button data-f="1">${t('repayAll')} · ${num(full)}</button><button data-f=".5">½ · ${num(Math.round(full * 50) / 100)}</button></div>`,
       [{ label: t('cancel'), fn: closeInfo }, { label: t('repayGo'), main: true, fn: () => {
         const a = parseFloat($('rpIn').value.replace(',', '.')); if (!(a > 0)) return $('rpIn').focus();
-        closeInfo(); haptic('ok'); safe(call('repay', { key: sel.key, amount: Math.min(a, full) }));
+        closeInfo(); uiSound('ok'); safe(call('repay', { key: sel.key, amount: Math.min(a, full) }));
       } }]);
-    $('rpList').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; sel = D.find(d => d.key === b.dataset.k); haptic('light'); const k = $('infoSheet').scrollTop; draw(); $('infoSheet').scrollTop = k; });
-    $('rpQuick').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; $('rpIn').value = Math.round(full * +b.dataset.f * 100) / 100; haptic('light'); });
+    $('rpList').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; sel = D.find(d => d.key === b.dataset.k); uiSound('light'); const k = $('infoSheet').scrollTop; draw(); $('infoSheet').scrollTop = k; });
+    $('rpQuick').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; $('rpIn').value = Math.round(full * +b.dataset.f * 100) / 100; uiSound('light'); });
   };
   draw();
 }
 $('view').addEventListener('click', e => {
-  if (e.target.closest('[data-repay]')) { e.stopPropagation(); haptic('light'); repayForm(); }
+  if (e.target.closest('[data-repay]')) { e.stopPropagation(); uiSound('light'); repayForm(); }
 }, true);
 
 // ---------- 🍽 how many meal ideas (☰ Settings) · 📣 Telegram group settings ----------
 const mealN = () => { const n = +store.get('nest_mealn'); return [6, 8, 10].indexOf(n) !== -1 ? n : 6; };
 function mealSeg() { document.querySelectorAll('#mealNSeg button').forEach(b => b.classList.toggle('on', +b.dataset.mn === mealN())); }
-$('mealNSeg').addEventListener('click', e => { const b = e.target.closest('[data-mn]'); if (!b) return; store.set('nest_mealn', b.dataset.mn); haptic('light'); mealSeg(); });
+$('mealNSeg').addEventListener('click', e => { const b = e.target.closest('[data-mn]'); if (!b) return; store.set('nest_mealn', b.dataset.mn); uiSound('light'); mealSeg(); });
 const TGP_ROWS = [['list', '🛒'], ['debts', '💰'], ['reminders', '⏰'], ['expenses', '💸'], ['alerts', '🔔'], ['daily', '🗓'], ['asks', '🙋'], ['silent', '🔕']];
 const tgOK = () => S && S.tgPrefs && S.household && S.household.kind === 'group' && (!S.perm || S.perm.role === 'adult');
 const untilTxt = ts => ts > Date.now() ? t('untilT', fmtParts(ts).time + (new Date(ts).toDateString() !== new Date().toDateString() ? ' ' + fmtParts(ts).date : '')) : '';
@@ -2717,11 +2802,11 @@ const tgSave = patch => safe(call('tg_prefs_save', { prefs: patch }, { quiet: tr
 $('infoBody').addEventListener('click', e => { // one handler for the Telegram page (attached once)
   if (!$('infoBody').querySelector('.tgcard') || !S || !S.tgPrefs) return;
   const sw = e.target.closest('[data-tgp]'), mu = e.target.closest('[data-mute]'), P = S.tgPrefs;
-  if (sw) { const k = sw.dataset.tgp, v = !P[k]; P[k] = v; sw.classList.toggle('on', v); haptic('light'); tgSave({ [k]: v }); }
-  if (mu) { const [kind, h] = mu.dataset.mute.split(':'); haptic(+h ? 'ok' : 'light'); tgSave(kind === 'all' ? { silentFor: +h } : { asksFor: +h });
+  if (sw) { const k = sw.dataset.tgp, v = !P[k]; P[k] = v; sw.classList.toggle('on', v); uiSound('light'); tgSave({ [k]: v }); }
+  if (mu) { const [kind, h] = mu.dataset.mute.split(':'); uiSound(+h ? 'ok' : 'light'); tgSave(kind === 'all' ? { silentFor: +h } : { asksFor: +h });
     if (+h) toast('🔕 ' + t(kind === 'all' ? 'muteAll' : 'muteAsks') + ' · ' + h + ' ' + t('hShort')); }
 });
-$('mTg').addEventListener('click', () => { haptic('light'); closeMenu(); setTimeout(openTg, 120); });
+$('mTg').addEventListener('click', () => { uiSound('light'); closeMenu(); setTimeout(openTg, 120); });
 
 // ---------- 🛒 smart shopping: running low · price tips · cheaper shop ----------
 function viewLow() {
@@ -2770,7 +2855,7 @@ $('view').addEventListener('click', event => {
 $('view').addEventListener('click', e => {
   const a = e.target.closest('[data-lowadd]'), n = e.target.closest('[data-lowno]'); if (!a && !n) return;
   e.stopPropagation(); const k = (a || n).dataset[a ? 'lowadd' : 'lowno'];
-  (a || n).closest('.lowchip').classList.add('out'); haptic(a ? 'ok' : 'light');
+  (a || n).closest('.lowchip').classList.add('out'); uiSound(a ? 'ok' : 'light');
   setTimeout(() => { S.shop.low = S.shop.low.filter(x => x.k !== k); render(); }, 190);
   safe(call(a ? 'low_add' : 'low_snooze', { k }).then(() => a && toast('🛒 ' + t('lowAdded'))));
 }, true);
@@ -2804,18 +2889,18 @@ function dateForm(d) {
     [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
       const name = $('dName').value.trim(), day = +$('dDay').value; if (!name) return $('dName').focus(); if (!(day >= 1 && day <= 31)) return $('dDay').focus();
       const data = { id: d.id, name, kind, d: day, m: +$('dMon').value, y: +$('dYear').value || 0, scope, leads };
-      closeInfo(); haptic('ok'); safe(call('date_save', { data }).then(() => toast(t('saved'))));
+      closeInfo(); uiSound('ok'); safe(call('date_save', { data }).then(() => toast(t('saved'))));
     } }]);
   const one = (id, set) => $(id).addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return;
-    document.querySelectorAll('#' + id + ' button').forEach(x => x.classList.toggle('on', x === b)); set(b.dataset.v); haptic('light'); });
+    document.querySelectorAll('#' + id + ' button').forEach(x => x.classList.toggle('on', x === b)); set(b.dataset.v); uiSound('light'); });
   one('dKind', v => kind = v); one('dScope', v => scope = v);
   $('dLeads').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; const n = +b.dataset.v;
-    leads = leads.indexOf(n) !== -1 ? leads.filter(x => x !== n) : leads.concat(n); b.classList.toggle('on'); haptic('light'); });
+    leads = leads.indexOf(n) !== -1 ? leads.filter(x => x !== n) : leads.concat(n); b.classList.toggle('on'); uiSound('light'); });
 }
 $('view').addEventListener('click', e => {
   if (e.target.closest('[data-quick-rem-mode]')) { setRemMode(REMSUB.v === 'dates' ? 'rem' : 'dates'); remTab(true); return; }
-  if (e.target.closest('[data-dateadd]')) { haptic('light'); return dateForm(); }
-  const dt = e.target.closest('[data-date]'); if (dt) { haptic('light'); return dateForm((S.dates || []).find(x => x.id === dt.dataset.date)); }
+  if (e.target.closest('[data-dateadd]')) { uiSound('light'); return dateForm(); }
+  const dt = e.target.closest('[data-date]'); if (dt) { uiSound('light'); return dateForm((S.dates || []).find(x => x.id === dt.dataset.date)); }
 });
 
 // ---------- 🎉 birthdays, anniversaries & the festive season ----------
@@ -2966,16 +3051,16 @@ function openFx() {
     ${adult ? `<h4>${t('fxSeason')}</h4><i class="fnote">${t('fxSeasonHint')}</i><b class="sublbl">${t('fromL')}</b>${sel('fxF', r.from)}<b class="sublbl">${t('toL')}</b>${sel('fxT', r.to)}` : ''}
     <button class="logbtn" id="fxPreview" style="width:100%;margin-top:12px">${t('fxPreview')}</button>`,
     adult ? [{ label: t('save'), main: true, fn: () => { const md = id => String($(id + 'M').value).padStart(2, '0') + '-' + String($(id + 'D').value).padStart(2, '0');
-      const from = md('fxF'), to = md('fxT'); closeInfo(); haptic('ok'); if (S) S.festive = { from, to }; celebrate(); fxRowSub();
+      const from = md('fxF'), to = md('fxT'); closeInfo(); uiSound('ok'); if (S) S.festive = { from, to }; celebrate(); fxRowSub();
       safe(call('festive_save', { from, to }, { quiet: true }).then(j => { if (j && j.festive) { S.festive = j.festive; celebrate(); toast(t('saved')); } })); } }] : []);
-  $('fxOnSw').addEventListener('click', () => { if (!homeFxSave({ on: !fxOn() })) return; $('fxOnSw').classList.toggle('on', fxOn()); haptic('light'); renderNotes.last = ''; render(); if (fxOn()) celebrate(true); fxRowSub(); });
-  $('fxStyles').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return; store.set('nest_fxstyle', b.dataset.st); haptic('light');
+  $('fxOnSw').addEventListener('click', () => { if (!homeFxSave({ on: !fxOn() })) return; $('fxOnSw').classList.toggle('on', fxOn()); uiSound('light'); renderNotes.last = ''; render(); if (fxOn()) celebrate(true); fxRowSub(); });
+  $('fxStyles').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return; store.set('nest_fxstyle', b.dataset.st); uiSound('light');
     document.querySelectorAll('#fxStyles button').forEach(x => x.classList.toggle('on', x === b)); if (SNOW.on) fxDecor(); fxRowSub(); });
-  $('fxAmt').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; store.set('nest_fxamt', b.dataset.v); haptic('light');
+  $('fxAmt').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; store.set('nest_fxamt', b.dataset.v); uiSound('light');
     document.querySelectorAll('#fxAmt button').forEach(x => x.classList.toggle('on', x === b)); });
-  $('fxPreview').addEventListener('click', () => { closeInfo(); haptic('ok'); FXS.preview = Date.now() + 25000; celebrate(); render(); toast(t('fxPreviewing')); setTimeout(() => { FXS.preview = 0; celebrate(); }, 25000); });
+  $('fxPreview').addEventListener('click', () => { closeInfo(); uiSound('ok'); FXS.preview = Date.now() + 25000; celebrate(); render(); toast(t('fxPreviewing')); setTimeout(() => { FXS.preview = 0; celebrate(); }, 25000); });
 }
-$('mFx').addEventListener('click', () => { haptic('light'); closeMenu(); setTimeout(openFx, 120); });
+$('mFx').addEventListener('click', () => { uiSound('light'); closeMenu(); setTimeout(openFx, 120); });
 
 // ---------- 🌦 weather: a short animation at the top when you open the app ----------
 const WX = { busy: false };
@@ -3043,7 +3128,7 @@ function playWeather(kind) {
     if (dark) [1800, 3500, 5000].forEach(ms => setTimeout(() => { // lightning lights up the whole screen
       const f = document.createElement('div'); f.className = 'wxflash'; document.body.appendChild(f); setTimeout(() => f.remove(), 520);
       const z = document.createElement('div'); z.className = 'bolt'; z.innerHTML = `<svg viewBox="0 0 40 120" style="left:${R(40, W - 80)}px"><path d="M24 0 L6 64 L20 64 L12 120 L36 44 L22 44 Z" fill="#FFF7C2"/></svg>`;
-      L.appendChild(z); haptic('medium'); setTimeout(() => z.remove(), 450); }, ms));
+      L.appendChild(z); uiSound('medium'); setTimeout(() => z.remove(), 450); }, ms));
     if (kind === 'wind') { // a tumbleweed rolls along the bar
       const ab = $('ask').getBoundingClientRect();
       L.insertAdjacentHTML('beforeend', `<div class="tumble" style="top:${ab.top - 50}px"><img src="wx-tumble.webp" alt=""></div>`);
@@ -3051,7 +3136,7 @@ function playWeather(kind) {
       const go = new Image(); go.src = 'wx-cat-go.webp'; // load it now so the let-go starts on time
       const cat = document.createElement('div'); cat.className = 'wxcat'; cat.innerHTML = '<img src="wx-cat-hold.webp" alt="">';
       setTimeout(() => { document.body.appendChild(cat); requestAnimationFrame(() => cat.classList.add('in')); }, 500);
-      setTimeout(() => { const im = document.createElement('img'); im.src = 'wx-cat-go.webp?' + Date.now(); im.alt = ''; im.onload = () => { cat.replaceChildren(im); cat.classList.add('fly'); haptic('light'); }; }, 2700);
+      setTimeout(() => { const im = document.createElement('img'); im.src = 'wx-cat-go.webp?' + Date.now(); im.alt = ''; im.onload = () => { cat.replaceChildren(im); cat.classList.add('fly'); uiSound('light'); }; }, 2700);
       setTimeout(() => { cat.classList.add('out'); setTimeout(() => cat.remove(), 600); }, 5500);
     }
     const frame = now => {
@@ -3096,19 +3181,19 @@ function openWx() {
     <div class="mrow"><span><b>${t('wxOnL')}</b><i>${t('wxForAll')}</i></span><button class="switch${wxOn() ? ' on' : ''}" id="wxSw"><i></i></button></div>
     <h4>${t('wxCity')}</h4><div class="rpamt" style="padding:4px 12px"><input id="wxQ" placeholder="Tbilisi" value="${esc(loc.name)}" style="font-size:18px"><span>🔎</span></div><div id="wxRes" class="rplist"></div>
     <h4>${t('wxTry')}</h4><div class="quick" id="wxDemo">${Object.keys(WX_IC).map(k => `<button data-k="${k}">${WX_IC[k]} ${t('wx_' + k)}</button>`).join('')}</div>`, []);
-  $('wxSw').addEventListener('click', () => { if (!homeFxSave({ wx: !wxOn() })) return; $('wxSw').classList.toggle('on', wxOn()); haptic('light'); wxSub(); });
+  $('wxSw').addEventListener('click', () => { if (!homeFxSave({ wx: !wxOn() })) return; $('wxSw').classList.toggle('on', wxOn()); uiSound('light'); wxSub(); });
   let tm = 0;
   $('wxQ').addEventListener('input', () => { clearTimeout(tm); const q = $('wxQ').value.trim(); if (q.length < 2) return;
     tm = setTimeout(async () => { try { const r = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=5&language=' + LANG + '&name=' + encodeURIComponent(q))).json();
       $('wxRes').innerHTML = (r.results || []).map((c, i) => `<button data-i="${i}"><span class="txt"><b>${esc(c.name)}</b><i>${esc([c.admin1, c.country].filter(Boolean).join(', '))}</i></span></button>`).join('') || `<i class="fnote">${t('wxNone')}</i>`;
       WX.res = r.results || []; } catch (e) { $('wxRes').innerHTML = `<i class="fnote">${t('wxNone')}</i>`; } }, 350); });
   $('wxRes').addEventListener('click', async e => { const b = e.target.closest('[data-i]'); if (!b) return; const c = WX.res[+b.dataset.i];
-    if (!homeFxSave({ city: { name: c.name, lat: c.latitude, lon: c.longitude } })) return; haptic('ok'); closeInfo(); toast('🌦 ' + c.name);
+    if (!homeFxSave({ city: { name: c.name, lat: c.latitude, lon: c.longitude } })) return; uiSound('ok'); closeInfo(); toast('🌦 ' + c.name);
     const w2 = await wxFetch(true); wxSub(); if (w2) playWeather(w2.kind); });
   $('wxDemo').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; closeInfo(); setTimeout(() => playWeather(b.dataset.k), 300); });
 }
 function wxSub() { $('wxSub').textContent = wxOn() ? wxLoc().name : t('off'); }
-$('mWx').addEventListener('click', () => { haptic('light'); closeMenu(); setTimeout(openWx, 120); });
+$('mWx').addEventListener('click', () => { uiSound('light'); closeMenu(); setTimeout(openWx, 120); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S) setTimeout(() => weatherIntro(), 900); });
 function fireworks(ms) { // canvas rockets that burst into sparks
   const cv = document.createElement('canvas'); cv.className = 'fx'; document.body.appendChild(cv);
@@ -3149,7 +3234,7 @@ function celebrate(force) {
   setTimeout(() => {
     const b = party.find(d => d.kind === 'birthday' && (d.me || (!d.member && isMe(d.name)))) || party.find(d => d.kind === 'birthday'), me = b && (b.me || (!b.member && isMe(b.name)));
     toast(b ? (me ? t('hbdMe', b.name) : t('hbd', b.name)) : party.length ? t('hAnniv') : t('hny'));
-    confettiRain(80); fireworks(why === 'ny' ? 6000 : 3500); haptic('ok');
+    confettiRain(80); fireworks(why === 'ny' ? 6000 : 3500); uiSound('ok');
   }, 700);
 }
 $('av').addEventListener('click', () => { if (fxOn() && (myBirthdayToday() || festiveNow())) { confettiRain(40); if (newYearNow() || partyToday().length) fireworks(1500); } }, true);
@@ -3178,18 +3263,18 @@ function scanSheet() {
     [{ label: t('cancel'), fn: () => { STOCK.photos = []; closeInfo(); } },
      { label: P.length > 1 ? t('scanN', P.length) : t('scan1'), main: true, fn: () => { if (!P.length) return $('stockIn').click(); doScan(); } }]);
   $('shots').addEventListener('click', e => {
-    if (e.target.closest('[data-phadd]')) { haptic('light'); return $('stockIn').click(); }
-    const d = e.target.closest('[data-phdel]'); if (d) { STOCK.photos.splice(+d.dataset.phdel, 1); haptic('light'); scanSheet(); }
+    if (e.target.closest('[data-phadd]')) { uiSound('light'); return $('stockIn').click(); }
+    const d = e.target.closest('[data-phdel]'); if (d) { STOCK.photos.splice(+d.dataset.phdel, 1); uiSound('light'); scanSheet(); }
   });
 }
 $('stockIn').addEventListener('change', async () => {
   const files = [...$('stockIn').files].slice(0, 5 - STOCK.photos.length); $('stockIn').value = '';
   for (const f of files) { try { STOCK.photos.push({ b64: await photoB64(f), url: URL.createObjectURL(f) }); } catch (e) { toast(t('badPhoto')); } }
-  haptic('light'); scanSheet();
+  uiSound('light'); scanSheet();
 });
 function doScan() {
   const photos = STOCK.photos.map(p => ({ image: p.b64, mime: 'image/jpeg' })), urls = STOCK.photos.map(p => p.url); STOCK.photos = [];
-  closeInfo(); toast(t('scanning')); haptic('ok');
+  closeInfo(); toast(t('scanning')); uiSound('ok');
   safe(call('stock_scan', { photos, preview: true }).then(j => {
     if (!j || !j.items) return;
     REV.items = j.items; REV.places = j.places || []; REV.urls = urls; reviewSheet();
@@ -3229,19 +3314,19 @@ function reviewSheet(focusLast) {
     [{ label: t('cancel'), fn: () => { if (confirm(t('discardQ'))) { REV.items = []; closeInfo(); } } },
      { label: t('saveN', n), main: true, fn: () => {
        revSync(); const items = REV.items.filter(i => String(i.name).trim()); if (!items.length) return closeInfo();
-       closeInfo(); haptic('ok');
+       closeInfo(); uiSound('ok');
        safe(call('stock_commit', { items, places: REV.places }).then(j => {
          if (j && j.stock && MEALS.data) { MEALS.data.stock = j.stock; cacheSet(mealsKey(), MEALS.data); if (tab === 'meals') render(); }
          toast(t('foundN', items.length)); REV.items = []; }));
      } }]);
   if (keep) $('infoSheet').scrollTop = keep;
   const box = $('infoSheet');
-  box.querySelector('[data-radd]').addEventListener('click', () => { revSync(); REV.items.push({ name: '', emoji: '🍽', qty: '', where: REV.places[0] || 'fridge' }); haptic('light');
+  box.querySelector('[data-radd]').addEventListener('click', () => { revSync(); REV.items.push({ name: '', emoji: '🍽', qty: '', where: REV.places[0] || 'fridge' }); uiSound('light');
     reviewSheet(true); });
   $('revList').addEventListener('click', e => {
     const w = e.target.closest('[data-rw]'), x = e.target.closest('[data-rx]');
-    if (w) { const it = REV.items[+w.dataset.rw]; it.where = PLACE_NEXT[it.where] || 'fridge'; w.textContent = PLACE_IC[it.where]; haptic('light'); }
-    if (x) { revSync(); REV.items.splice(+x.dataset.rx, 1); haptic('medium'); reviewSheet(); }
+    if (w) { const it = REV.items[+w.dataset.rw]; it.where = PLACE_NEXT[it.where] || 'fridge'; w.textContent = PLACE_IC[it.where]; uiSound('light'); }
+    if (x) { revSync(); REV.items.splice(+x.dataset.rx, 1); uiSound('medium'); reviewSheet(); }
   });
   $('revList').addEventListener('input', () => { revSync(); const c = REV.items.filter(i => String(i.name).trim()).length;
     const b = box.querySelector('button.main'); if (b) b.textContent = t('saveN', c); });
@@ -3253,19 +3338,19 @@ function stockAddForm() {
     <h4>${t('whereL')}</h4><div class="pick" id="stW">${['fridge', 'freezer', 'pantry'].map(w => `<button data-v="${w}" class="${w === where ? 'on' : ''}">${t('place_' + w)}</button>`).join('')}</div>`,
     [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
       const name = $('stN').value.trim(); if (!name) return $('stN').focus();
-      closeInfo(); haptic('ok');
+      closeInfo(); uiSound('ok');
       safe(call('stock_add', { name, where }, { quiet: true }).then(j => { if (j && j.stock && MEALS.data) { MEALS.data.stock = j.stock; render(); } }));
     } }]);
   $('stW').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; where = b.dataset.v;
-    document.querySelectorAll('#stW button').forEach(x => x.classList.toggle('on', x === b)); haptic('light'); });
+    document.querySelectorAll('#stW button').forEach(x => x.classList.toggle('on', x === b)); uiSound('light'); });
   setTimeout(() => $('stN') && $('stN').focus(), 350);
 }
 $('view').addEventListener('click', e => {
-  if (e.target.closest('[data-stockscan]')) { haptic('light'); STOCK.photos = []; return $('stockIn').click(); }
-  if (e.target.closest('[data-stockadd]')) { haptic('light'); return stockAddForm(); }
-  if (e.target.closest('[data-stopen]')) { STOCK.open = !STOCK.open; STOCK.at = Date.now(); haptic('light'); render(); return; }
+  if (e.target.closest('[data-stockscan]')) { uiSound('light'); STOCK.photos = []; return $('stockIn').click(); }
+  if (e.target.closest('[data-stockadd]')) { uiSound('light'); return stockAddForm(); }
+  if (e.target.closest('[data-stopen]')) { STOCK.open = !STOCK.open; STOCK.at = Date.now(); uiSound('light'); render(); return; }
   const d = e.target.closest('[data-stdel]');
-  if (d && MEALS.data) { const id = d.dataset.stdel; d.closest('.schip').classList.add('out'); haptic('medium');
+  if (d && MEALS.data) { const id = d.dataset.stdel; d.closest('.schip').classList.add('out'); uiSound('medium');
     setTimeout(() => { MEALS.data.stock = MEALS.data.stock.filter(x => x.id !== id); render(); }, 190);
     safe(call('stock_del', { id }, { quiet: true }).then(j => { if (j && j.stock && MEALS.data) { MEALS.data.stock = j.stock; cacheSet(mealsKey(), MEALS.data); } })); }
 });
@@ -3304,7 +3389,7 @@ $('view').addEventListener('click', e => {
   e.stopPropagation();
   const ids = all ? S.pending.forMe.map(x => x.id) : [(ok || no).dataset[ok ? 'pok' : 'pno']], yes = !!(ok || all);
   ids.forEach(id => { const r = document.querySelector(`[data-pid="${id}"]`); if (r) r.classList.add(yes ? 'okd' : 'out'); });
-  haptic(yes ? 'ok' : 'medium');
+  uiSound(yes ? 'ok' : 'medium');
   setTimeout(() => { S.pending.forMe = S.pending.forMe.filter(x => ids.indexOf(x.id) === -1); render(); }, 260);
   ids.reduce((p, id) => p.then(() => call(yes ? 'pend_ok' : 'pend_no', { id }, { quiet: true })), Promise.resolve())
     .then(() => safe(call('state'))).catch(e2 => toast('⚠️ ' + e2.message));
@@ -3337,17 +3422,17 @@ function memberForm(u) {
         <div class="lvkey">${['full', 'ask', 'view', 'off'].map(v => `<span>${LV_IC[v]} ${t('lv_' + v)}</span>`).join('')}</div>
         <div class="mrow" style="margin-top:8px"><span><b>${t('voiceL')}</b><i>${t('voiceLHint')}</i></span><button class="switch${voice ? ' on' : ''}" id="mVoice"><i></i></button></div>` : ''}`,
       [].concat(admin && !u.me ? [{ label: '⚙️', fn: () => personActions(u.id) }] : [],
-        [{ label: t('save'), main: true, fn: () => { closeInfo(); haptic('ok');
+        [{ label: t('save'), main: true, fn: () => { closeInfo(); uiSound('ok');
           const x = { id: u.id, role, badge, lv, voice }; if (bdStr() !== (u.birthday || '')) x.birthday = bdStr();
           loadAccounts('member_save', x).then(j => { if (j) toast(t('saved')); }); } }]));
     $('mBdD').addEventListener('change', () => bd.d = +$('mBdD').value); $('mBdM').addEventListener('change', () => bd.m = +$('mBdM').value);
     $('mBdY').addEventListener('input', () => { const y = $('mBdY').value.trim(); bd.y = /^\d{4}$/.test(y) ? y : ''; });
-    $('mBadge').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; badge = b.dataset.v; haptic('light'); draw(); });
+    $('mBadge').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; badge = b.dataset.v; uiSound('light'); draw(); });
     if (!full) return;
-    $('mRole').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; role = b.dataset.v; lv = Object.assign({}, PRESETS[role]); voice = true; haptic('light'); draw(); });
+    $('mRole').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; role = b.dataset.v; lv = Object.assign({}, PRESETS[role]); voice = true; uiSound('light'); draw(); });
     document.querySelectorAll('.lvseg').forEach(sg => sg.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return;
-      lv[sg.dataset.area] = b.dataset.v; sg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); haptic('light'); }));
-    $('mVoice').addEventListener('click', () => { voice = !voice; $('mVoice').classList.toggle('on', voice); haptic('light'); });
+      lv[sg.dataset.area] = b.dataset.v; sg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); uiSound('light'); }));
+    $('mVoice').addEventListener('click', () => { voice = !voice; $('mVoice').classList.toggle('on', voice); uiSound('light'); });
   };
   const keep = $('infoSheet').scrollTop; draw(); $('infoSheet').scrollTop = keep;
 }
@@ -3537,7 +3622,7 @@ function openFood(id) {
     <h4>${t('foods')}</h4>${e.foods.map(f => `<div class="kv"><span>${esc(f.name)}<br><small style="color:var(--mute)">${esc(f.portion)}</small></span>
       <b>~${f.kcal} ${t('kcal')}<br><small style="color:var(--mute);font-weight:700">P ${f.protein} · C ${f.carbs} · F ${f.fat} · Fib ${f.fiber}</small></b></div>`).join('')}`, [
     ...(lvOf('diary') === 'full' ? [{ label: t('editEntry'), main: true, fn: () => editFood(D.day, e) }] : []),
-    { label: t('delMeal'), fn: () => { closeInfo(); D.entries = D.entries.filter(x => x.id !== id); render(); haptic('medium');
+    { label: t('delMeal'), fn: () => { closeInfo(); D.entries = D.entries.filter(x => x.id !== id); render(); uiSound('medium');
         safe(call('food_del', { day: D.day, id }).then(j => { if (j && j.food) { FOOD.data = j.food; render(); } })); } },
     { label: t('close'), main: true, fn: closeInfo },
   ]);
@@ -3561,7 +3646,7 @@ function openMeal(id) {
       <div>${esc(x.name)}<span class="q">${esc(x.qty)}</span></div><span class="tagh ${x.have ? 'y' : 'n'}">${x.have ? '✓ ' + t('have') : '＋ ' + t('need')}</span></div>`).join('')}
     <h4>${t('steps')}</h4>${m.steps.map((x, i) => `<div class="stp"><span class="n">${i + 1}</span><span>${esc(x)}</span></div>`).join('')}
     ${m.url ? `<button class="logbtn srcbtn" data-src="${esc(m.url)}">📖 ${t('fullRecipe', esc(m.url.replace(/^https:\/\/([^/]+).*/, '$1')))} ↗</button>` : ''}`;
-  { const sb = $('mealBody').querySelector('[data-src]'); if (sb) sb.addEventListener('click', () => { const u = sb.dataset.src; haptic('light');
+  { const sb = $('mealBody').querySelector('[data-src]'); if (sb) sb.addEventListener('click', () => { const u = sb.dataset.src; uiSound('light');
     try { if (window.Telegram && Telegram.WebApp && Telegram.WebApp.initData) return Telegram.WebApp.openLink(u); } catch (e) {} window.open(u, '_blank', 'noopener'); }); }
   $('mealBody').querySelector('[data-meal-favorite]')?.addEventListener('click', async e => {
     if (await saveMealPlan(favorite ? 'unfavorite' : 'favorite', id, '', e.currentTarget)) {
@@ -3583,13 +3668,13 @@ function openMeal(id) {
   $('mealClose').textContent = t('close');
   $('mealAdd').textContent = t('addMissing', miss.length); $('mealAdd').style.display = miss.length && (planned || MEALS.data.list.some(x => x.id === id)) ? '' : 'none';
   $('mealSheet').scrollTop = 0;
-  $('shade').classList.add('on'); $('mealSheet').classList.add('on'); haptic('light');
+  $('shade').classList.add('on'); $('mealSheet').classList.add('on'); uiSound('light');
 }
 function closeMeal() { $('mealSheet').classList.remove('on'); $('shade').classList.remove('on'); MEALS.openId = null; }
 $('mealClose').addEventListener('click', closeMeal);
 $('shade').addEventListener('click', closeMeal);
 $('mealAdd').addEventListener('click', () => {
-  const id = MEALS.openId, day = Object.keys(MEALS.data?.plan || {}).find(d => MEALS.data.plan[d] === id); closeMeal(); haptic('ok');
+  const id = MEALS.openId, day = Object.keys(MEALS.data?.plan || {}).find(d => MEALS.data.plan[d] === id); closeMeal(); uiSound('ok');
   if (day) return safe(call('meal_plan_shop', { day }));
   safe(call('meal_add_missing', { scope: MEALS.scope, id }).then(() => toast(t('addedMissing'))));
 });
@@ -3603,7 +3688,7 @@ function openInfo(html, acts, feedback = true) {
     const b = document.createElement('button'); b.className = 'btn' + (a.main ? ' main' : '') + (a.danger ? ' item-delete-confirm' : ''); b.innerHTML = a.label;
     b.addEventListener('click', a.fn); $('infoActs').appendChild(b);
   });
-  $('infoSheet').scrollTop = 0; $('shade').classList.add('on'); $('infoSheet').classList.add('on'); if (feedback) haptic('light');
+  $('infoSheet').scrollTop = 0; $('shade').classList.add('on'); $('infoSheet').classList.add('on'); if (feedback) uiSound('light');
 }
 function closeInfo() { $('infoSheet').classList.remove('on'); $('shade').classList.remove('on'); if (window.__training) stopTrain(); }
 $('shade').addEventListener('click', closeInfo);
@@ -3691,14 +3776,14 @@ function confirmListDelete(id) {
   if (!item || !canDo('list')) return;
   openInfo(`<h3>${localLabel('Delete item?', 'Удалить товар?')}</h3><p>${esc(item.n)}</p>`, [
     { label: t('cancel'), fn: () => openItem(id) },
-    { label: t('del'), danger: true, fn: () => { if (queueDomoRow('del_item', id)) { closeInfo(); haptic('medium'); } } }
+    { label: t('del'), danger: true, fn: () => { if (queueDomoRow('del_item', id)) { closeInfo(); uiSound('medium'); } } }
   ]);
 }
 function markListItemBought(item) {
   const mark = (scan = false) => {
     if (!queueDomoRow('tick', item.id)) return;
     closeInfo();
-    haptic('ok');
+    uiSound('ok');
     if (scan) $('receiptIn').click();
   };
   if (item.g !== 'groceries' || !canDo('spent')) return mark();
@@ -3914,7 +3999,7 @@ function showReceipt(r) {
     try {
       const j = await safe(call('receipt_to_debt', { id: r.id, ts: r.ts, person }));
       if (j && j.receipt && picker.isConnected && $('infoSheet').classList.contains('on')) {
-        haptic('ok');
+        uiSound('ok');
         showReceipt(j.receipt);
       }
     } finally {
@@ -4061,7 +4146,7 @@ function setLang(L) {
   if (L === LANG) return;
   LANG = L;
   try { localStorage.setItem('nest_lang', LANG); } catch (e) {}
-  haptic('light'); applyLang(); toast(t('langSet'));
+  uiSound('light'); applyLang(); toast(t('langSet'));
   if (S) { const c = cacheGet(stateKey()); if (c) S = c; render(); safe(call('state')); } // cached first, then fresh
   if ($('menuSheet').classList.contains('on')) openMenu();
 }
@@ -4144,7 +4229,7 @@ function openTabQuickActions(name) {
   openInfo(`<h3>${localLabel('Quick actions', 'Быстрые действия')}</h3>${actions.map(([icon,en,ru], i) =>
     `<button type="button" class="mrow tap" style="width:100%;text-align:start" data-quick-action="${i}"><b>${icon} ${localLabel(en,ru)}</b><span class="chev">›</span></button>`).join('')}`,
     [{ label: t('close'), fn: closeInfo }], false);
-  haptic('heavy');
+  uiSound('heavy');
   $('infoBody').querySelectorAll('[data-quick-action]').forEach(b => b.onclick = () => {
     closeInfo(); goTab(name, true); actions[+b.dataset.quickAction][3]();
   });
@@ -4197,7 +4282,7 @@ $('view').addEventListener('click', e => {
   const su = e.target.closest('[data-setup]');
   if (su) { const mode = su.dataset.setup, name = mode === 'household' ? ($('homeNameIn').value.trim() || '') : '';
     if (mode === 'household' && !name) { $('homeNameIn').focus(); return; }
-    haptic('ok'); return safe(call('setup', { mode, name }).then(() => toast(mode === 'household' ? '🏠 ' + name : t('justMe')))); }
+    uiSound('ok'); return safe(call('setup', { mode, name }).then(() => toast(mode === 'household' ? '🏠 ' + name : t('justMe')))); }
   const balance = e.target.closest('[data-money-detail]');
   if (balance) {
     const details = $(balance.getAttribute('aria-controls'));
@@ -4209,10 +4294,10 @@ $('view').addEventListener('click', e => {
     }
     return;
   }
-  const ms = e.target.closest('[data-msub]'); if (ms) { MONEY.sub = ms.dataset.msub; try { localStorage.setItem('nest_money', MONEY.sub); } catch (x) {} haptic('light'); render.drawn = false; return render(); }
-  const sd = e.target.closest('[data-side]'); if (sd) { MONEY.side = sd.dataset.side; haptic('light'); return render(); }
-  const ig = e.target.closest('[data-incgot]'); if (ig) { e.stopPropagation(); haptic('ok'); return incomeReceived(+ig.dataset.incgot); }
-  const bp = e.target.closest('[data-billpay]'); if (bp) { e.stopPropagation(); haptic('ok'); return safe(call('fin', { op: 'bill_paid', data: { id: +bp.dataset.billpay } })); }
+  const ms = e.target.closest('[data-msub]'); if (ms) { MONEY.sub = ms.dataset.msub; try { localStorage.setItem('nest_money', MONEY.sub); } catch (x) {} uiSound('light'); render.drawn = false; return render(); }
+  const sd = e.target.closest('[data-side]'); if (sd) { MONEY.side = sd.dataset.side; uiSound('light'); return render(); }
+  const ig = e.target.closest('[data-incgot]'); if (ig) { e.stopPropagation(); uiSound('ok'); return incomeReceived(+ig.dataset.incgot); }
+  const bp = e.target.closest('[data-billpay]'); if (bp) { e.stopPropagation(); uiSound('ok'); return safe(call('fin', { op: 'bill_paid', data: { id: +bp.dataset.billpay } })); }
   if (e.target.closest('[data-billadd]')) return billForm();
   if (e.target.closest('[data-buy-again]')) return openBuyAgain();
   if (e.target.closest('[data-list-store]')) {
@@ -4228,7 +4313,7 @@ $('view').addEventListener('click', e => {
   }
   const bl = e.target.closest('[data-bill]'); if (bl) return openBill(+bl.dataset.bill);
   const ic = e.target.closest('[data-inc]'); if (ic) return incomeForm(S.money.income.find(x => x.id === +ic.dataset.inc));
-  if (e.target.closest('[data-scan]')) { haptic('light'); return $('receiptIn').click(); }
+  if (e.target.closest('[data-scan]')) { uiSound('light'); return $('receiptIn').click(); }
   const pin = e.target.closest('[data-meal-unpin]');
   if (pin) return saveMealPlan('unpin', pin.dataset.mealId, pin.dataset.mealUnpin, pin);
   const shopPlan = e.target.closest('[data-plan-shop]');
@@ -4241,16 +4326,16 @@ $('view').addEventListener('click', e => {
   const period = e.target.closest('[data-spent-month]');
   if (period) {
     SPENT_MONTH.pickerOpen = false;
-    haptic('light');
+    uiSound('light');
     loadSpentMonth(period.dataset.spentMonth);
     $('view').querySelector('[data-spent-picker] summary')?.focus();
     return;
   }
   if (e.target.closest('[data-spent-retry]')) return loadSpentMonth(SPENT_MONTH.month);
   const scB = e.target.closest('[data-scope]');
-  if (scB) { MEALS.scope = scB.dataset.scope; try { localStorage.setItem('nest_mealscope', MEALS.scope); } catch (x) {} MEALS.data = cacheGet(mealsKey()); haptic('light'); render();
+  if (scB) { MEALS.scope = scB.dataset.scope; try { localStorage.setItem('nest_mealscope', MEALS.scope); } catch (x) {} MEALS.data = cacheGet(mealsKey()); uiSound('light'); render();
     return tab === 'diary' ? null : loadMeals(); }
-  if (e.target.closest('[data-dietedit]')) { MEALS.needsOpen = true; MEALS.editDiet = true; haptic('light'); render(); const d = $('dietIn'); if (d) { d.focus(); d.setSelectionRange(d.value.length, d.value.length); } return; }
+  if (e.target.closest('[data-dietedit]')) { MEALS.needsOpen = true; MEALS.editDiet = true; uiSound('light'); render(); const d = $('dietIn'); if (d) { d.focus(); d.setSelectionRange(d.value.length, d.value.length); } return; }
   if (e.target.closest('[data-dietcancel]')) { MEALS.editDiet = false; $('dietIn').blur(); return render(); }
   const saveDiet = e.target.closest('[data-dietsave]');
   if (saveDiet) {
@@ -4260,25 +4345,25 @@ $('view').addEventListener('click', e => {
       if (!j?.meals) return;
       MEALS.data = j.meals;
       MEALS.editDiet = false;
-      input.blur(); render(); haptic('ok'); toast(t('saved'));
+      input.blur(); render(); uiSound('ok'); toast(t('saved'));
     }).finally(() => { saveDiet.disabled = false; });
   }
   if (e.target.closest('[data-gen]')) {
     if (MEALS.gen) return;
-    MEALS.gen = mealN(); render(); haptic('medium');
-    return safe(call('meals_generate', { scope: MEALS.scope, count: MEALS.gen })).finally(() => { MEALS.gen = false; render(); });
+    MEALS.gen = mealN(); render(); const stopRoll = rollUiSound(650);
+    return safe(call('meals_generate', { scope: MEALS.scope, count: MEALS.gen })).finally(() => { stopRoll(); MEALS.gen = false; render(); });
   }
   const mc = e.target.closest('[data-meal]'); if (mc) return openMeal(mc.dataset.meal);
-  const fd = e.target.closest('[data-fday]'); if (fd) { FOOD.day = +fd.dataset.fday; FOOD.pickerOpen = false; haptic('light'); render(); $('view').querySelector('[data-diary-picker] summary')?.focus(); return; }
+  const fd = e.target.closest('[data-fday]'); if (fd) { FOOD.day = +fd.dataset.fday; FOOD.pickerOpen = false; uiSound('light'); render(); $('view').querySelector('[data-diary-picker] summary')?.focus(); return; }
   const fc = e.target.closest('[data-food]'); if (fc) return openFood(fc.dataset.food);
   const sh = e.target.closest('[data-share]');
-  if (sh) { const on = !sh.classList.contains('on'); sh.classList.toggle('on', on); haptic('light'); if (BODY.data) BODY.data.share = on;
+  if (sh) { const on = !sh.classList.contains('on'); sh.classList.toggle('on', on); uiSound('light'); if (BODY.data) BODY.data.share = on;
     return safe(call('body_share', { on }, { quiet: true }).then(j => { if (j && j.body) { BODY.data = j.body; toast(on ? '💜 ' + t('shareProg') : t('saved')); } })); }
   if (e.target.closest('[data-weigh]')) return weighForm();
   if (e.target.closest('[data-bodyinfo]')) return bodyForm();
   if (e.target.closest('[data-whist]')) return weightHistory();
   if (e.target.closest('[data-manualmeal]')) return openManualFood();
-  if (e.target.closest('[data-mealphoto]')) { haptic('light'); return $('mealIn').click(); }
+  if (e.target.closest('[data-mealphoto]')) { uiSound('light'); return $('mealIn').click(); }
   if (e.target.closest('[data-logmeal]')) { window.scrollTo({ top: 0, behavior: 'smooth' }); $('say').placeholder = t('logPh'); $('say').focus(); return; }
   if (e.target.closest('[data-nobanner]')) { store.set('nest_nobanner', '1'); return render(); }
   let el = e.target.closest('[data-del],[data-forget],[data-cancel],[data-clear],[data-tick],[data-untick],[data-open],[data-item],[data-person],[data-exp],[data-cat]');
@@ -4291,27 +4376,27 @@ $('view').addEventListener('click', e => {
   else if (d.person) { openPerson(d.person); }
   else if (d.exp) { openReceipt(+d.exp); }
   else if (d.cat) { openCategory(d.cat); }
-  else if (d.cancel) { if (queueDomoRow('cancel_reminder', +d.cancel)) haptic('medium'); }
-  else if (d.clear !== undefined) { if (domoItemsBusy()) return; S.items = S.items.filter(i => !i.done); render(); haptic('medium'); safe(call('clear_bought')); }
+  else if (d.cancel) { if (queueDomoRow('cancel_reminder', +d.cancel)) uiSound('medium'); }
+  else if (d.clear !== undefined) { if (domoItemsBusy()) return; S.items = S.items.filter(i => !i.done); render(); uiSound('medium'); safe(call('clear_bought')); }
   else if (d.tick) {
     const id = +d.tick, row = el.closest('.row');
     if (domoRowBusy('items', id) || !row) return;
     e.stopPropagation(); el.disabled = true;
-    row.classList.add('done', 'pop'); el.textContent = '✓'; haptic('ok'); burst(el);
+    row.classList.add('done', 'pop'); el.textContent = '✓'; uiSound('ok'); burst(el);
     row.style.height = row.offsetHeight + 'px'; requestAnimationFrame(() => row.classList.add('leave'));
     holdUntil = Math.max(holdUntil, Date.now() + 580);
     queueDomoRow('tick', id);
   } else if (d.untick) {
-    if (queueDomoRow('untick', +d.untick)) haptic('light');
+    if (queueDomoRow('untick', +d.untick)) uiSound('light');
   }
 });
 
 $('ask').addEventListener('submit', e => {
   e.preventDefault();
   const text = $('say').value.trim(); if (!text || $('sendBtn').disabled) return;
-  $('say').value = ''; $('say').blur(); $('ask').classList.remove('typing'); $('say').placeholder = t('say'); $('sendBtn').disabled = true; haptic('light');
+  $('say').value = ''; $('say').blur(); $('ask').classList.remove('typing'); $('say').placeholder = t('say'); $('sendBtn').disabled = true; uiSound('light');
   $('sendBtn').classList.remove('fly'); void $('sendBtn').offsetWidth; $('sendBtn').classList.add('fly');
-  submitToDomo('say', { text }, j => { afterDomo(j); if (showVoiceResult(j.voiceResult, j.heard)) return; if (!j.note) { toast(t('done')); haptic('ok'); } })
+  submitToDomo('say', { text }, j => { afterDomo(j); if (showVoiceResult(j.voiceResult, j.heard)) return; if (!j.note) { toast(t('done')); uiSound('ok'); } })
     .finally(() => { $('sendBtn').disabled = false; });
 });
 
@@ -4356,7 +4441,7 @@ function openSheet(id) {
   const p = fmtParts(r.ts);
   $('shSub').textContent = '🗓 ' + p.wd + ' ' + p.day + ' ' + p.mon + ', ' + p.time + (r.repeat ? ' · 🔁 ' + r.repeat : '');
   $('opts').innerHTML = LEAD_MINS.map(m => `<button class="opt${picked.has(m) ? ' on' : ''}" data-m="${m}">${leadText(m)}</button>`).join('');
-  $('shade').classList.add('on'); $('sheet').classList.add('on'); haptic('light');
+  $('shade').classList.add('on'); $('sheet').classList.add('on'); uiSound('light');
 }
 function closeSheet() {
   if ($('remTranscriptDialog').open) $('remTranscriptDialog').close();
@@ -4376,7 +4461,7 @@ function openMediaDialog(title, photo = false) {
   $('receiptPhotoPreview').removeAttribute('src');
   dialog.classList.toggle('is-photo', photo);
   dialog.showModal();
-  haptic('light');
+  uiSound('light');
   return () => dialog.open && transcriptRequest === token;
 }
 const heardTitle = () => LANG === 'ru' ? 'Что услышал Домо' : 'What Domo heard';
@@ -4482,7 +4567,7 @@ $('opts').addEventListener('click', e => {
   const m = +b.dataset.m;
   if (picked.has(m)) { if (picked.size > 1) picked.delete(m); } else picked.add(m);
   b.parentNode.querySelectorAll('.opt').forEach(x => x.classList.toggle('on', picked.has(+x.dataset.m)));
-  haptic('light');
+  uiSound('light');
 });
 $('shade').addEventListener('click', closeSheet);
 $('shCancel').addEventListener('click', closeSheet);
@@ -4498,12 +4583,12 @@ $('shSave').addEventListener('click', async () => {
   save.disabled = true;
   try {
     const j = await safe(call(action, { id, leads, text, ts, repeat: $('remRepeat').value }));
-    if (j) { if (sheetId === id) closeSheet(); haptic('ok'); toast(t('saved')); }
+    if (j) { if (sheetId === id) closeSheet(); uiSound('ok'); toast(t('saved')); }
   } finally { save.disabled = false; }
 });
 $('shDel').addEventListener('click', () => {
   const id = sheetId; closeSheet();
-  S.reminders = S.reminders.filter(r => r.id !== id); render(); haptic('medium');
+  S.reminders = S.reminders.filter(r => r.id !== id); render(); uiSound('medium');
   safe(call('cancel_reminder', { id }));
 });
 
@@ -4522,7 +4607,7 @@ async function startRec(auto) {
   try {
     REC.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
   } catch (e) {
-    toast(t('micBlocked')); haptic('heavy'); return;
+    toast(t('micBlocked')); uiSound('heavy'); return;
   }
   const AC = window.AudioContext || window.webkitAudioContext;
   REC.ctx = new AC(); REC.chunks = [];
@@ -4551,7 +4636,7 @@ async function startRec(auto) {
     $('recTime').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
     if (s >= (REC.auto ? MAX_HANDSFREE_S : 90)) finishRec(true);
   }, 250);
-  $('ask').style.display = 'none'; $('rec').classList.add('on'); haptic('medium');
+  $('ask').style.display = 'none'; $('rec').classList.add('on'); uiSound('medium');
 }
 function stopRec() {
   clearInterval(REC.timer);
@@ -4629,9 +4714,9 @@ function finishRec(send) {
   const secs = (Date.now() - REC.t0) / 1000, rate = stopRec(), chunks = REC.chunks;
   REC.ctx = null;
   const resume = () => { if (HEY.on) setTimeout(heyListen, 600); };
-  if (!send) { haptic('light'); return resume(); }
+  if (!send) { uiSound('light'); return resume(); }
   if (secs < 0.8) { toast(t('sayMore')); return resume(); }
-  haptic('ok'); if (REC.auto) chime(false);
+  uiSound('ok'); if (REC.auto) chime(false);
   submitToDomo('voice', { audio: toWavBase64(chunks, rate), mime: 'audio/wav' }, j => {
     afterDomo(j);
     if (showVoiceResult(j.voiceResult, j.heard)) return;
@@ -4717,7 +4802,7 @@ function heyListen() {
 }
 function heyPause() { try { HEY.rec && HEY.rec.abort(); } catch (e) {} HEY.running = false; }
 function heyWake() {
-  heyPause(); haptic('medium'); chime(true);
+  heyPause(); uiSound('medium'); chime(true);
   const a = $('av'); a.classList.remove('boing'); void a.offsetWidth; a.classList.add('boing');
   setTimeout(() => startRec(true), 380); // let the chime finish before the mic opens
 }
@@ -4753,7 +4838,7 @@ function listenTrain() {
   const r = new SR(); TRAIN.rec = r; let got = false;
   r.lang = LANG === 'ru' ? 'ru-RU' : 'en-US'; r.interimResults = false; r.maxAlternatives = 3; r.continuous = false;
   r.onresult = e => { const alts = [...e.results[0]].map(a => normWake(a.transcript)).filter(Boolean);
-    if (!alts.length) return; got = true; TRAIN.heard.push(alts[0]); TRAIN.alts = (TRAIN.alts || []).concat(alts.slice(1)); haptic('ok'); chime(true); };
+    if (!alts.length) return; got = true; TRAIN.heard.push(alts[0]); TRAIN.alts = (TRAIN.alts || []).concat(alts.slice(1)); uiSound('ok'); chime(true); };
   r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { stopTrain(); toast(t('heyBlocked')); } };
   r.onend = () => { if (!TRAIN.on) return; drawTrain(); if (TRAIN.heard.length < TRAIN.n) setTimeout(() => { if (TRAIN.on) { drawTrain('listen'); listenTrain(); } }, got ? 650 : 250); };
   try { r.start(); drawTrain('listen'); } catch (e) {}
@@ -4762,7 +4847,7 @@ function stopTrain() { TRAIN.on = false; window.__training = false; try { TRAIN.
 function saveTrain() {
   const phrases = TRAIN.heard.concat(TRAIN.alts || []).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 24);
   stopTrain(); closeInfo(); TRAIN.alts = []; if (!phrases.length) return;
-  store.set('nest_wake', JSON.stringify(phrases)); if (S) S.wake = phrases; wakeSub(); haptic('ok'); toast('🎯 ' + t('wakeSaved'));
+  store.set('nest_wake', JSON.stringify(phrases)); if (S) S.wake = phrases; wakeSub(); uiSound('ok'); toast('🎯 ' + t('wakeSaved'));
   safe(call('wake_save', { phrases }, { quiet: true }).then(j => { if (j && j.wake && S) S.wake = j.wake; }));
 }
 function openTrainMenu() {
@@ -4776,7 +4861,7 @@ function openTrainMenu() {
   $('trainWakeOption').onclick = trainWake;
   $('trainNamesOption')?.addEventListener('click', () => nameAliasesForm());
 }
-$('mWake').addEventListener('click', () => { haptic('light'); openTrainMenu(); });
+$('mWake').addEventListener('click', () => { uiSound('light'); openTrainMenu(); });
 $('mVoiceGuide').addEventListener('click', () => {
   closeMenu();
   const examples = LANG === 'ru' ? [
@@ -4796,7 +4881,7 @@ $('mVoiceGuide').addEventListener('click', () => {
     `<h4>${esc(title)}</h4><ul style="margin:0;padding-inline-start:22px">${phrases.map(phrase => `<li style="margin:5px 0">${esc(phrase)}</li>`).join('')}</ul>`).join(''), []);
 });
 $('heyBtn').addEventListener('click', () => {
-  haptic('light'); heySet(!HEY.on);
+  uiSound('light'); heySet(!HEY.on);
   toast(HEY.on ? t('voiceOn') : t('voiceOff'));
 });
 // phones need one touch before sound / mic may start — unlock on the first tap anywhere
@@ -4823,7 +4908,7 @@ $('mealIn').addEventListener('change', async () => {
   toast(t('readingMeal'));
   let b64; try { b64 = await photoB64(f); } catch (e) { return toast(t('badPhoto')); }
   safe(call('food_photo', { image: b64, mime: 'image/jpeg', scope: MEALS.scope }).then(j => {
-    if (j && j.food) { FOOD.data = j.food; FOOD.day = 0; haptic('ok'); render();
+    if (j && j.food) { FOOD.data = j.food; FOOD.day = 0; uiSound('ok'); render();
       const e0 = j.food.days[0].entries[0]; if (e0 && !j.note) toast(t('mealLogged') + ': ' + e0.emoji + ' ' + e0.title + ' · ~' + e0.per.kcal + ' ' + t('kcal')); }
   }));
 });
@@ -4836,14 +4921,14 @@ $('receiptIn').addEventListener('change', async () => {
     const b64 = await photoB64(f, 1600, 0.82);
     await submitToDomo('receipt', { image: b64, mime: 'image/jpeg', review: true }, j => {
       if (j.receiptDraft) return editReceipt(j.receiptDraft, b64);
-      if (j.receipt) { haptic('ok'); showReceipt(j.receipt); }
+      if (j.receipt) { uiSound('ok'); showReceipt(j.receipt); }
     });
   } catch (e) { toast(t('badPhoto')); }
 });
 $('recCancel').addEventListener('click', () => finishRec(false));
 
 $('refresh').addEventListener('click', () => {
-  haptic('light'); turns++;
+  uiSound('light'); turns++;
   const svg = $('refresh').querySelector('svg'); svg.style.transform = `rotate(${turns * 360}deg)`;
   safe(call('state'));
 });
@@ -4875,12 +4960,12 @@ function installBanner() {
     <button class="go" data-install>${t('install')}</button><button class="no" data-nobanner aria-label="Hide">✕</button></div>`;
 }
 async function doInstall() {
-  haptic('light');
+  uiSound('light');
   if (inTG) { // hand over to the browser, already logged in
     try { const j = await call('make_token'); tg.openLink(APP_URL + '#t=' + j.token); } catch (e) { toast('⚠️ ' + e.message); }
     return;
   }
-  if (installEvt) { installEvt.prompt(); const c = await installEvt.userChoice.catch(() => ({})); if (c.outcome === 'accepted') haptic('ok'); installEvt = null; return; }
+  if (installEvt) { installEvt.prompt(); const c = await installEvt.userChoice.catch(() => ({})); if (c.outcome === 'accepted') uiSound('ok'); installEvt = null; return; }
   if (isIOS) { $('shade').classList.add('on'); $('iosSheet').classList.add('on'); }
 }
 $('homeBtn').addEventListener('click', doInstall);
@@ -4906,7 +4991,7 @@ function showConnect() {
   $('connectBtn').addEventListener('click', () => {
     let code = store.get('nest_pair');
     if (!code) { code = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 56]).join(''); store.set('nest_pair', code); }
-    $('waitTxt').classList.add('on'); haptic('light');
+    $('waitTxt').classList.add('on'); uiSound('light');
     location.href = 'https://t.me/' + BOT + '?start=pair_' + code;
     pollPair();
   });
@@ -4924,7 +5009,7 @@ async function pollPair() {
       if (j.ok && j.token) {
         store.set('nest_token', j.token); store.set('nest_pair', null); polling = false;
         $('tabs').style.display = ''; $('ask').style.display = '';
-        haptic('ok'); toast(t('connected'));
+        uiSound('ok'); toast(t('connected'));
         return safe(firstCall()).then(() => { if (SR) heySet(!store.get('nest_hey_off')); });
       }
     } catch (e) {}
@@ -5181,7 +5266,7 @@ function checkTodayPreview() {
   prefetch().catch(() => {});
 }
 async function tapTodayMap() {
-  haptic('light');
+  uiSound('light');
   if (todayEtaOpen) return clearTodayPreview();
   const request = ++todayTapCheck;
   todayEtaOpen = true;
@@ -5211,15 +5296,16 @@ async function tapTodayMap() {
 }
 function bindTodayMap() {
   const button = $('todayChip');
-  let down, holdTimer, swallowClick = false;
+  let down, holdTimer, stopRoll = () => {}, swallowClick = false;
   const end = () => {
     clearTimeout(holdTimer);
+    stopRoll(); stopRoll = () => {};
     down = null;
     button.classList.remove('today-holding');
   };
   const holdAction = route => {
     clearTodayPreview();
-    haptic('heavy');
+    uiSound('heavy');
     if (route) openTodayNavigation(route);
     else placesSettings(false);
   };
@@ -5228,9 +5314,13 @@ function bindTodayMap() {
     end();
     swallowClick = false;
     down = { id: e.pointerId, x: e.clientX, y: e.clientY };
-    button.classList.add('today-holding');
+    const selection = window.getSelection();
+    if (selection?.anchorNode && button.contains(selection.anchorNode)) selection.removeAllRanges();
     const route = todayNavRoute, holdMs = route ? 700 : 3000;
+    button.dataset.hold = route ? 'route' : 'settings';
     button.style.setProperty('--today-hold-ms', holdMs + 'ms');
+    button.classList.add('today-holding');
+    if (route) stopRoll = rollUiSound(holdMs);
     holdTimer = setTimeout(() => { swallowClick = true; end(); holdAction(route); }, holdMs);
   });
   document.addEventListener('pointermove', e => {
@@ -5241,7 +5331,7 @@ function bindTodayMap() {
   });
   button.addEventListener('pointerleave', end);
   window.addEventListener('blur', end);
-  button.addEventListener('contextmenu', e => e.preventDefault());
+  for (const event of ['contextmenu','selectstart','dragstart']) button.addEventListener(event, e => e.preventDefault());
   button.addEventListener('keydown', e => {
     if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'Enter')) {
       e.preventDefault();
@@ -5408,6 +5498,8 @@ function openMenu() {
   try { wakeSub(); } catch (e) {}
   if (!S) return;
   tgRow(); mealSeg(); fxRowSub(); wxSub();
+  $('uiSoundLabel').textContent = localLabel('Sound feedback', 'Звуки интерфейса');
+  paintUiSounds();
   const groups = {
     alerts: ['Alerts & places', 'Уведомления и места'], voice: ['Voice', 'Голос'],
     prefs: ['Preferences', 'Предпочтения'], account: ['Account & app', 'Аккаунт и приложение']
@@ -5428,8 +5520,20 @@ function openMenu() {
   $('mInstall').style.display = canInstall() || inTG ? '' : 'none';
   $('mSignOut').style.display = inTG ? 'none' : '';
   applyLang();
-  $('shade').classList.add('on'); $('menuSheet').classList.add('on'); haptic('light');
+  $('shade').classList.add('on'); $('menuSheet').classList.add('on'); uiSound('light');
 }
+function paintUiSounds() {
+  const on = uiSoundsOn(), button = $('uiSoundToggle');
+  button.classList.toggle('on', on);
+  button.setAttribute('aria-pressed', String(on));
+  if (uiAudioOutput) uiAudioOutput.gain.value = on ? 1 : 0;
+}
+$('uiSoundToggle').addEventListener('click', event => {
+  const on = !uiSoundsOn();
+  store.set('nest_sounds_off', on ? null : '1');
+  paintUiSounds();
+  if (on) { unlockUiAudio(event); uiSound('ok'); }
+});
 function closeMenu() { $('menuSheet').classList.remove('on'); $('shade').classList.remove('on'); }
 $('menuBtn').addEventListener('click', openMenu);
 $('mNotifications').addEventListener('click', () => { closeMenu(); openNotifications(); });
@@ -5440,7 +5544,7 @@ $('shade').addEventListener('click', closeMenu);
 $('mInstall').addEventListener('click', () => { closeMenu(); doInstall(); });
 $('fcBtn').classList.toggle('on', fcOn());
 fxRowSub(); wxSub();
-$('fcBtn').addEventListener('click', () => { store.set('nest_forecast', fcOn() ? null : '1'); $('fcBtn').classList.toggle('on', fcOn()); haptic('light');
+$('fcBtn').addEventListener('click', () => { store.set('nest_forecast', fcOn() ? null : '1'); $('fcBtn').classList.toggle('on', fcOn()); uiSound('light');
   toast(fcOn() ? t('fcOnToast') : t('fcOffToast')); if (S) render(); });
 $('mSignOut').addEventListener('click', async () => {
   const button = $('mSignOut');
@@ -5481,7 +5585,7 @@ function adminRender() {
       <i style="font-style:normal;font-size:13px;color:var(--plum-2)">${t('accessHint')}</i></div>
     <div class="card">${kv(t('adminAccts'), esc((A.adminEmail || '—') + (A.adminTelegram ? ' · Telegram ✓' : '')))}${kv('Google', A.google ? t('googleOn') : t('googleOff'))}</div>`;
   v.innerHTML += `<div class="card"><div class="tap" id="forceUpd">${kv('📱 App', esc(APP_VERSION) + ' ↻')}</div>${kv('⚙️ Code.gs', esc((S && S.serverVersion) || 'old — update Code.gs'))}</div>`;
-  { const f = $('forceUpd'); if (f) f.addEventListener('click', async () => { haptic('medium'); toast(t('updGetting')); // wipe the saved copy and load the newest version
+  { const f = $('forceUpd'); if (f) f.addEventListener('click', async () => { uiSound('medium'); toast(t('updGetting')); // wipe the saved copy and load the newest version
     try { (await caches.keys()).filter(k => k.indexOf('domo-') === 0).forEach(k => caches.delete(k)); const r = await navigator.serviceWorker.getRegistration(); if (r) await r.unregister(); } catch (e) {}
     setTimeout(() => location.replace(location.pathname + '?v=' + Date.now() + location.hash), 600); }); }
   if (ADM.tab === 'usage') { const mx = Math.max(1, ...A.usage.map(u => u.n));
@@ -5490,7 +5594,7 @@ function adminRender() {
 }
 $('adminBox').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  const d = b.dataset; haptic('light');
+  const d = b.dataset; uiSound('light');
   if (d.at) { ADM.tab = ADM.tab === d.at ? null : d.at; ADM.reveal = !!ADM.tab; adminRender(); if (ADM.tab) { $('adminView').classList.remove('pop'); void $('adminView').offsetWidth; $('adminView').classList.add('pop'); } }
   else if (d.inv) adminLoad('admin_invite', { chat: d.inv });
   else if (d.ren) { const n = prompt(t('newName')); if (n) adminLoad('admin_rename', { chat: d.ren, title: n }); }
@@ -5528,7 +5632,7 @@ $('adminBox').addEventListener('click', e => {
     if (y0 === null) return;
     app.classList.remove('pulling'); app.style.transform = '';
     if (dy * 0.45 > 65) {
-      haptic('medium'); ptr.classList.add('go'); ptr.style.transform = 'translateY(10px)';
+      uiSound('medium'); ptr.classList.add('go'); ptr.style.transform = 'translateY(10px)';
       if (updateReady) return location.reload(); if (window.swCheck) setTimeout(swCheck, 50);
       call('state').then(prefetch).catch(e => toast('⚠️ ' + e.message)).finally(() => {
         ptr.classList.remove('go'); ptr.style.opacity = 0; ptr.style.transform = ''; if (tab === 'meals') loadMeals(); });
@@ -5564,7 +5668,7 @@ function closeTop() {
 }
 function canGoBack() { return !!(SWX.open || SHEET_ORDER.some(id => $(id) && $(id).classList.contains('on')) || (tab === 'diary' && DIARY.mode === 'weight') || (tab === 'rem' && REMSUB.v === 'dates') || NAV.tabs.length); }
 function navBack() {
-  if (closeTop()) { haptic('light'); return true; }
+  if (closeTop()) { uiSound('light'); return true; }
   while (NAV.tabs.length) { const prev = NAV.tabs.pop(); if (lvOf(TAB_AREA[prev]) !== 'off') { goTab(prev, false, true); navSync(); return true; } }
   return false;
 }
@@ -5603,7 +5707,7 @@ document.querySelectorAll('.sheet').forEach(sh => {
     if (y0 === null) return;
     const fast = dy / Math.max(1, Date.now() - t0) > 0.55;
     sh.classList.remove('dragging'); $('shade').style.opacity = '';
-    if (drag && (dy > 110 || (fast && dy > 30))) { haptic('light'); sh.style.transform = ''; closeSheetEl(sh); }
+    if (drag && (dy > 110 || (fast && dy > 30))) { uiSound('light'); sh.style.transform = ''; closeSheetEl(sh); }
     else sh.style.transform = '';                                   // spring back
     y0 = null; drag = false;
   };
@@ -5626,7 +5730,7 @@ async function shareLink(url, title) {
   openInfo(`<div class="hd"><div class="big-ic">🔗</div><div><h3>${esc(title ? t('inviteTo', title).replace(/^\S+\s/, '') : t('inviteT'))}</h3>
       <i style="font-style:normal;color:var(--mute)">${t('qrHint')}</i></div></div>
     <div class="qrbox">${qrSVG(url)}</div><div class="qrurl">${esc(url.replace(/^https?:\/\//, ''))}</div>`,
-    [{ label: '📋 ' + t('copyL'), fn: async () => { try { await navigator.clipboard.writeText(url); toast(t('copied')); haptic('ok'); } catch (e) { prompt(t('copyThis'), url); } } },
+    [{ label: '📋 ' + t('copyL'), fn: async () => { try { await navigator.clipboard.writeText(url); toast(t('copied')); uiSound('ok'); } catch (e) { prompt(t('copyThis'), url); } } },
      { label: '📤 ' + t('shareL'), main: true, fn: () => shareLinkNow(url, title) }]);
 }
 async function shareLinkNow(url, title) {
@@ -5642,7 +5746,7 @@ function openAccounts() {
       ${['access', 'usage'].map(k => `<button data-at="${k}" class="${ADM.tab === k ? 'on' : ''}">${t(k)}</button>`).join('')}</div>
       <div id="adminView" class="shut"></div>` : '';
   if (S && S.admin) adminLoad();
-  $('shade').classList.add('on'); $('acctSheet').classList.add('on'); haptic('light');
+  $('shade').classList.add('on'); $('acctSheet').classList.add('on'); uiSound('light');
   loadAccounts();
 }
 function loadAccounts(action, extra) {
@@ -5702,7 +5806,7 @@ function personActions(id) {
       : { label: t('pause'), fn: () => { closeInfo(); loadAccounts('admin_user', { id, op: 'pause' }).then(() => loadAccounts()); } },
     { label: t('revoke'), fn: () => { if (!confirm(t('revokeQ', u.name))) return; closeInfo(); loadAccounts('admin_user', { id, op: 'revoke' }).then(() => loadAccounts()); } },
   ]);
-  $('mvPick').addEventListener('click', e => { const b = e.target.closest('[data-mv]'); if (!b) return; haptic('ok'); closeInfo();
+  $('mvPick').addEventListener('click', e => { const b = e.target.closest('[data-mv]'); if (!b) return; uiSound('ok'); closeInfo();
     (b.dataset.mv === '__own' ? loadAccounts('admin_user', { id, op: 'own' }) : loadAccounts('admin_user', { id, op: 'move', chat: b.dataset.mv })).then(() => loadAccounts()); });
 }
 function homeActions(hid) {
@@ -5718,7 +5822,7 @@ function homeActions(hid) {
 }
 $('acctBody').addEventListener('click', e => {
   const b = e.target.closest('[data-newinv],[data-applink],[data-hinv],[data-mkhome],[data-u],[data-hact],[data-link-account]'); if (!b) return;
-  haptic('light'); const d = b.dataset;
+  uiSound('light'); const d = b.dataset;
   if (d.linkAccount !== undefined) openAccountLink();
   else if (d.newinv !== undefined) loadAccounts('admin_invite').then(j => j && j.admin && j.admin.invite && shareLink(j.admin.invite));
   else if (d.applink !== undefined) shareLink(ACC.data.appUrl);
@@ -5843,7 +5947,7 @@ function googleButton(el, link) {
         if (!j.ok) throw new Error(j.error);
         store.set('nest_token', j.token); store.set('nest_join', null);
         $('tabs').style.display = ''; $('ask').style.display = '';
-        haptic('ok'); toast(t('connected'));
+        uiSound('ok'); toast(t('connected'));
         safe(call('state')).then(() => { if (SR) heySet(!store.get('nest_hey_off')); });
       } catch (e) { toast('⚠️ ' + e.message); }
     } });
