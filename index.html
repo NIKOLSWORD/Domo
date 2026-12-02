@@ -1001,8 +1001,8 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-sel
 .fasting-window small,.fasting-record small{color:var(--mute)}
 .fasting-main{margin:0}
 .fasting-guide p{margin:9px 0}
-.fasting-hour{display:block;width:100%;min-height:34px;accent-color:var(--orange);touch-action:pan-y}
-.fasting-scale{display:flex;justify-content:space-between;color:var(--mute);font-size:12px}
+.fasting-stage{padding:10px 12px;border-radius:14px;background:var(--cream-2)}
+.fasting-stage p{margin:4px 0 0}
 .fasting-record{display:flex;width:100%;gap:8px;justify-content:space-between;align-items:center;text-align:start;padding:11px 0;border-bottom:1px solid var(--cream-3)}
 .fasting-record small{overflow-wrap:anywhere}
 .fasting-record>b{white-space:nowrap}
@@ -1179,7 +1179,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.02-abi';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.02-abj';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -3728,7 +3728,7 @@ function fastingPhase(hour) {
 }
 const FAST_GOALS = [12, 14, 16, 18];
 const FAST_HOUR_MS = 3600000;
-let fastExploredHour = null, fastTicker;
+let fastTicker;
 const fastDateField = ms => new Date(ms - new Date(ms).getTimezoneOffset() * 60000).toISOString().slice(0,16);
 const fastDateLabel = ms => new Date(ms).toLocaleString(LOCALE(), { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
 const fastGoal = value => FAST_GOALS.includes(value) ? value : 14;
@@ -3756,7 +3756,7 @@ function diaryScopeBar() {
 function viewFasting() {
   const state = readFast(), now = Date.now(), running = activeFast(state,now), goal = fastGoal(state.goal);
   const elapsed = running ? now - state.start : 0, history = fastHistory(state);
-  const hour = fastExploredHour ?? (running ? Math.min(24,Math.floor(elapsed/FAST_HOUR_MS)) : 5);
+  const hour = Math.floor(elapsed/FAST_HOUR_MS);
   const href = 'https://www.nia.nih.gov/news/research-intermittent-fasting-shows-health-benefits';
   return diaryScopeBar() + `<section class="card fasting-hero" id="fastPage" data-start="${running?state.start:0}" data-goal="${goal}">
     <div class="fasting-heading"><h2>${localLabel('Fasting timer','Таймер голодания')}</h2>
@@ -3770,10 +3770,10 @@ function viewFasting() {
     </section>
     <section class="card fasting-guide">
       <h2>${localLabel('Hour by hour','По часам')}</h2>
-      <label for="fastHour"><b id="fastHourTitle">${localLabel('Hour ','Час ')+hour}</b></label>
-      <input id="fastHour" class="fasting-hour" type="range" min="0" max="24" step="1" value="${hour}">
-      <div class="fasting-scale" aria-hidden="true"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
-      <p id="fastPhase">${fastingPhase(hour)}</p>
+      <div class="fasting-stage" aria-live="polite" aria-atomic="true">
+        <b id="fastHourTitle">${running ? localLabel('Hour ','Час ')+hour : localLabel('Ready when you are','Готово к запуску')}</b>
+        <p id="fastPhase">${running ? fastingPhase(hour) : localLabel('Start a fast to see automatic hourly updates.','Запустите таймер, чтобы видеть обновления каждый час.')}</p>
+      </div>
       <p class="sub">${localLabel('Approximate stages. The timer cannot tell what is happening in your body.', 'Этапы приблизительны. Таймер не может определить, что происходит именно в вашем организме.')}</p>
       <a href="${href}" target="_blank" rel="noopener noreferrer">${localLabel('Research overview','Обзор исследований')}</a>
     </section>
@@ -3789,6 +3789,7 @@ function paintFastingView() {
   const page = $('fastPage');
   if (!page) return;
   const start = Number(page.dataset.start), goal = Number(page.dataset.goal);
+  let shownHour = start ? Math.floor(Math.max(0,Date.now()-start)/FAST_HOUR_MS) : null;
   const tick = () => {
     if (!page.isConnected) return clearInterval(fastTicker);
     const elapsed = start ? Math.max(0, Date.now()-start) : 0;
@@ -3797,18 +3798,17 @@ function paintFastingView() {
     $('fastGoalLabel').textContent = !start ? localLabel('Ready to start','Готово к запуску')
       : elapsed >= goal*FAST_HOUR_MS ? localLabel('Timer goal reached','Цель таймера достигнута')
       : fastElapsed(goal*FAST_HOUR_MS-elapsed) + localLabel(' to your goal',' до цели');
-    if (start && fastExploredHour === null) {
-      $('fastHour').value = Math.min(24,Math.floor(elapsed/FAST_HOUR_MS));
-      paintFastingHour();
+    if (start) {
+      const hour = Math.floor(elapsed/FAST_HOUR_MS);
+      if (hour !== shownHour) {
+        shownHour = hour;
+        $('fastHourTitle').textContent = localLabel('Hour ','Час ')+hour;
+        $('fastPhase').textContent = fastingPhase(hour);
+      }
     }
   };
   tick();
   if (start) fastTicker = setInterval(tick,1000);
-}
-function paintFastingHour() {
-  const hour = Number($('fastHour').value);
-  $('fastHourTitle').textContent = localLabel('Hour ','Час ')+hour;
-  $('fastPhase').textContent = fastingPhase(hour);
 }
 function fastingForm(mode, id) {
   const key = fastingKey();
@@ -3857,28 +3857,23 @@ function fastingForm(mode, id) {
         if (running) next.start=at;
         else next.plannedStart=at;
       }
-      if (writeFast(key,next)) { fastExploredHour=null; closeInfo(); render(); }
+      if (writeFast(key,next)) { closeInfo(); render(); }
     }}
   ]);
   if ($('fastEditNote')) $('fastEditNote').maxLength = 240;
 }
-$('view').addEventListener('input', event => {
-  if (event.target.id!=='fastHour') return;
-  fastExploredHour=Number(event.target.value);
-  paintFastingHour();
-});
 $('view').addEventListener('click', event => {
   const button=event.target.closest('button');
   if (!button || tab!=='diary' || !fastingKey() || isKid()) return;
   if (button.matches('[data-fasting]')) {
-    if (DIARY.mode!=='fasting') { fastExploredHour=null; setDiaryMode('fasting'); window.scrollTo(0,0); }
+    if (DIARY.mode!=='fasting') { setDiaryMode('fasting'); window.scrollTo(0,0); }
     return;
   }
   if (DIARY.mode!=='fasting') return;
   if (button.matches('[data-fast-start]')) {
     const key=fastingKey(), state=readFast(key);
     const now=Date.now(), start=state.plannedStart && state.plannedStart<=now ? state.plannedStart : now;
-    if (!activeFast(state) && writeFast(key,{...state,start,plannedStart:undefined,goal:fastGoal(state.goal)})) { fastExploredHour=null; render(); }
+    if (!activeFast(state) && writeFast(key,{...state,start,plannedStart:undefined,goal:fastGoal(state.goal)})) render();
   }
   if (button.matches('[data-fast-edit]')) return fastingForm('settings');
   if (button.matches('[data-fast-end]')) return fastingForm('end');
