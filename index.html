@@ -170,9 +170,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .sky-refresh{grid-column:3;grid-row:1;display:grid;place-items:center;position:relative;width:42px;height:42px;border-radius:14px;background:var(--cream-2);font-size:20px}
 .sky-refresh[hidden]{display:none}
 .sky-refresh:disabled{cursor:wait}
-.sky-refresh img{width:33px;height:33px;border-radius:9px;transition:scale .22s ease}
-.sky-refresh:active img{scale:.9}
-.sky-refresh[aria-busy="true"] img{animation:spin 1.2s linear infinite}
+.sky-refresh svg{width:36px;height:36px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:color .2s,scale .22s ease}
+.sky-refresh:active svg{scale:.9}
+.sky-refresh[aria-busy="true"] svg{color:var(--orange)}
 .sky-pager-panels{display:grid;grid-template-columns:100% 100%;align-items:start;transition:transform .36s cubic-bezier(.22,.8,.24,1);transform:translate3d(calc(var(--sky-page,0) * -100% + var(--sky-drag,0px)),0,0)}
 #skyIncomePager{overflow:hidden}
 #skyIncomePager.sky-dragging .sky-pager-panels{transition:none}
@@ -180,7 +180,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #infoSheet:has(#skySalaryPage1[inert]) #infoActs{visibility:hidden}
 @media(prefers-reduced-motion:reduce){
   .sky-pager-panels,.sky-page-dot::after{transition:none}
-  .sky-refresh[aria-busy="true"] img{animation:none}
 }
 .income-history-receipt{width:100%;text-align:start;min-height:44px}
 .income-history-receipt .chev{margin-inline-start:4px}
@@ -943,6 +942,12 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .wxcat.out{opacity:0;transition:opacity .5s}
 .wxcat img{width:100%;display:block}
 @media (prefers-reduced-motion:reduce){.fxtop .bl,.fxtop .fl{animation:none}}
+/* Keep long presses on app controls from opening the browser selection menu. */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.rem-add-actions{display:flex;justify-content:center;margin:0 0 14px}
+.rem-add-actions .logbtn{width:min(100%,280px);margin:0;text-align:center}
+.sky-refresh .sky-brand{position:absolute;width:27px;height:auto;pointer-events:none;user-select:none}
 </style>
 </head>
 <body>
@@ -1033,7 +1038,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
     <details class="card menu-group">
       <summary><span class="menu-item-icon" aria-hidden="true">🎙️</span><span data-menu-group="voice"></span></summary>
       <div class="menu-group-items">
-        <div class="mrow"><span class="menu-item-icon" aria-hidden="true">🎙️</span><span><b data-i="voice"></b><i data-i="voiceHint"></i></span><button class="switch" id="heyBtn" aria-label="Voice commands"><i></i></button></div>
+        <div class="mrow"><span class="menu-item-icon" aria-hidden="true">🎙️</span><span><b data-i="voice"></b><i data-i="voiceHint"></i></span><button class="switch" id="heyBtn" aria-label="Listen for the wake phrase" aria-pressed="false"><i></i></button></div>
         <button type="button" class="mrow tap" id="mWake"><span class="menu-item-icon" aria-hidden="true">🧠</span><span><b id="trainMenuLabel"></b><i id="wakeSub"></i></span><span class="chev">›</span></button>
         <button type="button" class="mrow tap" id="mVoiceGuide" style="width:100%;text-align:start"><span class="menu-item-icon" aria-hidden="true">📖</span><span><b data-i="voiceGuide"></b></span><span class="chev">›</span></button>
       </div>
@@ -1116,7 +1121,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.02-abd';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.02-abe';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1136,7 +1141,7 @@ const T = {
     monthTotal: '{n} total', byCat: '📊 By category', recent: '🧾 Recent', done: '✨ Done',
     micBlocked: '🎤 Microphone blocked — allow it in phone settings', tapOnce: '👆 Tap the screen once so Domo can hear you',
     sayMore: 'Hold on — say a bit more 🙂', heyBlocked: '🎤 Allow the microphone to use “Hey Domo”',
-    voiceOn: '👂 Voice commands on — say “Hey Domo”', voiceOff: '🔇 Voice commands off',
+    voiceOn: '👂 Listening for “Hey Domo” for one minute', voiceOff: '🔇 Wake listening off',
     readingReceipt: '🧾 Domo is reading the receipt…', badPhoto: '⚠️ Couldn’t open that photo',
     hiLines: ['Hi {n}! 💜', 'Need anything, {n}?', 'All under control 🏠', 'Tell me what to buy 🛒', 'I’m listening 🎧', 'You’re doing great, {n} ✨'],
     friend: 'friend', installed: '📲 Domo installed — open it from your home screen', installNest: 'Install Domo',
@@ -1158,7 +1163,7 @@ const T = {
     receipt: '🧾 Receipt', items: '🛍 Items', total: 'Total', ticked: '✅ Ticked off the list', paidCard: '💳 Friend’s card',
     whoseCard: 'Whose card was it?', namePh: 'Name, e.g. Giorgi', add: 'Add', paidWith: '💳 Paid with {n}’s card',
     expense: '💸 Expense', allIn: 'All in {n}', listening: '🎙 Listening…', loading: 'Loading…', open: 'Open',
-    menu: 'Menu', settings: '⚙️ Settings', language: 'Language', voice: 'Voice commands', voiceHint: 'Say “Hey Domo” while the app is open',
+    menu: 'Menu', settings: '⚙️ Settings', language: 'Language', voice: 'Voice commands', voiceHint: 'Turn on for one minute. Stops when you leave DOMO.',
     installApp: 'Install the app', signOut: 'Sign out', household: '🏠 Household', viaTg: 'Telegram account', viaGoogle: 'Google account',
     google: 'Sign in with Google', or: 'or', admin: '👑 Admin', households: 'Households', people: 'People', access: 'Access', usage: 'Usage',
     invite: '🔗 Invite link', copied: '🔗 Invite link copied', rename: 'Rename', newName: 'New name for this household:',
@@ -1266,7 +1271,7 @@ const T = {
     monthTotal: 'Итого за {n}', byCat: '📊 По категориям', recent: '🧾 Последние', done: '✨ Готово',
     micBlocked: '🎤 Микрофон заблокирован — разрешите его в настройках телефона', tapOnce: '👆 Коснитесь экрана, чтобы Домо вас услышал',
     sayMore: 'Скажите чуть больше 🙂', heyBlocked: '🎤 Разрешите микрофон для «Эй, Домо»',
-    voiceOn: '👂 Голосовые команды включены — скажите «Эй, Домо»', voiceOff: '🔇 Голосовые команды выключены',
+    voiceOn: '👂 Домо слушает «Эй, Домо» одну минуту', voiceOff: '🔇 Активация голосом выключена',
     readingReceipt: '🧾 Домо читает чек…', badPhoto: '⚠️ Не удалось открыть фото',
     hiLines: ['Привет, {n}! 💜', 'Что-нибудь нужно, {n}?', 'Всё под контролем 🏠', 'Скажи, что купить 🛒', 'Я слушаю 🎧', 'Ты молодец, {n} ✨'],
     friend: 'друг', installed: '📲 Домо установлен — откройте его с главного экрана', installNest: 'Установить Домо',
@@ -1288,7 +1293,7 @@ const T = {
     receipt: '🧾 Чек', items: '🛍 Товары', total: 'Итого', ticked: '✅ Отмечено в списке', paidCard: '💳 Чужая карта',
     whoseCard: 'Чья это была карта?', namePh: 'Имя, например Гиорги', add: 'Добавить', paidWith: '💳 Оплачено картой: {n}',
     expense: '💸 Расход', allIn: 'Всё в «{n}»', listening: '🎙 Слушаю…', loading: 'Загрузка…', open: 'Открыть',
-    menu: 'Меню', settings: '⚙️ Настройки', language: 'Язык', voice: 'Голосовые команды', voiceHint: 'Скажите «Эй, Домо», пока приложение открыто',
+    menu: 'Меню', settings: '⚙️ Настройки', language: 'Язык', voice: 'Голосовые команды', voiceHint: 'Включается на одну минуту. Выключается при выходе из Домо.',
     installApp: 'Установить приложение', signOut: 'Выйти', household: '🏠 Семья', viaTg: 'Аккаунт Telegram', viaGoogle: 'Аккаунт Google',
     google: 'Войти через Google', or: 'или', admin: '👑 Админ', households: 'Семьи', people: 'Люди', access: 'Доступ', usage: 'Нагрузка',
     invite: '🔗 Приглашение', copied: '🔗 Ссылка скопирована', rename: 'Переименовать', newName: 'Новое название семьи:',
@@ -1446,11 +1451,27 @@ function offerSkySalary() {
         } finally { button.disabled = false; }
       } }]);
 }
+const skyRefreshMotion = new WeakMap();
+const SKY_REFRESH_REVOLUTION_MS = 980;
 function paintSkyRefresh() {
   const button = $('skySalarySync');
   if (!button) return;
   button.disabled = skySalaryRequest;
   button.setAttribute('aria-busy', String(skySalaryRequest));
+  const arrow = button.querySelector('svg');
+  if (!arrow?.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const current = skyRefreshMotion.get(arrow);
+  if (skySalaryRequest && !current) {
+    arrow.getAnimations().forEach(animation => animation.cancel());
+    skyRefreshMotion.set(arrow, arrow.animate([{ rotate: '0deg' }, { rotate: '360deg' }],
+      { duration: SKY_REFRESH_REVOLUTION_MS, iterations: Infinity }));
+  } else if (!skySalaryRequest && current) {
+    const angle = ((Number(current.currentTime) || 0) % SKY_REFRESH_REVOLUTION_MS) * 360 / SKY_REFRESH_REVOLUTION_MS;
+    current.cancel();
+    skyRefreshMotion.delete(arrow);
+    if (angle > 2) arrow.animate([{ rotate: angle + 'deg' }, { rotate: '360deg' }],
+      { duration: Math.max(110, (360 - angle) * .85), easing: 'cubic-bezier(.16,.75,.28,1)' });
+  }
 }
 async function refreshSkySalary(manual = false) {
   if (!skySalaryReady || !S?.canUseSkySalary || lvOf('money') !== 'full' || !S.money?.skyLinked ||
@@ -1527,6 +1548,13 @@ function afterDomo(j) {
 const FOOD = { data: null, day: 0 };
 const MEALS = { view: (() => { try { return localStorage.getItem('nest_mealview') || 'ideas'; } catch (e) { return 'ideas'; } })(), data: null, scope: (() => { try { return localStorage.getItem('nest_mealscope') || 'family'; } catch (e) { return 'family'; } })(), gen: false, openId: null };
 const $ = id => document.getElementById(id);
+const editableTextTarget = target => target instanceof HTMLElement &&
+  (target.isContentEditable || !!target.closest('input,textarea'));
+for (const event of ['contextmenu','selectstart']) {
+  document.addEventListener(event, e => {
+    if (!editableTextTarget(e.target)) e.preventDefault();
+  }, true);
+}
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const uiSoundsOn = () => store.get('nest_sounds_off') !== '1';
 let uiAudio, uiAudioOutput, uiAudioResume, lastUiSound = -Infinity, uiSoundSequence = 0;
@@ -1582,17 +1610,17 @@ function uiSound(style = 'light') {
   if (uiAudio.state === 'running') play();
   else uiAudioResume?.then(play);
 }
-const voiceClips = ['voice-end.wav', 'voice-start.wav'].map(url => {
+const voiceClips = ['voice-end.wav', 'voice-start.wav', 'voice-wake.wav'].map(url => {
   const clip = new Audio();
   clip.preload = 'auto';
   clip.src = url;
   return clip;
 });
-function voiceCue(listening, valid = () => true) {
+function voiceCue(listening, valid = () => true, wake = false) {
   if (!valid() || document.hidden) return;
   uiSoundSequence++;
-  const clip = voiceClips[Number(listening)], other = voiceClips[Number(!listening)];
-  other.pause();
+  const clip = voiceClips[wake ? 2 : Number(listening)];
+  for (const other of voiceClips) if (other !== clip && !other.paused) other.pause();
   clip.currentTime = 0;
   clip.play().catch(() => {
     const ctx = unlockUiAudio();
@@ -1600,8 +1628,8 @@ function voiceCue(listening, valid = () => true) {
     const play = () => {
       if (!valid() || document.hidden || ctx.state !== 'running') return;
       const start = lastUiSound = ctx.currentTime;
-      uiVoice(start, .074, listening ? 710 : 890, .45, 'triangle', ctx.destination);
-      uiVoice(start + .085, .094, listening ? 940 : 610, .45, 'triangle', ctx.destination);
+      uiVoice(start, .074, wake ? 620 : listening ? 710 : 890, .45, 'triangle', ctx.destination);
+      uiVoice(start + .085, .094, wake ? 1010 : listening ? 940 : 610, .45, 'triangle', ctx.destination);
     };
     if (ctx.state === 'running') play();
     else uiAudioResume?.then(play);
@@ -2217,7 +2245,7 @@ function openSkyIncomePager(income, settings, actions) {
       <div class="sky-page-dots" role="group" aria-label="${localLabel('Salary pages', 'Страницы зарплаты')}">
         ${labels.map((label,index) => `<button type="button" class="sky-page-dot" data-sky-page="${index}" aria-label="${label}" aria-controls="skySalaryPage${index}" aria-pressed="${index === 0}"></button>`).join('')}
       </div>
-      ${S.money?.skyLinked ? `<button id="skySalarySync" type="button" class="sky-refresh" aria-label="${sync}" title="${sync}"><img src="skylab-refresh.png" alt="" width="33" height="33"></button>` : ''}
+      ${S.money?.skyLinked ? `<button id="skySalarySync" type="button" class="sky-refresh" aria-label="${sync}" title="${sync}"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M34.3 16.2A14.8 14.8 0 1 1 30.6 9.7"/><path d="m33.2 6 .4 7.2-7.2-.7"/></svg><img class="sky-brand" src="skylab-logo.png" width="27" height="8" alt="" draggable="false"></button>` : ''}
     </div>
     <div class="sky-pager-panels"><section id="skySalaryPage0" data-sky-panel><h3>${esc(income.name || t('salary'))}</h3>
       <p class="sub">${esc(income.person)} · SkyLab</p>
@@ -2317,8 +2345,8 @@ function incomeForm(i) {
 }
 
 function viewRem() {
-  if (REMSUB.v === 'dates') return `<div class="whead"><h2>🎂 ${t('datesTab').replace(/^\S+\s/, '')}</h2></div>` + viewDates();
-  const seg = lvOf('reminders') === 'full' ? `<div class="logrow"><button class="logbtn" data-rem-add>⏰ ${localLabel('Add reminder','Добавить напоминание')}</button></div>` : '', hint = '';
+  if (REMSUB.v === 'dates') return viewDates();
+  const seg = lvOf('reminders') === 'full' ? `<div class="rem-add-actions"><button class="logbtn" data-rem-add>⏰ ${localLabel('Add reminder','Добавить напоминание')}</button></div>` : '', hint = '';
   if (!S.reminders.length) return seg + empty(t('noRem'), t('noRemHint')) + hint;
   return seg + `<div class="card"><h2>⏰ ${t('comingUp')}<span class="count">${S.reminders.length}</span></h2>` + S.reminders.map(r => {
     const p = fmtParts(r.ts), m = [null, p.wd, p.day, p.mon, p.time];
@@ -2996,7 +3024,7 @@ function viewDates() {
     return `<div class="dt${d.inDays === 0 ? ' today' : ''}" data-date="${esc(d.id)}" data-sw="date:${esc(d.id)}"><div class="de">${d.e}</div>
       <div class="txt"><b>${esc(d.name)}${d.scope === 'me' ? '<span class="lock">🔒</span>' : ''}</b><i>${d.d} ${esc(monthName(d.m))}${d.y ? ' ' + d.y : ''}${age}</i></div>
       <div class="when">${when}</div></div>`; }).join('') + `</div>`;
-  return (lvOf('reminders') === 'full' ? `<button class="logbtn" data-dateadd>${t('addDate')}</button>` : '') + h;
+  return (lvOf('reminders') === 'full' ? `<div class="rem-add-actions"><button class="logbtn" data-dateadd>${t('addDate')}</button></div>` : '') + h;
 }
 function newReminderForm() {
   openInfo(`<h3>⏰ ${localLabel('Add reminder','Добавить напоминание')}</h3>
@@ -4349,13 +4377,24 @@ async function openBuyAgain() {
 function openTabQuickActions(name) {
   if (!S || S.needsSetup || lvOf(TAB_AREA[name]) === 'off') return false;
   const full = lvOf(TAB_AREA[name]) === 'full';
-  const jump = (selector, hint, expand = false) => requestAnimationFrame(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const jump = async (selector, hint, expand = false) => {
     const element = $('view').querySelector(selector);
     if (!element) { if (hint) toast(hint); return; }
-    if (expand) element.open = true;
-    element.scrollIntoView({ block:'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    element.scrollIntoView({ block:'center', behavior: reduced ? 'auto' : 'smooth' });
+    if (expand && !element.open) {
+      if (!reduced) await wait(230);
+      if (!element.isConnected || tab !== name) return;
+      const startHeight = element.offsetHeight;
+      element.open = true;
+      const endHeight = element.offsetHeight;
+      if (!reduced && endHeight > startHeight) element.animate(
+        [{ height: startHeight + 'px', overflow:'clip' }, { height: endHeight + 'px', overflow:'clip' }],
+        { duration:270, easing:'cubic-bezier(.22,.8,.25,1)' });
+    }
     element.classList.remove('quick-destination'); void element.offsetWidth; element.classList.add('quick-destination');
-  });
+  };
   const openPlan = async () => {
     if (MEALS.scope !== 'family' && MEALS.gen) return toast(t('cooking'));
     if (MEALS.scope !== 'family') {
@@ -4364,7 +4403,6 @@ function openTabQuickActions(name) {
       MEALS.data = cacheGet(mealsKey());
       render();
     }
-    MEALS.planOpen = true;
     if (!MEALS.data) await loadMeals();
     if (tab === 'meals') jump('[data-meal-fold="planOpen"]',localLabel('Could not open the weekly plan','Не удалось открыть план на неделю'),true);
   };
@@ -4392,25 +4430,36 @@ function openTabQuickActions(name) {
   };
   const actions = groups[name]?.filter(Boolean);
   if (!actions?.length) return false;
-  const switched = tab !== name;
-  goTab(name, true);
-  const show = () => {
-    if (tab !== name) return;
-    openInfo(`<h3>${localLabel('Quick actions', 'Быстрые действия')}</h3>${actions.map(([icon,en,ru], i) =>
-    `  <button type="button" class="mrow tap" style="width:100%;text-align:start" data-quick-action="${i}"><b>${icon} ${localLabel(en,ru)}</b><span class="chev">›</span></button>`).join('')}`,
-      [{ label: t('close'), fn: closeInfo }], false);
-    uiSound('heavy');
-    $('infoBody').querySelectorAll('[data-quick-action]').forEach(b => b.onclick = () => {
-      closeInfo(); actions[+b.dataset.quickAction][3]();
-    });
-  };
-  if (switched && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const view = $('view').firstElementChild;
-    const enter = view?.querySelector(':scope > .card, :scope > .dpair');
-    const slide = enter?.getAnimations?.().find(animation => animation.animationName === 'rise');
-    if (slide) slide.finished.then(show,show);
-    else requestAnimationFrame(show);
-  } else show();
+  openInfo(`<h3>${localLabel('Quick actions', 'Быстрые действия')}</h3>${actions.map(([icon,en,ru], i) =>
+    `<button type="button" class="mrow tap" style="width:100%;text-align:start" data-quick-action="${i}"><b>${icon} ${localLabel(en,ru)}</b><span class="chev">›</span></button>`).join('')}`,
+    [{ label: t('close'), fn: closeInfo }], false);
+  uiSound('heavy');
+  const from = tab, sheet = $('infoSheet');
+  for (const button of $('infoBody').querySelectorAll('[data-quick-action]')) {
+    button.onclick = async () => {
+      const action = actions[+button.dataset.quickAction][3];
+      closeInfo();
+      if (!reduced) {
+        await Promise.all([wait(175), Promise.race([
+          Promise.allSettled((sheet.getAnimations?.() || []).map(animation => animation.finished)),
+          wait(330)
+        ])]);
+      }
+      if (tab !== from || sheet.classList.contains('on')) return;
+      if (from !== name) {
+        goTab(name, true);
+        const view = $('view').firstElementChild;
+        if (!reduced && view?.animate) {
+          const motion = view.animate([{opacity:.45, transform:'translateX(22px)'},{opacity:1, transform:'none'}],
+            { duration:240, easing:'cubic-bezier(.22,.8,.25,1)' });
+          await motion.finished.catch(() => {});
+        }
+      } else if (reduced) {
+        await new Promise(resolve => requestAnimationFrame(resolve));
+      }
+      if (tab === name && !sheet.classList.contains('on')) action();
+    };
+  }
   return true;
 }
 (() => {
@@ -4784,7 +4833,7 @@ const SILENCE_MS = 2200, NO_SPEECH_MS = 7000, MAX_HANDSFREE_S = 30;
 const REC = { ctx: null, starting: null, stream: null, node: null, chunks: [], samples: 0, rate: 16000, t0: 0, timer: null, bars: [], auto: false, spoke: 0, loud: 0, floor: 0, n: 0 };
 $('wave').innerHTML = Array.from({ length: 28 }, () => '<i></i>').join('');
 REC.bars = [...$('wave').children];
-async function startRec(auto) {
+async function startRec(auto, wake = false) {
   if (REC.starting || REC.ctx) return;
   const startup = REC.starting = {};
   REC.auto = auto === true; REC.spoke = 0; REC.loud = Date.now(); REC.floor = 0; REC.n = 0;
@@ -4792,8 +4841,8 @@ async function startRec(auto) {
   $('recSend').disabled = true;
   $('ask').style.display = 'none'; $('rec').classList.add('on');
   // Play through the media output before Android opens the recording input.
-  voiceCue(true, () => REC.starting === startup);
-  await new Promise(resolve => setTimeout(resolve, 200));
+  voiceCue(true, () => REC.starting === startup, wake);
+  await new Promise(resolve => setTimeout(resolve, wake ? 220 : 200));
   if (REC.starting !== startup) return;
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
@@ -4984,35 +5033,58 @@ function isWake(text) {
   }
   return false;
 }
-const HEY = { on: false, rec: null, running: false };
+const HEY_WINDOW_MS = 60000;
+const HEY = { on: false, rec: null, expiry: null, retry: null };
 
 function heyListen() {
-  if (!HEY.on || HEY.running || REC.starting || REC.ctx || document.hidden || window.__training) return; // training owns the mic
-  const r = new SR(); HEY.rec = r;
+  if (!SR || !HEY.on || HEY.rec || REC.starting || REC.ctx || document.hidden || window.__training) return;
+  const r = new SR();
+  HEY.rec = r;
+  let restartDelay = 350;
   r.continuous = true; r.interimResults = true; r.maxAlternatives = 2;
   r.lang = LANG === 'ru' ? 'ru-RU' : 'en-US';
   r.onresult = e => {
-    for (let i = e.resultIndex; i < e.results.length; i++) for (let k = 0; k < e.results[i].length; k++) {
-      if (window.__training) return;
-      if (isWake(e.results[i][k].transcript)) { heyWake(); return; }
+    if (HEY.rec !== r || window.__training) return;
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const result = e.results[i];
+      for (let j = 0; j < result.length; j++) {
+        if (isWake(result[j].transcript)) { heyWake(true); return; }
+      }
     }
   };
   r.onerror = e => {
+    if (HEY.rec !== r) return;
+    restartDelay = 1200;
     if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { heySet(false); toast(t('heyBlocked')); }
   };
-  r.onend = () => { HEY.running = false; if (HEY.on && !REC.ctx && !window.__training) setTimeout(heyListen, 150); }; // restart quickly — browsers stop listening often
-  try { r.start(); HEY.running = true; } catch (e) { HEY.running = false; }
+  r.onend = () => {
+    if (HEY.rec !== r) return;
+    HEY.rec = null;
+    if (HEY.on) HEY.retry = setTimeout(heyListen, restartDelay);
+  };
+  try { r.start(); } catch (_) { heySet(false); }
 }
-function heyPause() { try { HEY.rec && HEY.rec.abort(); } catch (e) {} HEY.running = false; }
-function heyWake() {
-  heyPause();
+function heyPause() {
+  clearTimeout(HEY.retry);
+  const listener = HEY.rec;
+  HEY.rec = null;
+  try { listener?.abort(); } catch (_) {}
+}
+function heyWake(fromPhrase = false) {
+  if (fromPhrase) heySet(false); else heyPause();
   const a = $('av'); a.classList.remove('boing'); void a.offsetWidth; a.classList.add('boing');
-  startRec(true);
+  startRec(true, fromPhrase);
 }
 function heySet(on) {
-  HEY.on = on; store.set('nest_hey_off', on ? null : '1');
-  $('heyBtn').classList.toggle('on', on); $('av').classList.toggle('hearing', on);
-  if (on) heyListen(); else heyPause();
+  clearTimeout(HEY.expiry);
+  HEY.on = !!(on && SR && !document.hidden);
+  $('heyBtn').classList.toggle('on', HEY.on);
+  $('heyBtn').setAttribute('aria-pressed', String(HEY.on));
+  $('av').classList.toggle('hearing', HEY.on);
+  if (HEY.on) {
+    HEY.expiry = setTimeout(() => heySet(false), HEY_WINDOW_MS);
+    heyListen();
+  } else heyPause();
 }
 // 🎯 train "Hey Domo" on your voice: say it 5 times, keep what the recognizer heard
 const TRAIN = { n: 5, heard: [], rec: null, on: false };
@@ -5084,15 +5156,11 @@ $('mVoiceGuide').addEventListener('click', () => {
     `<h4>${esc(title)}</h4><ul style="margin:0;padding-inline-start:22px">${phrases.map(phrase => `<li style="margin:5px 0">${esc(phrase)}</li>`).join('')}</ul>`).join(''), []);
 });
 $('heyBtn').addEventListener('click', () => {
+  if (!SR) return toast(t('heyBlocked'));
   uiSound('light'); heySet(!HEY.on);
   toast(HEY.on ? t('voiceOn') : t('voiceOff'));
 });
-// phones need one touch before sound / mic may start — unlock on the first tap anywhere
-document.addEventListener('pointerdown', function unlock() {
-  if (HEY.on && !HEY.running) heyListen();
-  document.removeEventListener('pointerdown', unlock);
-}, { once: true });
-document.addEventListener('visibilitychange', () => { if (document.hidden) heyPause(); else if (HEY.on) setTimeout(heyListen, 500); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) heySet(false); });
 
 // ---------- meal photo → diary ----------
 async function photoB64(f, maxSide = 1280, quality = 0.8) {
@@ -5213,7 +5281,7 @@ async function pollPair() {
         store.set('nest_token', j.token); store.set('nest_pair', null); polling = false;
         $('tabs').style.display = ''; $('ask').style.display = '';
         uiSound('ok'); toast(t('connected'));
-        return safe(firstCall()).then(() => { if (SR) heySet(!store.get('nest_hey_off')); });
+        return safe(firstCall());
       }
     } catch (e) {}
     await new Promise(r => setTimeout(r, document.hidden ? 4000 : 2000));
@@ -5248,7 +5316,7 @@ function placesSettings(feedback = true) {
     <label class="fld"><span>${localLabel('Map button destination', 'Куда ведёт кнопка карты')}</span><select id="placeDestination"></select></label>
     <label class="mrow"><span><b>${localLabel('Show commute ETA', 'Показывать время в пути')}</b><i>${localLabel('Keep the saved route ready with Google Maps while DOMO is open.', 'Домо обновляет маршрут через Google Карты, пока приложение открыто.')}</i></span>
       <input id="placeEta" type="checkbox"${saved.eta ? ' checked' : ''}></label>
-    <label class="mrow"><span><b>${localLabel('Use my location', 'Использовать геолокацию')}</b><i>${localLabel('Use my position with Google Maps if there is no saved starting address', 'Передавать геолокацию в Google Карты, если начальный адрес не сохранён')}</i></span>
+    <label class="mrow"><span><b>${localLabel('Use my location', 'Использовать геолокацию')}</b><i>${localLabel('Start from my current position. Automatic picks Home or Work based on where I am.', 'Начинать маршрут от текущего местоположения. Автоматический режим выбирает дом или работу.')}</i></span>
       <input id="placeGPS" type="checkbox"${saved.gps ? ' checked' : ''}></label>`,
     [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
       const extra = [...$('placeExtra').children].map(row => {
@@ -5270,7 +5338,7 @@ function placesSettings(feedback = true) {
     } }], feedback);
   const syncDestinations = preferred => {
     const select = $('placeDestination');
-    select.replaceChildren(new Option(localLabel('Automatic', 'Автоматически'), ''));
+    select.replaceChildren(new Option(localLabel('Automatic · Home / Work', 'Автоматически · Дом / Работа'), ''));
     if ($('placeHome').value.trim()) select.add(new Option(home, 'home'));
     if ($('placeWork').value.trim()) select.add(new Option(work, 'work'));
     for (const row of $('placeExtra').children) {
@@ -5425,9 +5493,13 @@ function openTodayNavigation(place) {
 }
 let todayEtaCheck = null, todayEtaCached = null, todayEtaTimer, todayEtaOpen = false, todayTapCheck = 0;
 function headerEtaRoute() {
-  const places = readPlaces();
-  const place = places.eta && preferredDestination(savedDestinations(places), places.etaDestination);
-  return place ? { place, gps: places.gps, key: JSON.stringify([placesKey(), place.origin, place.address, places.gps]) } : null;
+  const places = readPlaces(), destinations = savedDestinations(places);
+  const place = places.eta && preferredDestination(destinations, places.etaDestination);
+  if (!place) return null;
+  const commute = places.gps && !places.etaDestination
+    ? destinations.filter(item => item.id === 'home' || item.id === 'work') : [];
+  return { place, commute, gps: places.gps,
+    key: JSON.stringify([placesKey(), place.id, place.origin, place.address, places.gps, commute.map(item => item.address)]) };
 }
 function clearTodayPreview() {
   todayTapCheck++;
@@ -5462,20 +5534,54 @@ function playTodayPreview(place, eta) {
   } else todayEtaTimer = setTimeout(clearTodayPreview, TODAY_ETA_PREVIEW_MS);
 }
 const todayEtaRequests = new Map();
-function getTodayEta(route) {
+const ETA_POSITION_TTL = 45000;
+function chooseCommuteRoute(results, fallback) {
+  const home = results.find(result => result.place.id === 'home' && Number.isFinite(result.eta?.seconds));
+  const work = results.find(result => result.place.id === 'work' && Number.isFinite(result.eta?.seconds));
+  if (!home || !work) return home || work;
+  const near = (first, second) => first.eta.seconds <= 180 && first.eta.seconds * 2 < second.eta.seconds;
+  if (near(work, home)) return home;
+  if (near(home, work)) return work;
+  return fallback.id === 'home' ? home : work;
+}
+function getTodayEta(route, allowLocation = true) {
   if (!todayEtaRequests.has(route.key)) {
     const request = (async () => {
-      let origin = route.place.origin;
-      if (!origin) {
-        const point = await domoPosition();
-        if (headerEtaRoute()?.key !== route.key || document.hidden) return;
-        origin = { lat: +point.latitude.toFixed(5), lng: +point.longitude.toFixed(5) };
+      let origin = route.place.origin, position = null;
+      if (route.gps && allowLocation) {
+        try {
+          const point = await domoPosition();
+          if (document.hidden || headerEtaRoute()?.key !== route.key) return;
+          position = { lat: +point.latitude.toFixed(4), lng: +point.longitude.toFixed(4) };
+          origin = position;
+        } catch (_) { /* The saved addresses still provide a route when position is unavailable. */ }
       }
-      const eta = await requestRouteEta(origin, route.place);
-      if (headerEtaRoute()?.key === route.key && Number.isFinite(eta?.seconds)) {
-        todayEtaCached = { key: route.key, eta, at: Date.now() };
+      if (!origin) return;
+      const previous = todayEtaCached;
+      if (position && previous?.key === route.key && previous?.position &&
+          Math.hypot(previous.position.lat - position.lat, (previous.position.lng - position.lng) *
+            Math.cos(position.lat * Math.PI / 180)) <= .0018 &&
+          Date.now() - previous.at < TODAY_ETA_INTERVAL) {
+        previous.positionAt = Date.now();
+        return previous;
       }
-      return eta;
+      let result;
+      if (position && route.commute.length === 2) {
+        const options = await Promise.all(route.commute.map(async place => {
+          let eta;
+          try { eta = await requestRouteEta(position, place); } catch (_) {}
+          return { place, eta };
+        }));
+        result = chooseCommuteRoute(options, route.place);
+      } else {
+        result = { place: route.place, eta: await requestRouteEta(origin, route.place) };
+      }
+      if (result && Number.isFinite(result.eta?.seconds)) {
+        if (position) result.place = { ...result.place, origin: position.lat + ',' + position.lng };
+        const entry = { ...result, key: route.key, position, positionAt: Date.now(), at: Date.now() };
+        if (headerEtaRoute()?.key === route.key && !document.hidden) todayEtaCached = entry;
+        return entry;
+      }
     })().finally(() => todayEtaRequests.delete(route.key));
     todayEtaRequests.set(route.key, request);
   }
@@ -5490,16 +5596,18 @@ async function canPrefetchGps() {
   const permission = await navigator.permissions?.query({ name: 'geolocation' });
   return permission?.state === 'granted';
 }
-function checkTodayPreview() {
+function checkTodayPreview(force = false) {
   if (document.hidden || !S || S.needsSetup || !readPlaces().etaOnOpen) return;
   const route = headerEtaRoute();
   if (!route || (!route.place.origin && !route.gps) ||
-      (todayEtaCheck?.key === route.key && Date.now() - todayEtaCheck.at < TODAY_ETA_INTERVAL)) return;
+      (!force && todayEtaCheck?.key === route.key && Date.now() - todayEtaCheck.at < TODAY_ETA_INTERVAL)) return;
   todayEtaCheck = { key: route.key, at: Date.now() };
   const prefetch = async () => {
-    if (!route.place.origin && !await canPrefetchGps()) return;
+    let useLocation = false;
+    if (route.gps) { try { useLocation = await canPrefetchGps(); } catch (_) {} }
     if (document.hidden || headerEtaRoute()?.key !== route.key) return;
-    await getTodayEta(route);
+    if (route.gps && !useLocation) return; // Request location from the map tap if permission is still undecided.
+    await getTodayEta(route, useLocation);
   };
   prefetch().catch(() => {});
 }
@@ -5517,17 +5625,19 @@ async function tapTodayMap() {
   if (!route || (!route.place.origin && !route.gps)) {
     return brief(localLabel('Set up route', 'Настройте маршрут'), localLabel('Hold for settings', 'Удерживайте'));
   }
-  if (todayEtaCached?.key === route.key && Date.now() - todayEtaCached.at < TODAY_ETA_INTERVAL * 2) {
-    return playTodayPreview(route.place, todayEtaCached.eta);
+  if (todayEtaCached?.key === route.key && Date.now() - todayEtaCached.at < TODAY_ETA_INTERVAL &&
+      (!route.gps || (todayEtaCached.position && Date.now() - todayEtaCached.positionAt < ETA_POSITION_TTL))) {
+    return playTodayPreview(todayEtaCached.place, todayEtaCached.eta);
   }
-  showTodayMessage(route.place.name, localLabel('Checking…', 'Проверяем…'), localLabel('Checking drive time', 'Проверяем время в пути'));
+  const label = route.commute.length === 2 ? localLabel('Drive time', 'Время в пути') : route.place.name;
+  showTodayMessage(label, localLabel('Checking…', 'Проверяем…'), localLabel('Checking drive time', 'Проверяем время в пути'));
   const active = () => todayTapCheck === request && headerEtaRoute()?.key === route.key && !document.hidden;
   try {
     todayEtaCheck = { key: route.key, at: Date.now() };
-    const eta = await getTodayEta(route);
+    const result = await getTodayEta(route);
     if (!active()) return;
-    if (Number.isFinite(eta?.seconds)) playTodayPreview(route.place, eta);
-    else brief(route.place.name, localLabel('No route found', 'Нет маршрута'));
+    if (result) playTodayPreview(result.place, result.eta);
+    else brief(label, localLabel('No route found', 'Нет маршрута'));
   } catch (e) {
     if (active()) brief(route.place.name, localLabel('ETA unavailable', 'Время недоступно'));
   }
@@ -5592,7 +5702,10 @@ function bindTodayMap() {
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { end(); clearTodayPreview(); }
-    else checkTodayPreview();
+    else {
+      if (todayEtaCached?.position) todayEtaCached.positionAt = 0;
+      checkTodayPreview(true);
+    }
   });
   setInterval(checkTodayPreview, 30000);
 }
@@ -5638,6 +5751,7 @@ function openDiagnostics() {
   openInfo(`<h3>🧪 ${words('Sound & alert tests','Проверка звука и уведомлений')}</h3>
     <h4>${words('Recording cues','Сигналы записи')}</h4>
     <div class="logrow"><button type="button" class="small-btn" id="testListening">${words('Start recording','Начало записи')}</button>
+    <button type="button" class="small-btn ghost" id="testWake">${words('Hey Domo cue','Сигнал «Эй, Домо»')}</button>
     <button type="button" class="small-btn ghost" id="testRecorded">${words('End recording','Конец записи')}</button></div>
     <h4>${words('Hold & loading sound','Звук удержания и загрузки')}</h4>
     <div class="pick" id="testRollStyle">${['soft','crisp'].map((style,i) => `<button type="button" data-roll-style="${style}" class="${savedStyle === style ? 'on' : ''}" aria-pressed="${savedStyle === style}">${i ? words('Crisp','Чёткий') : words('Soft','Мягкий')}</button>`).join('')}</div>
@@ -5647,6 +5761,7 @@ function openDiagnostics() {
     <button type="button" class="small-btn ghost" id="testOpenPush">${words('Test server push','Проверить серверное уведомление')}</button></div>
     <p id="diagnosticStatus" role="status"></p>`);
   $('testListening').onclick = () => voiceCue(true);
+  $('testWake').onclick = () => voiceCue(true, () => true, true);
   $('testRecorded').onclick = () => voiceCue(false);
   let stopPreview = () => {};
   $('testRollStyle').onclick = event => {
@@ -5863,6 +5978,7 @@ $('mSignOut').addEventListener('click', async () => {
   const button = $('mSignOut');
   if (button.getAttribute('aria-busy') === 'true') return;
   button.setAttribute('aria-busy', 'true');
+  heySet(false);
   await detachDevicePush();
   button.removeAttribute('aria-busy');
   clearSkySalaryLink(); skySalaryReady = false; skySalaryOffered = false; store.set('nest_token', null); cacheClear(); closeMenu(); S = null; domoRowWrites.clear(); domoWriteEpoch++; spentMonthContext(); showConnect(); });
@@ -6305,7 +6421,7 @@ function googleButton(el, link) {
         store.set('nest_token', j.token); store.set('nest_join', null);
         $('tabs').style.display = ''; $('ask').style.display = '';
         uiSound('ok'); toast(t('connected'));
-        safe(call('state')).then(() => { if (SR) heySet(!store.get('nest_hey_off')); });
+        safe(call('state'));
       } catch (e) { toast('⚠️ ' + e.message); }
     } });
     google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', width: 260, locale: LANG });
@@ -6329,7 +6445,7 @@ function boot() {
 }
 const pendingGoogleLink = location.hash.match(/^#link-google=([a-f0-9]{32})$/)?.[1];
 if (pendingGoogleLink) googleLinkPage(pendingGoogleLink);
-else if (inTG || store.get('nest_token')) boot().then(useInvite).then(() => { if (SR && !inTG) heySet(!store.get('nest_hey_off')); });
+else if (inTG || store.get('nest_token')) boot().then(useInvite);
 else showConnect();
 </script>
 </body>
