@@ -120,7 +120,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .ask.typing .mic{display:none}.ask:not(.typing) .send{display:none}
 /* recording pill */
 .rec{display:none;align-items:center;gap:10px;background:var(--plum);color:var(--cream);border-radius:999px;padding:6px 6px 6px 16px;
-  box-shadow:0 10px 24px rgba(74,29,63,.35),inset 0 2px 0 rgba(255,255,255,.12);margin-bottom:18px;animation:rise .35s cubic-bezier(.2,1.3,.4,1)}
+  box-shadow:0 10px 24px rgba(74,29,63,.35),inset 0 2px 0 rgba(255,255,255,.12);margin-bottom:18px}
 .rec.on{display:flex}
 .rec .dot{width:12px;height:12px;border-radius:50%;background:#FF5A6E;box-shadow:0 0 0 0 rgba(255,90,110,.6);animation:pulse 1.2s infinite;flex:none}
 @keyframes pulse{70%{box-shadow:0 0 0 10px rgba(255,90,110,0)}100%{box-shadow:0 0 0 0 rgba(255,90,110,0)}}
@@ -1107,7 +1107,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.02-aba';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.02-abb';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -4624,7 +4624,8 @@ $('say').addEventListener('input', () => $('ask').classList.toggle('typing', !!$
 // Hands-free stop: Domo learns the room's background noise for the first moment, then stops after
 // SILENCE_MS of quiet once you've spoken. Tap ✓ any time to send sooner.
 const SILENCE_MS = 2200, NO_SPEECH_MS = 7000, MAX_HANDSFREE_S = 30;
-const REC = { ctx: null, starting: false, stream: null, node: null, chunks: [], rate: 16000, t0: 0, timer: null, bars: [], auto: false, spoke: 0, loud: 0, floor: 0, n: 0 };
+const VOICE_LEAD_IN_S = .5;
+const REC = { ctx: null, starting: false, stream: null, node: null, chunks: [], samples: 0, rate: 16000, t0: 0, timer: null, bars: [], auto: false, spoke: 0, loud: 0, floor: 0, n: 0 };
 $('wave').innerHTML = Array.from({ length: 28 }, () => '<i></i>').join('');
 REC.bars = [...$('wave').children];
 async function startRec(auto) {
@@ -4641,34 +4642,51 @@ async function startRec(auto) {
     REC.starting = false;
   }
   const AC = window.AudioContext || window.webkitAudioContext;
-  REC.ctx = new AC(); REC.chunks = [];
-  const src = REC.ctx.createMediaStreamSource(REC.stream);
-  REC.node = REC.ctx.createScriptProcessor(4096, 1, 1);
+  const ctx = REC.ctx = new AC();
+  REC.chunks = []; REC.samples = 0;
+  let leadInSamples = Math.round(ctx.sampleRate * VOICE_LEAD_IN_S);
+  const src = ctx.createMediaStreamSource(REC.stream);
+  REC.node = ctx.createScriptProcessor(4096, 1, 1);
   REC.node.onaudioprocess = e => {
-    const d = e.inputBuffer.getChannelData(0); REC.chunks.push(new Float32Array(d));
-    let peak = 0, sq = 0; for (let i = 0; i < d.length; i += 16) { peak = Math.max(peak, Math.abs(d[i])); sq += d[i] * d[i]; }
+    if (REC.ctx !== ctx) return;
+    const input = e.inputBuffer.getChannelData(0);
+    let peak = 0;
+    for (let i = 0; i < input.length; i += 16) peak = Math.max(peak, Math.abs(input[i]));
+    REC.bars.push(REC.bars.shift()); const b = REC.bars[REC.bars.length - 1];
+    b.parentNode.appendChild(b); b.style.height = Math.max(4, Math.min(28, peak * 90)) + 'px';
+
+    const skip = Math.min(input.length, leadInSamples);
+    leadInSamples -= skip;
+    if (skip === input.length) return;
+    const audio = input.subarray(skip);
+    REC.chunks.push(new Float32Array(audio));
+    REC.samples += audio.length;
     if (REC.auto) {
-      const rms = Math.sqrt(sq / (d.length / 16)), now = Date.now();
-      if (REC.n < 4) { REC.floor = (REC.floor * REC.n + rms) / (REC.n + 1); REC.n++; return; } // ~0.3 s: learn background noise
-      const speech = Math.max(0.02, REC.floor * 3);
+      let sumSquares = 0, measured = 0;
+      for (let i = 0; i < audio.length; i += 16) { sumSquares += audio[i] * audio[i]; measured++; }
+      const rms = Math.sqrt(sumSquares / measured), now = Date.now();
+      if (REC.n < 4 && rms < .02) { REC.floor = (REC.floor * REC.n + rms) / (REC.n + 1); REC.n++; }
+      const speech = Math.max(.02, REC.floor * 3);
       if (rms > speech) { REC.loud = now; if (!REC.spoke) REC.spoke = now; }
       if (REC.spoke && now - REC.loud > SILENCE_MS) setTimeout(() => finishRec(true), 0);        // you stopped talking
       else if (!REC.spoke && now - REC.t0 > NO_SPEECH_MS) setTimeout(() => finishRec(false), 0); // nothing said
     }
-    REC.bars.push(REC.bars.shift()); const b = REC.bars[REC.bars.length - 1];
-    b.parentNode.appendChild(b); b.style.height = Math.max(4, Math.min(28, peak * 90)) + 'px';
   };
-  src.connect(REC.node); REC.node.connect(REC.ctx.destination);
-  if (REC.ctx.state === 'suspended') { try { await REC.ctx.resume(); } catch (e) {} }
-  if (REC.ctx.state === 'suspended') toast(t('tapOnce'));
+  src.connect(REC.node); REC.node.connect(ctx.destination);
+  if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) {} }
+  if (ctx.state === 'suspended') toast(t('tapOnce'));
   REC.t0 = Date.now();
+  $('recTime').textContent = '0:00';
+  $('ask').style.display = 'none'; $('rec').classList.add('on');
+  // Paint the pill before playing the cue so it is visible even on slower devices.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (REC.ctx === ctx && ctx.state === 'running') uiSound('listening');
+  }));
   REC.timer = setInterval(() => {
     const s = Math.floor((Date.now() - REC.t0) / 1000);
     $('recTime').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
     if (s >= (REC.auto ? MAX_HANDSFREE_S : 90)) finishRec(true);
   }, 250);
-  $('ask').style.display = 'none'; $('rec').classList.add('on');
-  if (REC.ctx.state === 'running') uiSound('listening');
 }
 function stopRec() {
   clearInterval(REC.timer);
@@ -4743,7 +4761,7 @@ function showVoiceResult(result, heard) {
 }
 function finishRec(send) {
   if (!REC.ctx) return;
-  const secs = (Date.now() - REC.t0) / 1000, rate = stopRec(), chunks = REC.chunks;
+  const rate = stopRec(), chunks = REC.chunks, secs = REC.samples / rate;
   REC.ctx = null;
   const resume = () => { if (HEY.on) setTimeout(heyListen, 600); };
   if (!send) { uiSound('light'); return resume(); }
