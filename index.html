@@ -953,6 +953,38 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .rem-add-actions{display:flex;justify-content:center;margin:0 0 14px}
 .rem-add-actions .logbtn{width:min(100%,280px);margin:0;text-align:center}
+/* Floating label adapted from alexruix, https://uiverse.io/alexruix/slippery-snail-18 */
+.floating-field{position:relative;min-width:0}
+.floating-field>input{display:block;min-width:0;min-height:54px;padding:21px 14px 7px;border:1px solid transparent}
+.floating-field>span{position:absolute;inset-inline:14px;top:50%;margin:0;transform:translateY(-50%);font-size:16px;font-weight:700;color:var(--mute);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none;transition:top .2s,transform .2s,font-size .2s,color .2s}
+.floating-field>input:is(:focus,:not(:placeholder-shown),:autofill)+span{top:7px;transform:none;font-size:11px;font-weight:900;color:var(--plum-2)}
+.floating-field>input:focus{border-color:var(--orange)}
+.floating-field>input:not(:focus)::placeholder{color:transparent}
+.fld,.fld input,.fld select,.frow>*{min-width:0;max-width:100%}
+.frow{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fld input[type="datetime-local"],.fld input[type="date"],.fld input[type="time"]{display:block;width:100%;min-width:0}
+.fld input::-webkit-date-and-time-value{text-align:start}
+.today-eta-preview{inset-block:auto;top:50%;transform:translateY(-50%);min-height:48px;height:auto;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;box-sizing:border-box;line-height:1.2}
+.today-eta-preview small,.today-eta-preview b{line-height:1.25;padding-block:1px}
+.today-map.eta-visible .today-eta-preview{clip-path:none}
+.ios-layout .tabs{bottom:max(7px,env(safe-area-inset-bottom))}
+.ios-layout .app{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+.ios-layout :is(#sheet,#infoSheet,#menuSheet,#acctSheet,#mealSheet,#iosSheet){bottom:var(--domo-keyboard-inset,0px);max-height:calc(var(--domo-visible-height,100dvh) - 14px);overflow:auto;overscroll-behavior:contain;scroll-padding-bottom:25px}
+.ios-layout.keyboard-open .tabs,.ios-layout.keyboard-open .balloon{visibility:hidden}
+.ios-layout.keyboard-open .sheet{padding-bottom:16px}
+@media(max-width:390px){
+  .top,.top:has(.today-map:not([hidden])){gap:7px}
+  .top .btns,.top:has(.today-map:not([hidden])) .btns{gap:5px}
+  .top .icon-btn{width:39px;height:42px;flex:none}
+  .top .avatar{width:46px;height:46px}
+  .hello h1{font-size:23px}
+}
+.fasting-entry{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:start}
+.fasting-entry small{color:var(--mute);font-weight:800}
+.fasting-time{font-size:clamp(24px,8vw,38px);font-variant-numeric:tabular-nums;font-weight:900}
+.fasting-panel{margin:10px 0;padding:12px;border-radius:16px;background:var(--cream-2)}
+.fasting-panel p{margin:4px 0}
+.fasting-hour{width:100%;accent-color:var(--orange)}
 </style>
 </head>
 <body>
@@ -1126,7 +1158,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.02-abf';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.02-abg';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1408,6 +1440,25 @@ const tg = window.Telegram && Telegram.WebApp;
 const inTG = !!(tg && tg.initData);
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if (isIOS) {
+  const root = document.documentElement, viewport = window.visualViewport;
+  root.classList.add('ios-layout');
+  if (viewport) {
+    const syncViewport = () => {
+      const editing = !!document.activeElement?.matches('input:not([type="checkbox"]):not([type="radio"]),textarea,[contenteditable="true"]');
+      const gap = Math.max(0, root.clientHeight - viewport.height - viewport.offsetTop);
+      const keyboard = editing && viewport.scale < 1.05 && (root.clientHeight - viewport.height > 125);
+      root.classList.toggle('keyboard-open', keyboard);
+      root.style.setProperty('--domo-keyboard-inset', (keyboard ? gap : 0) + 'px');
+      root.style.setProperty('--domo-visible-height', viewport.height + 'px');
+    };
+    viewport.addEventListener('resize', syncViewport);
+    viewport.addEventListener('scroll', syncViewport);
+    document.addEventListener('focusin', syncViewport);
+    document.addEventListener('focusout', () => requestAnimationFrame(syncViewport));
+    syncViewport();
+  }
+}
 const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
 (() => { const m = location.hash.match(/t=([\w.-]+)/); if (m) { store.set('nest_token', m[1]); history.replaceState(null, '', location.pathname + location.search); } })();
@@ -2163,7 +2214,7 @@ function viewBills() {
 // forms (in the details sheet)
 const KINDS = ['bill', 'utility', 'tax', 'loan', 'rent', 'subscription', 'insurance', 'other'];
 const KIND_E = { bill: '🧾', tax: '🏛', loan: '🏦', rent: '🏠', subscription: '📺', utility: '💡', insurance: '🛡', other: '📌' };
-const field = (id, label, val, ph, type) => `<label class="fld"><span>${label}</span><input ${id ? 'id="' + id + '"' : ''} ${type ? 'inputmode="' + type + '"' : ''} value="${esc(val == null ? '' : val)}" placeholder="${esc(ph || '')}"></label>`;
+const field = (id, label, val, ph, type) => `<label class="fld floating-field"><input ${id ? 'id="' + id + '"' : ''} ${type ? 'inputmode="' + type + '"' : ''} value="${esc(val == null ? '' : val)}" placeholder="${esc(ph || ' ') }"><span>${label}</span></label>`;
 function billForm(b) {
   b = b || { kind: 'bill', cur: 'GEL' };
   openInfo(`<div class="hd"><div class="big-ic">${esc(b.emoji || KIND_E[b.kind] || '🧾')}</div><h3>${b.id ? esc(b.name) : t('addBill').replace(/^\S+\s/, '')}</h3></div>
@@ -3632,15 +3683,97 @@ const REF = { kcal: 2000, protein: 50, carbs: 260, fat: 70, fiber: 28 }; // typi
 const dayLabel = (iso, i) => i === 0 ? t('today') : i === 1 ? t('yesterday')
   : new Date(iso + 'T12:00:00').toLocaleDateString(LOCALE(), { weekday: 'short', day: 'numeric' });
 const isMe = n => S && n && String(n).toLowerCase() === String(S.me || '').toLowerCase();
+const fastingKey = () => S?.deviceAccountKey ? 'nest_fasting_' + S.deviceAccountKey : null;
+function readFast(key = fastingKey()) {
+  try { return key ? JSON.parse(store.get(key)) || {} : {}; } catch (_) { return {}; }
+}
+function fastElapsed(ms) {
+  const minutes = Math.max(0, Math.floor(ms / 60000));
+  return Math.floor(minutes / 60) + localLabel('h ', ' ч ') + (minutes % 60) + localLabel('m', ' мин');
+}
+function fastingPhase(hour) {
+  if (hour < 4) return localLabel(
+    'After a meal · You may still be digesting and absorbing nutrients. How long this lasts depends on what you ate.',
+    'После еды · Пищеварение и всасывание питательных веществ могут продолжаться. Длительность зависит от еды.');
+  if (hour < 8) return localLabel(
+    'Between meals · As absorption slows, your liver releases glucose from stored glycogen to help maintain blood sugar.',
+    'Между приёмами пищи · По мере замедления всасывания печень высвобождает глюкозу из запасов гликогена.');
+  if (hour < 12) return localLabel(
+    'Overnight · The liver keeps supplying glucose, and your body can gradually draw more energy from fatty acids.',
+    'Ночной интервал · Печень продолжает снабжать организм глюкозой, а доля энергии из жирных кислот может постепенно расти.');
+  return localLabel(
+    'Longer interval · Liver glycogen can fall and ketone production can rise. Meal size and activity affect the timing.',
+    'Длительный интервал · Запасы гликогена могут уменьшаться, а образование кетонов — расти. Время зависит от еды и активности.');
+}
+function openFasting() {
+  const key = fastingKey();
+  if (!key || isKid()) return;
+  const state = readFast(key), now = Date.now();
+  const active = Number.isFinite(state.start) && state.start > 0 && state.start <= now;
+  const goal = [12,14,16,18].includes(state.goal) ? state.goal : 14;
+  const localTime = new Date(now - new Date(now).getTimezoneOffset() * 60000).toISOString().slice(0,16);
+  const words = localLabel;
+  const save = value => {
+    if (fastingKey() !== key) return closeInfo();
+    const stored = JSON.stringify(value);
+    store.set(key, stored);
+    if (store.get(key) !== stored) return toast(words('Could not save the timer', 'Не удалось сохранить таймер'));
+    openFasting(); render();
+  };
+  openInfo(`<h3>⏱ ${words('Intermittent fasting', 'Интервальное голодание')}</h3>
+    ${active ? `<div id="fastElapsed" class="fasting-time"></div><p id="fastGoalLabel" class="sub"></p>` : `
+      ${Number.isFinite(state.last) ? `<p class="sub">${words('Last fast', 'Последний интервал')} · ${fastElapsed(state.last)}</p>` : ''}
+      <label class="fld"><span>${words('When did you finish eating?', 'Когда вы закончили есть?')}</span><input type="datetime-local" id="fastStart" value="${localTime}" max="${localTime}"></label>
+      <label class="fld"><span>${words('Timer goal', 'Цель таймера')}</span><select id="fastGoal">${[12,14,16,18].map(n => `<option value="${n}"${n===goal?' selected':''}>${n} ${words('hours','ч')}</option>`).join('')}</select></label>`}
+    <div class="fasting-panel">
+      <label for="fastHour"><b id="fastHourTitle"></b></label>
+      <input id="fastHour" class="fasting-hour" type="range" min="0" max="24" step="1" value="${active ? Math.min(24,Math.floor((now-state.start)/3600000)) : 5}">
+      <p id="fastPhase"></p>
+      <p class="sub">${words('Approximate stages. The timer cannot tell what is happening in your body.', 'Этапы приблизительны. Таймер не может определить, что происходит именно в вашем организме.')}</p>
+      <a href="https://www.nia.nih.gov/news/research-intermittent-fasting-shows-health-benefits" target="_blank" rel="noopener noreferrer">${words('Read the research overview', 'Обзор исследований')}</a>
+    </div>
+    <small class="sub">${words('Personal timer saved on this device.', 'Личный таймер сохраняется на этом устройстве.')}</small>`,
+    [{label:t('close'),fn:closeInfo},{label:active?words('End fast','Завершить'):words('Start timer','Запустить'),main:true,fn:() => {
+      if (active) return save({goal,last:Math.max(0,Date.now()-state.start)});
+      const start = new Date($('fastStart').value).getTime();
+      if (!Number.isFinite(start) || start > Date.now()) return $('fastStart').focus();
+      save({start,goal:Number($('fastGoal').value),last:state.last});
+    }}]);
+  const slider = $('fastHour');
+  const paintPhase = () => {
+    $('fastHourTitle').textContent = words('Hour ', 'Час ') + slider.value;
+    $('fastPhase').textContent = fastingPhase(Number(slider.value));
+  };
+  slider.addEventListener('input',paintPhase);
+  paintPhase();
+  if (!active) return;
+  const elapsed = $('fastElapsed'), target = $('fastGoalLabel');
+  let explored = false;
+  slider.addEventListener('input', () => { explored = true; });
+  const paintTimer = () => {
+    if (!elapsed.isConnected || !$('infoSheet').classList.contains('on')) { clearInterval(timer); return; }
+    const ms = Date.now() - state.start;
+    elapsed.textContent = fastElapsed(ms);
+    target.textContent = ms >= goal*3600000 ? words('Timer goal reached','Цель таймера достигнута') : fastElapsed(goal*3600000-ms) + words(' to your timer goal',' до цели таймера');
+    if (!explored) { slider.value = Math.min(24,Math.floor(ms/3600000)); paintPhase(); }
+  };
+  const timer = setInterval(paintTimer,1000);
+  paintTimer();
+}
+function fastingEntry() {
+  if (!fastingKey() || isKid()) return '';
+  return `<button type="button" class="card fasting-entry" data-fasting><b>⏱ ${localLabel('Fasting timer','Таймер голодания')}</b><small>${readFast().start ? localLabel('Running','Идёт') : '›'}</small></button>`;
+}
+$('view').addEventListener('click', event => { if (event.target.closest('[data-fasting]')) openFasting(); });
 function viewDiary() {
   const F = FOOD.data, sc = MEALS.scope;
   if (DIARY.mode === 'weight') return viewWeight();
   const seg = `<div class="seg"><button data-scope="me" class="${sc === 'me' ? 'on' : ''}">${t('me')}</button>
     <button data-scope="family" class="${sc === 'family' ? 'on' : ''}">${t('family')}</button></div>`;
-  if (!F) return `<div class="drow">${seg}</div><div class="skel"></div><div class="skel"></div>`;
+  if (!F?.days?.length) return `<div class="drow">${seg}</div>${fastingEntry()}<div class="skel"></div><div class="skel"></div>`;
   const D = F.days[FOOD.day] || F.days[0];
   const dayTitle = localLabel('Diary date', 'Дата дневника');
-  let h = `<div class="drow">${seg}</div>
+  let h = `<div class="drow">${seg}</div>${fastingEntry()}
     <details class="card spent-period" data-diary-picker${FOOD.pickerOpen ? ' open' : ''}>
     <summary><span class="spent-period-current"><span class="spent-period-icon" aria-hidden="true">🗓</span>
     <span><small>${dayTitle}</small><b>${esc(dayLabel(D.day, FOOD.day))}</b></span></span>${DISCLOSURE_TRIANGLE}</summary>
@@ -4868,7 +5001,7 @@ async function startRec(auto, wake = false) {
   $('ask').style.display = 'none'; $('rec').classList.add('on');
   // Play through the media output before Android opens the recording input.
   voiceCue(true, () => REC.starting === startup, wake);
-  await new Promise(resolve => setTimeout(resolve, wake ? 220 : 200));
+  if (!isIOS) await new Promise(resolve => setTimeout(resolve, wake ? 220 : 200));
   if (REC.starting !== startup) return;
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
@@ -5360,6 +5493,7 @@ function placesSettings(feedback = true) {
       store.set(key, data);
       if (store.get(key) !== data) return toast(localLabel('Could not save places on this device', 'Не удалось сохранить места на устройстве'));
       todayEtaCheck = todayEtaCached = null;
+      todayGpsDenied = false;
       clearTodayPreview(); closeInfo(); paintToday(); checkTodayPreview(); toast(t('saved'));
     } }], feedback);
   const syncDestinations = preferred => {
@@ -5517,7 +5651,7 @@ function openTodayNavigation(place) {
     link.addEventListener('click', event => { event.preventDefault(); tg.openLink(link.href); });
   });
 }
-let todayEtaCheck = null, todayEtaCached = null, todayEtaTimer, todayEtaOpen = false, todayTapCheck = 0;
+let todayEtaCheck = null, todayEtaCached = null, todayEtaTimer, todayEtaOpen = false, todayTapCheck = 0, todayGpsDenied = false;
 function headerEtaRoute() {
   const places = readPlaces(), destinations = savedDestinations(places);
   const place = places.eta && preferredDestination(destinations, places.etaDestination);
@@ -5560,7 +5694,7 @@ function playTodayPreview(place, eta) {
   } else todayEtaTimer = setTimeout(clearTodayPreview, TODAY_ETA_PREVIEW_MS);
 }
 const todayEtaRequests = new Map();
-const ETA_POSITION_TTL = 45000;
+const ETA_POSITION_TTL = isIOS ? TODAY_ETA_INTERVAL : 45000;
 function chooseCommuteRoute(results, fallback) {
   const home = results.find(result => result.place.id === 'home' && Number.isFinite(result.eta?.seconds));
   const work = results.find(result => result.place.id === 'work' && Number.isFinite(result.eta?.seconds));
@@ -5574,13 +5708,15 @@ function getTodayEta(route, allowLocation = true) {
   if (!todayEtaRequests.has(route.key)) {
     const request = (async () => {
       let origin = route.place.origin, position = null;
-      if (route.gps && allowLocation) {
+      if (route.gps && allowLocation && !todayGpsDenied) {
         try {
           const point = await domoPosition();
           if (document.hidden || headerEtaRoute()?.key !== route.key) return;
           position = { lat: +point.latitude.toFixed(4), lng: +point.longitude.toFixed(4) };
           origin = position;
-        } catch (_) { /* The saved addresses still provide a route when position is unavailable. */ }
+        } catch (error) {
+          if (isIOS && error?.code === 1) todayGpsDenied = true;
+        }
       }
       if (!origin) return;
       const previous = todayEtaCached;
@@ -5630,6 +5766,7 @@ function checkTodayPreview(force = false) {
   todayEtaCheck = { key: route.key, at: Date.now() };
   const prefetch = async () => {
     let useLocation = false;
+    if (route.gps && isIOS) return; // Only a map tap requests geolocation on iPhone.
     if (route.gps) { try { useLocation = await canPrefetchGps(); } catch (_) {} }
     if (document.hidden || headerEtaRoute()?.key !== route.key) return;
     if (route.gps && !useLocation) return; // Request location from the map tap if permission is still undecided.
@@ -5729,7 +5866,7 @@ function bindTodayMap() {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { end(); clearTodayPreview(); }
     else {
-      if (todayEtaCached?.position) todayEtaCached.positionAt = 0;
+      if (todayEtaCached?.position && !isIOS) todayEtaCached.positionAt = 0;
       checkTodayPreview(true);
     }
   });
