@@ -1107,7 +1107,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.02-aaz';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.02-aba';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1559,8 +1559,13 @@ function uiSound(style = 'light') {
   const play = () => {
     if (!uiSoundsOn() || document.hidden || uiAudio.state !== 'running') return;
     const start = uiAudio.currentTime;
-    if (start - lastUiSound < .035) return;
+    if (style !== 'listening' && start - lastUiSound < .035) return;
     lastUiSound = start;
+    if (style === 'listening') {
+      uiVoice(start, .047, 540, .115, 'triangle');
+      uiVoice(start + .070, .065, 680, .14, 'triangle');
+      return;
+    }
     const [duration, frequency, peak] = style === 'heavy' ? [.064, 244, .12] :
       style === 'medium' ? [.050, 285, .091] : [.033, 343, .065];
     uiVoice(start, duration, frequency, peak, style === 'heavy' ? 'triangle' : 'sine');
@@ -4619,15 +4624,21 @@ $('say').addEventListener('input', () => $('ask').classList.toggle('typing', !!$
 // Hands-free stop: Domo learns the room's background noise for the first moment, then stops after
 // SILENCE_MS of quiet once you've spoken. Tap ✓ any time to send sooner.
 const SILENCE_MS = 2200, NO_SPEECH_MS = 7000, MAX_HANDSFREE_S = 30;
-const REC = { ctx: null, stream: null, node: null, chunks: [], rate: 16000, t0: 0, timer: null, bars: [], auto: false, spoke: 0, loud: 0, floor: 0, n: 0 };
+const REC = { ctx: null, starting: false, stream: null, node: null, chunks: [], rate: 16000, t0: 0, timer: null, bars: [], auto: false, spoke: 0, loud: 0, floor: 0, n: 0 };
 $('wave').innerHTML = Array.from({ length: 28 }, () => '<i></i>').join('');
 REC.bars = [...$('wave').children];
 async function startRec(auto) {
+  if (REC.starting || REC.ctx) return;
+  REC.starting = true;
   REC.auto = auto === true; REC.spoke = 0; REC.loud = Date.now(); REC.floor = 0; REC.n = 0;
   try {
     REC.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
   } catch (e) {
-    toast(t('micBlocked')); uiSound('heavy'); return;
+    toast(t('micBlocked')); uiSound('heavy');
+    if (HEY.on) setTimeout(heyListen, 600);
+    return;
+  } finally {
+    REC.starting = false;
   }
   const AC = window.AudioContext || window.webkitAudioContext;
   REC.ctx = new AC(); REC.chunks = [];
@@ -4656,7 +4667,8 @@ async function startRec(auto) {
     $('recTime').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
     if (s >= (REC.auto ? MAX_HANDSFREE_S : 90)) finishRec(true);
   }, 250);
-  $('ask').style.display = 'none'; $('rec').classList.add('on'); uiSound('medium');
+  $('ask').style.display = 'none'; $('rec').classList.add('on');
+  if (REC.ctx.state === 'running') uiSound('listening');
 }
 function stopRec() {
   clearInterval(REC.timer);
@@ -4736,7 +4748,7 @@ function finishRec(send) {
   const resume = () => { if (HEY.on) setTimeout(heyListen, 600); };
   if (!send) { uiSound('light'); return resume(); }
   if (secs < 0.8) { toast(t('sayMore')); return resume(); }
-  uiSound('ok'); if (REC.auto) chime(false);
+  uiSound('ok');
   submitToDomo('voice', { audio: toWavBase64(chunks, rate), mime: 'audio/wav' }, j => {
     afterDomo(j);
     if (showVoiceResult(j.voiceResult, j.heard)) return;
@@ -4746,24 +4758,6 @@ function finishRec(send) {
 }
 $('micBtn').addEventListener('click', () => { heyPause(); startRec(false); });
 $('recSend').addEventListener('click', () => finishRec(true));
-
-// ---------- soft chime (two warm notes) ----------
-let chimeCtx = null;
-function chime(up = true) {
-  try {
-    chimeCtx = chimeCtx || new (window.AudioContext || window.webkitAudioContext)();
-    if (chimeCtx.state === 'suspended') chimeCtx.resume();
-    const t0c = chimeCtx.currentTime, notes = up ? [659.25, 987.77] : [783.99, 523.25];
-    notes.forEach((f, i) => {
-      const o = chimeCtx.createOscillator(), g = chimeCtx.createGain(), o2 = chimeCtx.createOscillator(), g2 = chimeCtx.createGain();
-      o.type = 'sine'; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 2; g2.gain.value = 0.18;
-      const s = t0c + i * 0.13;
-      g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(0.16, s + 0.02); g.gain.exponentialRampToValueAtTime(0.0008, s + 0.55);
-      o.connect(g); o2.connect(g2); g2.connect(g); g.connect(chimeCtx.destination);
-      o.start(s); o2.start(s); o.stop(s + 0.6); o2.stop(s + 0.6);
-    });
-  } catch (e) {}
-}
 
 // ---------- "Hey Domo" hands-free (works while Nest is open on screen) ----------
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -4804,7 +4798,7 @@ function isWake(text) {
 const HEY = { on: false, rec: null, running: false };
 
 function heyListen() {
-  if (!HEY.on || HEY.running || REC.ctx || document.hidden || window.__training) return; // training owns the mic
+  if (!HEY.on || HEY.running || REC.starting || REC.ctx || document.hidden || window.__training) return; // training owns the mic
   const r = new SR(); HEY.rec = r;
   r.continuous = true; r.interimResults = true; r.maxAlternatives = 2;
   r.lang = LANG === 'ru' ? 'ru-RU' : 'en-US';
@@ -4822,9 +4816,9 @@ function heyListen() {
 }
 function heyPause() { try { HEY.rec && HEY.rec.abort(); } catch (e) {} HEY.running = false; }
 function heyWake() {
-  heyPause(); uiSound('medium'); chime(true);
+  heyPause();
   const a = $('av'); a.classList.remove('boing'); void a.offsetWidth; a.classList.add('boing');
-  setTimeout(() => startRec(true), 380); // let the chime finish before the mic opens
+  startRec(true);
 }
 function heySet(on) {
   HEY.on = on; store.set('nest_hey_off', on ? null : '1');
@@ -4858,7 +4852,7 @@ function listenTrain() {
   const r = new SR(); TRAIN.rec = r; let got = false;
   r.lang = LANG === 'ru' ? 'ru-RU' : 'en-US'; r.interimResults = false; r.maxAlternatives = 3; r.continuous = false;
   r.onresult = e => { const alts = [...e.results[0]].map(a => normWake(a.transcript)).filter(Boolean);
-    if (!alts.length) return; got = true; TRAIN.heard.push(alts[0]); TRAIN.alts = (TRAIN.alts || []).concat(alts.slice(1)); uiSound('ok'); chime(true); };
+    if (!alts.length) return; got = true; TRAIN.heard.push(alts[0]); TRAIN.alts = (TRAIN.alts || []).concat(alts.slice(1)); uiSound('ok'); };
   r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { stopTrain(); toast(t('heyBlocked')); } };
   r.onend = () => { if (!TRAIN.on) return; drawTrain(); if (TRAIN.heard.length < TRAIN.n) setTimeout(() => { if (TRAIN.on) { drawTrain('listen'); listenTrain(); } }, got ? 650 : 250); };
   try { r.start(); drawTrain('listen'); } catch (e) {}
@@ -4906,7 +4900,6 @@ $('heyBtn').addEventListener('click', () => {
 });
 // phones need one touch before sound / mic may start — unlock on the first tap anywhere
 document.addEventListener('pointerdown', function unlock() {
-  try { chimeCtx = chimeCtx || new (window.AudioContext || window.webkitAudioContext)(); chimeCtx.resume(); } catch (e) {}
   if (HEY.on && !HEY.running) heyListen();
   document.removeEventListener('pointerdown', unlock);
 }, { once: true });
