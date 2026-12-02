@@ -738,23 +738,18 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .today-map.eta-visible .today-eta-preview{opacity:1;pointer-events:auto;clip-path:inset(-12px -12px -18px -12px round 14px)}
 .today-eta-preview,.today-eta-preview *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .hold-neck{width:52px;height:82px;clip-path:path("M5 0H47C35 8 32 24 32 41S35 74 47 82H5C17 74 20 58 20 41S17 8 5 0Z");pointer-events:none}
-.today-hold-progress{display:none;position:absolute;inset-block-start:calc(100% + 25px);inset-inline-end:var(--hold-center,50%);transform:translateX(50%);width:52px;height:52px;border-radius:50%;background:var(--cream);box-shadow:0 5px 15px rgba(74,29,63,.22);pointer-events:none}
+.today-hold-progress{display:none;position:absolute;inset-block-start:calc(100% + 48px);inset-inline-end:var(--hold-center,50%);transform:translateX(50%);pointer-events:none}
 .today-map[data-hold="route"]{--hold-center:calc(clamp(88px,26vw,112px) / 2)}
 .today-hold-neck{display:none;position:absolute;inset-block-start:calc(100% - 12px);inset-inline-end:var(--hold-center,50%);
-  transform-origin:50% 0;background:linear-gradient(to bottom,transparent,var(--orange-l) 19%,var(--orange) 85%);transform:translateX(50%) scaleY(.65)}
+  transform-origin:50% 0;background:linear-gradient(to bottom,transparent,var(--orange-l) 19%,var(--orange) 85%);transform:translateX(50%) scaleY(.91)}
 .today-holding .today-hold-neck{display:block;animation:today-neck-in .26s cubic-bezier(.2,1.35,.4,1) both}
-@keyframes today-neck-in{from{opacity:0;transform:translateX(50%) scaleY(.08)}to{opacity:1;transform:translateX(50%) scaleY(.65)}}
+@keyframes today-neck-in{from{opacity:0;transform:translateX(50%) scaleY(.08)}to{opacity:1;transform:translateX(50%) scaleY(.91)}}
 .today-map.today-holding{z-index:2;transform:none}
 .today-holding .today-hold-progress{display:grid;place-items:center;animation:today-hold-in .26s cubic-bezier(.2,1.35,.4,1) both}
-.today-hold-progress .today-hold-ring{position:absolute;inset:0;width:100%;height:100%;stroke-width:3}
-.today-hold-ring .track{stroke:var(--cream-3)}
-.today-hold-ring .fill{stroke:var(--orange-d);stroke-dasharray:100;stroke-dashoffset:100}
-.today-holding .today-hold-ring .fill{animation:today-hold-fill var(--today-hold-ms,3000ms) linear both}
-.today-hold-icon,.today-hold-settings{font-size:22px;line-height:1}
+.today-hold-icon,.today-hold-settings{font-size:32px;line-height:1;transform:scale(calc(.75 + var(--p,0)*.35))}
 .today-hold-settings,.today-map[data-hold="settings"] .today-hold-icon{display:none}
 .today-map[data-hold="settings"] .today-hold-settings{display:block}
-@keyframes today-hold-fill{to{stroke-dashoffset:0}}
-@keyframes today-hold-in{from{opacity:0;transform:translate(50%,-53px) scale(.14)}to{opacity:1;transform:translateX(50%)}}
+@keyframes today-hold-in{from{opacity:0;transform:translate(50%,-88px) scale(.14)}to{opacity:1;transform:translateX(50%)}}
 .today-eta-live{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:375px){.top:has(.today-map:not([hidden])){gap:6px}.top:has(.today-map:not([hidden])) .avatar{width:46px;height:46px}.top:has(.today-map:not([hidden])) .btns{gap:5px}}
 @media(prefers-reduced-motion:reduce){.today-map,.today-map>svg,.today-eta-preview{transition:none}.today-holding .today-hold-progress,.today-holding .today-hold-neck{animation:none}.today-map:active{transform:none}}
@@ -820,10 +815,11 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .hblob .neck{position:absolute;left:-26px;bottom:-13px;background:linear-gradient(to bottom,var(--orange) 45%,var(--orange-l) 83%,transparent);
   transform-origin:50% 87%;transform:scaleY(0);transition:transform .38s cubic-bezier(.2,1.5,.4,1)}
 #tabs .tab.hold-connected:not(.on){background:linear-gradient(180deg,var(--orange-l),var(--orange));color:#fff}
-.hblob .bub{position:absolute;left:-38px;bottom:56px;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;
-  background:linear-gradient(170deg,#FFFAF3,var(--cream-2));box-shadow:0 12px 26px rgba(74,29,63,.3),inset 0 -4px 0 rgba(74,29,63,.07),inset 0 2px 0 #fff;
+.hold-bubble{width:76px;height:76px;border-radius:50%;place-items:center;
+  background:linear-gradient(170deg,#FFFAF3,var(--cream-2));box-shadow:0 12px 26px rgba(74,29,63,.3),inset 0 -4px 0 rgba(74,29,63,.07),inset 0 2px 0 #fff}
+.hblob .bub{position:absolute;left:-38px;bottom:56px;display:grid;
   transform:translateY(94px) scale(.15);opacity:0;transition:transform .38s cubic-bezier(.2,1.5,.4,1),opacity .18s}
-.hblob .bub::before{content:'';position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(var(--orange) calc(var(--p,0)*360deg),rgba(242,138,46,.2) 0);
+.hold-bubble::before{content:'';position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(var(--orange) calc(var(--p,0)*360deg),rgba(242,138,46,.2) 0);
   -webkit-mask:radial-gradient(circle,transparent 37px,#000 38px);mask:radial-gradient(circle,transparent 37px,#000 38px)}
 .hblob .bub b{font-size:32px;line-height:1;transform:scale(calc(.75 + var(--p,0)*.35))}
 .hblob .bub small{position:absolute;bottom:-24px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:900;color:#fff;
@@ -959,8 +955,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/></svg>
         <span class="today-eta-preview" aria-hidden="true"><small id="todayEtaPlace"></small><b id="todayEtaTime"></b><small class="today-eta-source" id="todayEtaSource" translate="no" hidden>Google Maps</small></span>
         <span class="hold-neck today-hold-neck" aria-hidden="true"></span>
-        <span class="today-hold-progress" aria-hidden="true">
-          <svg class="today-hold-ring" viewBox="0 0 52 52"><circle class="track" cx="26" cy="26" r="22"/><circle class="fill" cx="26" cy="26" r="22" pathLength="100" transform="rotate(-90 26 26)"/></svg>
+        <span class="today-hold-progress hold-bubble" aria-hidden="true">
           <span class="today-hold-icon">🧭</span><span class="today-hold-settings">⚙️</span>
         </span>
       </button>
@@ -1011,7 +1006,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 <div class="fxtop" id="fxTop"></div><canvas class="fxsnow" id="fxSnow"></canvas><div class="wx" id="wxLayer"></div>
 <div class="sync" id="sync"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></span><span id="syncTx"></span></div>
 <button class="balloon" id="balloon"></button>
-<div class="hblob" id="hblob"><i class="neck hold-neck"></i><div class="bub"><b></b><small></small></div></div>
+<div class="hblob" id="hblob"><i class="neck hold-neck"></i><div class="bub hold-bubble"><b></b><small></small></div></div>
 <div class="ptr" id="ptr"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></div>
 <div class="shade" id="shade"></div>
 <div class="sheet" id="menuSheet"><div class="grab"></div>
@@ -1112,7 +1107,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.02-aaw';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.02-aax';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -5339,10 +5334,11 @@ async function tapTodayMap() {
   }
 }
 function bindTodayMap() {
-  const button = $('todayChip');
-  let down, holdTimer, stopRoll = () => {}, swallowClick = false;
+  const button = $('todayChip'), bubble = button.querySelector('.today-hold-progress');
+  let down, holdTimer, progressFrame, stopRoll = () => {}, swallowClick = false;
   const end = () => {
     clearTimeout(holdTimer);
+    cancelAnimationFrame(progressFrame);
     stopRoll(); stopRoll = () => {};
     down = null;
     button.classList.remove('today-holding');
@@ -5363,8 +5359,15 @@ function bindTodayMap() {
     const route = todayNavRoute, fillMs = route ? HOLD_FILL_MS : 3000 - HOLD_REVEAL_MS;
     holdTimer = setTimeout(() => {
       button.dataset.hold = route ? 'route' : 'settings';
-      button.style.setProperty('--today-hold-ms', fillMs + 'ms');
+      const started = performance.now();
+      const fill = now => {
+        const progress = Math.max(0, Math.min(1, (now - started) / fillMs));
+        bubble.style.setProperty('--p', progress);
+        if (progress < 1) progressFrame = requestAnimationFrame(fill);
+      };
+      bubble.style.setProperty('--p', 0);
       button.classList.add('today-holding');
+      progressFrame = requestAnimationFrame(fill);
       stopRoll = rollUiSound(fillMs);
       holdTimer = setTimeout(() => { swallowClick = true; end(); holdAction(route); }, fillMs);
     }, HOLD_REVEAL_MS);
