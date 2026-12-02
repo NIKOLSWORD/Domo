@@ -1038,7 +1038,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.02-aao';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.02-aap';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1435,7 +1435,13 @@ const MEALS = { view: (() => { try { return localStorage.getItem('nest_mealview'
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const haptic = t => {
-  try { if (inTG) return t === 'ok' ? tg.HapticFeedback.notificationOccurred('success') : tg.HapticFeedback.impactOccurred(t || 'light'); } catch (e) {}
+  try {
+    if (inTG && tg.isVersionAtLeast?.('6.1') && tg.HapticFeedback) {
+      if (t === 'ok') tg.HapticFeedback.notificationOccurred('success');
+      else tg.HapticFeedback.impactOccurred(t || 'light');
+      return;
+    }
+  } catch (_) {}
   try { navigator.vibrate && navigator.vibrate(t === 'heavy' ? 30 : t === 'ok' ? [12, 40, 12] : 10); } catch (e) {}
 };
 const num = n => (Math.round(n * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
@@ -5114,55 +5120,85 @@ async function openNotifications() {
   });
   const status = $('pushStatus'), toggle = $('pushToggle'), test = $('pushTest');
   if (!supportsDevicePush()) {
-    status.textContent = inTG || isIOS ? localLabel('Open the installed DOMO app from your Home Screen to enable alerts.', 'Откройте установленное Домо с домашнего экрана, чтобы включить уведомления.') :
-      localLabel('Device alerts are unavailable in this browser.', 'Этот браузер не поддерживает уведомления.');
+    if (inTG || (isIOS && !standalone)) {
+      status.textContent = localLabel('Open DOMO from your Home Screen to enable device alerts. On iPhone, open DOMO in Safari, then choose Share → Add to Home Screen.',
+        'Откройте Домо с домашнего экрана. На iPhone откройте Домо в Safari и выберите «Поделиться» → «На экран Домой».');
+    } else {
+      status.textContent = localLabel('This browser does not provide device alerts for DOMO.', 'Этот браузер не поддерживает уведомления Домо.');
+    }
     return;
   }
   status.textContent = localLabel('Checking this device…', 'Проверяем устройство…');
-  const reg = await navigator.serviceWorker.getRegistration();
-  if (!isOpen()) return;
-  if (!reg?.active) {
-    status.textContent = localLabel('Reload DOMO to finish setting up device alerts.', 'Перезагрузите Домо для настройки уведомлений.');
+  let reg, sub, enabled = false;
+  try {
+    reg = await navigator.serviceWorker.getRegistration();
+    if (!reg?.active) {
+      status.textContent = localLabel('Reload DOMO, then reopen Notifications to finish setup.', 'Перезагрузите Домо и снова откройте настройки уведомлений.');
+      return;
+    }
+    sub = await reg.pushManager.getSubscription();
+    if (sub) enabled = !!(await call('push_status', { endpoint: sub.endpoint }, { quiet: true })).enabled;
+  } catch (_) {
+    status.textContent = localLabel('Could not check this device’s registration. Reopen Notifications to try again.', 'Не удалось проверить регистрацию устройства. Откройте настройки уведомлений снова.');
     return;
   }
-  let sub = await reg.pushManager.getSubscription(), enabled = false;
-  if (sub) enabled = !!(await safe(call('push_status', { endpoint: sub.endpoint }, { quiet: true })))?.enabled;
   if (!isOpen()) return;
+  const blocked = () => Notification.permission === 'denied';
+  const permissionMessage = () => isIOS
+    ? localLabel('Allow DOMO in iPhone Settings → Notifications, then reopen this page.', 'Разрешите уведомления Домо в «Настройки» → «Уведомления», затем снова откройте эту страницу.')
+    : localLabel('Allow notifications for DOMO in your browser or device settings, then reopen this page.', 'Разрешите уведомления Домо в браузере или настройках устройства, затем снова откройте эту страницу.');
   const paint = () => {
-    toggle.hidden = false;
+    toggle.hidden = blocked() && !enabled;
     toggle.textContent = enabled ? localLabel('Turn off on this device', 'Выключить на устройстве') : localLabel('Enable on this device', 'Включить на устройстве');
-    test.hidden = !enabled;
-    status.textContent = enabled ? localLabel('Device alerts are on. Notification text may appear on your lock screen.', 'Уведомления включены. Текст может появляться на экране блокировки.') :
-      (Notification.permission === 'denied' ? localLabel('Allow DOMO notifications in your device settings.', 'Разрешите уведомления Домо в настройках устройства.') :
-      localLabel('Allow DOMO to send alerts on this device.', 'Разрешите уведомления Домо на этом устройстве.'));
-    toggle.disabled = !enabled && Notification.permission === 'denied';
+    test.hidden = !enabled || blocked();
+    status.textContent = blocked() ? permissionMessage() : enabled
+      ? localLabel('Device alerts are on. Notification text may appear on your lock screen.', 'Уведомления включены. Текст может появляться на экране блокировки.')
+      : localLabel('Allow DOMO to send alerts on this device.', 'Разрешите Домо показывать уведомления на этом устройстве.');
+    toggle.disabled = false;
   };
   paint();
   toggle.addEventListener('click', async () => {
-    if (toggle.disabled) return;
+    if (toggle.disabled || (!enabled && blocked())) return;
     toggle.disabled = true;
     try {
       if (enabled && sub) {
         await call('push_unsubscribe', { endpoint: sub.endpoint }, { quiet: true });
+        enabled = false;
         await sub.unsubscribe();
-        enabled = false; sub = null;
+        sub = null;
       } else {
         if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushKeyBytes(push.publicKey) });
         await call('push_subscribe', sub.toJSON(), { quiet: true });
         enabled = true;
       }
       paint();
-    } catch (_) {
+    } catch (error) {
       paint();
-      toast(localLabel('Could not update device notifications.', 'Не удалось настроить уведомления.'));
+      if (blocked()) return;
+      status.textContent = error?.name === 'NotAllowedError' ? localLabel('Notification permission was not granted. Try enabling again.', 'Разрешение на уведомления не получено. Попробуйте включить их снова.') :
+        error?.message === 'This device could not register for notifications.' ? localLabel('DOMO’s server rejected this device’s registration.', 'Сервер Домо отклонил регистрацию устройства.') :
+        localLabel('Could not update notifications. Check your connection and try again.', 'Не удалось настроить уведомления. Проверьте подключение и повторите попытку.');
     }
   });
   test.addEventListener('click', async () => {
     if (test.disabled || !sub) return;
+    if (blocked()) return paint();
     test.disabled = true;
+    status.textContent = localLabel('Sending a test…', 'Отправляем тест…');
     try {
-      if (await safe(call('push_test', { endpoint: sub.endpoint }, { quiet: true }))) {
-        status.textContent = localLabel('Test sent. Check your device notifications.', 'Тест отправлен. Проверьте уведомления устройства.');
+      await call('push_test', { endpoint: sub.endpoint }, { quiet: true });
+      status.textContent = localLabel('The push service accepted the test. Check Notification Center. If nothing arrives, check DOMO’s notification settings and Focus or Do Not Disturb.',
+        'Служба уведомлений приняла тест. Проверьте центр уведомлений, настройки Домо и режим фокусирования.');
+    } catch (error) {
+      if (error?.message === 'Enable notifications on this device first.') {
+        enabled = false;
+        paint();
+      } else {
+        status.textContent = error?.message === 'The notification service rejected the test. Re-enable this device.'
+          ? localLabel('The push service rejected this test. Turn alerts off and enable them again.', 'Служба уведомлений отклонила тест. Выключите и снова включите уведомления.')
+          : error?.message === 'Wait a moment before sending another test.'
+          ? localLabel('Wait about 25 seconds before sending another test.', 'Подождите около 25 секунд перед повторным тестом.')
+          : localLabel('Could not send the test. Check your connection and retry.', 'Не удалось отправить тест. Проверьте подключение и повторите попытку.');
       }
     } finally { test.disabled = false; }
   });
