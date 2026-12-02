@@ -350,7 +350,7 @@ button.dbox:not(.sel){opacity:.62}button.dbox.sel{border-color:rgba(255,255,255,
 .fnote{display:block;font-style:normal;font-size:13px;color:var(--plum-2);margin-top:10px}.fnote.warn{color:#B23A6A}
 .logrow{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
 .logrow .logbtn{margin:0}
-.mo-grid>button{text-align:start;min-width:0;border-radius:inherit}
+.mo-grid>button{text-align:start;min-width:0}
 .mo-grid>button[aria-expanded="true"]{box-shadow:inset 0 0 0 2px var(--orange)}
 .cash-check-line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:7px 0 12px}
 .cash-check-line button{margin:0}
@@ -1116,7 +1116,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.02-abc';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.02-abd';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1214,7 +1214,7 @@ const T = {
     tg_reminders: 'Reminders list', tgh_reminders: 'Post the reminders list when it changes', tg_expenses: 'Spending', tgh_expenses: 'Post spending and receipts',
     tg_alerts: 'Reminder alerts', tgh_alerts: 'The “it’s time” message (off = only in the app)', tg_daily: 'Bills & dates', tgh_daily: 'Bills due and birthday heads-ups at 10:00',
     tg_asks: 'Kids’ requests', tgh_asks: 'Tell the group when a kid asks for something', tg_silent: 'Silent', tgh_silent: 'Post without sound or vibration',
-    backExit: 'Press back again to exit', inviteT: 'Invite to Domo', qrHint: 'Scan with the phone camera — or share the link', copyL: 'Copy', shareL: 'Share',
+    inviteT: 'Invite to Domo', qrHint: 'Scan with the phone camera — or share the link', copyL: 'Copy', shareL: 'Share',
     nameL: 'Name', swEdit: 'Edit', swDel: 'Delete', deleted: 'Deleted', amountL: 'Amount', noteL: 'Note', renameT: 'Rename or merge',
     mergeHint: 'Type another person’s name to join them into one', merged: 'Merged', editEntry: 'Edit entry', editSpend: 'Edit spending',
     syncing: 'Updating…', synced: 'Up to date',
@@ -1344,7 +1344,7 @@ const T = {
     tg_reminders: 'Список напоминаний', tgh_reminders: 'Отправлять напоминания при изменениях', tg_expenses: 'Расходы', tgh_expenses: 'Отправлять расходы и чеки',
     tg_alerts: 'Сигналы напоминаний', tgh_alerts: 'Сообщение «пора» (выкл. — только в приложении)', tg_daily: 'Счета и даты', tgh_daily: 'Счета к оплате и дни рождения в 10:00',
     tg_asks: 'Просьбы детей', tgh_asks: 'Сообщать группе, когда ребёнок что-то просит', tg_silent: 'Без звука', tgh_silent: 'Отправлять без звука и вибрации',
-    backExit: 'Нажмите «назад» ещё раз, чтобы выйти', inviteT: 'Пригласить в Домо', qrHint: 'Наведите камеру телефона — или отправьте ссылку', copyL: 'Копировать', shareL: 'Отправить',
+    inviteT: 'Пригласить в Домо', qrHint: 'Наведите камеру телефона — или отправьте ссылку', copyL: 'Копировать', shareL: 'Отправить',
     nameL: 'Имя', swEdit: 'Изм.', swDel: 'Удалить', deleted: 'Удалено', amountL: 'Сумма', noteL: 'Заметка', renameT: 'Переименовать или объединить',
     mergeHint: 'Впишите имя другого человека, чтобы объединить их', merged: 'Объединено', editEntry: 'Изменить запись', editSpend: 'Изменить расход',
     syncing: 'Обновляю…', synced: 'Всё свежее',
@@ -1582,18 +1582,30 @@ function uiSound(style = 'light') {
   if (uiAudio.state === 'running') play();
   else uiAudioResume?.then(play);
 }
+const voiceClips = ['voice-end.wav', 'voice-start.wav'].map(url => {
+  const clip = new Audio();
+  clip.preload = 'auto';
+  clip.src = url;
+  return clip;
+});
 function voiceCue(listening, valid = () => true) {
-  const ctx = unlockUiAudio();
-  if (!ctx || document.hidden) return;
+  if (!valid() || document.hidden) return;
   uiSoundSequence++;
-  const play = () => {
-    if (!valid() || document.hidden || ctx.state !== 'running') return;
-    const start = lastUiSound = ctx.currentTime;
-    uiVoice(start, .074, listening ? 710 : 840, .35, 'triangle', ctx.destination);
-    uiVoice(start + .085, .094, listening ? 940 : 590, .38, 'triangle', ctx.destination);
-  };
-  if (ctx.state === 'running') play();
-  else uiAudioResume?.then(play);
+  const clip = voiceClips[Number(listening)], other = voiceClips[Number(!listening)];
+  other.pause();
+  clip.currentTime = 0;
+  clip.play().catch(() => {
+    const ctx = unlockUiAudio();
+    if (!ctx) return;
+    const play = () => {
+      if (!valid() || document.hidden || ctx.state !== 'running') return;
+      const start = lastUiSound = ctx.currentTime;
+      uiVoice(start, .074, listening ? 710 : 890, .45, 'triangle', ctx.destination);
+      uiVoice(start + .085, .094, listening ? 940 : 610, .45, 'triangle', ctx.destination);
+    };
+    if (ctx.state === 'running') play();
+    else uiAudioResume?.then(play);
+  });
 }
 function rollUiSound(durationMs = Infinity, style = store.get('nest_roll_style') || 'soft') {
   if (!uiSoundsOn() || document.hidden || !uiAudio) return () => {};
@@ -1927,36 +1939,33 @@ const ord = d => LANG === 'ru' ? d + '-го' : d + (d % 10 === 1 && d !== 11 ? '
 const DISCLOSURE_TRIANGLE = '<svg class="mo-detail-caret" viewBox="0 0 24 20" aria-hidden="true" focusable="false"><path d="M3.7 2h16.6a2.5 2.5 0 0 1 2 4l-8.3 11.7a2.4 2.4 0 0 1-4 0L1.7 6a2.5 2.5 0 0 1 2-4Z"/></svg>';
 const moneyBreakdowns = new Map();
 const moneyBreakdownKey = cur => JSON.stringify([S.household?.id || '', S.money?.monthKey || S.spending?.ym || '', cur]);
-const cashLedgerNet = x => x.received - (x.cashSpent ?? x.spent) - x.billsPaid;
-const cashBalanceKey = cur => {
-  const month = S.money?.monthKey || S.spending?.ym;
-  return month && 'nest_cash_check_' + JSON.stringify([S.household?.id || '', S.deviceAccountKey || S.account || '', S.me || '', month, cur]);
-};
-function currentCashBalance(cur, totals) {
-  const key = cashBalanceKey(cur);
-  if (!key) return null;
-  try {
-    const entry = JSON.parse(store.get(key));
-    if (Number.isFinite(entry?.actual) && Number.isFinite(entry?.ledger)) {
-      return Math.round((entry.actual + cashLedgerNet(totals) - entry.ledger) * 100) / 100;
-    }
-  } catch (_) {}
-  return null;
-}
 function cashBalanceForm(cur) {
-  if (!S.money?.totals?.[cur]) return;
-  const key = cashBalanceKey(cur), actual = currentCashBalance(cur, S.money.totals[cur]);
-  if (!key) return;
-  openInfo(`<h3>💵 ${localLabel('Set actual balance', 'Указать фактический остаток')}</h3>
-    <p>${localLabel('Enter what you have now. Changes to this month’s logged income, bills and cash spending will update it. Saved on this device for this month.', 'Введите, сколько денег у вас сейчас. Изменения в доходах, счетах и тратах за этот месяц обновят остаток. Сохраняется на этом устройстве на текущий месяц.')}</p>
-    <label class="fld"><span>${esc(cur)}</span><input id="cashCheckAmount" type="number" step=".01" inputmode="decimal" value="${actual ?? ''}"></label>`,
-  [ ...(actual === null ? [] : [{ label: localLabel('Clear', 'Сбросить'), fn: () => { store.set(key, null); closeInfo(); render(); } }]),
+  const money = S?.money, household = S?.household?.id;
+  if (!money?.actualBalances || !canDo('money')) return;
+  const existing = money.actualBalances[cur];
+  const save = async amount => {
+    if (S?.household?.id !== household || !canDo('money')) return closeInfo();
+    const form = $('cashCheckAmount'), actions = [...$('infoActs').querySelectorAll('button')];
+    if (actions.some(button => button.disabled)) return;
+    actions.forEach(button => { button.disabled = true; });
+    try {
+      const result = await call('fin', { op: 'cash_balance', data: { currency: cur, amount, expectedAt: existing?.at || 0 } }, { background: true });
+      if (!result.state?.money?.actualBalances) throw new Error(localLabel('Could not save the household balance.', 'Не удалось сохранить семейный остаток.'));
+      if (form.isConnected) closeInfo();
+      toast(t('saved'));
+    } catch (error) {
+      if (form.isConnected) $('cashBalanceError').textContent = error.message;
+    } finally { actions.forEach(button => { button.disabled = false; }); }
+  };
+  openInfo(`<h3>💵 ${localLabel('Set household balance', 'Указать семейный остаток')}</h3>
+    <p>${localLabel('Enter what your household has now. Everyone with Money access can see it. Shared income and cash transactions dated after this update change the balance.', 'Введите, сколько денег сейчас у семьи. Остаток видят все, у кого есть доступ к деньгам. Его изменяют общие доходы и траты с датой после обновления.')}</p>
+    <label class="fld"><span>${esc(cur)}</span><input id="cashCheckAmount" type="number" step=".01" inputmode="decimal" value="${existing?.amount ?? ''}"></label>
+    <p id="cashBalanceError" role="status"></p>`,
+  [...(existing ? [{ label: localLabel('Clear', 'Сбросить'), fn: () => save(null) }] : []),
     { label: t('save'), main: true, fn: () => {
       const input = $('cashCheckAmount'), amount = input.valueAsNumber;
-      if (!Number.isFinite(amount)) return input.focus();
-      if (cashBalanceKey(cur) !== key || !S.money?.totals?.[cur]) return closeInfo();
-      store.set(key, JSON.stringify({ actual: Math.round(amount * 100) / 100, ledger: cashLedgerNet(S.money.totals[cur]) }));
-      closeInfo(); render();
+      if (!Number.isFinite(amount) || Math.abs(amount) > 100000000) return input.focus();
+      return save(amount);
     } }]);
 }
 function moneyDetail(kind, x, inc, cur) {
@@ -1971,16 +1980,20 @@ function moneyDetail(kind, x, inc, cur) {
 function moneyOverview() {
   const M = S.money; if (!M) return '';
   const curs = Object.keys(M.totals || {}).sort((a, b) => (b === 'GEL') - (a === 'GEL'));
-  if (!curs.length) return '';
+  const canSet = !!M.actualBalances && canDo('money');
+  if (!curs.length) {
+    if (!canSet) return '';
+    curs.push('GEL');
+  }
   return `<div class="card hero mo"><div class="sub">${esc(M.month)}</div>` + curs.map((c, index) => {
-    const x = M.totals[c], inc = x.expectedRemaining === undefined ? Math.max(x.received, x.expected) : x.received + x.expectedRemaining;
+    const x = M.totals?.[c] || { received: 0, expected: 0, spent: 0, bills: 0, billsPaid: 0 }, inc = x.expectedRemaining === undefined ? Math.max(x.received, x.expected) : x.received + x.expectedRemaining;
     const left = inc - (x.cashSpent ?? x.spent) - (x.bills - x.billsPaid);
-    const actual = currentCashBalance(c,x), selected = moneyBreakdowns.get(moneyBreakdownKey(c));
+    const actual = M.actualBalances?.[c]?.amount ?? null, selected = moneyBreakdowns.get(moneyBreakdownKey(c));
     const stats = [['income','💰',t('income'),x.received,t('of',num(x.expected))],
       ['bills','🧾',t('bills'),x.billsPaid,t('of',num(x.bills))], ['spent','💸',t('spentShort'),x.spent,esc(c)]];
     return `<div class="mo-left"><span>${t('leftEst')}</span><b class="${left < 0 ? 'neg' : ''}">${num(left)} ${esc(c)}</b></div>
-      <div class="cash-check-line">${actual === null ? '' : `<b>${localLabel('Actual left', 'Фактический остаток')} · ${num(actual)} ${esc(c)}</b>`}
-      ${cashBalanceKey(c) ? `<button type="button" class="small-btn ghost" data-cash-check="${esc(c)}">${actual === null ? localLabel('Set actual balance','Указать остаток') : localLabel('Update balance','Обновить остаток')}</button>` : ''}</div>
+      ${actual !== null || canSet ? `<div class="cash-check-line">${actual === null ? '' : `<b>${localLabel('Actual household balance', 'Семейный остаток')} · ${num(actual)} ${esc(c)}</b>`}
+      ${canSet ? `<button type="button" class="small-btn ghost" data-cash-check="${esc(c)}">${actual === null ? localLabel('Set actual balance','Указать остаток') : localLabel('Update balance','Обновить остаток')}</button>` : ''}</div>` : ''}
       <div class="mo-grid">${stats.map(([kind,icon,label,value,sub]) => `<button type="button" data-money-detail="${kind}" data-money-cur="${esc(c)}" aria-expanded="${selected === kind}" aria-controls="money-detail-${index}-${kind}"><i>${icon} ${label}</i><b>${num(value)}</b><small>${sub}</small></button>`).join('')}</div>
       ${stats.map(([kind]) => `<div class="cash-details" id="money-detail-${index}-${kind}"${selected === kind ? '' : ' hidden'}>${moneyDetail(kind,x,inc,c)}</div>`).join('')}`; }).join('') + `</div>`;
 }
@@ -4768,27 +4781,39 @@ $('say').addEventListener('input', () => $('ask').classList.toggle('typing', !!$
 // Hands-free stop: Domo learns the room's background noise for the first moment, then stops after
 // SILENCE_MS of quiet once you've spoken. Tap ✓ any time to send sooner.
 const SILENCE_MS = 2200, NO_SPEECH_MS = 7000, MAX_HANDSFREE_S = 30;
-const VOICE_LEAD_IN_S = .5;
-const REC = { ctx: null, starting: false, stream: null, node: null, chunks: [], samples: 0, rate: 16000, t0: 0, timer: null, bars: [], auto: false, spoke: 0, loud: 0, floor: 0, n: 0 };
+const REC = { ctx: null, starting: null, stream: null, node: null, chunks: [], samples: 0, rate: 16000, t0: 0, timer: null, bars: [], auto: false, spoke: 0, loud: 0, floor: 0, n: 0 };
 $('wave').innerHTML = Array.from({ length: 28 }, () => '<i></i>').join('');
 REC.bars = [...$('wave').children];
 async function startRec(auto) {
   if (REC.starting || REC.ctx) return;
-  REC.starting = true;
+  const startup = REC.starting = {};
   REC.auto = auto === true; REC.spoke = 0; REC.loud = Date.now(); REC.floor = 0; REC.n = 0;
+  $('recTime').textContent = '0:00';
+  $('recSend').disabled = true;
+  $('ask').style.display = 'none'; $('rec').classList.add('on');
+  // Play through the media output before Android opens the recording input.
+  voiceCue(true, () => REC.starting === startup);
+  await new Promise(resolve => setTimeout(resolve, 200));
+  if (REC.starting !== startup) return;
   try {
-    REC.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
+    if (REC.starting !== startup) {
+      stream.getTracks().forEach(track => track.stop());
+      return;
+    }
+    REC.stream = stream;
   } catch (e) {
+    if (REC.starting !== startup) return;
+    REC.starting = null;
+    hideRecording();
     toast(t('micBlocked')); uiSound('heavy');
     if (HEY.on) setTimeout(heyListen, 600);
     return;
-  } finally {
-    REC.starting = false;
   }
+  REC.starting = null;
   const AC = window.AudioContext || window.webkitAudioContext;
   const ctx = REC.ctx = unlockUiAudio() || new AC();
   REC.chunks = []; REC.samples = 0;
-  let leadInSamples = Math.round(ctx.sampleRate * VOICE_LEAD_IN_S);
   const src = ctx.createMediaStreamSource(REC.stream);
   const node = REC.node = ctx.createScriptProcessor(4096, 1, 1);
   node.onaudioprocess = e => {
@@ -4799,15 +4824,11 @@ async function startRec(auto) {
     REC.bars.push(REC.bars.shift()); const b = REC.bars[REC.bars.length - 1];
     b.parentNode.appendChild(b); b.style.height = Math.max(4, Math.min(28, peak * 90)) + 'px';
 
-    const skip = Math.min(input.length, leadInSamples);
-    leadInSamples -= skip;
-    if (skip === input.length) return;
-    const audio = input.subarray(skip);
-    REC.chunks.push(new Float32Array(audio));
-    REC.samples += audio.length;
+    REC.chunks.push(new Float32Array(input));
+    REC.samples += input.length;
     if (REC.auto) {
       let sumSquares = 0, measured = 0;
-      for (let i = 0; i < audio.length; i += 16) { sumSquares += audio[i] * audio[i]; measured++; }
+      for (let i = 0; i < input.length; i += 16) { sumSquares += input[i] * input[i]; measured++; }
       const rms = Math.sqrt(sumSquares / measured), now = Date.now();
       if (REC.n < 4 && rms < .02) { REC.floor = (REC.floor * REC.n + rms) / (REC.n + 1); REC.n++; }
       const speech = Math.max(.02, REC.floor * 3);
@@ -4821,12 +4842,7 @@ async function startRec(auto) {
   if (REC.node !== node) return;
   if (ctx.state === 'suspended') toast(t('tapOnce'));
   REC.t0 = Date.now();
-  $('recTime').textContent = '0:00';
-  $('ask').style.display = 'none'; $('rec').classList.add('on');
-  // Paint the pill before playing the cue so it is visible even on slower devices.
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    if (REC.node === node) voiceCue(true, () => REC.node === node);
-  }));
+  $('recSend').disabled = false;
   REC.timer = setInterval(() => {
     const s = Math.floor((Date.now() - REC.t0) / 1000);
     $('recTime').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
@@ -4840,9 +4856,12 @@ function stopRec() {
   try { REC.stream.getTracks().forEach(t => t.stop()); } catch (e) {}
   const rate = REC.ctx ? REC.ctx.sampleRate : 48000;
   if (REC.ctx !== uiAudio) { try { REC.ctx.close(); } catch (e) {} }
+  hideRecording();
+  return rate;
+}
+function hideRecording() {
   $('rec').classList.remove('on'); $('ask').style.display = '';
   REC.bars.forEach(b => b.style.height = '4px');
-  return rate;
 }
 function toWavBase64(chunks, inRate) {
   const len = chunks.reduce((a, c) => a + c.length, 0), all = new Float32Array(len);
@@ -4906,10 +4925,16 @@ function showVoiceResult(result, heard) {
   return true;
 }
 function finishRec(send) {
+  const resume = () => { if (HEY.on) setTimeout(heyListen, 600); };
+  if (REC.starting) {
+    REC.starting = null;
+    hideRecording();
+    voiceCue(false);
+    return resume();
+  }
   if (!REC.ctx) return;
   const rate = stopRec(), chunks = REC.chunks, secs = REC.samples / rate;
   REC.ctx = null;
-  const resume = () => { if (HEY.on) setTimeout(heyListen, 600); };
   voiceCue(false);
   if (!send) return resume();
   if (secs < 0.8) { toast(t('sayMore')); return resume(); }
@@ -5113,6 +5138,7 @@ $('refresh').addEventListener('click', () => {
 
 // tap Domo = talk to him (reliable shortcut when hands-free can't hear you)
 $('av').addEventListener('click', () => {
+  if (REC.starting) return finishRec(false);
   if (REC.ctx) return finishRec(true);
   if (!(inTG || store.get('nest_token'))) return;
   toast(t('listening')); heyWake();
@@ -5943,8 +5969,8 @@ function closeSheetEl(sh) {
   ({ acctSheet: () => { menuParent = false; $('acctSheet').classList.remove('on'); $('shade').classList.remove('on'); }, menuSheet: closeMenu, infoSheet: closeInfo, mealSheet: closeMeal, sheet: closeSheet,
      iosSheet: () => { $('iosSheet').classList.remove('on'); $('shade').classList.remove('on'); } }[sh.id] || (() => {}))();
 }
-// ---------- ◀ phone back button: close what's open, then go back a page, and only then leave the app ----------
-var NAV = { tabs: [], exitAt: 0 }; // var: goTab may run before this line
+// ---------- Phone Back: dismiss a panel or return to the previous view ----------
+var NAV = { tabs: [] }; // var: goTab may run before this line
 const SHEET_ORDER = ['infoSheet', 'mealSheet', 'sheet', 'iosSheet', 'acctSheet', 'menuSheet']; // top-most first
 function closeTop() {
   if (SWX.open) { swClose(); return true; }
@@ -5953,31 +5979,65 @@ function closeTop() {
   if (tab === 'rem' && REMSUB.v === 'dates') { setRemMode('rem'); remTab(true); return true; }
   return false;
 }
-function canGoBack() { return !!(REC.ctx || $('remTranscriptDialog').open || SWX.open || SHEET_ORDER.some(id => $(id) && $(id).classList.contains('on')) || (tab === 'diary' && DIARY.mode === 'weight') || (tab === 'rem' && REMSUB.v === 'dates') || NAV.tabs.length); }
+function canGoBack() { return !!(REC.ctx || REC.starting || $('remTranscriptDialog').open || SWX.open || SHEET_ORDER.some(id => $(id) && $(id).classList.contains('on')) || (tab === 'diary' && DIARY.mode === 'weight') || (tab === 'rem' && REMSUB.v === 'dates') || NAV.tabs.length); }
 function navBack() {
   if ($('remTranscriptDialog').open) { $('remTranscriptDialog').close(); return true; }
-  if (REC.ctx) { finishRec(false); return true; }
+  if (REC.ctx || REC.starting) { finishRec(false); return true; }
   if (menuParent && ($('infoSheet').classList.contains('on') || $('acctSheet').classList.contains('on'))) { backToMenu(); return true; }
-  if (closeTop()) { NAV.exitAt = 0; uiSound('light'); return true; }
+  if (closeTop()) { uiSound('light'); return true; }
   while (NAV.tabs.length) { const prev = NAV.tabs.pop(); if (lvOf(TAB_AREA[prev]) !== 'off') { goTab(prev, false, true); navSync(); return true; } }
   return false;
 }
 function navSync() { // Telegram shows its own ◀ button while there's somewhere to go back to
   try { if (inTG && tg.BackButton) canGoBack() ? tg.BackButton.show() : tg.BackButton.hide(); } catch (e) {}
 }
-if (inTG && tg.BackButton) { try { tg.BackButton.onClick(() => { navBack(); navSync(); }); } catch (e) {} setInterval(navSync, 700); }
-else {
-  // Create the back entry during a real gesture so Android Chrome treats it as user navigation.
-  function armBack() {
-    if (history.state?.nest === 1) return;
-    try { history.replaceState({ ...history.state, nest: 0 }, ''); history.pushState({ ...history.state, nest: 1 }, ''); } catch (_) {}
+if (inTG && tg.BackButton) {
+  try { tg.BackButton.onClick(() => { navBack(); navSync(); }); } catch (_) {}
+  setInterval(navSync, 700);
+} else {
+  const android = /Android/i.test(navigator.userAgent);
+  const handleBack = () => {
+    if (navBack()) return true;
+    if (!android) return false;
+    if (S && !S.needsSetup && tab !== 'list' && lvOf(TAB_AREA.list) !== 'off') goTab('list', false, true);
+    return true;
+  };
+
+  // Use Android's close request directly for Back gestures, even before the first tap.
+  if (android && typeof window.CloseWatcher === 'function') {
+    let watcher = null;
+    const dialog = $('remTranscriptDialog');
+    const watchBack = () => {
+      // The browser handles Back for the native transcript/photo dialog.
+      if (dialog.open) {
+        watcher?.destroy();
+        watcher = null;
+      } else if (!watcher) {
+        watcher = new window.CloseWatcher();
+        watcher.addEventListener('close', () => {
+          watcher = null;
+          try { handleBack(); }
+          finally { queueMicrotask(watchBack); }
+        }, { once: true });
+      }
+    };
+    new MutationObserver(watchBack).observe(dialog, { attributes: true, attributeFilter: ['open'] });
+    watchBack();
   }
-  document.addEventListener('pointerup', armBack, { capture:true, once:true });
-  document.addEventListener('keydown', armBack, { capture:true, once:true });
-  addEventListener('popstate', () => {
-    if (navBack()) { NAV.exitAt = 0; armBack(); return; }
-    if (Date.now() - NAV.exitAt < 2200) { history.back(); return; }
-    NAV.exitAt = Date.now(); toast(t('backExit')); armBack();
+
+  // Webviews and browser toolbar Back can use session history instead of a close request.
+  const armBack = () => {
+    if (history.state?.nest === 1) return;
+    try {
+      history.replaceState({ ...history.state, nest: 0 }, '');
+      history.pushState({ ...history.state, nest: 1 }, '');
+    } catch (_) {}
+  };
+  for (const type of ['pointerup', 'keydown', 'click']) {
+    document.addEventListener(type, armBack, { capture: true, once: true });
+  }
+  addEventListener('popstate', event => {
+    if (event.state?.nest === 0 && handleBack()) armBack();
   });
 }
 
