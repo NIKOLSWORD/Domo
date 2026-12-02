@@ -396,7 +396,31 @@ button.dbox:not(.sel){opacity:.62}button.dbox.sel{border-color:rgba(255,255,255,
 #mealSheet .acts{position:sticky;bottom:-20px;background:var(--cream);padding:12px 0 6px;margin-top:10px}
 /* menu */
 #menuSheet{max-height:92vh;overflow-y:auto;overscroll-behavior:contain}
-#menuSheet .mh{font-size:15px;font-weight:900;margin:16px 4px 8px}
+#menuSheet .mh{font-size:14px;font-weight:900;margin:12px 4px 7px}
+#menuSheet #meCard>.card{padding:10px 12px}
+#menuSheet .me-card{gap:9px;margin:0}
+#menuSheet .me-card .ini{width:36px;height:36px;font-size:16px}
+#menuSheet .me-card .txt b{font-size:15px}
+#menuSheet .hh{margin-top:6px;gap:4px}
+#menuSheet .hh .chip{font-size:11px;padding:3px 7px}
+.menu-groups{display:grid;gap:8px}
+.menu-group.card{padding:0 11px}
+.menu-group>summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;font-weight:900;list-style:none}
+.menu-group>summary::-webkit-details-marker{display:none}
+.menu-group>summary::after{content:'';width:10px;height:8px;margin-inline-start:auto;background:var(--mute);clip-path:polygon(0 0,100% 0,50% 100%);transition:transform .2s}
+.menu-group[open]>summary::after{transform:rotate(180deg)}
+.menu-group-items{border-top:1px solid rgba(74,29,63,.1);padding-bottom:2px}
+.menu-group .mrow,.navigation-picker .mrow{width:100%;justify-content:flex-start;min-height:44px;gap:8px;padding:4px 0;text-align:start}
+.menu-group .mrow>span:not(.menu-item-icon),.navigation-picker .mrow>span:not(.menu-item-icon){min-width:0}
+.menu-group .mrow>span:nth-child(2),.navigation-picker .mrow>span:nth-child(2){flex:1}
+.menu-group .mrow b,.navigation-picker .mrow b{font-size:14px}
+.menu-group .mrow i:not(:empty){line-height:1.15}
+.menu-group .mrow i:empty:not(.switch i){display:none}
+.menu-group .mini-seg button{padding-inline:8px}
+.menu-item-icon{display:grid;place-items:center;flex:none;width:26px;height:26px;font-size:16px;background:var(--cream-2);border-radius:8px}
+.menu-item-icon .tglogo{width:17px;height:17px}
+.navigation-picker a{color:inherit;text-decoration:none}
+@media(prefers-reduced-motion:reduce){.menu-group>summary::after{transition:none}}
 .mcard{padding:4px 16px}
 .mrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;border-top:2px dashed rgba(74,29,63,.07)}
 .mrow:first-child{border-top:0}.mrow.tap{cursor:pointer}.mrow b{display:block;font-weight:800}.mrow i{display:block;font-style:normal;font-size:12px;color:var(--mute)}
@@ -661,9 +685,10 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .today-eta-preview b{font-size:13px}
 .today-eta-preview .today-eta-source{font-size:8px;font-weight:700}
 .today-eta-preview .today-eta-source[hidden]{display:none}
-.today-map.eta-visible .today-eta-preview{opacity:1;clip-path:inset(-12px -12px -18px -12px round 14px)}
+.today-map.eta-visible .today-eta-preview{opacity:1;pointer-events:auto;clip-path:inset(-12px -12px -18px -12px round 14px)}
 .today-map::after{content:'';position:absolute;inset-inline:6px;inset-block-end:5px;height:2px;border-radius:8px;background:var(--orange-d);opacity:0;transform:scaleX(0);transform-origin:left}
-.today-map.today-holding::after{opacity:1;transform:scaleX(1);transition:transform 2s linear}
+.today-map.today-holding::after{opacity:1;transform:scaleX(1);transition:transform var(--today-hold-ms,3000ms) linear}
+.today-map.eta-visible.today-holding::after{width:clamp(76px,calc(26vw - 12px),100px);inset-inline-start:auto}
 .today-eta-live{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:375px){.top:has(.today-map:not([hidden])){gap:6px}.top:has(.today-map:not([hidden])) .avatar{width:46px;height:46px}.top:has(.today-map:not([hidden])) .btns{gap:5px}}
 @media(prefers-reduced-motion:reduce){.today-map,.today-map>svg,.today-eta-preview,.today-map.today-holding::after{transition:none}.today-map:active{transform:none}}
@@ -920,21 +945,41 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 <div class="sheet" id="menuSheet"><div class="grab"></div>
   <div id="meCard"></div>
   <h4 class="mh" data-i="settings"></h4>
-  <div class="card mcard">
-    <div class="mrow tap" id="mAccounts"><span><b data-i="accounts"></b><i data-i="accountsHint"></i></span><span class="chev">›</span></div>
-    <div class="mrow"><span data-i="language"></span><div class="mini-seg"><button id="langEn">EN</button><button id="langRu">RU</button></div></div>
-    <div class="mrow"><span><b data-i="voice"></b><i data-i="voiceHint"></i></span><button class="switch" id="heyBtn" aria-label="Voice commands"><i></i></button></div>
-    <div class="mrow tap" id="mWake"><span><b id="trainMenuLabel"></b><i id="wakeSub"></i></span><span class="chev">›</span></div>
-    <button type="button" class="mrow tap" id="mVoiceGuide" style="width:100%;text-align:start"><span><b data-i="voiceGuide"></b></span><span class="chev">›</span></button>
-    <div class="mrow tap" id="mFx"><span><b data-i="fxSet"></b><i id="fxSub"></i></span><span class="chev">›</span></div>
-    <div class="mrow tap" id="mWx"><span><b data-i="wxT"></b><i id="wxSub"></i></span><span class="chev">›</span></div>
-    <div class="mrow"><span><b data-i="forecast"></b><i data-i="forecastHint"></i></span><button class="switch" id="fcBtn" aria-label="Weight forecast"><i></i></button></div>
-    <div class="mrow"><span><b data-i="mealsSet"></b><i data-i="mealsSetHint"></i></span><div class="mini-seg" id="mealNSeg"><button data-mn="6">6</button><button data-mn="8">8</button><button data-mn="10">10</button></div></div>
-    <div class="mrow tap" id="mTg" style="display:none"><span class="tgrow"><svg class="tglogo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2AABEE"/><path d="M17.6 7.4 15.8 16.3c-.1.6-.5.8-1 .5l-2.8-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-2.9 5.2-4.7c.2-.2-.1-.3-.4-.1l-6.4 4-2.8-.9c-.6-.2-.6-.6.1-.9l10.9-4.2c.5-.2 1 .1.8.8z" fill="#fff"/></svg><span><b data-i="tgT"></b><i id="tgSub"></i></span></span><span class="chev">›</span></div>
-    <button type="button" class="mrow tap" id="mNotifications"><span><b></b><i></i></span><span class="chev">›</span></button>
-    <button type="button" class="mrow tap" id="mPlaces"><span><b></b><i></i></span><span class="chev">›</span></button>
-    <div class="mrow tap" id="mInstall"><span data-i="installApp"></span><span class="chev">›</span></div>
-    <div class="mrow tap" id="mSignOut"><span data-i="signOut"></span><span class="chev">›</span></div>
+  <div class="menu-groups">
+    <details class="card menu-group" open>
+      <summary><span class="menu-item-icon" aria-hidden="true">🔔</span><span data-menu-group="alerts"></span></summary>
+      <div class="menu-group-items">
+        <button type="button" class="mrow tap" id="mNotifications"><span class="menu-item-icon" aria-hidden="true">🔔</span><span><b></b><i></i></span><span class="chev">›</span></button>
+        <button type="button" class="mrow tap" id="mTg" style="display:none"><span class="menu-item-icon" aria-hidden="true"><svg class="tglogo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2AABEE"/><path d="M17.6 7.4 15.8 16.3c-.1.6-.5.8-1 .5l-2.8-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-2.9 5.2-4.7c.2-.2-.1-.3-.4-.1l-6.4 4-2.8-.9c-.6-.2-.6-.6.1-.9l10.9-4.2c.5-.2 1 .1.8.8z" fill="#fff"/></svg></span><span><b data-i="tgT"></b><i id="tgSub"></i></span><span class="chev">›</span></button>
+        <button type="button" class="mrow tap" id="mPlaces"><span class="menu-item-icon" aria-hidden="true">📍</span><span><b></b><i></i></span><span class="chev">›</span></button>
+        <button type="button" class="mrow tap" id="mWx"><span class="menu-item-icon" aria-hidden="true">🌦️</span><span><b data-i="wxT"></b><i id="wxSub"></i></span><span class="chev">›</span></button>
+      </div>
+    </details>
+    <details class="card menu-group">
+      <summary><span class="menu-item-icon" aria-hidden="true">🎙️</span><span data-menu-group="voice"></span></summary>
+      <div class="menu-group-items">
+        <div class="mrow"><span class="menu-item-icon" aria-hidden="true">🎙️</span><span><b data-i="voice"></b><i data-i="voiceHint"></i></span><button class="switch" id="heyBtn" aria-label="Voice commands"><i></i></button></div>
+        <button type="button" class="mrow tap" id="mWake"><span class="menu-item-icon" aria-hidden="true">🧠</span><span><b id="trainMenuLabel"></b><i id="wakeSub"></i></span><span class="chev">›</span></button>
+        <button type="button" class="mrow tap" id="mVoiceGuide" style="width:100%;text-align:start"><span class="menu-item-icon" aria-hidden="true">📖</span><span><b data-i="voiceGuide"></b></span><span class="chev">›</span></button>
+      </div>
+    </details>
+    <details class="card menu-group">
+      <summary><span class="menu-item-icon" aria-hidden="true">⚙️</span><span data-menu-group="prefs"></span></summary>
+      <div class="menu-group-items">
+        <div class="mrow"><span class="menu-item-icon" aria-hidden="true">🌐</span><span data-i="language"></span><div class="mini-seg"><button id="langEn">EN</button><button id="langRu">RU</button></div></div>
+        <div class="mrow"><span class="menu-item-icon" aria-hidden="true">🍽️</span><span><b data-i="mealsSet"></b><i data-i="mealsSetHint"></i></span><div class="mini-seg" id="mealNSeg"><button data-mn="6">6</button><button data-mn="8">8</button><button data-mn="10">10</button></div></div>
+        <div class="mrow"><span class="menu-item-icon" aria-hidden="true">⚖️</span><span><b data-i="forecast"></b><i data-i="forecastHint"></i></span><button class="switch" id="fcBtn" aria-label="Weight forecast"><i></i></button></div>
+        <button type="button" class="mrow tap" id="mFx"><span class="menu-item-icon" aria-hidden="true">🎉</span><span><b data-i="fxSet"></b><i id="fxSub"></i></span><span class="chev">›</span></button>
+      </div>
+    </details>
+    <details class="card menu-group">
+      <summary><span class="menu-item-icon" aria-hidden="true">👤</span><span data-menu-group="account"></span></summary>
+      <div class="menu-group-items">
+        <button type="button" class="mrow tap" id="mAccounts"><span class="menu-item-icon" aria-hidden="true">👤</span><span><b data-i="accounts"></b><i data-i="accountsHint"></i></span><span class="chev">›</span></button>
+        <button type="button" class="mrow tap" id="mInstall"><span class="menu-item-icon" aria-hidden="true">📲</span><span data-i="installApp"></span><span class="chev">›</span></button>
+        <button type="button" class="mrow tap" id="mSignOut"><span class="menu-item-icon" aria-hidden="true">🚪</span><span data-i="signOut"></span><span class="chev">›</span></button>
+      </div>
+    </details>
   </div>
   <div class="acts" style="display:none"><button class="btn" id="menuClose" data-i="close"></button></div>
 </div>
@@ -993,7 +1038,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.01-aan';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.02-aao';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -4819,6 +4864,46 @@ function requestRouteEta(origin, place) {
 const routeEtaRequests = new Map();
 
 const TODAY_ETA_INTERVAL = 5 * 60000;
+const TODAY_ETA_PREVIEW_MS = 10000;
+let todayNavRoute = null;
+function todayMapLabel() {
+  return todayNavRoute
+    ? localLabel('Drive time · hold to open directions', 'Время в пути · удерживайте для выбора навигатора')
+    : localLabel('Check drive time · hold 3 seconds for settings', 'Проверить время в пути · удерживайте 3 секунды для настроек');
+}
+function labelTodayMap() {
+  const button = $('todayChip');
+  button.title = todayMapLabel();
+  button.setAttribute('aria-label', todayNavRoute
+    ? todayNavRoute.name + '. ' + $('todayEtaTime').textContent + '. ' + button.title
+    : button.title);
+}
+function todayNavigationLinks(place) {
+  const destination = place.address, origin = place.origin;
+  const google = new URL('https://www.google.com/maps/dir/');
+  google.search = new URLSearchParams({ api: '1', destination, travelmode: 'driving', dir_action: 'navigate' });
+  if (origin) google.searchParams.set('origin', origin);
+  const apple = new URL('https://maps.apple.com/directions');
+  apple.search = new URLSearchParams({ destination, mode: 'driving' });
+  if (origin) apple.searchParams.set('source', origin);
+  const yandex = new URL('https://yandex.com/maps/');
+  yandex.search = new URLSearchParams({ mode: 'routes', rtext: (origin || '') + '~' + destination, rtt: 'auto' });
+  const waze = new URL('https://waze.com/ul');
+  const coordinates = destination.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
+  const wazeTarget = coordinates && Math.abs(+coordinates[1]) <= 90 && Math.abs(+coordinates[2]) <= 180
+    ? { ll: coordinates.slice(1).join(',') }
+    : { q: destination };
+  waze.search = new URLSearchParams({ ...wazeTarget, navigate: 'yes', utm_source: 'domo' });
+  return [['📍', 'Google Maps', google], ['🧭', 'Apple Maps', apple], ['🚗', 'Waze', waze], ['🗺️', 'Yandex Maps', yandex]];
+}
+function openTodayNavigation(place) {
+  openInfo(`<h3>${localLabel('Open directions', 'Открыть маршрут')}</h3><p>${esc(place.name)}</p>
+    <div class="card mcard navigation-picker">${todayNavigationLinks(place).map(([icon, name, url]) =>
+      `<a class="mrow tap" href="${esc(url.href)}" target="_blank" rel="noopener noreferrer"><span class="menu-item-icon" aria-hidden="true">${icon}</span><span><b>${name}</b></span><span class="chev" aria-hidden="true">›</span></a>`).join('')}</div>`, [], false);
+  if (inTG && tg?.openLink) $('infoBody').querySelectorAll('.navigation-picker a').forEach(link => {
+    link.addEventListener('click', event => { event.preventDefault(); tg.openLink(link.href); });
+  });
+}
 let todayEtaCheck = null, todayEtaCached = null, todayEtaTimer, todayEtaOpen = false, todayTapCheck = 0;
 function headerEtaRoute() {
   const places = readPlaces();
@@ -4828,6 +4913,8 @@ function headerEtaRoute() {
 function clearTodayPreview() {
   todayTapCheck++;
   todayEtaOpen = false;
+  todayNavRoute = null;
+  labelTodayMap();
   clearTimeout(todayEtaTimer);
   $('todayChip').classList.remove('eta-visible');
   $('todayChip').setAttribute('aria-pressed', 'false');
@@ -4840,34 +4927,62 @@ function showTodayMessage(title, value, announcement, hasAttribution = false) {
   $('todayEtaLive').textContent = announcement;
   $('todayEtaSource').hidden = !hasAttribution;
   button.classList.add('eta-visible');
+  labelTodayMap();
 }
 function playTodayPreview(place, eta) {
-  const button = $('todayChip'), minutes = Math.max(1, Math.ceil(eta.seconds / 60)), delay = Math.round(eta.delay / 60);
+  const minutes = Math.max(1, Math.ceil(eta.seconds / 60)), delay = Math.round(eta.delay / 60);
   clearTimeout(todayEtaTimer);
+  todayNavRoute = place;
   showTodayMessage(place.name, localLabel(minutes + ' min', minutes + ' мин'),
     place.name + '. ' + etaDescription(eta) + '. Google Maps.', true);
-  todayEtaTimer = setTimeout(() => {
-    if (eta.delay == null || delay < 1) return clearTodayPreview();
-    button.classList.remove('eta-visible');
+  if (eta.delay != null && delay >= 1) {
     todayEtaTimer = setTimeout(() => {
       showTodayMessage(localLabel('Traffic', 'Пробки'), localLabel('+' + delay + ' min', '+' + delay + ' мин'), '', true);
-      todayEtaTimer = setTimeout(clearTodayPreview, 2700);
-    }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300);
-  }, eta.delay != null && delay >= 1 ? 3000 : 5500);
+      todayEtaTimer = setTimeout(clearTodayPreview, TODAY_ETA_PREVIEW_MS / 2);
+    }, TODAY_ETA_PREVIEW_MS / 2);
+  } else todayEtaTimer = setTimeout(clearTodayPreview, TODAY_ETA_PREVIEW_MS);
 }
-async function getSavedTodayEta(route) {
-  const eta = await requestRouteEta(route.place.origin, route.place);
-  if (headerEtaRoute()?.key === route.key && Number.isFinite(eta?.seconds)) {
-    todayEtaCached = { key: route.key, eta, at: Date.now() };
+const todayEtaRequests = new Map();
+function getTodayEta(route) {
+  if (!todayEtaRequests.has(route.key)) {
+    const request = (async () => {
+      let origin = route.place.origin;
+      if (!origin) {
+        const point = await domoPosition();
+        if (headerEtaRoute()?.key !== route.key || document.hidden) return;
+        origin = { lat: +point.latitude.toFixed(5), lng: +point.longitude.toFixed(5) };
+      }
+      const eta = await requestRouteEta(origin, route.place);
+      if (headerEtaRoute()?.key === route.key && Number.isFinite(eta?.seconds)) {
+        todayEtaCached = { key: route.key, eta, at: Date.now() };
+      }
+      return eta;
+    })().finally(() => todayEtaRequests.delete(route.key));
+    todayEtaRequests.set(route.key, request);
   }
-  return eta;
+  return todayEtaRequests.get(route.key);
+}
+async function canPrefetchGps() {
+  if (inTG && tg.isVersionAtLeast?.('8.0') && tg.LocationManager) {
+    const manager = tg.LocationManager;
+    if (!manager.isInited) await new Promise(resolve => manager.init(resolve));
+    return manager.isAccessGranted;
+  }
+  const permission = await navigator.permissions?.query({ name: 'geolocation' });
+  return permission?.state === 'granted';
 }
 function checkTodayPreview() {
   if (document.hidden || !S || S.needsSetup || !readPlaces().etaOnOpen) return;
   const route = headerEtaRoute();
-  if (!route?.place.origin || (todayEtaCheck?.key === route.key && Date.now() - todayEtaCheck.at < TODAY_ETA_INTERVAL)) return;
+  if (!route || (!route.place.origin && !route.gps) ||
+      (todayEtaCheck?.key === route.key && Date.now() - todayEtaCheck.at < TODAY_ETA_INTERVAL)) return;
   todayEtaCheck = { key: route.key, at: Date.now() };
-  getSavedTodayEta(route).catch(() => {});
+  const prefetch = async () => {
+    if (!route.place.origin && !await canPrefetchGps()) return;
+    if (document.hidden || headerEtaRoute()?.key !== route.key) return;
+    await getTodayEta(route);
+  };
+  prefetch().catch(() => {});
 }
 async function tapTodayMap() {
   haptic('light');
@@ -4889,15 +5004,8 @@ async function tapTodayMap() {
   showTodayMessage(route.place.name, localLabel('Checking…', 'Проверяем…'), localLabel('Checking drive time', 'Проверяем время в пути'));
   const active = () => todayTapCheck === request && headerEtaRoute()?.key === route.key && !document.hidden;
   try {
-    let eta;
-    if (route.place.origin) {
-      todayEtaCheck = { key: route.key, at: Date.now() };
-      eta = await getSavedTodayEta(route);
-    } else {
-      const point = await domoPosition();
-      if (!active()) return;
-      eta = await requestRouteEta({ lat: +point.latitude.toFixed(5), lng: +point.longitude.toFixed(5) }, route.place);
-    }
+    todayEtaCheck = { key: route.key, at: Date.now() };
+    const eta = await getTodayEta(route);
     if (!active()) return;
     if (Number.isFinite(eta?.seconds)) playTodayPreview(route.place, eta);
     else brief(route.place.name, localLabel('No route found', 'Нет маршрута'));
@@ -4913,14 +5021,21 @@ function bindTodayMap() {
     down = null;
     button.classList.remove('today-holding');
   };
-  const settings = () => { clearTodayPreview(); haptic('heavy'); placesSettings(false); };
+  const holdAction = route => {
+    clearTodayPreview();
+    haptic('heavy');
+    if (route) openTodayNavigation(route);
+    else placesSettings(false);
+  };
   button.addEventListener('pointerdown', e => {
     if (!e.isPrimary || e.button !== 0) return;
     end();
     swallowClick = false;
     down = { id: e.pointerId, x: e.clientX, y: e.clientY };
     button.classList.add('today-holding');
-    holdTimer = setTimeout(() => { swallowClick = true; end(); settings(); }, 2000);
+    const route = todayNavRoute, holdMs = route ? 700 : 3000;
+    button.style.setProperty('--today-hold-ms', holdMs + 'ms');
+    holdTimer = setTimeout(() => { swallowClick = true; end(); holdAction(route); }, holdMs);
   });
   document.addEventListener('pointermove', e => {
     if (down?.id === e.pointerId && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12) end();
@@ -4934,7 +5049,7 @@ function bindTodayMap() {
   button.addEventListener('keydown', e => {
     if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'Enter')) {
       e.preventDefault();
-      settings();
+      holdAction(todayNavRoute);
     }
   });
   button.addEventListener('click', e => {
@@ -4950,8 +5065,7 @@ function bindTodayMap() {
 
 function paintToday() {
   const chip = $('todayChip');
-  chip.setAttribute('aria-label', localLabel('Check drive time', 'Проверить время в пути'));
-  chip.title = localLabel('Drive time · hold 2 seconds for Places & location', 'Время в пути · удерживайте 2 секунды для настроек мест');
+  labelTodayMap();
   chip.hidden = !S || !!S.needsSetup;
 }
 function pushKeyBytes(value) {
@@ -5068,6 +5182,13 @@ function openMenu() {
   try { wakeSub(); } catch (e) {}
   if (!S) return;
   tgRow(); mealSeg(); fxRowSub(); wxSub();
+  const groups = {
+    alerts: ['Alerts & places', 'Уведомления и места'], voice: ['Voice', 'Голос'],
+    prefs: ['Preferences', 'Предпочтения'], account: ['Account & app', 'Аккаунт и приложение']
+  };
+  document.querySelectorAll('[data-menu-group]').forEach(label => {
+    label.textContent = localLabel(...groups[label.dataset.menuGroup]);
+  });
   $('mNotifications').querySelector('b').textContent = localLabel('Notifications', 'Уведомления');
   $('mNotifications').querySelector('i').textContent = localLabel('Device alerts and Telegram', 'Уведомления устройства и Telegram');
   $('mPlaces').querySelector('b').textContent = localLabel('Places & location', 'Места и геолокация');
