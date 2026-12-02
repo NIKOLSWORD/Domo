@@ -159,6 +159,22 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .row.info{cursor:pointer}.row.info:active{transform:scale(.98)}
 .chev{color:var(--mute);opacity:.5;font-size:20px;flex:none;width:14px;text-align:center}
 .card h2+.row{border-top:0}
+.sky-refresh{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:none;min-height:36px;padding:5px 9px;border-radius:999px;background:var(--cream-2);color:var(--plum-2);font-size:12px;font-weight:900;letter-spacing:0}
+.sky-refresh span{display:block;font-size:16px;line-height:1}
+.sky-refresh:disabled{opacity:.65;cursor:wait}
+.sky-refresh[aria-busy="true"] span{animation:spin 1s linear infinite}
+@media(prefers-reduced-motion:reduce){.sky-refresh[aria-busy="true"] span{animation:none}}
+.income-history-receipt{width:100%;text-align:start;min-height:44px}
+.income-history-receipt .chev{margin-inline-start:4px}
+.sky-income-entry>.row{border-top:0}
+.card>*+.sky-income-entry:not(:first-of-type){border-top:2px dashed rgba(74,29,63,.07)}
+.sky-pay-stats{margin:0 0 8px;padding:2px 10px;background:var(--cream-2);border-radius:12px}
+.sky-pay-stats>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0}
+.sky-pay-stats>div+div{border-top:1px solid rgba(74,29,63,.1)}
+.sky-pay-stats dt{font-size:13px;font-weight:800;color:var(--plum-2)}
+.sky-pay-stats dd{margin:0;font-size:14px;font-weight:900;text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sky-pay-stats dd small{display:block;font-size:11px;font-weight:700;color:var(--mute)}
+.sky-pay-hint{margin:2px 0 10px;font-size:13px;color:var(--mute)}
 .emo{width:44px;height:44px;border-radius:16px;background:var(--cream-2);box-shadow:inset 0 -3px 0 rgba(74,29,63,.06),inset 0 2px 0 #fff;
   display:grid;place-items:center;font-size:23px;flex:none}
 .txt{flex:1;min-width:0}
@@ -1054,7 +1070,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.02-aar';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.02-aas';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1384,17 +1400,25 @@ function offerSkySalary() {
         } finally { button.disabled = false; }
       } }]);
 }
+function paintSkyRefresh() {
+  const button = document.querySelector('[data-sky-sync]');
+  if (!button) return;
+  button.disabled = skySalaryRequest;
+  button.setAttribute('aria-busy', String(skySalaryRequest));
+}
 async function refreshSkySalary(manual = false) {
   if (!skySalaryReady || !S?.canUseSkySalary || lvOf('money') !== 'full' || !S.money?.skyLinked ||
       !S.money.income.some(i => i.payMode === 'teeth') || skySalaryRequest) return;
   if (!manual && (tab !== 'debts' || MONEY.sub !== 'income' || Date.now() - skySalaryTried < 120000)) return;
   skySalaryRequest = true;
   skySalaryTried = Date.now();
+  paintSkyRefresh();
   try {
     await call('sky_salary_sync', {}, { background: !manual });
+    if (manual) toast(localLabel('SkyLab refreshed', 'Данные SkyLab обновлены'));
   } catch (_) {
     if (manual) toast(localLabel('Could not refresh SkyLab', 'Не удалось обновить SkyLab'));
-  } finally { skySalaryRequest = false; }
+  } finally { skySalaryRequest = false; paintSkyRefresh(); }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshSkySalary(); });
 
@@ -1789,34 +1813,58 @@ const oneIncomeTypes = {
   gift: { label: 'gift', emoji: '🎁' }, bonus: { label: 'bonus', emoji: '✨' },
   freelance: { label: 'freelance', emoji: '🛠️' }, other: { label: 'otherIncome', emoji: '💰' }
 };
+const INCOME_RECEIVED_DISPLAY_MS = 6 * 60 * 60 * 1000;
+let incomeDisplayTimer;
 function viewIncome() {
-  const M = S.money || { income: [], incomeLog: [] }, ru = LANG === 'ru';
+  const M = S.money || { income: [], incomeLog: [] };
+  const now = Date.now(), expires = M.income
+    .filter(i => i.got > 0 && i.receivedAt && i.receivedAt + INCOME_RECEIVED_DISPLAY_MS > now)
+    .map(i => i.receivedAt + INCOME_RECEIVED_DISPLAY_MS);
+  clearTimeout(incomeDisplayTimer);
+  if (expires.length) incomeDisplayTimer = setTimeout(() => {
+    if (tab === 'debts' && MONEY.sub === 'income') render();
+  }, Math.min(...expires) - now);
+  const salaryRefresh = S.canUseSkySalary && M.skyLinked && M.income.some(i => i.payMode === 'teeth')
+    ? `<button type="button" class="sky-refresh" data-sky-sync aria-label="${localLabel('Refresh SkyLab', 'Обновить SkyLab')}"
+        title="${localLabel('Refresh SkyLab', 'Обновить SkyLab')}" aria-busy="${skySalaryRequest}" ${skySalaryRequest ? 'disabled' : ''}><span aria-hidden="true">↻</span>SkyLab</button>`
+    : '';
   let h = S.canUseSkySalary && skySalaryCode && !skySalaryOffered ? `<button class="logbtn" data-sky-pay>🦷 ${localLabel('Connect SkyLab salary','Подключить зарплату SkyLab')}</button>` : '';
   if (S.canUseSkySalary && M.skyLinked && !M.income.some(i => i.payMode === 'teeth')) h +=
     `<div class="card"><b>SkyLab · ${localLabel('Connected','Подключён')}</b><div class="sub">${localLabel('Edit your recurring salary and choose Paid per tooth · SkyLab.', 'Откройте регулярную зарплату и выберите «Оплата за зуб · SkyLab».')}</div></div>`;
   if (!M.income.length && !M.incomeLog.length) h += empty(t('noIncome'), t('noIncomeHint'));
-  if (M.income.length) h += `<div class="card"><h2>💰 ${t('incomeTitle')}<span class="count">${M.income.length}</span></h2>` + M.income.map(i => {
+  if (M.income.length) h += `<div class="card"><h2>💰 ${t('incomeTitle')}<span class="count">${M.income.length}</span>${salaryRefresh}</h2>` + M.income.map(i => {
     const piece = i.payMode === 'teeth', done = piece ? i.got > 0 : i.amount && i.got >= i.amount;
-    return `<div class="row info" data-inc="${i.id}" data-sw="inc:${i.id}">
+    const recent = i.got > 0 && i.receivedAt && i.receivedAt + INCOME_RECEIVED_DISPLAY_MS > now;
+    const status = recent ? (done ? '✅ ' + t('received') + ' ' + num(i.got) : '⏳ ' + num(i.got) + ' / ' + num(i.amount))
+      : done ? '' : '⏳ ' + (i.next ? t('dueOn', ord(i.next)) : t('notYet'));
+    const row = `<div class="row info" data-inc="${i.id}" data-sw="inc:${i.id}">
       <div class="ini" style="background:${colorFor(i.person)}">${esc(i.person.charAt(0).toUpperCase())}</div>
       <div class="txt"><b>${esc(i.person)}${i.name ? ' · ' + esc(i.name) : ''}</b>
         ${piece ? '' : `<i>${num(i.amount)} ${esc(i.cur)}${i.days.length ? ' · ' + i.days.map(ord).join(', ') : ''}</i>`}
-        ${piece ? (i.earned == null ?
-          `<i>${M.skyLinked ? localLabel('Waiting for SkyLab totals', 'Ожидаем итоги SkyLab') : localLabel('Tap Domo in SkyLab → My Work to connect', 'Нажмите Домо в SkyLab → Мои работы')}</i>` :
-          `<i>${localLabel('Estimated', 'Оценка')} · ${num(i.amount)} GEL · ${i.eligible} ${localLabel('teeth', 'зубов')}</i>
-          <i>${localLabel('Earned', 'Заработано')} · ${num(i.earned)} GEL · ${i.completed} ${localLabel('completed', 'готово')}</i>`) : ''}
         ${i.estGel != null ? `<i>≈ ${num(i.estGel)} GEL · NBG${M.fx?.date ? ' · ' + esc(M.fx.date) : ''}</i>` : ''}
-        ${i.actualGel ? `<i>✓ ${num(i.actualGel)} GEL</i>` : ''}
-        <span class="st ${done ? 'ok' : 'wait'}">${done ? '✅ ' + t('received') + ' ' + num(i.got) : i.got ? '⏳ ' + num(i.got) + ' / ' + num(i.amount) : '⏳ ' + (i.next ? t('dueOn', ord(i.next)) : t('notYet'))}</span></div>
-      ${!piece && done ? '<span class="chev">›</span>' : `<button class="pill-btn" data-incgot="${i.id}">${piece && done ? localLabel('Edit received', 'Изменить выплату') : t('gotIt')}</button>`}</div>`; }).join('') + `</div>`;
-  if (S.canUseSkySalary && M.skyLinked && M.income.some(i => i.payMode === 'teeth')) h +=
-    `<button type="button" class="small-btn ghost" data-sky-sync>↻ ${localLabel('Refresh SkyLab', 'Обновить SkyLab')}</button>`;
+        ${recent && i.actualGel ? `<i>✓ ${num(i.actualGel)} GEL</i>` : ''}
+        ${status ? `<span class="st ${done ? 'ok' : 'wait'}">${status}</span>` : ''}</div>
+      ${done && (!piece || !recent) ? '<span class="chev">›</span>' : `<button type="button" class="pill-btn" data-incgot="${i.id}">${done ? localLabel('Edit received', 'Изменить выплату') : t('gotIt')}</button>`}</div>`;
+    if (!piece) return row;
+    const stats = [
+      [localLabel('Estimated', 'Оценка'), i.amount, i.eligible, localLabel('teeth', 'зубов')],
+      [localLabel('Earned', 'Заработано'), i.earned, i.completed, localLabel('completed', 'готово')]
+    ];
+    const summary = i.earned == null
+      ? `<p class="sky-pay-hint">${M.skyLinked ? localLabel('Waiting for SkyLab totals', 'Ожидаем итоги SkyLab') : localLabel('Tap Domo in SkyLab → My Work to connect', 'Нажмите Домо в SkyLab → Мои работы')}</p>`
+      : `<dl class="sky-pay-stats">${stats.map(([label,amount,count,unit]) =>
+          `<div><dt>${label}</dt><dd>${num(amount)} GEL<small>${num(count)} ${unit}</small></dd></div>`).join('')}</dl>`;
+    return `<div class="sky-income-entry">${row}${summary}</div>`;
+  }).join('') + `</div>`;
   h += `<button class="logbtn" data-incadd>${t('addIncome')}</button>`;
   if (M.incomeLog.length) h += `<div class="card"><h2>${t('history')}</h2>${M.incomeLog.map(e => e.kind
     ? `<button type="button" class="row info" style="width:100%;text-align:start" data-inclog="${esc(e.id)}">
         <div class="emo">${oneIncomeTypes[e.kind]?.emoji || '💰'}</div><div class="txt"><b>${esc(e.person)} · ${t(oneIncomeTypes[e.kind]?.label || 'otherIncome')}</b>
         <i>${e.source ? esc(e.source) + ' · ' : ''}${esc(when(e.ts))}</i></div><div class="amt">+${num(e.amount)} ${esc(e.cur)}</div><span class="chev">›</span></button>`
-    : `<div class="kv"><span>${esc(e.person)} · ${esc(when(e.ts))}</span><b>+${num(e.amount)} ${esc(e.cur)}</b></div>`).join('')}</div>`;
+    : e.incomeId && canDo('money')
+      ? `<button type="button" class="kv income-history-receipt" data-incgot="${e.incomeId}" aria-label="${esc(localLabel('Edit received', 'Изменить выплату') + ' · ' + e.person + ' · ' + num(e.amount) + ' ' + e.cur)}">
+          <span>${esc(e.person)} · ${esc(when(e.ts))}</span><b>+${num(e.amount)} ${esc(e.cur)}<span class="chev" aria-hidden="true">›</span></b></button>`
+      : `<div class="kv"><span>${esc(e.person)} · ${esc(when(e.ts))}</span><b>+${num(e.amount)} ${esc(e.cur)}</b></div>`).join('')}</div>`;
   return h;
 }
 function billStatus(b) {
