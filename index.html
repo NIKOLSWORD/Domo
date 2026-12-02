@@ -394,6 +394,20 @@ button.dbox:not(.sel){opacity:.62}button.dbox.sel{border-color:rgba(255,255,255,
 .stp{display:flex;gap:10px;padding:6px 2px;font-size:15px;line-height:1.35}
 .stp .n{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:900;color:#fff;background:linear-gradient(180deg,var(--orange-l),var(--orange))}
 #mealSheet .acts{position:sticky;bottom:-20px;background:var(--cream);padding:12px 0 6px;margin-top:10px}
+/* Grocery detail actions */
+.item-detail-head h3{flex:1;min-width:0;overflow-wrap:anywhere}
+.item-options{position:relative;flex:none;z-index:2}
+.item-options summary{display:grid;place-items:center;list-style:none;cursor:pointer;width:44px;height:44px;border-radius:14px;background:var(--cream-2);font-size:24px;font-weight:900}
+.item-options summary::-webkit-details-marker{display:none}
+.item-options-list.card{position:absolute;inset-inline-end:0;top:calc(100% + 6px);margin:0;padding:5px;width:min(230px,74vw);box-shadow:0 9px 26px rgba(74,29,63,.24)}
+.item-options-list button{display:grid;grid-template-columns:20px 1fr;align-items:center;gap:10px;width:100%;min-height:44px;padding:7px 10px;font-weight:800;text-align:start;border-radius:10px}
+.item-options-list button:hover,.item-options-list button:focus-visible{background:var(--cream-2)}
+.item-options-list .item-delete{color:#a62949}
+#infoActs .item-delete-confirm{background:#a62949;color:white}
+#infoActs:has(.item-delete-confirm) .btn,#infoActs:has(.item-delete-confirm){margin-block-start:4px}
+#groceryLiveOffer .offer-row{flex-wrap:wrap}
+#groceryLiveOffer .offer-row>a{display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;min-height:40px}
+
 /* menu */
 #menuSheet{max-height:92vh;overflow-y:auto;overscroll-behavior:contain}
 #menuSheet .mh{font-size:14px;font-weight:900;margin:12px 4px 7px}
@@ -413,6 +427,7 @@ button.dbox:not(.sel){opacity:.62}button.dbox.sel{border-color:rgba(255,255,255,
 .menu-group .mrow,.navigation-picker .mrow{width:100%;justify-content:flex-start;min-height:44px;gap:8px;padding:4px 0;text-align:start}
 .menu-group .mrow>span:not(.menu-item-icon),.navigation-picker .mrow>span:not(.menu-item-icon){min-width:0}
 .menu-group .mrow>span:nth-child(2),.navigation-picker .mrow>span:nth-child(2){flex:1}
+.menu-group .mrow[hidden]{display:none}
 .menu-group .mrow b,.navigation-picker .mrow b{font-size:14px}
 .menu-group .mrow i:not(:empty){line-height:1.15}
 .menu-group .mrow i:empty:not(.switch i){display:none}
@@ -975,6 +990,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
     <details class="card menu-group">
       <summary><span class="menu-item-icon" aria-hidden="true">👤</span><span data-menu-group="account"></span></summary>
       <div class="menu-group-items">
+        <button type="button" class="mrow tap" id="mLinkAccounts" hidden><span class="menu-item-icon" aria-hidden="true">🔗</span><span><b></b></span><span class="chev">›</span></button>
         <button type="button" class="mrow tap" id="mAccounts"><span class="menu-item-icon" aria-hidden="true">👤</span><span><b data-i="accounts"></b><i data-i="accountsHint"></i></span><span class="chev">›</span></button>
         <button type="button" class="mrow tap" id="mInstall"><span class="menu-item-icon" aria-hidden="true">📲</span><span data-i="installApp"></span><span class="chev">›</span></button>
         <button type="button" class="mrow tap" id="mSignOut"><span class="menu-item-icon" aria-hidden="true">🚪</span><span data-i="signOut"></span><span class="chev">›</span></button>
@@ -1038,7 +1054,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.02-aap';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.02-aaq';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -3441,7 +3457,7 @@ function openInfo(html, acts, feedback = true) {
   acts = (acts || []).filter(a => a.label !== t('close')); // no Close buttons: swipe down or tap outside
   $('infoActs').style.display = acts.length ? '' : 'none';
   acts.forEach(a => {
-    const b = document.createElement('button'); b.className = 'btn' + (a.main ? ' main' : ''); b.innerHTML = a.label;
+    const b = document.createElement('button'); b.className = 'btn' + (a.main ? ' main' : '') + (a.danger ? ' item-delete-confirm' : ''); b.innerHTML = a.label;
     b.addEventListener('click', a.fn); $('infoActs').appendChild(b);
   });
   $('infoSheet').scrollTop = 0; $('shade').classList.add('on'); $('infoSheet').classList.add('on'); if (feedback) haptic('light');
@@ -3527,19 +3543,51 @@ function editListItem(id) {
       finally { button.disabled = false; }
     } }]);
 }
+function confirmListDelete(id) {
+  const item = S.items.find(row => row.id === id);
+  if (!item || !canDo('list')) return;
+  openInfo(`<h3>${localLabel('Delete item?', 'Удалить товар?')}</h3><p>${esc(item.n)}</p>`, [
+    { label: t('cancel'), fn: () => openItem(id) },
+    { label: t('del'), danger: true, fn: () => { if (queueDomoRow('del_item', id)) { closeInfo(); haptic('medium'); } } }
+  ]);
+}
+function markListItemBought(item) {
+  const mark = (scan = false) => {
+    if (!queueDomoRow('tick', item.id)) return;
+    closeInfo();
+    haptic('ok');
+    if (scan) $('receiptIn').click();
+  };
+  if (item.g !== 'groceries' || !canDo('spent')) return mark();
+  openInfo(`<h3>${t('markBought')}</h3><p>${esc(item.n)}</p>
+    <p>${localLabel('Have a receipt? You can scan it for Spent.', 'Есть чек? Его можно отсканировать для расходов.')}</p>`, [
+    { label: t('cancel'), fn: () => openItem(item.id) },
+    { label: localLabel('Mark bought only', 'Только отметить'), fn: () => mark() },
+    { label: localLabel('Mark & scan receipt', 'Отметить и сканировать чек'), main: true, fn: () => mark(true) }
+  ]);
+}
 function openItem(id) {
   const it = S.items.find(i => i.id === id); if (!it) return;
   const L = S.lists.find(l => l.key === it.g) || {};
-  openInfo(`<div class="hd"><div class="big-ic">${esc(it.e)}</div><h3>${esc(it.n)}</h3>${voiceDetailButton(it.voiceId)}</div>` +
+  const canEdit = canDo('list'), grocery = it.g === 'groceries';
+  const menu = canEdit || grocery ? `<details class="item-options">
+    <summary aria-label="${localLabel('Item actions', 'Действия с товаром')}">⋯</summary>
+    <div class="card item-options-list">
+      ${grocery ? `<button type="button" id="itemPrices"><span aria-hidden="true">🏷️</span>${localLabel('Compare store prices', 'Сравнить цены магазинов')}</button>` : ''}
+      ${canEdit ? `<button type="button" id="itemEdit"><span aria-hidden="true">✏️</span>${t('editEntry')}</button>
+        <button type="button" class="item-delete" id="itemDelete"><span aria-hidden="true">🗑️</span>${t('del')}</button>` : ''}
+    </div>
+  </details>` : '';
+  openInfo(`<div class="hd item-detail-head"><div class="big-ic">${esc(it.e)}</div><h3>${esc(it.n)}</h3>${voiceDetailButton(it.voiceId)}${menu}</div>` +
     kv(t('list'), esc((L.e || '') + ' ' + (L.name || ''))) +
     kv(t('added'), esc((it.by ? it.by + ' · ' : '') + when(it.at))) +
-    (it.done ? kv(t('boughtBy'), esc((it.doneBy ? it.doneBy + ' · ' : '') + when(it.doneAt))) : ''), [
-    ...(canDo('list') ? [{ label: t('editEntry'), fn: () => editListItem(id) }] : []),
-    ...(it.g === 'groceries' ? [{ label: LANG === 'ru' ? 'Сравнить цены магазинов' : 'Compare store prices', fn: () => openGroceryPrices(it) }] : []),
-    { label: t('del'), fn: () => { closeInfo(); queueDomoRow('del_item', id); } },
-    it.done ? { label: t('putBack'), main: true, fn: () => { closeInfo(); queueDomoRow('untick', id); } }
-            : { label: t('markBought'), main: true, fn: () => { closeInfo(); if (queueDomoRow('tick', id)) haptic('ok'); } },
-  ]);
+    (it.done ? kv(t('boughtBy'), esc((it.doneBy ? it.doneBy + ' · ' : '') + when(it.doneAt))) : ''),
+    canEdit ? [it.done
+      ? { label: t('putBack'), main: true, fn: () => { if (queueDomoRow('untick', id)) closeInfo(); } }
+      : { label: t('markBought'), main: true, fn: () => markListItemBought(it) }] : []);
+  $('itemPrices')?.addEventListener('click', () => openGroceryPrices(it));
+  $('itemEdit')?.addEventListener('click', () => editListItem(id));
+  $('itemDelete')?.addEventListener('click', () => confirmListDelete(id));
 }
 
 async function openPerson(key) {
@@ -4094,7 +4142,7 @@ $('view').addEventListener('click', e => {
   let el = e.target.closest('[data-del],[data-forget],[data-cancel],[data-clear],[data-tick],[data-untick],[data-open],[data-item],[data-person],[data-exp],[data-cat]');
   if (!el) return;
   const d = el.dataset;
-  if (d.del) { e.stopPropagation(); if (queueDomoRow('del_item', +d.del)) haptic('medium'); }
+  if (d.del) { e.stopPropagation(); confirmListDelete(+d.del); }
   else if (d.forget) { if (confirm(t('delDebt'))) safe(call('forget', { key: d.forget })); }
   else if (d.open) { openSheet(+d.open); }
   else if (d.item) { openItem(+d.item); }
@@ -5233,6 +5281,8 @@ function openMenu() {
   $('meCard').innerHTML = `<div class="card"><div class="me-card"><div class="ini" style="background:${colorFor(S.me || '?')}">${esc((S.me || '?').charAt(0).toUpperCase())}</div>
     <div class="txt"><b>${esc(S.me || '')}${S.admin ? ' 👑' : ''}</b><i>${S.account === 'google' ? t('viaGoogle') : t('viaTg')}</i></div></div>
     <div class="hh"><span class="chip o">${t('household')} · ${esc(h.title)}</span>${h.members.map(m => `<span class="chip">${esc(m)}</span>`).join('')}</div></div>`;
+  $('mLinkAccounts').hidden = !!S.admin || !S.hasGoogle;
+  $('mLinkAccounts').querySelector('b').textContent = localLabel('Link accounts', 'Связать аккаунты');
   $('mInstall').style.display = canInstall() || inTG ? '' : 'none';
   $('mSignOut').style.display = inTG ? 'none' : '';
   applyLang();
@@ -5280,7 +5330,7 @@ function adminRender() {
       <div class="acts2"><button class="tiny" data-ren="${esc(h.id)}">✏️</button><button class="tiny go" data-inv="${esc(h.id)}">🔗</button></div></div>`).join('') + `</div>`;
   if (ADM.tab === 'people') v.innerHTML = `<div class="card">` + A.users.map(u => `<div class="arow">
       <div class="ini" style="background:${colorFor(u.name)}">${esc(u.name.charAt(0).toUpperCase())}</div>
-      <div class="txt"><b>${esc(u.name)}${u.admin ? ' 👑' : ''}<span class="badge2 ${u.type === 'google' ? 'g' : 't'}">${u.type === 'google' ? 'G' : 'TG'}</span>${u.blocked ? `<span class="badge2 x">${t('blockedTag')}</span>` : ''}</b>
+      <div class="txt"><b>${esc(u.name)}${u.admin ? ' 👑' : ''}${u.linked ? '<span class="badge2 g">G</span><span class="badge2 t">TG</span>' : `<span class="badge2 ${u.type === 'google' ? 'g' : 't'}">${u.type === 'google' ? 'G' : 'TG'}</span>`}${u.blocked ? `<span class="badge2 x">${t('blockedTag')}</span>` : ''}</b>
         <i>${esc(u.email ? u.email + ' · ' : '')}🏠 ${esc(hhName(u.home))} · ${t('lastSeen', ago(u.seen))}</i></div>
       ${u.admin ? '' : `<div class="acts2"><button class="tiny" data-mv="${esc(u.id)}">${t('move')}</button>
         <button class="tiny warn" data-bl="${esc(u.id)}" data-on="${u.blocked ? 1 : 0}">${u.blocked ? t('unblock') : t('block')}</button></div>`}</div>`).join('') + `</div>`;
@@ -5464,14 +5514,16 @@ function loadAccounts(action, extra) {
 const statusChip = s => s === 'active' ? '' : `<span class="st ${s === 'paused' ? 'soon' : s === 'revoked' ? 'late' : 'wait'}">${t('s_' + s)}</span>`;
 const personRow = (u, tap) => `<div class="arow${tap ? ' tap" data-u="' + esc(u.id) : ''}">
   <div class="ini" style="background:${colorFor(u.name)}">${esc(u.name.charAt(0).toUpperCase())}</div>
-  <div class="txt"><b>${u.perm && BADGE_IC[u.perm.badge] ? BADGE_IC[u.perm.badge] + ' ' : ''}${esc(u.name)}${u.admin ? ' 👑' : ''}${u.perm && u.perm.role === 'kid' ? `<span class="rolechip">🧒 ${t('role_kid')}</span>` : ''}${u.me ? ` <span class="badge2">${t('you')}</span>` : ''}<span class="badge2 ${u.type === 'google' ? 'g' : 't'}">${u.type === 'google' ? 'G' : 'TG'}</span></b>
+  <div class="txt"><b>${u.perm && BADGE_IC[u.perm.badge] ? BADGE_IC[u.perm.badge] + ' ' : ''}${esc(u.name)}${u.admin ? ' 👑' : ''}${u.perm && u.perm.role === 'kid' ? `<span class="rolechip">🧒 ${t('role_kid')}</span>` : ''}${u.me ? ` <span class="badge2">${t('you')}</span>` : ''}${u.linked ? '<span class="badge2 g">G</span><span class="badge2 t">TG</span>' : `${u.linked ? '<span class="badge2 g">G</span><span class="badge2 t">TG</span>' : `<span class="badge2 ${u.type === 'google' ? 'g' : 't'}">${u.type === 'google' ? 'G' : 'TG'}</span>`}`}</b>
     <i>${u.email ? esc(u.email) + ' · ' : ''}${t('lastSeen', ago(u.seen))}</i>${statusChip(u.status)}</div>${tap ? '<span class="chev">›</span>' : ''}</div>`;
 const homeIcon = k => k === 'group' ? '👨‍👩‍👧' : k === 'household' ? '🏠' : '👤';
 function renderAccounts() {
   const A = ACC.data, box = $('acctBody'); if (!box) return;
   if (!A) { box.innerHTML = '<div class="skel"></div><div class="skel"></div>'; return; }
   let h = `<div class="card"><div class="me-card"><div class="ini" style="background:${colorFor(A.me.name)}">${esc(A.me.name.charAt(0).toUpperCase())}</div>
-    <div class="txt"><b>${esc(A.me.name)}${A.admin ? ' 👑' : ''}</b><i>${A.me.type === 'google' ? t('viaGoogle') : t('viaTg')} · ${A.admin ? t('roleAdmin') : t('roleMember')}</i></div></div></div>`;
+    <div class="txt"><b>${esc(A.me.name)}${A.admin ? ' 👑' : ''}</b><i>${(A.provider || A.me.type) === 'google' ? t('viaGoogle') : t('viaTg')} · ${A.admin ? t('roleAdmin') : t('roleMember')}</i></div></div></div>`;
+  if (A.admin && A.hasGoogle) h += `<div class="card mcard"><button type="button" class="mrow tap" style="width:100%;text-align:start" data-link-account>
+    <span><b>🔗 ${localLabel('Link accounts', 'Связать аккаунты')}</b><i>${A.me.linked ? 'Google · Telegram' : localLabel('Google and Telegram sign-in', 'Вход через Google и Telegram')}</i></span><span class="chev">›</span></button></div>`;
   // the one button you need most
   if (A.admin) h += A.signups === 'invite'
     ? `<button class="bigact" data-newinv><span>✉️</span><b>${t('inviteNew')}</b><i>${t('inviteNewHint')}</i></button>`
@@ -5523,9 +5575,10 @@ function homeActions(hid) {
   ]);
 }
 $('acctBody').addEventListener('click', e => {
-  const b = e.target.closest('[data-newinv],[data-applink],[data-hinv],[data-mkhome],[data-u],[data-hact]'); if (!b) return;
+  const b = e.target.closest('[data-newinv],[data-applink],[data-hinv],[data-mkhome],[data-u],[data-hact],[data-link-account]'); if (!b) return;
   haptic('light'); const d = b.dataset;
-  if (d.newinv !== undefined) loadAccounts('admin_invite').then(j => j && j.admin && j.admin.invite && shareLink(j.admin.invite));
+  if (d.linkAccount !== undefined) openAccountLink();
+  else if (d.newinv !== undefined) loadAccounts('admin_invite').then(j => j && j.admin && j.admin.invite && shareLink(j.admin.invite));
   else if (d.applink !== undefined) shareLink(ACC.data.appUrl);
   else if (d.hinv !== undefined) loadAccounts('home_invite').then(j => j && j.invite && shareLink(j.invite, ACC.data.home.title));
   else if (d.mkhome !== undefined) { const n = prompt(t('homeName')); if (n) loadAccounts('home_create', { name: n }); }
@@ -5535,6 +5588,87 @@ $('acctBody').addEventListener('click', e => {
 $('acctClose').addEventListener('click', () => { $('acctSheet').classList.remove('on'); $('shade').classList.remove('on'); });
 $('shade').addEventListener('click', () => $('acctSheet').classList.remove('on'));
 $('mAccounts').addEventListener('click', openAccounts);
+$('mLinkAccounts').addEventListener('click', () => { closeMenu(); openAccountLink(); });
+
+let accountLinkCode = '';
+function openAccountLink() {
+  const title = localLabel('Link accounts', 'Связать аккаунты');
+  const heading = `<h3>🔗 ${title}</h3>`;
+  if (S.linkedSignIns) return openInfo(heading + `<p>${localLabel('Google and Telegram are linked to this profile.', 'Google и Telegram связаны с этим профилем.')}</p>`, []);
+  if (S.account !== 'telegram') return openInfo(heading +
+    `<p>${localLabel('Open DOMO in Telegram and choose Link accounts there. Sign in with the Google account you use here, then confirm in Telegram.', 'Откройте Домо в Telegram и выберите «Связать аккаунты». Войдите в тот же аккаунт Google и подтвердите связь в Telegram.')}</p>
+      <a class="small-btn" href="https://t.me/${BOT}/nest" target="_blank" rel="noopener noreferrer">${localLabel('Open DOMO in Telegram', 'Открыть Домо в Telegram')}</a>`, []);
+  const paint = () => {
+    const code = accountLinkCode;
+    const href = location.origin + location.pathname + '#link-google=' + code;
+    openInfo(heading + `<p>${localLabel('Use both sign-ins for the same DOMO profile.', 'Используйте оба способа входа в один профиль Домо.')}</p>
+      ${code ? `<p>${localLabel('Sign in with Google in your browser, then return here and check the link.', 'Войдите в Google в браузере, затем вернитесь сюда и проверьте связь.')}</p>
+        <div class="acts"><a class="small-btn" id="linkGoogleBrowser" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${localLabel('Continue in browser', 'Продолжить в браузере')}</a></div>` : ''}
+      <p id="accountLinkStatus" role="status"></p>`, [{
+        label: code ? localLabel('Check link', 'Проверить связь') : localLabel('Link Google', 'Связать Google'), main: true, fn: async () => {
+          const button = $('infoActs').querySelector('button'), status = $('accountLinkStatus');
+          if (button.disabled) return;
+          button.disabled = true;
+          try {
+            if (!code) {
+              accountLinkCode = (await call('account_link_start', {}, { quiet: true })).code;
+              if (status.isConnected && $('infoSheet').classList.contains('on')) paint();
+              return;
+            }
+            const { email } = await call('account_link_status', { code }, { quiet: true });
+            if (!status.isConnected || !$('infoSheet').classList.contains('on')) return;
+            if (!email) { status.textContent = localLabel('Waiting for Google sign-in.', 'Ожидаем вход в Google.'); return; }
+            openInfo(heading + `<p>${localLabel('Link this Google sign-in to your Telegram profile?', 'Связать этот вход Google с вашим профилем Telegram?')}</p><p><strong>${esc(email)}</strong></p><p id="accountLinkFinish" role="status"></p>`, [
+              { label: t('cancel'), fn: paint },
+              { label: localLabel('Confirm link', 'Подтвердить связь'), main: true, fn: async () => {
+                const confirm = $('infoActs').querySelector('.main'), message = $('accountLinkFinish');
+                if (confirm.disabled) return;
+                confirm.disabled = true;
+                try {
+                  await call('account_link_finish', { code }, { quiet: true });
+                  accountLinkCode = '';
+                  if (S) S.linkedSignIns = true;
+                  closeInfo(); toast(localLabel('Sign-ins linked', 'Аккаунты связаны'));
+                  ACC.data = null; cacheSet('acc', null);
+                  safe(call('state'));
+                  if ($('acctSheet').classList.contains('on')) { $('shade').classList.add('on'); loadAccounts(); }
+                } catch (error) { message.textContent = error.message; }
+                finally { confirm.disabled = false; }
+              } }
+            ]);
+          } catch (error) {
+            if (code && /expired/i.test(error.message)) { accountLinkCode = ''; paint(); $('accountLinkStatus').textContent = error.message; }
+            else status.textContent = error.message;
+          } finally { button.disabled = false; }
+        }
+      }]);
+    if (code && inTG && tg.openLink) $('linkGoogleBrowser').addEventListener('click', event => {
+      event.preventDefault();
+      tg.openLink(event.currentTarget.href);
+    });
+  };
+  paint();
+}
+function googleLinkPage(code) {
+  history.replaceState(null, '', location.pathname + location.search);
+  document.body.classList.add('signin');
+  for (const id of ['tabs','ask','notes']) $(id).style.display = 'none';
+  document.querySelector('.top').style.display = 'none';
+  $('view').innerHTML = `<div class="card connect">
+    <h2>🔗 ${localLabel('Link Google to DOMO', 'Связать Google с Домо')}</h2>
+    <p>${localLabel('Use this page only if you started linking accounts in DOMO. After signing in, return to your original DOMO window and confirm.', 'Используйте эту страницу, если вы начали привязку в Домо. После входа вернитесь в исходное окно Домо и подтвердите связь.')}</p>
+    <div class="gbtn" id="linkGoogleButton"></div><p id="linkGoogleStatus" role="status"></p></div>`;
+  const button = $('linkGoogleButton'), status = $('linkGoogleStatus');
+  googleButton(button, { nonce: code, credential: async credential => {
+    try {
+      const res = await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'account_link_google', code, credential }) });
+      const j = await res.json();
+      if (!j.ok) throw new Error(j.error);
+      button.hidden = true;
+      status.textContent = localLabel('Google verified. Return to DOMO and choose Check link.', 'Google подтверждён. Вернитесь в Домо и выберите «Проверить связь».');
+    } catch (error) { status.textContent = error.message; }
+  }, failure: () => { status.textContent = localLabel('Could not load Google sign-in. Reopen the link in your browser.', 'Не удалось открыть вход Google. Откройте ссылку снова в браузере.'); } });
+}
 
 // ---------- welcome: personal or household (first launch after an invite) ----------
 function viewWelcome() {
@@ -5556,10 +5690,11 @@ async function useInvite() {
 }
 
 // ---------- Google sign-in ----------
-function googleButton(el) {
+function googleButton(el, link) {
   if (!GOOGLE_CLIENT_ID || !el) return;
   const go = () => {
-    google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, ux_mode: 'popup', callback: async r => {
+    google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, ux_mode: 'popup', ...(link ? { nonce: link.nonce } : {}), callback: async r => {
+      if (link) return link.credential(r.credential);
       try {
         const res = await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'google_login', credential: r.credential, join: store.get('nest_join') || '' }) });
         const j = await res.json();
@@ -5573,7 +5708,7 @@ function googleButton(el) {
     google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', width: 260, locale: LANG });
   };
   if (window.google && google.accounts) return go();
-  const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.onload = go;
+  const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.onload = go; if (link) sc.onerror = link.failure;
   document.head.appendChild(sc);
 }
 
@@ -5589,7 +5724,9 @@ function boot() {
   p.catch(e => { if (c && /fetch|network|load/i.test(e.message)) toast(LANG === 'ru' ? '📴 Нет сети — показаны сохранённые данные' : '📴 Offline — showing saved data'); else { toast('⚠️ ' + e.message); } });
   return p.catch(() => {});
 }
-if (inTG || store.get('nest_token')) boot().then(useInvite).then(() => { if (SR && !inTG) heySet(!store.get('nest_hey_off')); });
+const pendingGoogleLink = location.hash.match(/^#link-google=([a-f0-9]{32})$/)?.[1];
+if (pendingGoogleLink) googleLinkPage(pendingGoogleLink);
+else if (inTG || store.get('nest_token')) boot().then(useInvite).then(() => { if (SR && !inTG) heySet(!store.get('nest_hey_off')); });
 else showConnect();
 </script>
 </body>
