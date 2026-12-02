@@ -162,16 +162,21 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #skyIncomePager{touch-action:pan-y}
 .sky-pager-head{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;margin-bottom:4px}
 .sky-page-dots{grid-column:2;display:flex;justify-content:center}
-.sky-page-dot{display:grid;place-items:center;width:44px;height:44px;border-radius:12px}
-.sky-page-dot::after{content:'';width:7px;height:7px;border-radius:50%;background:var(--mute);opacity:.5;transition:transform .18s,opacity .18s}
-.sky-page-dot[aria-pressed="true"]::after{background:var(--plum);transform:scale(1.35);opacity:1}
+.sky-page-dot{display:grid;place-items:center;width:24px;height:44px;border-radius:9px}
+.sky-page-dot::after{content:'';width:6px;height:6px;border-radius:50%;background:var(--mute);opacity:.55;transition:background .18s,opacity .18s}
+.sky-page-dot:first-child::after{translate:5px 0}
+.sky-page-dot:last-child::after{translate:-5px 0}
+.sky-page-dot[aria-pressed="true"]::after{background:var(--orange);opacity:1}
 .sky-refresh{grid-column:3;grid-row:1;display:grid;place-items:center;position:relative;width:42px;height:42px;border-radius:14px;background:var(--cream-2);font-size:20px}
 .sky-refresh[hidden]{display:none}
 .sky-refresh:disabled{cursor:wait}
 .sky-refresh .sync-glyph{display:none}
 .sky-refresh[aria-busy="true"] .sync-glyph{display:block;animation:spin 1s linear infinite}
 .sky-refresh[aria-busy="true"] .sky-glyph{display:none}
-#skyIncomePager [data-sky-panel]{animation:sky-page-in .22s ease-out both}
+.sky-pager-panels{display:grid}
+#skyIncomePager [data-sky-panel]{grid-area:1/1;min-width:0;animation:sky-page-in .22s ease-out both}
+#skyIncomePager [data-sky-panel][inert]{visibility:hidden;animation:none}
+#infoSheet:has(#skySalaryPage1[inert]) #infoActs{visibility:hidden}
 #skyIncomePager[data-direction="back"]{--sky-page-offset:-12px}
 @keyframes sky-page-in{from{opacity:.55;transform:translateX(var(--sky-page-offset,12px))}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){
@@ -1084,7 +1089,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.02-aat';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.02-aau';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -2026,11 +2031,11 @@ function openSkyIncomePager(income, settings, actions) {
       </div>
       ${S.money?.skyLinked ? `<button id="skySalarySync" type="button" class="sky-refresh" aria-label="${sync}" title="${sync}"><span class="sky-glyph" aria-hidden="true">🦷</span><span class="sync-glyph" aria-hidden="true">↻</span></button>` : ''}
     </div>
-    <section id="skySalaryPage0" data-sky-panel><h3>${esc(income.name || t('salary'))}</h3>
+    <div class="sky-pager-panels"><section id="skySalaryPage0" data-sky-panel><h3>${esc(income.name || t('salary'))}</h3>
       <p class="sub">${esc(income.person)} · SkyLab</p>
       <div id="skyIncomeDetails" data-income="${income.id}">${skySalaryDetails(income, S.money)}</div>
     </section>
-    <section id="skySalaryPage1" data-sky-panel hidden><h3>${labels[1]}</h3>${settings}</section>
+    <section id="skySalaryPage1" data-sky-panel inert><h3>${labels[1]}</h3>${settings}</section></div>
   </div>`, actions);
   const pager = $('skyIncomePager'), syncButton = $('skySalarySync'), dots = [...pager.querySelectorAll('[data-sky-page]')];
   const panels = [...pager.querySelectorAll('[data-sky-panel]')];
@@ -2039,15 +2044,13 @@ function openSkyIncomePager(income, settings, actions) {
     if (next === current || next < 0 || next >= panels.length) return;
     pager.dataset.direction = next > current ? 'next' : 'back';
     current = next;
-    panels.forEach((panel,index) => { panel.hidden = index !== next; });
+    panels.forEach((panel,index) => { panel.inert = index !== next; });
     dots.forEach((dot,index) => dot.setAttribute('aria-pressed', String(index === next)));
     if (syncButton) syncButton.hidden = next !== 0;
-    $('infoActs').style.display = next === 1 ? '' : 'none';
     $('infoSheet').scrollTop = 0;
     if (focus) dots[next].focus();
     haptic('light');
   };
-  $('infoActs').style.display = 'none';
   syncButton?.addEventListener('click', () => refreshSkySalary(true));
   paintSkyRefresh();
   dots.forEach((dot,index) => {
