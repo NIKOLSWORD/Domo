@@ -167,12 +167,18 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .sky-page-dot:first-child::after{translate:5px 0}
 .sky-page-dot:last-child::after{translate:-5px 0}
 .sky-page-dot[aria-pressed="true"]::after{background:var(--orange);opacity:1}
-.sky-refresh{grid-column:3;grid-row:1;display:grid;place-items:center;position:relative;width:42px;height:42px;border-radius:14px;background:var(--cream-2);font-size:20px}
+.sky-refresh{grid-column:3;grid-row:1;display:grid;place-items:center;position:relative;width:42px;height:42px;border-radius:14px;background:var(--plum);color:#fff}
 .sky-refresh[hidden]{display:none}
 .sky-refresh:disabled{cursor:wait}
-.sky-refresh svg{width:36px;height:36px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:color .2s,scale .22s ease}
-.sky-refresh:active svg{scale:.9}
-.sky-refresh[aria-busy="true"] svg{color:var(--orange)}
+.sky-refresh:active{transform:none}
+.sky-orbit-track{position:absolute;inset:4px;border:1px solid rgba(255,255,255,.27);border-radius:50%;pointer-events:none}
+.sky-orbit-dot{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;opacity:0;background:#ffc17d;transform:rotate(0deg) translateY(-16px);pointer-events:none}
+.sky-refresh[data-phase="orbit"] .sky-orbit-dot,.sky-refresh[data-phase="landing"] .sky-orbit-dot{opacity:1}
+.sky-sync-check{position:absolute;inset:auto -2px -2px auto;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#27845b;opacity:0;scale:.9;pointer-events:none}
+.sky-sync-check svg{width:11px;height:11px;stroke:currentColor;stroke-width:2.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sky-refresh[data-phase="success"] .sky-sync-check{opacity:1;scale:1;transition:scale .2s cubic-bezier(.2,1.5,.4,1)}
+.sky-refresh .sky-brand{position:absolute;width:27px;height:auto;filter:brightness(0) invert(1);pointer-events:none;user-select:none}
+@media(prefers-reduced-motion:reduce){.sky-refresh[data-phase="success"] .sky-sync-check{transition:none}}
 .sky-pager-panels{display:grid;grid-template-columns:100% 100%;align-items:start;transition:transform .36s cubic-bezier(.22,.8,.24,1);transform:translate3d(calc(var(--sky-page,0) * -100% + var(--sky-drag,0px)),0,0)}
 #skyIncomePager{overflow:hidden}
 #skyIncomePager.sky-dragging .sky-pager-panels{transition:none}
@@ -947,7 +953,6 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .rem-add-actions{display:flex;justify-content:center;margin:0 0 14px}
 .rem-add-actions .logbtn{width:min(100%,280px);margin:0;text-align:center}
-.sky-refresh .sky-brand{position:absolute;width:27px;height:auto;pointer-events:none;user-select:none}
 </style>
 </head>
 <body>
@@ -1121,7 +1126,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.02-abe';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.02-abf';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1451,27 +1456,44 @@ function offerSkySalary() {
         } finally { button.disabled = false; }
       } }]);
 }
-const skyRefreshMotion = new WeakMap();
-const SKY_REFRESH_REVOLUTION_MS = 980;
+const skyOrbits = new WeakMap();
 function paintSkyRefresh() {
   const button = $('skySalarySync');
   if (!button) return;
   button.disabled = skySalaryRequest;
   button.setAttribute('aria-busy', String(skySalaryRequest));
-  const arrow = button.querySelector('svg');
-  if (!arrow?.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const current = skyRefreshMotion.get(arrow);
-  if (skySalaryRequest && !current) {
-    arrow.getAnimations().forEach(animation => animation.cancel());
-    skyRefreshMotion.set(arrow, arrow.animate([{ rotate: '0deg' }, { rotate: '360deg' }],
-      { duration: SKY_REFRESH_REVOLUTION_MS, iterations: Infinity }));
-  } else if (!skySalaryRequest && current) {
-    const angle = ((Number(current.currentTime) || 0) % SKY_REFRESH_REVOLUTION_MS) * 360 / SKY_REFRESH_REVOLUTION_MS;
-    current.cancel();
-    skyRefreshMotion.delete(arrow);
-    if (angle > 2) arrow.animate([{ rotate: angle + 'deg' }, { rotate: '360deg' }],
-      { duration: Math.max(110, (360 - angle) * .85), easing: 'cubic-bezier(.16,.75,.28,1)' });
-  }
+}
+function startSkyRefreshOrbit(button) {
+  if (!button) return () => {};
+  const dot = button.querySelector('.sky-orbit-dot'), spinMs = 900, startedAt = performance.now();
+  const motion = !!dot.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  dot.getAnimations?.().forEach(animation => animation.cancel());
+  const token = {};
+  skyOrbits.set(button, token);
+  button.dataset.phase = 'orbit';
+  const spin = motion ? dot.animate([
+    { transform:'rotate(0deg) translateY(-16px)' },
+    { transform:'rotate(360deg) translateY(-16px)' }
+  ], { duration:spinMs, iterations:Infinity }) : null;
+  return async success => {
+    const remaining = 290 - (performance.now() - startedAt);
+    if (motion && remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
+    if (!button.isConnected || skyOrbits.get(button) !== token) { spin?.cancel(); return; }
+    const angle = ((Number(spin?.currentTime) || 0) % spinMs) * Math.PI * 2 / spinMs;
+    const x = 16 * Math.sin(angle), y = -16 * Math.cos(angle);
+    spin?.cancel();
+    if (motion && success) {
+      button.dataset.phase = 'landing';
+      await dot.animate([
+        { transform:`translate(${x}px,${y}px) scale(1)`, background:'#ffc17d' },
+        { transform:'translate(15px,15px) scale(2.6)', background:'#27845b' }
+      ], { duration:255, easing:'cubic-bezier(.22,.8,.26,1)', fill:'both' }).finished.catch(() => {});
+    }
+    if (skyOrbits.get(button) !== token) return;
+    button.dataset.phase = success ? 'success' : 'idle';
+    dot.getAnimations?.().forEach(animation => animation.cancel());
+    skyOrbits.delete(button);
+  };
 }
 async function refreshSkySalary(manual = false) {
   if (!skySalaryReady || !S?.canUseSkySalary || lvOf('money') !== 'full' || !S.money?.skyLinked ||
@@ -1480,14 +1502,18 @@ async function refreshSkySalary(manual = false) {
   skySalaryRequest = true;
   skySalaryTried = Date.now();
   paintSkyRefresh();
+  const finishOrbit = startSkyRefreshOrbit(manual ? $('skySalarySync') : null);
+  let synced = false;
   try {
     await call('sky_salary_sync', {}, { background: !manual });
+    synced = true;
     if (manual) toast(localLabel('SkyLab refreshed', 'Данные SkyLab обновлены'));
   } catch (_) {
     if (manual) toast(localLabel('Could not refresh SkyLab', 'Не удалось обновить SkyLab'));
   } finally {
     skySalaryRequest = false;
     paintSkyRefresh();
+    finishOrbit(synced);
     const details = $('skyIncomeDetails');
     if (details && $('infoSheet').classList.contains('on')) {
       const income = S?.money?.income.find(i => i.id === Number(details.dataset.income));
@@ -2245,7 +2271,7 @@ function openSkyIncomePager(income, settings, actions) {
       <div class="sky-page-dots" role="group" aria-label="${localLabel('Salary pages', 'Страницы зарплаты')}">
         ${labels.map((label,index) => `<button type="button" class="sky-page-dot" data-sky-page="${index}" aria-label="${label}" aria-controls="skySalaryPage${index}" aria-pressed="${index === 0}"></button>`).join('')}
       </div>
-      ${S.money?.skyLinked ? `<button id="skySalarySync" type="button" class="sky-refresh" aria-label="${sync}" title="${sync}"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M34.3 16.2A14.8 14.8 0 1 1 30.6 9.7"/><path d="m33.2 6 .4 7.2-7.2-.7"/></svg><img class="sky-brand" src="skylab-logo.png" width="27" height="8" alt="" draggable="false"></button>` : ''}
+      ${S.money?.skyLinked ? `<button id="skySalarySync" type="button" class="sky-refresh" aria-label="${sync}" title="${sync}"><span class="sky-orbit-track" aria-hidden="true"></span><span class="sky-orbit-dot" aria-hidden="true"></span><span class="sky-sync-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3 8 3.2 3.2 6.8-6.8"/></svg></span><img class="sky-brand" src="skylab-logo.png" width="27" height="8" alt="" draggable="false"></button>` : ''}
     </div>
     <div class="sky-pager-panels"><section id="skySalaryPage0" data-sky-panel><h3>${esc(income.name || t('salary'))}</h3>
       <p class="sub">${esc(income.person)} · SkyLab</p>
