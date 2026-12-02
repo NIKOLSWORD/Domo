@@ -1107,7 +1107,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.02-aay';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.02-aaz';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -5203,6 +5203,21 @@ function todayNavigationLinks(place) {
   ];
   const native = !inTG && /Android/i.test(navigator.userAgent);
   if (native) {
+    const navApp = 'ru.yandex.yandexnavi';
+    const navPath = destinationPoint ? 'build_route_on_map' : 'map_search';
+    const navParams = new URLSearchParams(destinationPoint
+      ? { lat_to: destinationPoint[0], lon_to: destinationPoint[1] }
+      : { text: destination });
+    if (destinationPoint && startPoint) {
+      navParams.set('lat_from', startPoint[0]);
+      navParams.set('lon_from', startPoint[1]);
+    }
+    const playStore = 'https://play.google.com/store/apps/details?id=' + navApp;
+    const navHref = 'intent://' + navPath + '?' + navParams.toString().replace(/\+/g, '%20') +
+      '#Intent;scheme=yandexnavi;package=' + navApp + ';S.browser_fallback_url=' + encodeURIComponent(playStore) + ';end';
+    links.push({ icon: '🧭', name: 'Yandex Navigator', href: navHref, native: true,
+      hint: destinationPoint ? localLabel('Tap Go in Navigator', 'Нажмите «Поехали» в Навигаторе') :
+        localLabel('Find the address in Navigator', 'Найти адрес в Навигаторе') });
     const params = new URLSearchParams(startPoint && destinationPoint
       ? { rtext: startPoint.join(',') + '~' + destinationPoint.join(','), rtt: 'auto' }
       : destinationPoint ? { pt: [destinationPoint[1], destinationPoint[0]].join(',') } : { text: destination });
