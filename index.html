@@ -1107,7 +1107,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.02-aax';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.02-aay';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -4208,7 +4208,7 @@ async function openBuyAgain() {
     } }] : [])]);
 }
 function openTabQuickActions(name) {
-  if (!S || S.needsSetup || lvOf(TAB_AREA[name]) === 'none') return false;
+  if (!S || S.needsSetup || lvOf(TAB_AREA[name]) === 'off') return false;
   const full = lvOf(TAB_AREA[name]) === 'full';
   const jump = (selector, hint) => {
     const element = $('view').querySelector(selector);
@@ -4245,12 +4245,13 @@ function openTabQuickActions(name) {
   };
   const actions = groups[name]?.filter(Boolean);
   if (!actions?.length) return false;
+  goTab(name, true);
   openInfo(`<h3>${localLabel('Quick actions', 'Быстрые действия')}</h3>${actions.map(([icon,en,ru], i) =>
     `<button type="button" class="mrow tap" style="width:100%;text-align:start" data-quick-action="${i}"><b>${icon} ${localLabel(en,ru)}</b><span class="chev">›</span></button>`).join('')}`,
     [{ label: t('close'), fn: closeInfo }], false);
   uiSound('heavy');
   $('infoBody').querySelectorAll('[data-quick-action]').forEach(b => b.onclick = () => {
-    closeInfo(); goTab(name, true); actions[+b.dataset.quickAction][3]();
+    closeInfo(); actions[+b.dataset.quickAction][3]();
   });
   return true;
 }
