@@ -159,11 +159,25 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .row.info{cursor:pointer}.row.info:active{transform:scale(.98)}
 .chev{color:var(--mute);opacity:.5;font-size:20px;flex:none;width:14px;text-align:center}
 .card h2+.row{border-top:0}
-.sky-refresh{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:none;min-height:36px;padding:5px 9px;border-radius:999px;background:var(--cream-2);color:var(--plum-2);font-size:12px;font-weight:900;letter-spacing:0}
-.sky-refresh span{display:block;font-size:16px;line-height:1}
-.sky-refresh:disabled{opacity:.65;cursor:wait}
-.sky-refresh[aria-busy="true"] span{animation:spin 1s linear infinite}
-@media(prefers-reduced-motion:reduce){.sky-refresh[aria-busy="true"] span{animation:none}}
+#skyIncomePager{touch-action:pan-y}
+.sky-pager-head{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;margin-bottom:4px}
+.sky-page-dots{grid-column:2;display:flex;justify-content:center}
+.sky-page-dot{display:grid;place-items:center;width:44px;height:44px;border-radius:12px}
+.sky-page-dot::after{content:'';width:7px;height:7px;border-radius:50%;background:var(--mute);opacity:.5;transition:transform .18s,opacity .18s}
+.sky-page-dot[aria-pressed="true"]::after{background:var(--plum);transform:scale(1.35);opacity:1}
+.sky-refresh{grid-column:3;grid-row:1;display:grid;place-items:center;position:relative;width:42px;height:42px;border-radius:14px;background:var(--cream-2);font-size:20px}
+.sky-refresh[hidden]{display:none}
+.sky-refresh:disabled{cursor:wait}
+.sky-refresh .sync-glyph{display:none}
+.sky-refresh[aria-busy="true"] .sync-glyph{display:block;animation:spin 1s linear infinite}
+.sky-refresh[aria-busy="true"] .sky-glyph{display:none}
+#skyIncomePager [data-sky-panel]{animation:sky-page-in .22s ease-out both}
+#skyIncomePager[data-direction="back"]{--sky-page-offset:-12px}
+@keyframes sky-page-in{from{opacity:.55;transform:translateX(var(--sky-page-offset,12px))}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+  #skyIncomePager [data-sky-panel],.sky-refresh[aria-busy="true"] .sync-glyph{animation:none}
+  .sky-page-dot::after{transition:none}
+}
 .income-history-receipt{width:100%;text-align:start;min-height:44px}
 .income-history-receipt .chev{margin-inline-start:4px}
 .sky-income-entry>.row{border-top:0}
@@ -1070,7 +1084,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.02-aas';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.02-aat';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1401,7 +1415,7 @@ function offerSkySalary() {
       } }]);
 }
 function paintSkyRefresh() {
-  const button = document.querySelector('[data-sky-sync]');
+  const button = $('skySalarySync');
   if (!button) return;
   button.disabled = skySalaryRequest;
   button.setAttribute('aria-busy', String(skySalaryRequest));
@@ -1418,7 +1432,15 @@ async function refreshSkySalary(manual = false) {
     if (manual) toast(localLabel('SkyLab refreshed', 'Данные SkyLab обновлены'));
   } catch (_) {
     if (manual) toast(localLabel('Could not refresh SkyLab', 'Не удалось обновить SkyLab'));
-  } finally { skySalaryRequest = false; paintSkyRefresh(); }
+  } finally {
+    skySalaryRequest = false;
+    paintSkyRefresh();
+    const details = $('skyIncomeDetails');
+    if (details && $('infoSheet').classList.contains('on')) {
+      const income = S?.money?.income.find(i => i.id === Number(details.dataset.income));
+      if (income?.payMode === 'teeth') details.innerHTML = skySalaryDetails(income, S.money);
+    }
+  }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshSkySalary(); });
 
@@ -1824,20 +1846,16 @@ function viewIncome() {
   if (expires.length) incomeDisplayTimer = setTimeout(() => {
     if (tab === 'debts' && MONEY.sub === 'income') render();
   }, Math.min(...expires) - now);
-  const salaryRefresh = S.canUseSkySalary && M.skyLinked && M.income.some(i => i.payMode === 'teeth')
-    ? `<button type="button" class="sky-refresh" data-sky-sync aria-label="${localLabel('Refresh SkyLab', 'Обновить SkyLab')}"
-        title="${localLabel('Refresh SkyLab', 'Обновить SkyLab')}" aria-busy="${skySalaryRequest}" ${skySalaryRequest ? 'disabled' : ''}><span aria-hidden="true">↻</span>SkyLab</button>`
-    : '';
   let h = S.canUseSkySalary && skySalaryCode && !skySalaryOffered ? `<button class="logbtn" data-sky-pay>🦷 ${localLabel('Connect SkyLab salary','Подключить зарплату SkyLab')}</button>` : '';
   if (S.canUseSkySalary && M.skyLinked && !M.income.some(i => i.payMode === 'teeth')) h +=
     `<div class="card"><b>SkyLab · ${localLabel('Connected','Подключён')}</b><div class="sub">${localLabel('Edit your recurring salary and choose Paid per tooth · SkyLab.', 'Откройте регулярную зарплату и выберите «Оплата за зуб · SkyLab».')}</div></div>`;
   if (!M.income.length && !M.incomeLog.length) h += empty(t('noIncome'), t('noIncomeHint'));
-  if (M.income.length) h += `<div class="card"><h2>💰 ${t('incomeTitle')}<span class="count">${M.income.length}</span>${salaryRefresh}</h2>` + M.income.map(i => {
+  if (M.income.length) h += `<div class="card"><h2>💰 ${t('incomeTitle')}<span class="count">${M.income.length}</span></h2>` + M.income.map(i => {
     const piece = i.payMode === 'teeth', done = piece ? i.got > 0 : i.amount && i.got >= i.amount;
     const recent = i.got > 0 && i.receivedAt && i.receivedAt + INCOME_RECEIVED_DISPLAY_MS > now;
     const status = recent ? (done ? '✅ ' + t('received') + ' ' + num(i.got) : '⏳ ' + num(i.got) + ' / ' + num(i.amount))
       : done ? '' : '⏳ ' + (i.next ? t('dueOn', ord(i.next)) : t('notYet'));
-    const row = `<div class="row info" data-inc="${i.id}" data-sw="inc:${i.id}">
+    const row = `<div class="row info" ${piece ? '' : `data-inc="${i.id}"`} data-sw="inc:${i.id}">
       <div class="ini" style="background:${colorFor(i.person)}">${esc(i.person.charAt(0).toUpperCase())}</div>
       <div class="txt"><b>${esc(i.person)}${i.name ? ' · ' + esc(i.name) : ''}</b>
         ${piece ? '' : `<i>${num(i.amount)} ${esc(i.cur)}${i.days.length ? ' · ' + i.days.map(ord).join(', ') : ''}</i>`}
@@ -1846,15 +1864,7 @@ function viewIncome() {
         ${status ? `<span class="st ${done ? 'ok' : 'wait'}">${status}</span>` : ''}</div>
       ${done && (!piece || !recent) ? '<span class="chev">›</span>' : `<button type="button" class="pill-btn" data-incgot="${i.id}">${done ? localLabel('Edit received', 'Изменить выплату') : t('gotIt')}</button>`}</div>`;
     if (!piece) return row;
-    const stats = [
-      [localLabel('Estimated', 'Оценка'), i.amount, i.eligible, localLabel('teeth', 'зубов')],
-      [localLabel('Earned', 'Заработано'), i.earned, i.completed, localLabel('completed', 'готово')]
-    ];
-    const summary = i.earned == null
-      ? `<p class="sky-pay-hint">${M.skyLinked ? localLabel('Waiting for SkyLab totals', 'Ожидаем итоги SkyLab') : localLabel('Tap Domo in SkyLab → My Work to connect', 'Нажмите Домо в SkyLab → Мои работы')}</p>`
-      : `<dl class="sky-pay-stats">${stats.map(([label,amount,count,unit]) =>
-          `<div><dt>${label}</dt><dd>${num(amount)} GEL<small>${num(count)} ${unit}</small></dd></div>`).join('')}</dl>`;
-    return `<div class="sky-income-entry">${row}${summary}</div>`;
+    return `<div class="sky-income-entry" data-inc="${i.id}">${row}${skySalaryStats(i, M)}</div>`;
   }).join('') + `</div>`;
   h += `<button class="logbtn" data-incadd>${t('addIncome')}</button>`;
   if (M.incomeLog.length) h += `<div class="card"><h2>${t('history')}</h2>${M.incomeLog.map(e => e.kind
@@ -1866,6 +1876,22 @@ function viewIncome() {
           <span>${esc(e.person)} · ${esc(when(e.ts))}</span><b>+${num(e.amount)} ${esc(e.cur)}<span class="chev" aria-hidden="true">›</span></b></button>`
       : `<div class="kv"><span>${esc(e.person)} · ${esc(when(e.ts))}</span><b>+${num(e.amount)} ${esc(e.cur)}</b></div>`).join('')}</div>`;
   return h;
+}
+function skySalaryStats(income, money) {
+  if (income.earned == null) return `<p class="sky-pay-hint">${money.skyLinked
+    ? localLabel('Waiting for SkyLab totals', 'Ожидаем итоги SkyLab')
+    : localLabel('Tap Domo in SkyLab → My Work to connect', 'Нажмите Домо в SkyLab → Мои работы')}</p>`;
+  const rows = [
+    [localLabel('Estimated', 'Оценка'), income.amount, income.eligible, localLabel('teeth', 'зубов')],
+    [localLabel('Earned', 'Заработано'), income.earned, income.completed, localLabel('completed', 'готово')]
+  ];
+  return `<dl class="sky-pay-stats">${rows.map(([label,amount,count,unit]) =>
+    `<div><dt>${label}</dt><dd>${num(amount)} GEL<small>${num(count)} ${unit}</small></dd></div>`).join('')}</dl>`;
+}
+function skySalaryDetails(income, money) {
+  return skySalaryStats(income, money) +
+    (money.month ? kv(localLabel('Pay period', 'Расчётный период'), esc(money.month)) : '') +
+    (money.skyCheckedAt ? kv(localLabel('Last synced', 'Последнее обновление'), esc(when(money.skyCheckedAt))) : '');
 }
 function billStatus(b) {
   if (b.paid) return ['ok', '✅ ' + t('paid')];
@@ -1987,19 +2013,83 @@ function incomeReceived(id) {
     finally { button.disabled = false; }
   } }]);
 }
+function openSkyIncomePager(income, settings, actions) {
+  const labels = [
+    localLabel('SkyLab salary summary', 'Сводка зарплаты SkyLab'),
+    localLabel('Salary settings', 'Настройки зарплаты')
+  ];
+  const sync = localLabel('Refresh SkyLab', 'Обновить SkyLab');
+  openInfo(`<div id="skyIncomePager">
+    <div class="sky-pager-head">
+      <div class="sky-page-dots" role="group" aria-label="${localLabel('Salary pages', 'Страницы зарплаты')}">
+        ${labels.map((label,index) => `<button type="button" class="sky-page-dot" data-sky-page="${index}" aria-label="${label}" aria-controls="skySalaryPage${index}" aria-pressed="${index === 0}"></button>`).join('')}
+      </div>
+      ${S.money?.skyLinked ? `<button id="skySalarySync" type="button" class="sky-refresh" aria-label="${sync}" title="${sync}"><span class="sky-glyph" aria-hidden="true">🦷</span><span class="sync-glyph" aria-hidden="true">↻</span></button>` : ''}
+    </div>
+    <section id="skySalaryPage0" data-sky-panel><h3>${esc(income.name || t('salary'))}</h3>
+      <p class="sub">${esc(income.person)} · SkyLab</p>
+      <div id="skyIncomeDetails" data-income="${income.id}">${skySalaryDetails(income, S.money)}</div>
+    </section>
+    <section id="skySalaryPage1" data-sky-panel hidden><h3>${labels[1]}</h3>${settings}</section>
+  </div>`, actions);
+  const pager = $('skyIncomePager'), syncButton = $('skySalarySync'), dots = [...pager.querySelectorAll('[data-sky-page]')];
+  const panels = [...pager.querySelectorAll('[data-sky-panel]')];
+  let current = 0, touch = null;
+  const show = (next, focus = false) => {
+    if (next === current || next < 0 || next >= panels.length) return;
+    pager.dataset.direction = next > current ? 'next' : 'back';
+    current = next;
+    panels.forEach((panel,index) => { panel.hidden = index !== next; });
+    dots.forEach((dot,index) => dot.setAttribute('aria-pressed', String(index === next)));
+    if (syncButton) syncButton.hidden = next !== 0;
+    $('infoActs').style.display = next === 1 ? '' : 'none';
+    $('infoSheet').scrollTop = 0;
+    if (focus) dots[next].focus();
+    haptic('light');
+  };
+  $('infoActs').style.display = 'none';
+  syncButton?.addEventListener('click', () => refreshSkySalary(true));
+  paintSkyRefresh();
+  dots.forEach((dot,index) => {
+    dot.addEventListener('click', () => show(index));
+    dot.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+      event.preventDefault();
+      show(current + (event.key === 'ArrowRight' ? 1 : -1), true);
+    });
+  });
+  pager.addEventListener('touchstart', event => {
+    if (event.touches.length !== 1 || event.target.closest('input,select,textarea,button,a')) { touch = null; return; }
+    const point = event.touches[0];
+    touch = { x: point.clientX, y: point.clientY, horizontal: false };
+  }, { passive: true });
+  pager.addEventListener('touchmove', event => {
+    if (!touch || event.touches.length !== 1) { touch = null; return; }
+    const point = event.touches[0], x = Math.abs(point.clientX - touch.x), y = Math.abs(point.clientY - touch.y);
+    if (!touch.horizontal && y > 10 && y >= x) { touch = null; return; }
+    if (x > 10 && x > y * 1.35) touch.horizontal = true;
+    if (touch.horizontal && event.cancelable) event.preventDefault();
+  }, { passive: false });
+  pager.addEventListener('touchend', event => {
+    const point = event.changedTouches[0], dx = touch && point ? point.clientX - touch.x : 0;
+    if (touch?.horizontal && Math.abs(dx) > 44) show(current + (dx < 0 ? 1 : -1));
+    touch = null;
+  }, { passive: true });
+  pager.addEventListener('touchcancel', () => { touch = null; }, { passive: true });
+}
 function incomeForm(i) {
   i = i || { person: S.me, cur: 'GEL', days: [] };
   const ru = LANG === 'ru', piece = i.payMode === 'teeth', allowed = !!S.canUseSkySalary;
-  openInfo(`<div class="hd"><div class="big-ic" style="background:${colorFor(i.person || '?')}">💰</div><h3>${i.id ? esc(i.person) : t('addIncome').replace(/^\S+\s/, '')}</h3>${voiceDetailButton(i.voiceId)}</div>
-    <div class="frow">${field('fPerson', t('fPerson'), i.person, S.me)}${field('fName', t('fIncName'), i.name, t('salary'))}</div>
+  const heading = `<div class="hd"><div class="big-ic" style="background:${colorFor(i.person || '?')}">💰</div><h3>${i.id ? esc(i.person) : t('addIncome').replace(/^\S+\s/, '')}</h3>${voiceDetailButton(i.voiceId)}</div>`;
+  const settings = `<div class="frow">${field('fPerson', t('fPerson'), i.person, S.me)}${field('fName', t('fIncName'), i.name, t('salary'))}</div>
     ${allowed ? `<label class="fld"><span>${ru ? 'Расчёт дохода' : 'How income is calculated'}</span><select id="incomeMode">
       <option value="fixed">${ru ? 'Фиксированная сумма' : 'Fixed amount'}</option><option value="teeth" ${piece ? 'selected' : ''}>${ru ? 'Оплата за зуб · SkyLab' : 'Paid per tooth · SkyLab'}</option></select></label>` : ''}
     <div id="incomeFixed" ${piece ? 'hidden' : ''}><div class="frow">${field('fAmt', t('fAmount'), i.amount, '2500', 'decimal')}${field('fCur', t('fCur'), i.cur || 'GEL', 'GEL')}</div></div>
     ${allowed ? `<div id="incomePiece" ${piece ? '' : 'hidden'}><p>${S.money?.skyLinked ?
       localLabel('SkyLab supplies the estimate and what you have earned. You enter the actual payment when it arrives.', 'Итоги берутся из SkyLab. Фактическую выплату укажите при получении.') :
       localLabel('Save your recurring salary, then tap Domo in SkyLab → My Work to connect.', 'Сохраните зарплату, затем нажмите Домо в SkyLab → Мои работы.')}</p></div>` : ''}
-    ${field('fDays', t('fDays'), (i.days || []).join(', '), '5, 20')}`,
-    [].concat(i.id ? [{ label: '🗑', fn: () => { closeInfo(); safe(call('fin', { op: 'income_del', data: { id: i.id } })); } }] : [],
+    ${field('fDays', t('fDays'), (i.days || []).join(', '), '5, 20')}`;
+  const actions = [].concat(i.id ? [{ label: '🗑', fn: () => { closeInfo(); safe(call('fin', { op: 'income_del', data: { id: i.id } })); } }] : [],
       [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
         const data = { id: i.id, person: $('fPerson').value.trim() || S.me, name: $('fName').value.trim(), amount: $('fAmt').value.replace(',', '.'), currency: $('fCur').value.trim(), days: $('fDays').value };
         data.payMode = $('incomeMode')?.value || 'fixed';
@@ -2012,7 +2102,9 @@ function incomeForm(i) {
           if (button.isConnected) { closeInfo(); haptic('ok'); toast(t('saved')); }
         })
           .finally(() => { button.disabled = false; });
-      } }]));
+      } }]);
+  if (piece && i.id) openSkyIncomePager(i, settings, actions);
+  else openInfo(heading + settings, actions);
   const syncIncomeMode = () => {
     const isPiece = $('incomeMode').value === 'teeth';
     $('incomeFixed').hidden = isPiece;
@@ -4125,7 +4217,6 @@ $('view').addEventListener('click', e => {
     return render();
   }
   if (e.target.closest('[data-sky-pay]')) return offerSkySalary();
-  if (e.target.closest('[data-sky-sync]')) return refreshSkySalary(true);
   if (e.target.closest('[data-incadd]')) return chooseIncome();
   const il = e.target.closest('[data-inclog]');
   if (il) {
@@ -5495,7 +5586,7 @@ document.querySelectorAll('.sheet').forEach(sh => {
     y0 = e.touches[0].clientY; dy = 0; t0 = Date.now(); drag = false;
   }, { passive: true });
   sh.addEventListener('touchmove', e => {
-    if (y0 === null) return;
+    if (y0 === null || e.defaultPrevented) return;
     dy = e.touches[0].clientY - y0;
     if (dy > 0 && (sh.scrollTop <= 2 || e.target.closest('.grab'))) e.preventDefault(); // keep the phone's own pull-to-refresh out of it
     if (!drag && dy > 8 && (sh.scrollTop <= 2 || e.target.closest('.grab'))) { drag = true; sh.classList.add('dragging'); }
