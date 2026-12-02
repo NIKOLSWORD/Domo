@@ -359,7 +359,8 @@ button.dbox:not(.sel){opacity:.62}button.dbox.sel{border-color:rgba(255,255,255,
 .mo-grid>button[aria-expanded="true"]{box-shadow:inset 0 0 0 2px var(--orange)}
 .cash-check-line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:7px 0 12px}
 .cash-check-line button{margin:0}
-.sheet-back{margin:4px 0 9px}
+.grab:has(+ .sheet-back:not([hidden])){margin-bottom:6px}
+.sheet-back{position:relative;z-index:1;margin:0 0 9px}
 .sheet-back[hidden]{display:none}
 .quick-destination{animation:quick-destination .8s ease-out}
 @keyframes quick-destination{0%,35%{box-shadow:0 0 0 3px var(--orange)}100%{box-shadow:0 0 0 0 transparent}}
@@ -982,7 +983,10 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-sel
 .fasting-nav{gap:8px}
 .fasting-nav .seg{min-width:0;flex:1;margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}
 .fasting-nav .seg button{padding-inline:4px;white-space:normal}
-.fasting-nav-button{flex:none;padding:10px 12px;border-radius:15px;background:var(--cream);color:var(--plum);font-size:13px;font-weight:900;box-shadow:inset 0 2px 0 #fff,0 3px 7px rgba(74,29,63,.15)}
+.fasting-nav-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;padding:10px 12px;border-radius:15px;background:var(--cream);color:var(--plum);font-size:13px;font-weight:900;box-shadow:inset 0 2px 0 #fff,0 3px 7px rgba(74,29,63,.15)}
+.fasting-nav-icon{width:17px;height:17px;flex:none;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fasting-nav-icon .sand{fill:#d97727;stroke:none}
+.fasting-nav-button[aria-pressed="true"] .sand{fill:#ffc289}
 .fasting-nav-button[aria-pressed="true"]{background:var(--plum);color:#fff;box-shadow:none}
 .fasting-hero{background:linear-gradient(155deg,#fff9f0 0%,#f6ecf7 80%,#f3ddf0)}
 .fasting-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -1175,7 +1179,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.02-abh';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.02-abi';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -3747,7 +3751,7 @@ function diaryScopeBar() {
   return `<div class="drow fasting-nav"><div class="seg" role="group" aria-label="${localLabel('Diary view','Раздел дневника')}">
     <button type="button" data-scope="me" class="${!fasting && scope==='me'?'on':''}" aria-pressed="${!fasting && scope==='me'}">${t('me')}</button>
     <button type="button" data-scope="family" class="${!fasting && scope==='family'?'on':''}" aria-pressed="${!fasting && scope==='family'}">${t('family')}</button>
-    </div>${fastingKey() && !isKid() ? `<button type="button" class="fasting-nav-button" data-fasting aria-pressed="${fasting}">⏱ ${localLabel('Fasting','Голодание')}</button>` : ''}</div>`;
+    </div>${fastingKey() && !isKid() ? `<button type="button" class="fasting-nav-button" data-fasting aria-pressed="${fasting}"><svg class="fasting-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3.5h14M5 20.5h14M7 3.5v3a3.4 3.4 0 0 0 1.2 2.6l2.5 2.1a1 1 0 0 1 0 1.6l-2.5 2.1A3.4 3.4 0 0 0 7 17.5v3m10-17v3a3.4 3.4 0 0 1-1.2 2.6l-2.5 2.1a1 1 0 0 0 0 1.6l2.5 2.1a3.4 3.4 0 0 1 1.2 2.6v3"/><path class="sand" d="m8.8 18.6 3.2-3.3 3.2 3.3Z"/></svg><span>${localLabel('Fasting','Голодание')}</span></button>` : ''}</div>`;
 }
 function viewFasting() {
   const state = readFast(), now = Date.now(), running = activeFast(state,now), goal = fastGoal(state.goal);
