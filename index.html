@@ -1054,7 +1054,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.02-aaq';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.02-aar';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -3575,7 +3575,7 @@ function openItem(id) {
     <div class="card item-options-list">
       ${grocery ? `<button type="button" id="itemPrices"><span aria-hidden="true">🏷️</span>${localLabel('Compare store prices', 'Сравнить цены магазинов')}</button>` : ''}
       ${canEdit ? `<button type="button" id="itemEdit"><span aria-hidden="true">✏️</span>${t('editEntry')}</button>
-        <button type="button" class="item-delete" id="itemDelete"><span aria-hidden="true">🗑️</span>${t('del')}</button>` : ''}
+        <button type="button" class="item-delete" id="itemDelete"><span aria-hidden="true">🗑️</span>${localLabel('Delete', 'Удалить')}</button>` : ''}
     </div>
   </details>` : '';
   openInfo(`<div class="hd item-detail-head"><div class="big-ic">${esc(it.e)}</div><h3>${esc(it.n)}</h3>${voiceDetailButton(it.voiceId)}${menu}</div>` +
