@@ -1110,6 +1110,7 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-sel
     <details class="card menu-group">
       <summary><span class="menu-item-icon" aria-hidden="true">⚙️</span><span data-menu-group="prefs"></span></summary>
       <div class="menu-group-items">
+        <button type="button" class="mrow tap" id="mVoiceKit"><span class="menu-item-icon" aria-hidden="true">🎵</span><span><b></b><i></i></span><span class="chev">›</span></button>
         <button type="button" class="mrow tap" id="mDiagnostics"><span class="menu-item-icon" aria-hidden="true">🧪</span><span><b></b></span><span class="chev">›</span></button>
         <div class="mrow"><span class="menu-item-icon" aria-hidden="true">🔊</span><span><b id="uiSoundLabel"></b></span><button type="button" class="switch" id="uiSoundToggle" aria-labelledby="uiSoundLabel" aria-pressed="true"><i></i></button></div>
         <div class="mrow"><span class="menu-item-icon" aria-hidden="true">🌐</span><span data-i="language"></span><div class="mini-seg"><button id="langEn">EN</button><button id="langRu">RU</button></div></div>
@@ -1185,7 +1186,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.03-abm';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.03-abn';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1673,6 +1674,7 @@ function unlockUiAudio(event) {
       uiAudio = new Audio();
       uiAudioOutput = uiAudio.createGain();
       uiAudioOutput.connect(uiAudio.destination);
+      prepareVoiceKit();
     }
     if (uiAudio.state !== 'running' && (!uiAudioResume || navigator.userActivation?.isActive)) {
       const pending = uiAudio.resume().catch(() => {}).finally(() => {
@@ -1714,31 +1716,142 @@ function uiSound(style = 'light') {
   if (uiAudio.state === 'running') play();
   else uiAudioResume?.then(play);
 }
-const voiceClips = ['voice-end.wav', 'voice-start.wav', 'voice-wake.wav'].map(url => {
-  const clip = new Audio();
-  clip.preload = 'auto';
-  clip.src = url;
-  return clip;
-});
+const VOICE_KITS = {
+  marimba: { name: 'Marimba', stopDelay: 660 },
+  orbit: { name: 'Orbit', stopDelay: 800 }
+};
+const currentVoiceKit = () => store.get('nest_voice_kit') === 'orbit' ? 'orbit' : 'marimba';
+const voiceKitFile = (kit, cue) => 'voice-kits/' + kit + '-' + cue + '.wav';
+const cueMedia = new Map(), loopBuffers = new Map();
+let playingCue, cueSequence = 0, stopKitPreview = () => {};
+
+function kitMedia(kit, cue) {
+  const path = voiceKitFile(kit, cue);
+  if (!cueMedia.has(path)) {
+    const clip = new Audio();
+    clip.preload = 'auto';
+    clip.src = path;
+    cueMedia.set(path, clip);
+  }
+  return cueMedia.get(path);
+}
+
+function prepareVoiceKit(kit = currentVoiceKit()) {
+  kitMedia(kit, 'start-listening');
+  kitMedia(kit, 'stop-listening');
+  if (!uiAudio || loopBuffers.has(kit)) return;
+  const ctx = uiAudio;
+  const buffer = fetch(voiceKitFile(kit, 'processing-loop'))
+    .then(r => { if (!r.ok) throw new Error('Sound unavailable'); return r.arrayBuffer(); })
+    .then(data => ctx.decodeAudioData(data)).catch(() => null);
+  loopBuffers.set(kit, buffer);
+}
+
+function stopVoiceCue() {
+  cueSequence++;
+  if (playingCue) playingCue.pause();
+  playingCue = null;
+}
+
 function voiceCue(listening, valid = () => true, wake = false) {
-  if (!valid() || document.hidden) return;
+  if (!uiSoundsOn() || !valid() || document.hidden) return;
   uiSoundSequence++;
-  const clip = voiceClips[wake ? 2 : Number(listening)];
-  for (const other of voiceClips) if (other !== clip && !other.paused) other.pause();
+  stopVoiceCue();
+  const playId = cueSequence;
+  const clip = playingCue = kitMedia(currentVoiceKit(), listening ? 'start-listening' : 'stop-listening');
   clip.currentTime = 0;
   clip.play().catch(() => {
     const ctx = unlockUiAudio();
     if (!ctx) return;
     const play = () => {
-      if (!valid() || document.hidden || ctx.state !== 'running') return;
+      if (playId !== cueSequence || !uiSoundsOn() || !valid() || document.hidden || ctx.state !== 'running') return;
       const start = lastUiSound = ctx.currentTime;
-      uiVoice(start, .074, wake ? 620 : listening ? 710 : 890, .45, 'triangle', ctx.destination);
-      uiVoice(start + .085, .094, wake ? 1010 : listening ? 940 : 610, .45, 'triangle', ctx.destination);
+      uiVoice(start, .074, wake ? 620 : listening ? 710 : 890, .45, 'triangle', uiAudioOutput);
+      uiVoice(start + .085, .094, wake ? 1010 : listening ? 940 : 610, .45, 'triangle', uiAudioOutput);
     };
     if (ctx.state === 'running') play();
     else uiAudioResume?.then(play);
   });
 }
+
+function playKitLoop(kit) {
+  let finished = false, stopOutput = () => {};
+  const ctx = unlockUiAudio();
+  prepareVoiceKit(kit);
+  const buffer = loopBuffers.get(kit);
+  const start = decoded => {
+    if (finished || !uiSoundsOn() || document.hidden) return;
+    if (decoded && ctx?.state === 'running') {
+      const loop = ctx.createBufferSource(), volume = ctx.createGain(), now = ctx.currentTime;
+      loop.buffer = decoded;
+      loop.loop = true;
+      volume.gain.setValueAtTime(0, now);
+      volume.gain.linearRampToValueAtTime(.52, now + .035);
+      loop.connect(volume).connect(uiAudioOutput);
+      loop.onended = () => { loop.disconnect(); volume.disconnect(); };
+      loop.start();
+      stopOutput = () => {
+        const end = ctx.currentTime;
+        volume.gain.cancelScheduledValues(end);
+        volume.gain.setTargetAtTime(0, end, .012);
+        loop.stop(end + .055);
+      };
+      return;
+    }
+    const clip = kitMedia(kit, 'processing-loop');
+    clip.currentTime = 0;
+    clip.volume = .52;
+    clip.loop = true;
+    stopOutput = () => clip.pause();
+    clip.play().catch(() => {});
+  };
+  if (buffer) buffer.then(start);
+  else start(null);
+  return () => { finished = true; stopOutput(); };
+}
+
+let processingJobs = 0, processingTimer = null, processingAfter = 0, stopProcessingAudio;
+let recordingCueUntil = 0;
+function stopProcessingSound() {
+  clearTimeout(processingTimer);
+  processingTimer = null;
+  stopProcessingAudio?.();
+  stopProcessingAudio = null;
+}
+function syncProcessingSound() {
+  if (!processingJobs || document.hidden || !uiSoundsOn() || REC.ctx || REC.starting) {
+    stopProcessingSound();
+    return;
+  }
+  if (processingTimer !== null || stopProcessingAudio) return;
+  processingTimer = setTimeout(() => {
+    processingTimer = null;
+    if (processingJobs && !document.hidden && uiSoundsOn() && !REC.ctx && !REC.starting)
+      stopProcessingAudio = playKitLoop(currentVoiceKit());
+  }, Math.max(0, Math.max(processingAfter, recordingCueUntil) - Date.now()));
+}
+function beginProcessingSound(delay = 170) {
+  stopKitPreview();
+  if (processingJobs++ === 0) processingAfter = Date.now() + delay;
+  syncProcessingSound();
+  let ended = false;
+  return () => {
+    if (ended) return;
+    ended = true;
+    processingJobs--;
+    syncProcessingSound();
+  };
+}
+function withProcessingSound(promise) {
+  const stop = beginProcessingSound();
+  return promise.finally(stop);
+}
+prepareVoiceKit();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { stopVoiceCue(); stopKitPreview(); }
+  syncProcessingSound();
+});
+
 function rollUiSound(durationMs = Infinity, style = store.get('nest_roll_style') || 'soft') {
   if (!uiSoundsOn() || document.hidden || !uiAudio) return () => {};
   uiSoundSequence++;
@@ -1816,8 +1929,7 @@ async function submitToDomo(action, data, onResult) {
   progress.textContent = LANG === 'ru' ? '🏠 Домо обрабатывает запрос…' : '🏠 Domo is processing…';
   progress.classList.add('show');
   domoRequests++;
-  let stopRoll = () => {};
-  const rollDelay = setTimeout(() => { stopRoll = rollUiSound(); }, action === 'voice' ? 210 : 0);
+  const stopProcessing = beginProcessingSound(action === 'voice' ? VOICE_KITS[currentVoiceKit()].stopDelay : undefined);
   let result, failure;
   try {
     result = await call(action, data, { suppressNote: true });
@@ -1825,7 +1937,7 @@ async function submitToDomo(action, data, onResult) {
   } catch (error) {
     failure = error.message;
   } finally {
-    clearTimeout(rollDelay); stopRoll();
+    stopProcessing();
     if (--domoRequests === 0) progress.classList.remove('show');
   }
   if (failure) {
@@ -3616,7 +3728,7 @@ $('stockIn').addEventListener('change', async () => {
 function doScan() {
   const photos = STOCK.photos.map(p => ({ image: p.b64, mime: 'image/jpeg' })), urls = STOCK.photos.map(p => p.url); STOCK.photos = [];
   closeInfo(); toast(t('scanning')); uiSound('ok');
-  safe(call('stock_scan', { photos, preview: true }).then(j => {
+  safe(withProcessingSound(call('stock_scan', { photos, preview: true })).then(j => {
     if (!j || !j.items) return;
     REV.items = j.items; REV.places = j.places || []; REV.urls = urls; reviewSheet();
   }));
@@ -4040,7 +4152,7 @@ function openManualFood() {
       controls.forEach(control => { control.disabled = true; });
       save.textContent = ru ? 'Домо считает…' : 'Domo is estimating…';
       try {
-        const j = await safe(call('food_manual', { day, time, meal: kind, eaters, items }));
+        const j = await safe(withProcessingSound(call('food_manual', { day, time, meal: kind, eaters, items })));
         if (!j || !j.food) return;
         FOOD.data = j.food;
         FOOD.day = Math.max(0, j.food.days.findIndex(d => d.day === day));
@@ -4210,6 +4322,7 @@ function backToMenu() {
 }
 $('infoBack').onclick = $('accountBack').onclick = backToMenu;
 function openInfo(html, acts, feedback = true) {
+  stopKitPreview();
   $('infoBack').hidden = !menuParent;
   $('infoBack').textContent = localLabel('‹ Back to menu', '‹ Назад в меню');
   $('infoBody').innerHTML = html;
@@ -4224,6 +4337,7 @@ function openInfo(html, acts, feedback = true) {
 }
 function closeInfo() {
   if (!$('infoSheet').classList.contains('on')) return;
+  stopKitPreview();
   menuParent = false;
   $('infoSheet').classList.remove('on'); $('shade').classList.remove('on'); if (window.__training) stopTrain();
 }
@@ -4943,8 +5057,8 @@ $('view').addEventListener('click', e => {
   }
   if (e.target.closest('[data-gen]')) {
     if (MEALS.gen) return;
-    MEALS.gen = mealN(); render(); const stopRoll = rollUiSound();
-    return safe(call('meals_generate', { scope: MEALS.scope, count: MEALS.gen })).finally(() => { stopRoll(); MEALS.gen = false; render(); });
+    MEALS.gen = mealN(); render();
+    return safe(withProcessingSound(call('meals_generate', { scope: MEALS.scope, count: MEALS.gen }))).finally(() => { MEALS.gen = false; render(); });
   }
   const mc = e.target.closest('[data-meal]'); if (mc) return openMeal(mc.dataset.meal);
   const fd = e.target.closest('[data-fday]'); if (fd) { FOOD.day = +fd.dataset.fday; FOOD.pickerOpen = false; uiSound('light'); render(); $('view').querySelector('[data-diary-picker] summary')?.focus(); return; }
@@ -5197,7 +5311,9 @@ $('wave').innerHTML = Array.from({ length: 28 }, () => '<i></i>').join('');
 REC.bars = [...$('wave').children];
 async function startRec(auto, wake = false) {
   if (REC.starting || REC.ctx) return;
-  const startup = REC.starting = {};
+  const startup = REC.starting = { cueUntil: Date.now() + (uiSoundsOn() ? 760 : 0) };
+  stopKitPreview();
+  syncProcessingSound();
   REC.auto = auto === true; REC.spoke = 0; REC.loud = Date.now(); REC.floor = 0; REC.n = 0;
   $('recTime').textContent = '0:00';
   $('recSend').disabled = true;
@@ -5217,6 +5333,7 @@ async function startRec(auto, wake = false) {
     if (REC.starting !== startup) return;
     REC.starting = null;
     hideRecording();
+    syncProcessingSound();
     toast(t('micBlocked')); uiSound('heavy');
     if (HEY.on) setTimeout(heyListen, 600);
     return;
@@ -5237,7 +5354,7 @@ async function startRec(auto, wake = false) {
 
     REC.chunks.push(new Float32Array(input));
     REC.samples += input.length;
-    if (REC.auto) {
+    if (REC.auto && Date.now() >= startup.cueUntil) {
       let sumSquares = 0, measured = 0;
       for (let i = 0; i < input.length; i += 16) { sumSquares += input[i] * input[i]; measured++; }
       const rms = Math.sqrt(sumSquares / measured), now = Date.now();
@@ -5340,13 +5457,17 @@ function finishRec(send) {
   if (REC.starting) {
     REC.starting = null;
     hideRecording();
+    recordingCueUntil = Date.now() + VOICE_KITS[currentVoiceKit()].stopDelay;
     voiceCue(false);
+    syncProcessingSound();
     return resume();
   }
   if (!REC.ctx) return;
   const rate = stopRec(), chunks = REC.chunks, secs = REC.samples / rate;
   REC.ctx = null;
+  recordingCueUntil = Date.now() + VOICE_KITS[currentVoiceKit()].stopDelay;
   voiceCue(false);
+  if (!send || secs < 0.8) syncProcessingSound();
   if (!send) return resume();
   if (secs < 0.8) { toast(t('sayMore')); return resume(); }
   submitToDomo('voice', { audio: toWavBase64(chunks, rate), mime: 'audio/wav' }, j => {
@@ -5539,7 +5660,7 @@ $('mealIn').addEventListener('change', async () => {
   const f = $('mealIn').files[0]; $('mealIn').value = ''; if (!f) return;
   toast(t('readingMeal'));
   let b64; try { b64 = await photoB64(f); } catch (e) { return toast(t('badPhoto')); }
-  safe(call('food_photo', { image: b64, mime: 'image/jpeg', scope: MEALS.scope }).then(j => {
+  safe(withProcessingSound(call('food_photo', { image: b64, mime: 'image/jpeg', scope: MEALS.scope })).then(j => {
     if (j && j.food) { FOOD.data = j.food; FOOD.day = 0; uiSound('ok'); render();
       const e0 = j.food.days[0].entries[0]; if (e0 && !j.note) toast(t('mealLogged') + ': ' + e0.emoji + ' ' + e0.title + ' · ~' + e0.per.kcal + ' ' + t('kcal')); }
   }));
@@ -6136,6 +6257,68 @@ async function testLocalNotification(status, button) {
     status.textContent = localLabel('Could not show a local notification. Check site permissions or reopen DOMO.', 'Не удалось показать локальное уведомление. Проверьте разрешения сайта или откройте Домо снова.');
   } finally { button.disabled = false; }
 }
+function openVoiceKits() {
+  const w = localLabel;
+  openInfo(`<h3>🔊 ${w("Voice sound kit","Звуки голоса")}</h3>
+<div class="pick" id="voiceKitPicker" role="group" aria-label="${w("Sound kit","Набор звуков")}">${Object.entries(VOICE_KITS).map(([key, kit]) => `<button type="button" data-voice-kit="${key}">${kit.name}</button>`).join("")}</div>
+<h4>${w("Preview","Прослушать")}</h4>
+<div class="logrow" id="voiceKitPreviews"><button type="button" class="small-btn ghost" data-kit-preview="start">${w("Start","Начало")}</button>
+<button type="button" class="small-btn ghost" data-kit-preview="stop">${w("Stop","Конец")}</button>
+<button type="button" class="small-btn ghost" data-kit-preview="processing">${w("Processing","Обработка")}</button></div>
+<p id="voiceKitStatus" role="status"></p>`);
+  const picker = $('voiceKitPicker'), status = $('voiceKitStatus');
+  const paint = () => {
+    const current = currentVoiceKit();
+    for (const button of picker.children) {
+      const selected = button.dataset.voiceKit === current;
+      button.classList.toggle('on', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    }
+  };
+  paint();
+  picker.onclick = event => {
+    const button = event.target.closest('[data-voice-kit]');
+    if (!button) return;
+    const kit = button.dataset.voiceKit;
+    stopKitPreview();
+    stopVoiceCue();
+    stopProcessingSound();
+    store.set('nest_voice_kit', kit);
+    prepareVoiceKit(kit);
+    paint();
+    syncProcessingSound();
+    status.textContent = VOICE_KITS[kit].name + ' · ' + w('Selected','Выбрано');
+  };
+  $('voiceKitPreviews').onclick = event => {
+    const button = event.target.closest('[data-kit-preview]');
+    if (!button) return;
+    stopKitPreview();
+    stopVoiceCue();
+    if (!uiSoundsOn()) {
+      status.textContent = w('Turn on Sound feedback to preview a kit.', 'Включите звуки интерфейса для прослушивания.');
+      return;
+    }
+    if (processingJobs) {
+      status.textContent = w('Wait for Domo to finish processing.', 'Подождите, пока Домо закончит обработку.');
+      return;
+    }
+    const phase = button.dataset.kitPreview;
+    const active = () => status.isConnected && $('infoSheet').classList.contains('on');
+    if (phase !== 'processing') {
+      voiceCue(phase === 'start', active);
+      stopKitPreview = () => { stopVoiceCue(); stopKitPreview = () => {}; };
+      return;
+    }
+    const stop = playKitLoop(currentVoiceKit());
+    const timer = setTimeout(() => stopKitPreview(), currentVoiceKit() === 'orbit' ? 4500 : 4000);
+    stopKitPreview = () => {
+      clearTimeout(timer);
+      stop();
+      stopKitPreview = () => {};
+    };
+  };
+}
+
 function openDiagnostics() {
   const words = (en, ru) => localLabel(en, ru);
   const savedStyle = store.get('nest_roll_style') || 'soft';
@@ -6315,6 +6498,8 @@ function openMenu() {
   try { wakeSub(); } catch (e) {}
   if (!S) return;
   tgRow(); mealSeg(); fxRowSub(); wxSub();
+  $('mVoiceKit').querySelector('b').textContent = localLabel('Voice sound kit', 'Звуки голоса');
+  $('mVoiceKit').querySelector('i').textContent = VOICE_KITS[currentVoiceKit()].name;
   $('mDiagnostics').querySelector('b').textContent = localLabel('Sound & alert tests', 'Проверка звука и уведомлений');
   $('uiSoundLabel').textContent = localLabel('Sound feedback', 'Звуки интерфейса');
   paintUiSounds();
@@ -6351,11 +6536,14 @@ $('uiSoundToggle').addEventListener('click', event => {
   store.set('nest_sounds_off', on ? null : '1');
   paintUiSounds();
   if (on) { unlockUiAudio(event); uiSound('ok'); }
+  else { stopVoiceCue(); stopKitPreview(); }
+  syncProcessingSound();
 });
 function closeMenu() { $('menuSheet').classList.remove('on'); $('shade').classList.remove('on'); }
 $('menuBtn').addEventListener('click', openMenu);
 $('mNotifications').addEventListener('click', () => openMenuChild(openNotifications));
 $('mPlaces').addEventListener('click', () => openMenuChild(placesSettings));
+$('mVoiceKit').addEventListener('click', () => openMenuChild(openVoiceKits));
 $('mDiagnostics').addEventListener('click', () => openMenuChild(openDiagnostics));
 bindTodayMap();
 $('menuClose').addEventListener('click', closeMenu);
