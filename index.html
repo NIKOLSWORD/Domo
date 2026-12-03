@@ -1110,7 +1110,6 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-sel
     <details class="card menu-group">
       <summary><span class="menu-item-icon" aria-hidden="true">⚙️</span><span data-menu-group="prefs"></span></summary>
       <div class="menu-group-items">
-        <button type="button" class="mrow tap" id="mVoiceKit"><span class="menu-item-icon" aria-hidden="true">🎵</span><span><b></b><i></i></span><span class="chev">›</span></button>
         <button type="button" class="mrow tap" id="mDiagnostics"><span class="menu-item-icon" aria-hidden="true">🧪</span><span><b></b></span><span class="chev">›</span></button>
         <div class="mrow"><span class="menu-item-icon" aria-hidden="true">🔊</span><span><b id="uiSoundLabel"></b></span><button type="button" class="switch" id="uiSoundToggle" aria-labelledby="uiSoundLabel" aria-pressed="true"><i></i></button></div>
         <div class="mrow"><span class="menu-item-icon" aria-hidden="true">🌐</span><span data-i="language"></span><div class="mini-seg"><button id="langEn">EN</button><button id="langRu">RU</button></div></div>
@@ -1186,7 +1185,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.03-abo';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.03-abp';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1674,7 +1673,6 @@ function unlockUiAudio(event) {
       uiAudio = new Audio();
       uiAudioOutput = uiAudio.createGain();
       uiAudioOutput.connect(uiAudio.destination);
-      prepareVoiceKit();
     }
     if (uiAudio.state !== 'running' && (!uiAudioResume || navigator.userActivation?.isActive)) {
       const pending = uiAudio.resume().catch(() => {}).finally(() => {
@@ -1708,138 +1706,39 @@ function uiSound(style = 'light') {
     const start = uiAudio.currentTime;
     if (start - lastUiSound < .035) return;
     lastUiSound = start;
-    const [duration, frequency, peak] = style === 'heavy' ? [.064, 244, .19] :
-      style === 'medium' ? [.050, 285, .145] : [.033, 343, .105];
+    const [duration, frequency, peak] = style === 'heavy' ? [.064, 244, .12] :
+      style === 'medium' ? [.050, 285, .091] : [.033, 343, .065];
     uiVoice(start, duration, frequency, peak, style === 'heavy' ? 'triangle' : 'sine');
-    if (style === 'ok') uiVoice(start + .055, .041, 438, .115);
+    if (style === 'ok') uiVoice(start + .055, .041, 438, .07);
   };
   if (uiAudio.state === 'running') play();
   else uiAudioResume?.then(play);
 }
-const VOICE_KITS = {
-  marimba: { name: 'Marimba' },
-  orbit: { name: 'Orbit' }
-};
-const currentVoiceKit = () => store.get('nest_voice_kit') === 'orbit' ? 'orbit' : 'marimba';
-const voiceKitFile = (kit, cue) => 'voice-kits/' + kit + '-' + cue + '.wav';
-const kitFiles = new Map(), kitBuffers = new Map();
-let stopVoicePlayback = () => {}, stopKitPreview = () => {};
-
-function prepareVoiceKit(kit = currentVoiceKit()) {
-  for (const phase of ['start-listening', 'stop-listening', 'processing-loop']) {
-    const path = voiceKitFile(kit, phase);
-    if (!kitFiles.has(path)) kitFiles.set(path, fetch(path).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null));
-    if (uiAudio && !kitBuffers.has(path)) {
-      const ctx = uiAudio;
-      kitBuffers.set(path, kitFiles.get(path).then(data => data && ctx.decodeAudioData(data)).catch(() => null));
-    }
-  }
-}
-
-function playKitAudio(phase, { delay = 0, valid = () => true, wake = false, duck = false } = {}) {
-  const kit = currentVoiceKit(), loop = phase === 'processing-loop';
-  const ctx = unlockUiAudio();
-  prepareVoiceKit(kit);
-  const path = voiceKitFile(kit, phase), audible = () => !stopped && uiSoundsOn() && !document.hidden && valid();
-  let stopped = false, stopOutput = () => {}, timer;
-  const play = async () => {
-    if (!audible()) return;
-    const decoded = await kitBuffers.get(path);
-    if (ctx && decoded && ctx.state !== 'running') {
-      unlockUiAudio();
-      if (uiAudioResume) await Promise.race([uiAudioResume, new Promise(resolve => setTimeout(resolve, 180))]);
-    }
-    if (!audible()) return;
-    if (decoded && ctx?.state === 'running') {
-      const source = ctx.createBufferSource(), volume = ctx.createGain(), now = ctx.currentTime;
-      source.buffer = decoded;
-      source.loop = loop;
-      volume.gain.setValueAtTime(0, now);
-      volume.gain.linearRampToValueAtTime(loop ? (duck ? .30 : .9) : .95, now + .015);
-      if (loop && duck) volume.gain.linearRampToValueAtTime(.9, now + .62);
-      source.connect(volume).connect(uiAudioOutput);
-      source.onended = () => { source.disconnect(); volume.disconnect(); };
-      source.start();
-      stopOutput = () => {
-        const end = ctx.currentTime;
-        volume.gain.cancelScheduledValues(end);
-        volume.gain.setTargetAtTime(0, end, .01);
-        source.stop(end + .045);
-      };
-      return;
-    }
-    const clip = new Audio(path);
-    clip.loop = loop;
-    clip.volume = loop ? .9 : .95;
-    stopOutput = () => clip.pause();
-    clip.play().catch(() => {
-      if (!audible() || loop || ctx?.state !== 'running') return;
-      const start = lastUiSound = ctx.currentTime;
-      const listening = phase === 'start-listening';
-      uiVoice(start, .074, wake ? 620 : listening ? 710 : 890, .45, 'triangle');
-      uiVoice(start + .085, .094, wake ? 1010 : listening ? 940 : 610, .45, 'triangle');
-    });
-  };
-  if (delay) timer = setTimeout(play, delay);
-  else void play();
-  return () => {
-    if (stopped) return;
-    stopped = true;
-    clearTimeout(timer);
-    stopOutput();
-  };
-}
-
-function stopVoiceCue() {
-  stopVoicePlayback();
-  stopVoicePlayback = () => {};
-}
-
-function voiceCue(listening, valid = () => true, wake = false, delay = 0) {
-  if (!uiSoundsOn() || !valid() || document.hidden) return;
-  uiSoundSequence++;
-  stopVoiceCue();
-  stopVoicePlayback = playKitAudio(listening ? 'start-listening' : 'stop-listening', { valid, wake, delay });
-}
-
-let processingJobs = 0, stopProcessingAudio;
-let recordingEndedAt = -Infinity;
-function stopProcessingSound() {
-  stopProcessingAudio?.();
-  stopProcessingAudio = null;
-}
-function syncProcessingSound() {
-  if (!processingJobs || document.hidden || !uiSoundsOn() || REC.ctx || REC.starting) {
-    stopProcessingSound();
-    return;
-  }
-  if (!stopProcessingAudio) {
-    const recentRecording = Date.now() - recordingEndedAt < 650;
-    stopProcessingAudio = playKitAudio('processing-loop', { duck: recentRecording, delay: recentRecording ? 95 : 0 });
-  }
-}
-function beginProcessingSound() {
-  stopKitPreview();
-  processingJobs++;
-  syncProcessingSound();
-  let ended = false;
-  return () => {
-    if (ended) return;
-    ended = true;
-    processingJobs--;
-    syncProcessingSound();
-  };
-}
-function withProcessingSound(promise) {
-  const stop = beginProcessingSound();
-  return promise.finally(stop);
-}
-prepareVoiceKit();
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { stopVoiceCue(); stopKitPreview(); }
-  syncProcessingSound();
+const voiceClips = ['voice-end.wav', 'voice-start.wav', 'voice-wake.wav'].map(url => {
+  const clip = new Audio();
+  clip.preload = 'auto';
+  clip.src = url;
+  return clip;
 });
-
+function voiceCue(listening, valid = () => true, wake = false) {
+  if (!valid() || document.hidden) return;
+  uiSoundSequence++;
+  const clip = voiceClips[wake ? 2 : Number(listening)];
+  for (const other of voiceClips) if (other !== clip && !other.paused) other.pause();
+  clip.currentTime = 0;
+  clip.play().catch(() => {
+    const ctx = unlockUiAudio();
+    if (!ctx) return;
+    const play = () => {
+      if (!valid() || document.hidden || ctx.state !== 'running') return;
+      const start = lastUiSound = ctx.currentTime;
+      uiVoice(start, .074, wake ? 620 : listening ? 710 : 890, .45, 'triangle', ctx.destination);
+      uiVoice(start + .085, .094, wake ? 1010 : listening ? 940 : 610, .45, 'triangle', ctx.destination);
+    };
+    if (ctx.state === 'running') play();
+    else uiAudioResume?.then(play);
+  });
+}
 function rollUiSound(durationMs = Infinity, style = store.get('nest_roll_style') || 'soft') {
   if (!uiSoundsOn() || document.hidden || !uiAudio) return () => {};
   uiSoundSequence++;
@@ -1858,7 +1757,7 @@ function rollUiSound(durationMs = Infinity, style = store.get('nest_roll_style')
       while (beat < Math.min(end, now + .18)) {
         oscillator.frequency.setValueAtTime((crisp ? 224 : 158) + step % 6 * 11, beat);
         envelope.gain.setValueAtTime(.0001, beat);
-        envelope.gain.exponentialRampToValueAtTime(crisp ? .12 : .098, beat + .008);
+        envelope.gain.exponentialRampToValueAtTime(crisp ? .076 : .061, beat + .008);
         envelope.gain.exponentialRampToValueAtTime(.0001, beat + beatLength - .004);
         beat += beatLength; step++;
       }
@@ -1917,7 +1816,8 @@ async function submitToDomo(action, data, onResult) {
   progress.textContent = LANG === 'ru' ? '🏠 Домо обрабатывает запрос…' : '🏠 Domo is processing…';
   progress.classList.add('show');
   domoRequests++;
-  const stopProcessing = beginProcessingSound();
+  let stopRoll = () => {};
+  const rollDelay = setTimeout(() => { stopRoll = rollUiSound(); }, action === 'voice' ? 210 : 0);
   let result, failure;
   try {
     result = await call(action, data, { suppressNote: true });
@@ -1925,7 +1825,7 @@ async function submitToDomo(action, data, onResult) {
   } catch (error) {
     failure = error.message;
   } finally {
-    stopProcessing();
+    clearTimeout(rollDelay); stopRoll();
     if (--domoRequests === 0) progress.classList.remove('show');
   }
   if (failure) {
@@ -3716,7 +3616,7 @@ $('stockIn').addEventListener('change', async () => {
 function doScan() {
   const photos = STOCK.photos.map(p => ({ image: p.b64, mime: 'image/jpeg' })), urls = STOCK.photos.map(p => p.url); STOCK.photos = [];
   closeInfo(); toast(t('scanning')); uiSound('ok');
-  safe(withProcessingSound(call('stock_scan', { photos, preview: true })).then(j => {
+  safe(call('stock_scan', { photos, preview: true }).then(j => {
     if (!j || !j.items) return;
     REV.items = j.items; REV.places = j.places || []; REV.urls = urls; reviewSheet();
   }));
@@ -4140,7 +4040,7 @@ function openManualFood() {
       controls.forEach(control => { control.disabled = true; });
       save.textContent = ru ? 'Домо считает…' : 'Domo is estimating…';
       try {
-        const j = await safe(withProcessingSound(call('food_manual', { day, time, meal: kind, eaters, items })));
+        const j = await safe(call('food_manual', { day, time, meal: kind, eaters, items }));
         if (!j || !j.food) return;
         FOOD.data = j.food;
         FOOD.day = Math.max(0, j.food.days.findIndex(d => d.day === day));
@@ -4310,7 +4210,6 @@ function backToMenu() {
 }
 $('infoBack').onclick = $('accountBack').onclick = backToMenu;
 function openInfo(html, acts, feedback = true) {
-  stopKitPreview();
   $('infoBack').hidden = !menuParent;
   $('infoBack').textContent = localLabel('‹ Back to menu', '‹ Назад в меню');
   $('infoBody').innerHTML = html;
@@ -4325,7 +4224,6 @@ function openInfo(html, acts, feedback = true) {
 }
 function closeInfo() {
   if (!$('infoSheet').classList.contains('on')) return;
-  stopKitPreview();
   menuParent = false;
   $('infoSheet').classList.remove('on'); $('shade').classList.remove('on'); if (window.__training) stopTrain();
 }
@@ -5045,8 +4943,8 @@ $('view').addEventListener('click', e => {
   }
   if (e.target.closest('[data-gen]')) {
     if (MEALS.gen) return;
-    MEALS.gen = mealN(); render();
-    return safe(withProcessingSound(call('meals_generate', { scope: MEALS.scope, count: MEALS.gen }))).finally(() => { MEALS.gen = false; render(); });
+    MEALS.gen = mealN(); render(); const stopRoll = rollUiSound();
+    return safe(call('meals_generate', { scope: MEALS.scope, count: MEALS.gen })).finally(() => { stopRoll(); MEALS.gen = false; render(); });
   }
   const mc = e.target.closest('[data-meal]'); if (mc) return openMeal(mc.dataset.meal);
   const fd = e.target.closest('[data-fday]'); if (fd) { FOOD.day = +fd.dataset.fday; FOOD.pickerOpen = false; uiSound('light'); render(); $('view').querySelector('[data-diary-picker] summary')?.focus(); return; }
@@ -5300,13 +5198,14 @@ REC.bars = [...$('wave').children];
 async function startRec(auto, wake = false) {
   if (REC.starting || REC.ctx) return;
   const startup = REC.starting = {};
-  stopVoiceCue();
-  stopKitPreview();
-  syncProcessingSound();
   REC.auto = auto === true; REC.spoke = 0; REC.loud = Date.now(); REC.floor = 0; REC.n = 0;
   $('recTime').textContent = '0:00';
   $('recSend').disabled = true;
   $('ask').style.display = 'none'; $('rec').classList.add('on');
+  // Play through the media output before Android opens the recording input.
+  voiceCue(true, () => REC.starting === startup, wake);
+  if (!isIOS) await new Promise(resolve => setTimeout(resolve, wake ? 220 : 200));
+  if (REC.starting !== startup) return;
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
     if (REC.starting !== startup) {
@@ -5318,7 +5217,6 @@ async function startRec(auto, wake = false) {
     if (REC.starting !== startup) return;
     REC.starting = null;
     hideRecording();
-    syncProcessingSound();
     toast(t('micBlocked')); uiSound('heavy');
     if (HEY.on) setTimeout(heyListen, 600);
     return;
@@ -5329,7 +5227,6 @@ async function startRec(auto, wake = false) {
   REC.chunks = []; REC.samples = 0;
   const src = ctx.createMediaStreamSource(REC.stream);
   const node = REC.node = ctx.createScriptProcessor(4096, 1, 1);
-  let cueUntil = Infinity;
   node.onaudioprocess = e => {
     if (REC.node !== node) return;
     const input = e.inputBuffer.getChannelData(0);
@@ -5340,7 +5237,7 @@ async function startRec(auto, wake = false) {
 
     REC.chunks.push(new Float32Array(input));
     REC.samples += input.length;
-    if (REC.auto && Date.now() >= cueUntil) {
+    if (REC.auto) {
       let sumSquares = 0, measured = 0;
       for (let i = 0; i < input.length; i += 16) { sumSquares += input[i] * input[i]; measured++; }
       const rms = Math.sqrt(sumSquares / measured), now = Date.now();
@@ -5356,9 +5253,6 @@ async function startRec(auto, wake = false) {
   if (REC.node !== node) return;
   if (ctx.state === 'suspended') toast(t('tapOnce'));
   REC.t0 = Date.now();
-  // Start the cue after the input route is open. Keep its tail out of hands-free detection.
-  cueUntil = REC.t0 + (uiSoundsOn() ? 800 : 0);
-  voiceCue(true, () => REC.node === node, wake);
   $('recSend').disabled = false;
   REC.timer = setInterval(() => {
     const s = Math.floor((Date.now() - REC.t0) / 1000);
@@ -5442,22 +5336,17 @@ function showVoiceResult(result, heard) {
   return true;
 }
 function finishRec(send) {
-  const resume = () => {
-    if (HEY.on) setTimeout(heyListen, Math.max(600, uiSoundsOn() ? 1320 - (Date.now() - recordingEndedAt) : 0));
-  };
+  const resume = () => { if (HEY.on) setTimeout(heyListen, 600); };
   if (REC.starting) {
     REC.starting = null;
     hideRecording();
-    stopVoiceCue();
-    syncProcessingSound();
+    voiceCue(false);
     return resume();
   }
   if (!REC.ctx) return;
   const rate = stopRec(), chunks = REC.chunks, secs = REC.samples / rate;
   REC.ctx = null;
-  recordingEndedAt = Date.now();
-  voiceCue(false, () => !REC.starting && !REC.ctx, false, 85);
-  if (!send || secs < 0.8) syncProcessingSound();
+  voiceCue(false);
   if (!send) return resume();
   if (secs < 0.8) { toast(t('sayMore')); return resume(); }
   submitToDomo('voice', { audio: toWavBase64(chunks, rate), mime: 'audio/wav' }, j => {
@@ -5544,7 +5433,7 @@ function heyPause() {
   try { listener?.abort(); } catch (_) {}
 }
 function heyWake(fromPhrase = false) {
-  if (fromPhrase) heySet(false); else heyPause();
+  heyPause();
   const a = $('av'); a.classList.remove('boing'); void a.offsetWidth; a.classList.add('boing');
   startRec(true, fromPhrase);
 }
@@ -5650,7 +5539,7 @@ $('mealIn').addEventListener('change', async () => {
   const f = $('mealIn').files[0]; $('mealIn').value = ''; if (!f) return;
   toast(t('readingMeal'));
   let b64; try { b64 = await photoB64(f); } catch (e) { return toast(t('badPhoto')); }
-  safe(withProcessingSound(call('food_photo', { image: b64, mime: 'image/jpeg', scope: MEALS.scope })).then(j => {
+  safe(call('food_photo', { image: b64, mime: 'image/jpeg', scope: MEALS.scope }).then(j => {
     if (j && j.food) { FOOD.data = j.food; FOOD.day = 0; uiSound('ok'); render();
       const e0 = j.food.days[0].entries[0]; if (e0 && !j.note) toast(t('mealLogged') + ': ' + e0.emoji + ' ' + e0.title + ' · ~' + e0.per.kcal + ' ' + t('kcal')); }
   }));
@@ -6247,68 +6136,6 @@ async function testLocalNotification(status, button) {
     status.textContent = localLabel('Could not show a local notification. Check site permissions or reopen DOMO.', 'Не удалось показать локальное уведомление. Проверьте разрешения сайта или откройте Домо снова.');
   } finally { button.disabled = false; }
 }
-function openVoiceKits() {
-  const w = localLabel;
-  openInfo(`<h3>🔊 ${w("Voice sound kit","Звуки голоса")}</h3>
-<div class="pick" id="voiceKitPicker" role="group" aria-label="${w("Sound kit","Набор звуков")}">${Object.entries(VOICE_KITS).map(([key, kit]) => `<button type="button" data-voice-kit="${key}">${kit.name}</button>`).join("")}</div>
-<h4>${w("Preview","Прослушать")}</h4>
-<div class="logrow" id="voiceKitPreviews"><button type="button" class="small-btn ghost" data-kit-preview="start">${w("Start","Начало")}</button>
-<button type="button" class="small-btn ghost" data-kit-preview="stop">${w("Stop","Конец")}</button>
-<button type="button" class="small-btn ghost" data-kit-preview="processing">${w("Processing","Обработка")}</button></div>
-<p id="voiceKitStatus" role="status"></p>`);
-  const picker = $('voiceKitPicker'), status = $('voiceKitStatus');
-  const paint = () => {
-    const current = currentVoiceKit();
-    for (const button of picker.children) {
-      const selected = button.dataset.voiceKit === current;
-      button.classList.toggle('on', selected);
-      button.setAttribute('aria-pressed', String(selected));
-    }
-  };
-  paint();
-  picker.onclick = event => {
-    const button = event.target.closest('[data-voice-kit]');
-    if (!button) return;
-    const kit = button.dataset.voiceKit;
-    stopKitPreview();
-    stopVoiceCue();
-    stopProcessingSound();
-    store.set('nest_voice_kit', kit);
-    prepareVoiceKit(kit);
-    paint();
-    syncProcessingSound();
-    status.textContent = VOICE_KITS[kit].name + ' · ' + w('Selected','Выбрано');
-  };
-  $('voiceKitPreviews').onclick = event => {
-    const button = event.target.closest('[data-kit-preview]');
-    if (!button) return;
-    stopKitPreview();
-    stopVoiceCue();
-    if (!uiSoundsOn()) {
-      status.textContent = w('Turn on Sound feedback to preview a kit.', 'Включите звуки интерфейса для прослушивания.');
-      return;
-    }
-    if (processingJobs) {
-      status.textContent = w('Wait for Domo to finish processing.', 'Подождите, пока Домо закончит обработку.');
-      return;
-    }
-    const phase = button.dataset.kitPreview;
-    const active = () => status.isConnected && $('infoSheet').classList.contains('on');
-    if (phase !== 'processing') {
-      voiceCue(phase === 'start', active);
-      stopKitPreview = () => { stopVoiceCue(); stopKitPreview = () => {}; };
-      return;
-    }
-    const stop = playKitAudio('processing-loop');
-    const timer = setTimeout(() => stopKitPreview(), currentVoiceKit() === 'orbit' ? 4500 : 4000);
-    stopKitPreview = () => {
-      clearTimeout(timer);
-      stop();
-      stopKitPreview = () => {};
-    };
-  };
-}
-
 function openDiagnostics() {
   const words = (en, ru) => localLabel(en, ru);
   const savedStyle = store.get('nest_roll_style') || 'soft';
@@ -6488,8 +6315,6 @@ function openMenu() {
   try { wakeSub(); } catch (e) {}
   if (!S) return;
   tgRow(); mealSeg(); fxRowSub(); wxSub();
-  $('mVoiceKit').querySelector('b').textContent = localLabel('Voice sound kit', 'Звуки голоса');
-  $('mVoiceKit').querySelector('i').textContent = VOICE_KITS[currentVoiceKit()].name;
   $('mDiagnostics').querySelector('b').textContent = localLabel('Sound & alert tests', 'Проверка звука и уведомлений');
   $('uiSoundLabel').textContent = localLabel('Sound feedback', 'Звуки интерфейса');
   paintUiSounds();
@@ -6526,14 +6351,11 @@ $('uiSoundToggle').addEventListener('click', event => {
   store.set('nest_sounds_off', on ? null : '1');
   paintUiSounds();
   if (on) { unlockUiAudio(event); uiSound('ok'); }
-  else { stopVoiceCue(); stopKitPreview(); }
-  syncProcessingSound();
 });
 function closeMenu() { $('menuSheet').classList.remove('on'); $('shade').classList.remove('on'); }
 $('menuBtn').addEventListener('click', openMenu);
 $('mNotifications').addEventListener('click', () => openMenuChild(openNotifications));
 $('mPlaces').addEventListener('click', () => openMenuChild(placesSettings));
-$('mVoiceKit').addEventListener('click', () => openMenuChild(openVoiceKits));
 $('mDiagnostics').addEventListener('click', () => openMenuChild(openDiagnostics));
 bindTodayMap();
 $('menuClose').addEventListener('click', closeMenu);
