@@ -763,7 +763,10 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
   transform-origin:50% 0;background:linear-gradient(to bottom,transparent,var(--orange-l) 19%,var(--orange) 85%);transform:translateX(50%) scaleY(.91)}
 .today-holding .today-hold-neck{display:block;animation:today-neck-in .26s cubic-bezier(.2,1.35,.4,1) both}
 @keyframes today-neck-in{from{opacity:0;transform:translateX(50%) scaleY(.08)}to{opacity:1;transform:translateX(50%) scaleY(.91)}}
-.today-map.today-holding{z-index:2;transform:none}
+.today-map.today-holding,#menuBtn.today-holding{z-index:5;transform:none}
+#menuBtn{position:relative;touch-action:manipulation;--hold-center:30px}
+#menuBtn .menu-hold-mic{width:32px;height:32px;display:none;transform:scale(calc(.75 + var(--p,0)*.35))}
+#menuBtn[data-hold="mic-on"] .menu-hold-on,#menuBtn[data-hold="mic-off"] .menu-hold-off{display:block}
 .today-holding .today-hold-progress{display:grid;place-items:center;animation:today-hold-in .26s cubic-bezier(.2,1.35,.4,1) both}
 .today-hold-icon,.today-hold-settings{font-size:32px;line-height:1;transform:scale(calc(.75 + var(--p,0)*.35))}
 .today-hold-settings,.today-map[data-hold="settings"] .today-hold-icon{display:none}
@@ -1043,8 +1046,14 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-sel
         <svg viewBox="0 0 24 24"><path d="M6 6.5h12a1.5 1.5 0 0 1 1.5 1.5v7.5l-5 5H6A1.5 1.5 0 0 1 4.5 19V8A1.5 1.5 0 0 1 6 6.5z"/><path d="M14.5 20.5v-3.5a1.5 1.5 0 0 1 1.5-1.5h3.5" fill="#FFD9A8"/><rect x="8.6" y="3.4" width="6.8" height="3.6" rx=".7" transform="rotate(-8 12 5.2)" fill="#F7B267" stroke-width="1.8"/><path d="M8.5 11.5h7M8.5 15h4" stroke-width="2"/></svg></button>
       <button class="icon-btn" id="refresh" aria-label="Refresh" hidden>
         <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button>
-      <button class="icon-btn" id="menuBtn" aria-label="Menu">
-        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <button class="icon-btn" id="menuBtn" aria-label="Menu" aria-keyshortcuts="Shift+Enter">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <span class="hold-neck today-hold-neck" aria-hidden="true"></span>
+        <span class="today-hold-progress hold-bubble" aria-hidden="true">
+          <svg class="menu-hold-mic menu-hold-on" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
+          <svg class="menu-hold-mic menu-hold-off" viewBox="0 0 24 24"><path d="M9 9v2a3 3 0 0 0 4.2 2.7M15 9V6a3 3 0 0 0-5.4-1.8M5.5 11a6.5 6.5 0 0 0 10.8 4.9M18.5 11c0 .9-.2 1.8-.5 2.5M12 17.5V21M3 3l18 18"/></svg>
+        </span>
+      </button>
     </div>
   </div>
 
@@ -1185,7 +1194,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.03-abp';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.03-abq';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1227,7 +1236,7 @@ const T = {
     receipt: '🧾 Receipt', items: '🛍 Items', total: 'Total', ticked: '✅ Ticked off the list', paidCard: '💳 Friend’s card',
     whoseCard: 'Whose card was it?', namePh: 'Name, e.g. Giorgi', add: 'Add', paidWith: '💳 Paid with {n}’s card',
     expense: '💸 Expense', allIn: 'All in {n}', listening: '🎙 Listening…', loading: 'Loading…', open: 'Open',
-    menu: 'Menu', settings: '⚙️ Settings', language: 'Language', voice: 'Voice commands', voiceHint: 'Turn on for one minute. Stops when you leave DOMO.',
+    menu: 'Menu', settings: '⚙️ Settings', language: 'Language', voice: 'Voice commands', voiceHint: 'Starts on open for one minute. Stops when you leave DOMO.',
     installApp: 'Install the app', signOut: 'Sign out', household: '🏠 Household', viaTg: 'Telegram account', viaGoogle: 'Google account',
     google: 'Sign in with Google', or: 'or', admin: '👑 Admin', households: 'Households', people: 'People', access: 'Access', usage: 'Usage',
     invite: '🔗 Invite link', copied: '🔗 Invite link copied', rename: 'Rename', newName: 'New name for this household:',
@@ -1357,7 +1366,7 @@ const T = {
     receipt: '🧾 Чек', items: '🛍 Товары', total: 'Итого', ticked: '✅ Отмечено в списке', paidCard: '💳 Чужая карта',
     whoseCard: 'Чья это была карта?', namePh: 'Имя, например Гиорги', add: 'Добавить', paidWith: '💳 Оплачено картой: {n}',
     expense: '💸 Расход', allIn: 'Всё в «{n}»', listening: '🎙 Слушаю…', loading: 'Загрузка…', open: 'Открыть',
-    menu: 'Меню', settings: '⚙️ Настройки', language: 'Язык', voice: 'Голосовые команды', voiceHint: 'Включается на одну минуту. Выключается при выходе из Домо.',
+    menu: 'Меню', settings: '⚙️ Настройки', language: 'Язык', voice: 'Голосовые команды', voiceHint: 'Включается на минуту при открытии Домо. Выключается при выходе.',
     installApp: 'Установить приложение', signOut: 'Выйти', household: '🏠 Семья', viaTg: 'Аккаунт Telegram', viaGoogle: 'Аккаунт Google',
     google: 'Войти через Google', or: 'или', admin: '👑 Админ', households: 'Семьи', people: 'Люди', access: 'Доступ', usage: 'Нагрузка',
     invite: '🔗 Приглашение', copied: '🔗 Ссылка скопирована', rename: 'Переименовать', newName: 'Новое название семьи:',
@@ -4637,6 +4646,8 @@ function render() {
   if (wait > 0) { clearTimeout(render.t); render.t = setTimeout(render, wait + 10); return; } // let animations finish
   $('hi').textContent = t('hi', S.me || t('there'));
   applyAccess();
+  if (S.perm?.voice === false && HEY.on) resetWakeOnOpen();
+  void restoreWakeOnOpen();
   refreshSkySalary();
   if (render.last === 'debts') $('view').querySelectorAll('[data-wallet-details]').forEach(details => {
     const key = details.dataset.walletDetails;
@@ -4678,6 +4689,7 @@ function render() {
 // ---------- interactions ----------
 function applyLang() {
   document.documentElement.lang = LANG;
+  $('menuBtn').setAttribute('aria-label', LANG === 'ru' ? 'Меню. Удерживайте 3 секунды для переключения микрофона' : 'Menu. Hold 3 seconds to switch wake listening');
   $('langEn').classList.toggle('on', LANG === 'en'); $('langRu').classList.toggle('on', LANG === 'ru');
   $('say').placeholder = t('say');
   document.querySelectorAll('[data-i]').forEach(el => { el.innerHTML = t(el.dataset.i); });
@@ -5396,15 +5408,51 @@ function isWake(text) {
   return false;
 }
 const HEY_WINDOW_MS = 60000;
-const HEY = { on: false, rec: null, expiry: null, retry: null };
+const HEY = { on: false, rec: null, expiry: null, retry: null, restored: false, awaitingTap: false, epoch: 0, startupAttempt: false };
+const wakePreference = () => store.get('nest_wake_enabled');
+const wakeAllowed = () => !!(SR && S && !S.needsSetup && S.perm?.voice !== false && !document.hidden && (inTG || store.get('nest_token')));
+
+function paintWakePreference() {
+  const enabled = wakePreference() === '1';
+  $('heyBtn').classList.toggle('on', enabled);
+  $('heyBtn').setAttribute('aria-pressed', String(enabled));
+}
+
+async function restoreWakeOnOpen() {
+  if (HEY.restored || !wakeAllowed()) return;
+  HEY.restored = true;
+  paintWakePreference();
+  const epoch = HEY.epoch;
+  if (wakePreference() === '0') return;
+  let permission;
+  try { permission = (await navigator.permissions?.query({ name: 'microphone' }))?.state; } catch (_) {}
+  if (epoch !== HEY.epoch || !wakeAllowed() || wakePreference() === '0') return;
+  if (permission === 'granted') {
+    // Older builds did not save the wake switch. Adopt an existing mic grant once.
+    if (wakePreference() === null) store.set('nest_wake_enabled', '1');
+    heySet(true, true);
+  } else if (wakePreference() === '1' && permission !== 'denied') {
+    HEY.awaitingTap = true;
+  }
+}
+
+function resetWakeOnOpen() {
+  HEY.epoch++;
+  HEY.restored = false;
+  HEY.awaitingTap = false;
+  heySet(false);
+}
+
+
 
 function heyListen() {
-  if (!SR || !HEY.on || HEY.rec || REC.starting || REC.ctx || document.hidden || window.__training) return;
+  if (!wakeAllowed() || !HEY.on || HEY.rec || REC.starting || REC.ctx || window.__training) return;
   const r = new SR();
   HEY.rec = r;
   let restartDelay = 350;
   r.continuous = true; r.interimResults = true; r.maxAlternatives = 2;
   r.lang = LANG === 'ru' ? 'ru-RU' : 'en-US';
+  r.onstart = () => { if (HEY.rec === r) HEY.startupAttempt = false; };
   r.onresult = e => {
     if (HEY.rec !== r || window.__training) return;
     for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -5417,14 +5465,20 @@ function heyListen() {
   r.onerror = e => {
     if (HEY.rec !== r) return;
     restartDelay = 1200;
-    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { heySet(false); toast(t('heyBlocked')); }
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') wakeStartBlocked();
   };
   r.onend = () => {
     if (HEY.rec !== r) return;
     HEY.rec = null;
     if (HEY.on) HEY.retry = setTimeout(heyListen, restartDelay);
   };
-  try { r.start(); } catch (_) { heySet(false); }
+  try { r.start(); } catch (_) { wakeStartBlocked(); }
+}
+function wakeStartBlocked() {
+  const startup = HEY.startupAttempt;
+  heySet(false);
+  HEY.awaitingTap = startup && wakePreference() === '1';
+  if (!startup) toast(t('heyBlocked'));
 }
 function heyPause() {
   clearTimeout(HEY.retry);
@@ -5437,11 +5491,11 @@ function heyWake(fromPhrase = false) {
   const a = $('av'); a.classList.remove('boing'); void a.offsetWidth; a.classList.add('boing');
   startRec(true, fromPhrase);
 }
-function heySet(on) {
+function heySet(on, startup = false) {
   clearTimeout(HEY.expiry);
-  HEY.on = !!(on && SR && !document.hidden);
-  $('heyBtn').classList.toggle('on', HEY.on);
-  $('heyBtn').setAttribute('aria-pressed', String(HEY.on));
+  HEY.on = on && wakeAllowed();
+  HEY.startupAttempt = HEY.on && startup;
+  paintWakePreference();
   $('av').classList.toggle('hearing', HEY.on);
   if (HEY.on) {
     HEY.expiry = setTimeout(() => heySet(false), HEY_WINDOW_MS);
@@ -5517,12 +5571,26 @@ $('mVoiceGuide').addEventListener('click', () => {
   openInfo(`<h3>${t('voiceGuide')}</h3>` + examples.map(([title, ...phrases]) =>
     `<h4>${esc(title)}</h4><ul style="margin:0;padding-inline-start:22px">${phrases.map(phrase => `<li style="margin:5px 0">${esc(phrase)}</li>`).join('')}</ul>`).join(''), []);
 });
-$('heyBtn').addEventListener('click', () => {
-  if (!SR) return toast(t('heyBlocked'));
-  uiSound('light'); heySet(!HEY.on);
-  toast(HEY.on ? t('voiceOn') : t('voiceOff'));
+function setWakePreference(enable) {
+  if (!wakeAllowed()) return toast(t('heyBlocked'));
+  HEY.epoch++;
+  HEY.restored = true;
+  HEY.awaitingTap = false;
+  store.set('nest_wake_enabled', enable ? '1' : '0');
+  uiSound(enable ? 'ok' : 'heavy');
+  heySet(enable);
+  toast(enable ? t('voiceOn') : t('voiceOff'));
+}
+$('heyBtn').addEventListener('click', () => setWakePreference(wakePreference() !== '1'));
+document.addEventListener('click', event => {
+  if (!HEY.awaitingTap || !event.isTrusted || !wakeAllowed() || REC.ctx || REC.starting || event.target.closest?.('#heyBtn,#micBtn,#av')) return;
+  HEY.awaitingTap = false;
+  if (wakePreference() === '1') heySet(true);
+}, true);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) resetWakeOnOpen();
+  else void restoreWakeOnOpen();
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden) heySet(false); });
 
 // ---------- meal photo → diary ----------
 async function photoB64(f, maxSide = 1280, quality = 0.8) {
@@ -5608,6 +5676,7 @@ if (inTG) $('homeBtn').classList.add('on'); // in the browser, the Install banne
 
 // ---------- connect (installed app, first launch) ----------
 function showConnect() {
+  resetWakeOnOpen();
   $('todayChip').hidden = true;
   todayEtaCheck = todayEtaCached = null;
   clearTodayPreview();
@@ -6033,50 +6102,57 @@ async function tapTodayMap() {
     if (active()) brief(route.place.name, localLabel('ETA unavailable', 'Время недоступно'));
   }
 }
-function bindTodayMap() {
-  const button = $('todayChip'), bubble = button.querySelector('.today-hold-progress');
-  let down, holdTimer, progressFrame, stopRoll = () => {}, swallowClick = false;
+function bindHeaderHold(button, getAction, tap, hide, releaseToRun = false) {
+  const bubble = button.querySelector('.today-hold-progress');
+  let down, timer, frame, stopRoll = () => {}, completed, swallowClick = false;
   const end = () => {
-    clearTimeout(holdTimer);
-    cancelAnimationFrame(progressFrame);
+    clearTimeout(timer);
+    cancelAnimationFrame(frame);
     stopRoll(); stopRoll = () => {};
-    down = null;
+    down = completed = null;
     button.classList.remove('today-holding');
-  };
-  const holdAction = route => {
-    clearTodayPreview();
-    uiSound('heavy');
-    if (route) openTodayNavigation(route);
-    else placesSettings(false);
   };
   button.addEventListener('pointerdown', e => {
     if (!e.isPrimary || e.button !== 0) return;
     end();
     swallowClick = false;
     down = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    const action = getAction();
+    if (!action) return;
     const selection = window.getSelection();
     if (selection?.anchorNode && button.contains(selection.anchorNode)) selection.removeAllRanges();
-    const route = todayNavRoute, fillMs = route ? HOLD_FILL_MS : 3000 - HOLD_REVEAL_MS;
-    holdTimer = setTimeout(() => {
-      button.dataset.hold = route ? 'route' : 'settings';
-      const started = performance.now();
-      const fill = now => {
-        const progress = Math.max(0, Math.min(1, (now - started) / fillMs));
-        bubble.style.setProperty('--p', progress);
-        if (progress < 1) progressFrame = requestAnimationFrame(fill);
-      };
+    timer = setTimeout(() => {
+      button.dataset.hold = action.icon;
       bubble.style.setProperty('--p', 0);
       button.classList.add('today-holding');
-      progressFrame = requestAnimationFrame(fill);
-      stopRoll = rollUiSound(fillMs);
-      holdTimer = setTimeout(() => { swallowClick = true; end(); holdAction(route); }, fillMs);
+      const started = performance.now();
+      const fill = now => {
+        const progress = Math.max(0, Math.min(1, (now - started) / action.fillMs));
+        bubble.style.setProperty('--p', progress);
+        if (progress < 1) frame = requestAnimationFrame(fill);
+      };
+      frame = requestAnimationFrame(fill);
+      stopRoll = rollUiSound(action.fillMs);
+      timer = setTimeout(() => {
+        swallowClick = true;
+        if (releaseToRun) {
+          bubble.style.setProperty('--p', 1);
+          completed = action;
+        } else {
+          end();
+          action.run();
+        }
+      }, action.fillMs);
     }, HOLD_REVEAL_MS);
   });
   document.addEventListener('pointermove', e => {
     if (down?.id === e.pointerId && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12) end();
   });
   for (const event of ['pointerup', 'pointercancel']) document.addEventListener(event, e => {
-    if (down?.id === e.pointerId) end();
+    if (down?.id !== e.pointerId) return;
+    const action = event === 'pointerup' ? completed : null;
+    end();
+    action?.run();
   });
   button.addEventListener('pointerleave', end);
   window.addEventListener('blur', end);
@@ -6084,19 +6160,36 @@ function bindTodayMap() {
   button.addEventListener('keydown', e => {
     if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'Enter')) {
       e.preventDefault();
-      holdAction(todayNavRoute);
+      getAction()?.run();
     }
   });
   button.addEventListener('click', e => {
-    if (swallowClick && e.detail) { swallowClick = false; return; }
-    tapTodayMap();
+    if (swallowClick && e.detail) { swallowClick = false; e.stopPropagation(); return; }
+    tap();
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { end(); clearTodayPreview(); }
-    else {
-      if (todayEtaCached?.position && !isIOS) todayEtaCached.positionAt = 0;
-      checkTodayPreview(true);
-    }
+    if (document.hidden) { end(); hide?.(); }
+  });
+}
+
+function bindTodayMap() {
+  bindHeaderHold($('todayChip'), () => {
+    const route = todayNavRoute;
+    return {
+      icon: route ? 'route' : 'settings',
+      fillMs: route ? HOLD_FILL_MS : 3000 - HOLD_REVEAL_MS,
+      run: () => {
+        clearTodayPreview();
+        uiSound('heavy');
+        if (route) openTodayNavigation(route);
+        else placesSettings(false);
+      }
+    };
+  }, tapTodayMap, clearTodayPreview);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    if (todayEtaCached?.position && !isIOS) todayEtaCached.positionAt = 0;
+    checkTodayPreview(true);
   });
   setInterval(checkTodayPreview, 30000);
 }
@@ -6353,7 +6446,11 @@ $('uiSoundToggle').addEventListener('click', event => {
   if (on) { unlockUiAudio(event); uiSound('ok'); }
 });
 function closeMenu() { $('menuSheet').classList.remove('on'); $('shade').classList.remove('on'); }
-$('menuBtn').addEventListener('click', openMenu);
+bindHeaderHold($('menuBtn'), () => {
+  if (!wakeAllowed()) return null;
+  const enable = !HEY.on;
+  return { icon: enable ? 'mic-on' : 'mic-off', fillMs: 3000 - HOLD_REVEAL_MS, run: () => setWakePreference(enable) };
+}, openMenu, null, true);
 $('mNotifications').addEventListener('click', () => openMenuChild(openNotifications));
 $('mPlaces').addEventListener('click', () => openMenuChild(placesSettings));
 $('mDiagnostics').addEventListener('click', () => openMenuChild(openDiagnostics));
