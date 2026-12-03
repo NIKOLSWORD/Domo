@@ -358,6 +358,7 @@ button.dbox:not(.sel){opacity:.62}button.dbox.sel{border-color:rgba(255,255,255,
 .mo-grid>button{text-align:start;min-width:0}
 .mo-grid>button[aria-expanded="true"]{box-shadow:inset 0 0 0 2px var(--orange)}
 .mo .cash-check-button{display:block;margin:0 0 12px auto}
+.wallet-rows{display:grid;gap:5px;margin:0 0 12px}.wallet-line{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;text-align:start;font-size:13px;color:var(--ink);background:rgba(255,255,255,.27);border:0;border-radius:12px}.wallet-line b{white-space:nowrap}.wallet-item{gap:8px}.wallet-item>span{overflow-wrap:anywhere}
 .mo .money-month{margin:0 0 6px}
 .grab:has(+ .sheet-back:not([hidden])){margin-bottom:6px}
 .sheet-back{position:relative;z-index:1;margin:0 0 9px}
@@ -769,8 +770,9 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 @media(prefers-reduced-motion:reduce){.today-map,.today-map>svg,.today-eta-preview{transition:none}.today-holding .today-hold-progress,.today-holding .today-hold-neck{animation:none}.today-map:active{transform:none}}
 #mPlaces{width:100%;text-align:start}
 .place-grid,.diary-clock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.place-extra{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:6px;align-items:end}
-.place-extra button{margin-bottom:8px}
+.place-extra{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:6px;align-items:end}
+.place-extra-actions{grid-column:1/-1;display:flex;justify-content:flex-end;align-items:center;gap:6px}
+.place-extra-actions button{margin:0 0 8px}
 .diary-date-dot{font-size:9px;color:var(--orange-d)}
 #tabs .tab:not([data-t="diary"]){touch-action:manipulation;user-select:none;-webkit-touch-callout:none}
 .spent-period{padding:0;margin:0 0 14px;overflow:hidden}
@@ -1179,7 +1181,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.03-abk';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.03-abl';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -2065,35 +2067,100 @@ const ord = d => LANG === 'ru' ? d + '-го' : d + (d % 10 === 1 && d !== 11 ? '
 const DISCLOSURE_TRIANGLE = '<svg class="mo-detail-caret" viewBox="0 0 24 20" aria-hidden="true" focusable="false"><path d="M3.7 2h16.6a2.5 2.5 0 0 1 2 4l-8.3 11.7a2.4 2.4 0 0 1-4 0L1.7 6a2.5 2.5 0 0 1 2-4Z"/></svg>';
 const moneyBreakdowns = new Map();
 const moneyBreakdownKey = cur => JSON.stringify([S.household?.id || '', S.money?.monthKey || S.spending?.ym || '', cur]);
-function cashBalanceForm(cur) {
-  const money = S?.money, household = S?.household?.id;
-  if (!money?.actualBalances || !canDo('money')) return;
-  const existing = money.actualBalances[cur];
-  const save = async amount => {
-    if (S?.household?.id !== household || !canDo('money')) return closeInfo();
-    const form = $('cashCheckAmount'), actions = [...$('infoActs').querySelectorAll('button')];
-    if (actions.some(button => button.disabled)) return;
-    actions.forEach(button => { button.disabled = true; });
-    try {
-      const result = await call('fin', { op: 'cash_balance', data: { currency: cur, amount, expectedAt: existing?.at || 0 } }, { background: true });
-      if (!result.state?.money?.actualBalances) throw new Error(localLabel('Could not save the household balance.', 'Не удалось сохранить семейный остаток.'));
-      if (form.isConnected) closeInfo();
-      toast(t('saved'));
-    } catch (error) {
-      if (form.isConnected) $('cashBalanceError').textContent = error.message;
-    } finally { actions.forEach(button => { button.disabled = false; }); }
-  };
-  openInfo(`<h3>💵 ${localLabel('Set household balance', 'Указать семейный остаток')}</h3>
-    <p>${localLabel('Enter what your household has now. Everyone with Money access can see it. Shared income and cash transactions dated after this update change the balance.', 'Введите, сколько денег сейчас у семьи. Остаток видят все, у кого есть доступ к деньгам. Его изменяют общие доходы и траты с датой после обновления.')}</p>
-    <label class="fld"><span>${esc(cur)}</span><input id="cashCheckAmount" type="number" step=".01" inputmode="decimal" value="${existing?.amount ?? ''}"></label>
-    <p id="cashBalanceError" role="status"></p>`,
-  [...(existing ? [{ label: localLabel('Clear', 'Сбросить'), fn: () => save(null) }] : []),
-    { label: t('save'), main: true, fn: () => {
-      const input = $('cashCheckAmount'), amount = input.valueAsNumber;
-      if (!Number.isFinite(amount) || Math.abs(amount) > 100000000) return input.focus();
-      return save(amount);
-    } }]);
+const walletMoney = (cents, cur) => num(cents / 100) + ' ' + esc(cur);
+const unexpectedName = () => localLabel('Unexpected / Uncategorized', 'Непредвиденные / Без категории');
+const walletLabel = wallet => localLabel(wallet.name + '’s Actual Balance', 'Фактический остаток · ' + wallet.name);
+
+async function saveWalletLedger(cur, month, data, after) {
+  const errorBox = $('walletError'), actions = [...$('infoActs').querySelectorAll('button')];
+  if (actions.some(button => button.disabled)) return;
+  actions.forEach(button => { button.disabled = true; });
+  try {
+    const j = await call('fin', { op: 'wallet_ledger', data: { ...data, currency: cur, month } }, { background: true });
+    if (!j.state?.money?.wallets) throw new Error(localLabel('Could not save the update.', 'Не удалось сохранить изменения.'));
+    if (errorBox.isConnected && $('infoSheet').classList.contains('on')) {
+      if (after) await after();
+      else closeInfo();
+    }
+    toast(t('saved'));
+  } catch (error) {
+    if (errorBox.isConnected) errorBox.textContent = error.message;
+  } finally { actions.forEach(button => { button.disabled = false; }); }
 }
+
+function cashBalanceForm(cur) {
+  const money = S?.money, wallet = money?.wallets?.find(x => x.mine);
+  if (!wallet || !canDo('money')) return;
+  const existing = wallet.amounts[cur], month = money.monthKey;
+  openInfo(
+    '<h3>💵 ' + esc(walletLabel(wallet)) + '</h3>' +
+    '<p>' + localLabel('Enter what you have now. Left This Month will update to the sum of the wallets entered for this month.', 'Укажите ваш текущий остаток. Остаток за месяц обновится до суммы введённых остатков.') + '</p>' +
+    '<label class="fld"><span>' + esc(cur) + '</span><input id="cashCheckAmount" type="number" step=".01" inputmode="decimal" value="' + (existing ? existing.cents / 100 : '') + '"></label>' +
+    '<p id="walletError" role="status"></p>',
+    [{label:t('cancel'),fn:closeInfo},{label:t('save'),main:true,fn:() => {
+      const input = $('cashCheckAmount'), amount = input.valueAsNumber;
+      if (!Number.isFinite(amount) || !input.checkValidity()) return input.reportValidity() || input.focus();
+      return saveWalletLedger(cur, month, {kind:'wallet',amount,expectedAt:existing?.at || 0});
+    }}]);
+}
+
+function unexpectedEntry(cur, month) {
+  return month === S.money?.monthKey ? S.money.unexpected?.[cur] : visibleSpending()?.unexpected?.[cur];
+}
+
+function openUnexpected(cur, month) {
+  const entry = unexpectedEntry(cur, month);
+  if (!entry) return;
+  const editable = canDo('money');
+  const title = entry.remaining < 0 ? localLabel('Balance credit', 'Поправка в плюс') : localLabel('Still to itemize', 'Осталось распределить');
+  openInfo('<h3>' + unexpectedName() + '</h3><p>' + esc(spentMonthLabel(month)) + '</p>' +
+    kv(localLabel('Total adjustment', 'Общая поправка'), walletMoney(entry.delta,cur)) +
+    kv(title, walletMoney(Math.abs(entry.remaining),cur)) +
+    entry.items.map(item => '<div class="kv wallet-item"><span>' + esc(item.name) + '</span><b>' + walletMoney(item.cents,cur) + '</b>' +
+      (editable ? '<button type="button" class="small-btn ghost" data-wallet-item="' + esc(item.id) + '">' + t('edit') + '</button>' : '') + '</div>').join(''),
+    editable && entry.remaining > 0 ? [{label:localLabel('Add expense detail','Уточнить расход'),main:true,fn:() => walletItemForm(cur,month)}] : []);
+  $('infoBody').querySelectorAll('[data-wallet-item]').forEach(button => button.onclick = () => walletItemForm(cur,month,entry.items.find(x => x.id === button.dataset.walletItem)));
+}
+
+function walletItemForm(cur, month, item) {
+  const done = async () => {
+    if (month !== S.money?.monthKey) await loadSpentMonth(month, true);
+    openUnexpected(cur, month);
+  };
+  const data = {id:item?.id,expectedAt:item?.at};
+  const actions = [{label:localLabel('Back','Назад'),fn:() => openUnexpected(cur,month)}];
+  if (item) actions.push({label:localLabel('Remove','Удалить'),fn:() => saveWalletLedger(cur,month,{...data,kind:'remove'},done)});
+  actions.push({label:t('save'),main:true,fn:() => {
+    const name = $('walletItemName'), amount = $('walletItemAmount');
+    if (!name.value.trim()) return name.focus();
+    if (!(amount.valueAsNumber > 0) || !amount.checkValidity()) return amount.reportValidity() || amount.focus();
+    return saveWalletLedger(cur,month,{...data,kind:'item',name:name.value,amount:amount.valueAsNumber},done);
+  }});
+  openInfo('<h3>' + (item ? localLabel('Edit expense detail','Изменить расход') : localLabel('Add expense detail','Уточнить расход')) + '</h3>' +
+    '<p>' + localLabel('This moves part of the adjustment into a named expense. Left This Month stays the same.', 'Часть поправки станет отдельным расходом. Остаток за месяц не изменится.') + '</p>' +
+    '<label class="fld"><span>' + localLabel('Description','Описание') + '</span><input id="walletItemName" maxlength="100" value="' + esc(item?.name) + '"></label>' +
+    '<label class="fld"><span>' + esc(cur) + '</span><input type="number" min=".01" step=".01" id="walletItemAmount" inputmode="decimal" value="' + (item ? item.cents / 100 : '') + '"></label>' +
+    '<p id="walletError" role="status"></p>', actions);
+}
+
+function unexpectedButton(cur, month, entry) {
+  if (!entry || (!entry.delta && !entry.items.length)) return '';
+  return '<button type="button" class="wallet-line" data-wallet-unexpected="' + esc(cur) + '" data-wallet-month="' + esc(month) + '">' +
+    '<span>' + unexpectedName() + '</span><b>' + walletMoney(entry.remaining,cur) + ' <span aria-hidden="true">›</span></b></button>';
+}
+
+function walletRows(money,cur) {
+  if (!money.wallets?.length) return '';
+  const rows = money.wallets.map(wallet => {
+    const entry = wallet.amounts[cur], editable = wallet.mine && canDo('money');
+    const label = esc(walletLabel(wallet));
+    const value = entry ? walletMoney(entry.cents,cur) : editable ? localLabel('Set balance','Указать остаток') : localLabel('Not entered','Не введён');
+    const info = '<span>' + label + '</span><b>' + value + (editable ? ' <span aria-hidden="true">›</span>' : '') + '</b>';
+    return editable ? '<button type="button" class="wallet-line" data-cash-check="' + esc(cur) + '">' + info + '</button>' : '<div class="wallet-line">' + info + '</div>';
+  }).join('');
+  return '<div class="wallet-rows">' + rows + unexpectedButton(cur,money.monthKey,money.unexpected?.[cur]) + '</div>';
+}
+
 function moneyDetail(kind, x, inc, cur) {
   const line = (en, ru, value) => kv(localLabel(en,ru), num(value) + ' ' + esc(cur));
   if (kind === 'income') return line('Received','Получено',x.received) +
@@ -2106,23 +2173,24 @@ function moneyDetail(kind, x, inc, cur) {
 function moneyOverview() {
   const M = S.money; if (!M) return '';
   const curs = Object.keys(M.totals || {}).sort((a, b) => (b === 'GEL') - (a === 'GEL'));
-  const canSet = !!M.actualBalances && canDo('money');
-  if (!curs.length) {
-    if (!canSet) return '';
-    curs.push('GEL');
-  }
-  return `<div class="card hero mo">` + curs.map((c, index) => {
-    const x = M.totals?.[c] || { received: 0, expected: 0, spent: 0, bills: 0, billsPaid: 0 }, inc = x.expectedRemaining === undefined ? Math.max(x.received, x.expected) : x.received + x.expectedRemaining;
-    const actual = M.actualBalances?.[c]?.amount, hasActual = Number.isFinite(actual);
-    const selected = moneyBreakdowns.get(moneyBreakdownKey(c));
+  if (!curs.length && M.wallets?.length) curs.push('GEL');
+  if (!curs.length) return '';
+  return '<div class="card hero mo"><div class="sub">' + esc(M.month) + '</div>' + curs.map((c, index) => {
+    const x = M.totals?.[c] || { received: 0, expected: 0, spent: 0, bills: 0, billsPaid: 0 };
+    const inc = x.expectedRemaining === undefined ? Math.max(x.received, x.expected) : x.received + x.expectedRemaining;
+    const base = x.leftBeforeWallet ?? (inc - (x.cashSpent ?? x.spent) - (x.bills - x.billsPaid));
+    const adjustment = M.unexpected?.[c]?.delta ?? 0;
+    const left = Math.round(base * 100) - adjustment, selected = moneyBreakdowns.get(moneyBreakdownKey(c));
     const stats = [['income','💰',t('income'),x.received,t('of',num(x.expected))],
-      ['bills','🧾',t('bills'),x.billsPaid,t('of',num(x.bills))], ['spent','💸',t('spentShort'),x.spent,esc(c)]];
-    return `<div class="mo-left"><span>${localLabel('Actual household balance','Семейный остаток')}${hasActual ? '' : ' · ' + esc(c)}</span>
-      <b class="${hasActual && actual < 0 ? 'neg' : ''}">${hasActual ? num(actual) + ' ' + esc(c) : localLabel('Not set','Не указан')}</b></div>
-      ${canSet ? `<button type="button" class="small-btn ghost cash-check-button" data-cash-check="${esc(c)}">${hasActual ? localLabel('Update balance','Обновить остаток') : localLabel('Set actual balance','Указать остаток')}</button>` : ''}
-      <div class="sub money-month">${esc(M.month)}</div>
-      <div class="mo-grid">${stats.map(([kind,icon,label,value,sub]) => `<button type="button" data-money-detail="${kind}" data-money-cur="${esc(c)}" aria-expanded="${selected === kind}" aria-controls="money-detail-${index}-${kind}"><i>${icon} ${label}</i><b>${num(value)}</b><small>${sub}</small></button>`).join('')}</div>
-      ${stats.map(([kind]) => `<div class="cash-details" id="money-detail-${index}-${kind}"${selected === kind ? '' : ' hidden'}>${moneyDetail(kind,x,inc,c)}</div>`).join('')}`; }).join('') + `</div>`;
+      ['bills','🧾',t('bills'),x.billsPaid,t('of',num(x.bills))], ['spent','💸',t('spentShort'),x.spent + adjustment / 100,esc(c)]];
+    const buttons = stats.map(([kind,icon,label,value,sub]) => '<button type="button" data-money-detail="' + kind +
+      '" data-money-cur="' + esc(c) + '" aria-expanded="' + (selected === kind) + '" aria-controls="money-detail-' + index + '-' + kind +
+      '"><i>' + icon + ' ' + label + '</i><b>' + num(value) + '</b><small>' + sub + '</small></button>').join('');
+    const details = stats.map(([kind]) => '<div class="cash-details" id="money-detail-' + index + '-' + kind + '"' + (selected === kind ? '' : ' hidden') + '>' +
+      moneyDetail(kind,x,inc,c) + (kind === 'spent' && adjustment ? kv(localLabel('Wallet adjustment','Поправка по остаткам'),walletMoney(adjustment,c)) : '') + '</div>').join('');
+    return '<div class="mo-left"><span>' + localLabel('Left This Month','Остаток за месяц') + '</span><b class="' + (left < 0 ? 'neg' : '') + '">' + walletMoney(left,c) +
+      '</b></div>' + walletRows(M,c) + '<div class="mo-grid">' + buttons + '</div>' + details;
+  }).join('') + '</div>';
 }
 function viewMoney() {
   const sub = MONEY.sub;
@@ -2516,11 +2584,12 @@ function viewSpent() {
   if (SPENT_MONTH.failed) return head + `<div class="card"><p>${ru ? 'Не удалось загрузить расходы.' : 'Couldn’t load spending.'}</p>
     <button type="button" class="small-btn" data-spent-retry>${ru ? 'Повторить' : 'Try again'}</button></div>`;
   if (!sp) return head + (SPENT_MONTH.pending ? `<div class="card" role="status">${ru ? 'Загрузка расходов…' : 'Loading spending…'}</div>` : empty(t('warming'), t('warmingHint')));
-  if (!sp.cats.length) return head + empty(t('nothingSpent', esc(sp.month)), t('nothingSpentHint'));
+  const walletExpenses = Object.entries(sp.unexpected || {}).map(([cur,entry]) => unexpectedButton(cur,sp.ym,entry)).join('');
+  if (!sp.cats.length && !walletExpenses) return head + empty(t('nothingSpent', esc(sp.month)), t('nothingSpentHint'));
   const max = Math.max(...sp.cats.map(c => c.amount));
   return head + `<div class="card hero"><div class="sub">${t('monthTotal', esc(sp.month))}</div>
       <div class="big">${sp.totals.map(t => num(t.amount) + ' ' + esc(t.cur)).join(' + ')}</div></div>
-    <div class="card"><h2>${t('byCat')}</h2>${sp.cats.map(c => `
+    <div class="card"><h2>${t('byCat')}</h2>${walletExpenses}${sp.cats.map(c => `
       <div class="bar" data-cat="${esc(c.key || '')}"><div class="l"><span>${c.e} ${esc(c.name)}</span><b>${num(c.amount)} ${esc(c.cur)}</b></div>
       <div class="track"><div class="fill" data-w="${max > 0 ? Math.max(6, c.amount / max * 100) : 0}"></div></div></div>`).join('')}</div>
     <div class="card"><h2>${t('recent')}</h2>${sp.recent.map(x => `
@@ -3867,7 +3936,8 @@ $('view').addEventListener('click', event => {
   const button=event.target.closest('button');
   if (!button || tab!=='diary' || !fastingKey() || isKid()) return;
   if (button.matches('[data-fasting]')) {
-    if (DIARY.mode!=='fasting') { setDiaryMode('fasting'); window.scrollTo(0,0); }
+    setDiaryMode(DIARY.mode === 'fasting' ? 'food' : 'fasting');
+    window.scrollTo(0,0);
     return;
   }
   if (DIARY.mode!=='fasting') return;
@@ -4787,6 +4857,8 @@ $('view').addEventListener('click', e => {
   if (su) { const mode = su.dataset.setup, name = mode === 'household' ? ($('homeNameIn').value.trim() || '') : '';
     if (mode === 'household' && !name) { $('homeNameIn').focus(); return; }
     uiSound('ok'); return safe(call('setup', { mode, name }).then(() => toast(mode === 'household' ? '🏠 ' + name : t('justMe')))); }
+  const walletExpense = e.target.closest('[data-wallet-unexpected]');
+  if (walletExpense) return openUnexpected(walletExpense.dataset.walletUnexpected, walletExpense.dataset.walletMonth);
   const cash = e.target.closest('[data-cash-check]');
   if (cash) return cashBalanceForm(cash.dataset.cashCheck);
   const balance = e.target.closest('[data-money-detail]');
@@ -5579,12 +5651,31 @@ function readPlaces() {
 }
 function placesSettings(feedback = true) {
   const saved = readPlaces();
+  const placesAccount = placesKey();
   const heading = localLabel('Places & location', 'Места и геолокация');
   const home = localLabel('Home', 'Дом'), work = localLabel('Work', 'Работа');
   const extraRow = (place = {}, index = 0) => `<div class="place-extra" data-place-id="${esc(place.id || 'extra-' + index)}">${field('', localLabel('Name', 'Название'), place.name || '')}
     ${field('', localLabel('Address', 'Адрес'), place.address || '')}
-    <button type="button" class="small-btn ghost" data-place-remove aria-label="${localLabel('Remove place', 'Удалить место')}">✕</button></div>`;
-  if (!placesKey()) return toast(localLabel('Refresh DOMO to load your account', 'Обновите Домо, чтобы загрузить профиль'));
+    <div class="place-extra-actions"><button type="button" class="small-btn ghost" data-place-remove aria-label="${localLabel('Remove place', 'Удалить место')}">✕</button>
+    <button type="button" class="small-btn" data-place-save>${localLabel('Save place','Сохранить место')}</button></div></div>`;
+  if (!placesAccount) return toast(localLabel('Refresh DOMO to load your account', 'Обновите Домо, чтобы загрузить профиль'));
+  const persistPlaces = (value) => {
+    if (placesKey() !== placesAccount) return false;
+    const data = JSON.stringify(value);
+    store.set(placesAccount, data);
+    if (store.get(placesAccount) !== data) {
+      toast(localLabel('Could not save places on this device', 'Не удалось сохранить места на устройстве'));
+      return false;
+    }
+    todayEtaCheck = todayEtaCached = null;
+    todayGpsDenied = false;
+    clearTodayPreview(); paintToday(); checkTodayPreview();
+    return true;
+  };
+  const readPlaceRow = row => {
+    const [name,address] = [...row.querySelectorAll('input')].map(input=>input.value.trim());
+    return { id:row.dataset.placeId, name:name.slice(0,60), address:address.slice(0,240) };
+  };
   openInfo(`<h3>📍 ${heading}</h3>
     <p>${localLabel('Places are saved on this device.', 'Места сохраняются на этом устройстве.')}</p>
     <div class="place-grid">${field('placeHome', home, saved.home)}${field('placeWork', work, saved.work)}</div>
@@ -5596,23 +5687,13 @@ function placesSettings(feedback = true) {
     <label class="mrow"><span><b>${localLabel('Use my location', 'Использовать геолокацию')}</b><i>${localLabel('Start from my current position. Automatic picks Home or Work based on where I am.', 'Начинать маршрут от текущего местоположения. Автоматический режим выбирает дом или работу.')}</i></span>
       <input id="placeGPS" type="checkbox"${saved.gps ? ' checked' : ''}></label>`,
     [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
-      const extra = [...$('placeExtra').children].map(row => {
-        const [name, address] = [...row.querySelectorAll('input')].map(i => i.value.trim());
-        return { id: row.dataset.placeId, name, address };
-      });
+      const extra = [...$('placeExtra').children].map(readPlaceRow);
       if (extra.some(({name,address}) => !!name !== !!address)) return toast(localLabel('Enter a name and address for each place', 'Укажите название и адрес каждого места'));
-      const key = placesKey();
-      if (!key) return closeInfo();
-      const data = JSON.stringify({
+      if (persistPlaces({
         home: $('placeHome').value.trim().slice(0, 240), work: $('placeWork').value.trim().slice(0, 240), gps: $('placeGPS').checked, eta: $('placeEta').checked, etaOnOpen: $('placeEta').checked,
         etaDestination: $('placeDestination').value,
-        extra: extra.filter(place => place.name && place.address).map(({id,name,address}) => ({ id, name: name.slice(0, 60), address: address.slice(0, 240) }))
-      });
-      store.set(key, data);
-      if (store.get(key) !== data) return toast(localLabel('Could not save places on this device', 'Не удалось сохранить места на устройстве'));
-      todayEtaCheck = todayEtaCached = null;
-      todayGpsDenied = false;
-      clearTodayPreview(); closeInfo(); paintToday(); checkTodayPreview(); toast(t('saved'));
+        extra: extra.filter(place => place.name && place.address)
+      })) { closeInfo(); toast(t('saved')); }
     } }], feedback);
   const syncDestinations = preferred => {
     const select = $('placeDestination');
@@ -5628,7 +5709,23 @@ function placesSettings(feedback = true) {
   syncDestinations(saved.etaDestination);
   const syncPlaceInput = () => syncDestinations($('placeDestination').value);
   for (const id of ['placeHome', 'placeWork', 'placeExtra']) $(id).addEventListener('input', syncPlaceInput);
+  $('placeExtra').addEventListener('input', e => {
+    const button = e.target.closest('.place-extra')?.querySelector('[data-place-save]');
+    if (button) { button.disabled=false; button.textContent=localLabel('Save place','Сохранить место'); }
+  });
   $('placeExtra').addEventListener('click', e => {
+    const button = e.target.closest('[data-place-save]');
+    if (button) {
+      const row = button.closest('.place-extra'), place = readPlaceRow(row);
+      if (!place.name || !place.address) return row.querySelectorAll('input')[place.name ? 1 : 0].focus();
+      const config = readPlaces(), extra = config.extra.slice(), index = extra.findIndex(item=>item.id===place.id);
+      if (index < 0) {
+        if (extra.length >= 8) return toast(localLabel('You can save up to eight places', 'Можно сохранить до восьми мест'));
+        extra.push(place);
+      } else extra[index] = place;
+      if (persistPlaces({...config,extra})) { button.disabled=true; button.textContent=t('saved'); }
+      return;
+    }
     const remove = e.target.closest('[data-place-remove]');
     if (!remove) return;
     remove.closest('.place-extra').remove();
