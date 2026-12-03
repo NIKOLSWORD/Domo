@@ -105,6 +105,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .top .icon-btn{width:42px;height:42px;border-radius:14px}
 .top .icon-btn svg{width:20px;height:20px}
 .hello small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wakeBetaState:not([hidden]){display:block;white-space:normal;font-size:10px;line-height:1.1}
 
 /* ask domo */
 .ask{display:flex;align-items:center;gap:8px;background:var(--cream);border-radius:999px;padding:6px 6px 6px 18px;box-shadow:var(--clay);margin-bottom:18px}
@@ -1029,7 +1030,7 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-sel
       <rect x="12.5" y="27" width="5" height="6" rx="1" fill="#8B5A2B"/><path d="M15 0 l1.4 2.8 3 .4-2.2 2.1.5 3-2.7-1.4-2.7 1.4.5-3-2.2-2.1 3-.4z" fill="#FFD24A"/>
       <circle class="o" cx="11" cy="14" r="1.7" fill="#E0607E"/><circle class="o" cx="18" cy="12" r="1.7" fill="#FFD24A" style="animation-delay:.4s"/>
       <circle class="o" cx="8" cy="24" r="1.7" fill="#4A87D6" style="animation-delay:.8s"/><circle class="o" cx="16" cy="21" r="1.7" fill="#F28A2E" style="animation-delay:.2s"/>
-      <circle class="o" cx="22" cy="24" r="1.7" fill="#E0607E" style="animation-delay:.6s"/></svg></h1></div>
+      <circle class="o" cx="22" cy="24" r="1.7" fill="#E0607E" style="animation-delay:.6s"/></svg></h1><small id="wakeBetaState" role="status" hidden></small></div>
     <div class="btns">
       <button type="button" class="icon-btn today-map" id="todayChip" aria-label="Check drive time" aria-pressed="false" aria-keyshortcuts="Shift+Enter" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/></svg>
@@ -1121,6 +1122,7 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-sel
       <summary><span class="menu-item-icon" aria-hidden="true">🎙️</span><span data-menu-group="voice"></span></summary>
       <div class="menu-group-items">
         <div class="mrow"><span class="menu-item-icon" aria-hidden="true">🎙️</span><span><b data-i="voice"></b><i data-i="voiceHint"></i></span><button class="switch" id="heyBtn" aria-label="Listen for the wake phrase" aria-pressed="false"><i></i></button></div>
+        <button type="button" class="mrow tap" id="mWakeBeta"><span class="menu-item-icon" aria-hidden="true">🎙️</span><span><b>Hey Domo · Beta</b><i id="wakeBetaMenuHint"></i></span><span class="chev">›</span></button>
         <button type="button" class="mrow tap" id="mWake"><span class="menu-item-icon" aria-hidden="true">🧠</span><span><b id="trainMenuLabel"></b><i id="wakeSub"></i></span><span class="chev">›</span></button>
         <button type="button" class="mrow tap" id="mVoiceGuide" style="width:100%;text-align:start"><span class="menu-item-icon" aria-hidden="true">📖</span><span><b data-i="voiceGuide"></b></span><span class="chev">›</span></button>
       </div>
@@ -1186,13 +1188,14 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-sel
   <button type="button" class="btn" id="remTranscriptClose" autofocus></button>
 </dialog>
 
+<script src="wake-local.js"></script>
 <script>
 // ====== CONFIG: your Apps Script web app URL (same as WEBAPP_URL in Code.gs) ======
 const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47EYvYroBAsh1lufenwIYIxcgaJny_0mYmrWieAb6cFVA/exec?api=1';
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.03-abr';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.03-abs';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1235,6 +1238,7 @@ const T = {
     whoseCard: 'Whose card was it?', namePh: 'Name, e.g. Giorgi', add: 'Add', paidWith: '💳 Paid with {n}’s card',
     expense: '💸 Expense', allIn: 'All in {n}', listening: '🎙 Listening…', loading: 'Loading…', open: 'Open',
     menu: 'Menu', settings: '⚙️ Settings', language: 'Language', voice: 'Voice commands', voiceHint: 'Starts on open for one minute. Stops when you leave DOMO.',
+    voiceHintBeta: 'Listens while DOMO is visible.',
     installApp: 'Install the app', signOut: 'Sign out', household: '🏠 Household', viaTg: 'Telegram account', viaGoogle: 'Google account',
     google: 'Sign in with Google', or: 'or', admin: '👑 Admin', households: 'Households', people: 'People', access: 'Access', usage: 'Usage',
     invite: '🔗 Invite link', copied: '🔗 Invite link copied', rename: 'Rename', newName: 'New name for this household:',
@@ -1365,6 +1369,7 @@ const T = {
     whoseCard: 'Чья это была карта?', namePh: 'Имя, например Гиорги', add: 'Добавить', paidWith: '💳 Оплачено картой: {n}',
     expense: '💸 Расход', allIn: 'Всё в «{n}»', listening: '🎙 Слушаю…', loading: 'Загрузка…', open: 'Открыть',
     menu: 'Меню', settings: '⚙️ Настройки', language: 'Язык', voice: 'Голосовые команды', voiceHint: 'Включается на минуту при открытии Домо. Выключается при выходе.',
+    voiceHintBeta: 'Слушает, пока Домо открыт на экране.',
     installApp: 'Установить приложение', signOut: 'Выйти', household: '🏠 Семья', viaTg: 'Аккаунт Telegram', viaGoogle: 'Аккаунт Google',
     google: 'Войти через Google', or: 'или', admin: '👑 Админ', households: 'Семьи', people: 'Люди', access: 'Доступ', usage: 'Нагрузка',
     invite: '🔗 Приглашение', copied: '🔗 Ссылка скопирована', rename: 'Переименовать', newName: 'Новое название семьи:',
@@ -1615,10 +1620,10 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   // also checks every time you come back to the app (phones often resume it instead of reopening) and when you pull down
   let bootAt = Date.now(), touchedApp = false; addEventListener('pointerdown', () => { touchedApp = true; }, { capture: true });
   navigator.serviceWorker.addEventListener('message', e => { if (e.data !== 'nest-updated') return;
-    if (Date.now() - bootAt < 8000 && !touchedApp && !REC.ctx) location.reload(); else { updateReady = true; toast(t('updReady')); } });
+    if (Date.now() - bootAt < 8000 && !touchedApp && !voiceInProgress()) location.reload(); else { updateReady = true; toast(t('updReady')); } });
   window.swCheck = () => { bootAt = Date.now(); touchedApp = false; const c = navigator.serviceWorker.controller; if (c) c.postMessage('check');
     navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); };
-  document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (updateReady && !REC.ctx) location.reload(); else swCheck(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (updateReady && !voiceInProgress()) location.reload(); else swCheck(); });
 }
 let S = null, busy = 0, holdUntil = 0;
 let tab = (() => { try { const v = localStorage.getItem('nest_tab'); return ['list', 'debts', 'rem', 'spent', 'meals', 'diary'].indexOf(v) !== -1 ? v : 'list'; } catch (e) { return 'list'; } })();
@@ -1818,13 +1823,13 @@ function toast(msg) {
   clearTimeout(toast.h); toast.h = setTimeout(() => box.classList.remove('show'), 2600);
 }
 let domoRequests = 0;
-async function submitToDomo(action, data, onResult) {
+async function submitToDomo(action, data, onResult, processingSound = true) {
   const progress = $('domoProgress');
   progress.textContent = LANG === 'ru' ? '🏠 Домо обрабатывает запрос…' : '🏠 Domo is processing…';
   progress.classList.add('show');
   domoRequests++;
   let stopRoll = () => {};
-  const rollDelay = setTimeout(() => { stopRoll = rollUiSound(); }, action === 'voice' ? 210 : 0);
+  const rollDelay = processingSound ? setTimeout(() => { stopRoll = rollUiSound(); }, action === 'voice' ? 210 : 0) : null;
   let result, failure;
   try {
     result = await call(action, data, { suppressNote: true });
@@ -4217,6 +4222,7 @@ function backToMenu() {
 }
 $('infoBack').onclick = $('accountBack').onclick = backToMenu;
 function openInfo(html, acts, feedback = true) {
+  cancelWakeEnrollment?.();
   $('infoBack').hidden = !menuParent;
   $('infoBack').textContent = localLabel('‹ Back to menu', '‹ Назад в меню');
   $('infoBody').innerHTML = html;
@@ -4231,6 +4237,7 @@ function openInfo(html, acts, feedback = true) {
 }
 function closeInfo() {
   if (!$('infoSheet').classList.contains('on')) return;
+  cancelWakeEnrollment?.();
   menuParent = false;
   $('infoSheet').classList.remove('on'); $('shade').classList.remove('on'); if (window.__training) stopTrain();
 }
@@ -4645,6 +4652,8 @@ function render() {
   $('hi').textContent = t('hi', S.me || t('there'));
   applyAccess();
   if (S.perm?.voice === false && HEY.on) resetWakeOnOpen();
+  if (betaWake.session?.target === 'standby' && betaWakeAccount !== betaWakeKey()) resetWakeOnOpen();
+  paintBetaWake();
   void restoreWakeOnOpen();
   refreshSkySalary();
   if (render.last === 'debts') $('view').querySelectorAll('[data-wallet-details]').forEach(details => {
@@ -5206,7 +5215,10 @@ const REC = { ctx: null, starting: null, stream: null, node: null, chunks: [], s
 $('wave').innerHTML = Array.from({ length: 28 }, () => '<i></i>').join('');
 REC.bars = [...$('wave').children];
 async function startRec(auto, wake = false) {
-  if (REC.starting || REC.ctx) return;
+  if (REC.starting || REC.ctx || betaWake.mode === 'processing' || betaWake.mode === 'recording') return;
+  if (betaWake.capture(!auto, undefined, .003, false)) return;
+  if (cancelWakeEnrollment) return;
+  if (betaWake.session?.target === 'standby') betaWake.stop();
   const startup = REC.starting = {};
   REC.auto = auto === true; REC.spoke = 0; REC.loud = Date.now(); REC.floor = 0; REC.n = 0;
   $('recTime').textContent = '0:00';
@@ -5346,6 +5358,7 @@ function showVoiceResult(result, heard) {
   return true;
 }
 function finishRec(send) {
+  if (betaWake.mode === "recording") return betaWake.finishCommand(send);
   const resume = () => { if (HEY.on) setTimeout(heyListen, 600); };
   if (REC.starting) {
     REC.starting = null;
@@ -5359,12 +5372,15 @@ function finishRec(send) {
   voiceCue(false);
   if (!send) return resume();
   if (secs < 0.8) { toast(t('sayMore')); return resume(); }
-  submitToDomo('voice', { audio: toWavBase64(chunks, rate), mime: 'audio/wav' }, j => {
+  sendVoiceAudio(chunks, rate).finally(resume);
+}
+function sendVoiceAudio(chunks, rate, processingSound = true) {
+  return submitToDomo('voice', { audio: toWavBase64(chunks, rate), mime: 'audio/wav' }, j => {
     afterDomo(j);
     if (showVoiceResult(j.voiceResult, j.heard)) return;
     if (j.heard && !j.note) toast('🎙 “' + (j.heard.length > 70 ? j.heard.slice(0, 68) + '…' : j.heard) + '”');
     else if (!j.note) toast(t('done'));
-  }).finally(resume);
+  }, processingSound);
 }
 $('micBtn').addEventListener('click', () => { heyPause(); startRec(false); });
 $('recSend').addEventListener('click', () => finishRec(true));
@@ -5408,7 +5424,173 @@ function isWake(text) {
 const HEY_WINDOW_MS = 60000;
 const HEY = { on: false, rec: null, expiry: null, retry: null, restored: false, awaitingTap: false, epoch: 0, startupAttempt: false };
 const wakePreference = () => store.get('nest_wake_enabled');
-const wakeAllowed = () => !!(SR && S && !S.needsSetup && S.perm?.voice !== false && !document.hidden && (inTG || store.get('nest_token')));
+const betaWakeKey = () => S?.deviceAccountKey ? 'nest_local_wake_v1:' + S.deviceAccountKey : '';
+function betaWakeSettings() {
+  const key = betaWakeKey();
+  try {
+    const saved = key && JSON.parse(store.get(key));
+    if (Array.isArray(saved?.profiles) && saved.profiles.length === 4 && saved.profiles.every(example =>
+      Number.isInteger(example?.length) && example.length >= 17 && example.length <= 110 &&
+      Array.isArray(example.profile) && example.profile.length === 20 && example.profile.every(row =>
+        Array.isArray(row) && row.length === 11 && row.every(Number.isFinite)))) return saved;
+  } catch (_) {}
+  return {enabled:false, profiles:[]};
+}
+let cancelWakeEnrollment = null, betaWakeError = false, betaWakeAccount = '';
+const WakeEngine = window.DomoLocalWake;
+const betaWake = WakeEngine ? new WakeEngine({
+  state(mode) {
+    const rec = $('rec');
+    if (mode === 'recording') {
+      $('ask').style.display = 'none';
+      rec.classList.add('on');
+      $('recSend').disabled = false;
+      $('recTime').textContent = '0:00';
+      playBetaWakeCue();
+    } else if (rec.classList.contains('local-wake-rec')) {
+      hideRecording();
+    }
+    rec.classList.toggle('local-wake-rec', mode === 'recording');
+    paintBetaWake();
+  },
+  level(peak, time) {
+    const bar = REC.bars.shift();
+    REC.bars.push(bar);
+    bar.parentNode.appendChild(bar);
+    bar.style.height = Math.max(4, Math.min(28, peak * 150)) + 'px';
+    const seconds = Math.floor(time);
+    $('recTime').textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2,'0');
+  },
+  command: chunks => {
+    if (betaWakeAccount === betaWakeKey() && wakeAllowed()) return sendVoiceAudio(chunks, 16000, false);
+  },
+  error() {
+    if (cancelWakeEnrollment) {
+      const status = $('wakeBetaPrompt');
+      if (status) status.textContent = localLabel('Microphone disconnected. Tap Train again to retry.', 'Микрофон отключился. Нажмите «Обучить» для повтора.');
+      const trainingButton = $('wakeBetaTrain');
+      if (trainingButton) trainingButton.disabled = false;
+      return;
+    }
+    betaWakeError = true;
+    HEY.on = false;
+    paintBetaWake();
+  }
+}) : {mode:'off', stop() {}, capture() { return false; }};
+const usesBetaWake = () => !!WakeEngine?.supported() && !!betaWakeSettings().enabled;
+const voiceInProgress = () => REC.starting || REC.ctx || betaWake.mode === 'recording' || betaWake.mode === 'processing';
+function paintBetaWake() {
+  const label = $('wakeBetaState');
+  const using = usesBetaWake();
+  const mode = betaWake.mode;
+  label.hidden = !using || (mode !== 'standby' && mode !== 'starting' && !betaWakeError);
+  const text = betaWakeError ? localLabel('Wake mic paused · hold Menu to retry', 'Микрофон приостановлен · удерживайте меню') :
+    mode === 'standby' ? localLabel('Ready for “Hey Domo”', 'Жду «Эй, Домо»') : localLabel('Starting microphone…', 'Включаю микрофон…');
+  if (label.textContent !== text) label.textContent = text;
+  if (using) $('av').classList.toggle('hearing', mode === 'standby');
+}
+function playBetaWakeCue() {
+  const ctx = betaWake.session?.ctx;
+  if (!uiSoundsOn() || ctx?.state !== 'running') return;
+  const oscillator = ctx.createOscillator(), gain = ctx.createGain(), now = ctx.currentTime;
+  oscillator.frequency.setValueAtTime(850, now);
+  oscillator.frequency.exponentialRampToValueAtTime(1370, now + .08);
+  gain.gain.setValueAtTime(.001, now);
+  gain.gain.exponentialRampToValueAtTime(.11, now + .014);
+  gain.gain.exponentialRampToValueAtTime(.001, now + .09);
+  oscillator.connect(gain).connect(ctx.destination);
+  oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
+  oscillator.start(now);
+  oscillator.stop(now + .097);
+}
+async function armBetaWake() {
+  if (betaWake.session || cancelWakeEnrollment) return;
+  betaWakeError = false;
+  betaWakeAccount = betaWakeKey();
+  try { await betaWake.start(betaWakeSettings().profiles); }
+  catch (_) {
+    betaWakeError = true;
+    HEY.on = false;
+    paintBetaWake();
+  }
+}
+function openWakeBeta() {
+  if (S.perm?.voice === false) return toast(t('heyBlocked'));
+  if (!WakeEngine?.supported() || !betaWakeKey())
+    return openInfo('<h3>Hey Domo · Beta</h3><p>' + localLabel('Open DOMO in a browser with microphone support.', 'Откройте Домо в браузере с поддержкой микрофона.') + '</p>', []);
+  const key = betaWakeKey(), settings = betaWakeSettings(), samples = [];
+  openInfo(`<h3>🎙️ Hey Domo · Beta</h3>
+<p>${localLabel("Say the wake phrase and command together. Wake examples stay on this device.","Произнесите фразу активации и команду вместе. Примеры хранятся на этом устройстве.")}</p>
+<p id="wakeBetaPrompt" role="status">${localLabel("Train four examples of just “Hey Domo”.","Запишите 4 примера фразы «Эй, Домо».")}</p>
+<div class="logrow"><button type="button" id="wakeBetaTrain" class="small-btn">${localLabel("Train wake phrase","Обучить фразе")}</button>
+<button type="button" id="wakeBetaEnable" class="small-btn ghost" hidden></button></div>`, []);
+  const status = $('wakeBetaPrompt'), train = $('wakeBetaTrain'), enable = $('wakeBetaEnable');
+  const paint = () => {
+    enable.hidden = settings.profiles.length !== 4;
+    enable.textContent = settings.enabled ? localLabel('Turn off beta', 'Выключить бета-режим') : localLabel('Enable beta', 'Включить бета-режим');
+    if (settings.profiles.length === 4 && !cancelWakeEnrollment) status.textContent = localLabel('Wake phrase trained on this device.', 'Фраза настроена на этом устройстве.');
+  };
+  paint();
+  enable.onclick = () => {
+    if (key !== betaWakeKey()) return;
+    const active = HEY.on;
+    cancelWakeEnrollment?.();
+    heyPause();
+    betaWake.stop();
+    settings.enabled = !settings.enabled;
+    store.set(key, JSON.stringify(settings));
+    betaWakeError = false;
+    paint();
+    paintBetaWake();
+    if (settings.enabled) setWakePreference(true);
+    else heySet(active);
+  };
+  train.onclick = async () => {
+    if (key !== betaWakeKey()) return;
+    train.disabled = true;
+    if (!cancelWakeEnrollment) {
+      const resume = HEY.on;
+      heyPause();
+      betaWake.stop();
+      cancelWakeEnrollment = () => {
+        cancelWakeEnrollment = null;
+        betaWake.stop();
+        if (resume && HEY.on && !document.hidden) heyListen();
+      };
+    }
+    const active = () => !!cancelWakeEnrollment && status.isConnected && $('infoSheet').classList.contains('on') && key === betaWakeKey();
+    try {
+      if (betaWake.session?.target !== 'training') await betaWake.start([], 'training');
+      for (let n = 0; n < 60 && active() && betaWake.mode === 'starting'; n++) {
+        await new Promise(resolve => setTimeout(resolve, 50));
+      }
+      if (!active()) return;
+      if (betaWake.mode !== 'training') throw new Error('Microphone unavailable');
+      const count = samples.length + 1;
+      status.textContent = localLabel('Say “Hey Domo” now · ' + count + '/4', 'Скажите «Эй, Домо» · ' + count + '/4');
+      const example = await betaWake.train();
+      if (!active()) return;
+      if (!example) {
+        status.textContent = localLabel('Say just “Hey Domo” in a quiet moment, then try again.', 'Скажите только «Эй, Домо» в тишине и повторите.');
+        return;
+      }
+      samples.push(example);
+      if (samples.length < 4) {
+        status.textContent = localLabel('Accepted · ' + samples.length + '/4. Tap to record the next example.', 'Записано · ' + samples.length + '/4. Нажмите для следующей записи.');
+        return;
+      }
+      settings.profiles = samples.splice(0,4);
+      store.set(key, JSON.stringify(settings));
+      cancelWakeEnrollment?.();
+      paint();
+    } catch (_) {
+      if (active()) status.textContent = localLabel('Could not open the microphone. Tap Train to retry.', 'Не удалось открыть микрофон. Нажмите «Обучить» для повтора.');
+    } finally { if (status.isConnected) train.disabled = false; }
+  };
+}
+
+
+const wakeAllowed = () => !!((SR || usesBetaWake()) && S && !S.needsSetup && S.perm?.voice !== false && !document.hidden && (inTG || store.get('nest_token')));
 
 function paintWakePreference() {
   const enabled = wakePreference() === '1';
@@ -5445,6 +5627,8 @@ function resetWakeOnOpen() {
 
 function heyListen() {
   if (!wakeAllowed() || !HEY.on || HEY.rec || REC.starting || REC.ctx || window.__training) return;
+  if (usesBetaWake()) { void armBetaWake(); return; }
+  if (!SR) return;
   const r = new SR();
   HEY.rec = r;
   let restartDelay = 350;
@@ -5491,24 +5675,29 @@ function heyWake(fromPhrase = false) {
 }
 function heySet(on, startup = false) {
   clearTimeout(HEY.expiry);
+  HEY.expiry = null;
   HEY.on = on && wakeAllowed();
   HEY.startupAttempt = HEY.on && startup;
   paintWakePreference();
-  $('av').classList.toggle('hearing', HEY.on);
+  betaWakeError = false;
+  $('av').classList.toggle('hearing', HEY.on && !usesBetaWake());
   if (HEY.on) {
-    HEY.expiry = setTimeout(() => heySet(false), HEY_WINDOW_MS);
+    if (!usesBetaWake()) HEY.expiry = setTimeout(() => heySet(false), HEY_WINDOW_MS);
     heyListen();
-  } else heyPause();
+  } else { heyPause(); betaWake.stop(); }
+  paintBetaWake();
 }
 // 🎯 train "Hey Domo" on your voice: say it 5 times, keep what the recognizer heard
 const TRAIN = { n: 5, heard: [], rec: null, on: false };
 function wakeSub() {
+  $('wakeBetaMenuHint').textContent = betaWakeSettings().enabled ? localLabel('On while DOMO is open', 'Включён, пока Домо открыт') : localLabel('One-breath voice commands', 'Команды на одном дыхании');
+  document.querySelector('[data-i=voiceHint], [data-i=voiceHintBeta]').dataset.i = usesBetaWake() ? 'voiceHintBeta' : 'voiceHint';
   $('trainMenuLabel').textContent = LANG === 'ru' ? 'Обучить Домо' : 'Train Domo';
   $('wakeSub').textContent = LANG === 'ru' ? 'Фраза активации и имена' : 'Wake phrase and name aliases';
 }
 function trainWake() {
   if (!SR) return toast(t('heyNoSR'));
-  window.__training = true; closeMenu(); heyPause(); TRAIN.heard = []; TRAIN.alts = []; TRAIN.on = true; drawTrain();
+  window.__training = true; closeMenu(); heyPause(); betaWake.stop(); TRAIN.heard = []; TRAIN.alts = []; TRAIN.on = true; drawTrain();
   setTimeout(listenTrain, 600); // give the phone a moment to release the mic from the background listener
 }
 function drawTrain(state) {
@@ -5635,7 +5824,7 @@ $('refresh').addEventListener('click', () => {
 // tap Domo = talk to him (reliable shortcut when hands-free can't hear you)
 $('av').addEventListener('click', () => {
   if (REC.starting) return finishRec(false);
-  if (REC.ctx) return finishRec(true);
+  if (REC.ctx || betaWake.mode === 'recording') return finishRec(true);
   if (!(inTG || store.get('nest_token'))) return;
   toast(t('listening')); heyWake();
 });
@@ -6256,6 +6445,7 @@ bindHeaderHold($('menuBtn'), () => {
   return { icon: enable ? 'mic-on' : 'mic-off', fillMs: 3000 - HOLD_REVEAL_MS, run: () => setWakePreference(enable) };
 }, openMenu, null, true);
 $('mPlaces').addEventListener('click', () => openMenuChild(placesSettings));
+$('mWakeBeta').addEventListener('click', () => openMenuChild(openWakeBeta));
 bindTodayMap();
 $('menuClose').addEventListener('click', closeMenu);
 $('shade').addEventListener('click', closeMenu);
@@ -6385,10 +6575,10 @@ function closeTop() {
   if (tab === 'rem' && REMSUB.v === 'dates') { setRemMode('rem'); remTab(true); return true; }
   return false;
 }
-function canGoBack() { return !!(REC.ctx || REC.starting || $('remTranscriptDialog').open || SWX.open || SHEET_ORDER.some(id => $(id) && $(id).classList.contains('on')) || (tab === 'diary' && DIARY.mode !== 'food') || (tab === 'rem' && REMSUB.v === 'dates') || NAV.tabs.length); }
+function canGoBack() { return !!(betaWake.mode === 'recording' || REC.ctx || REC.starting || $('remTranscriptDialog').open || SWX.open || SHEET_ORDER.some(id => $(id) && $(id).classList.contains('on')) || (tab === 'diary' && DIARY.mode !== 'food') || (tab === 'rem' && REMSUB.v === 'dates') || NAV.tabs.length); }
 function navBack() {
   if ($('remTranscriptDialog').open) { $('remTranscriptDialog').close(); return true; }
-  if (REC.ctx || REC.starting) { finishRec(false); return true; }
+  if (betaWake.mode === 'recording' || REC.ctx || REC.starting) { finishRec(false); return true; }
   if (menuParent && ($('infoSheet').classList.contains('on') || $('acctSheet').classList.contains('on'))) { backToMenu(); return true; }
   if (closeTop()) { uiSound('light'); return true; }
   while (NAV.tabs.length) { const prev = NAV.tabs.pop(); if (lvOf(TAB_AREA[prev]) !== 'off') { goTab(prev, false, true); navSync(); return true; } }

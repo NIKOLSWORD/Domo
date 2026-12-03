@@ -1,7 +1,7 @@
 // Nest service worker: the app opens instantly from the phone, and updates itself in the background.
-const CACHE = 'domo-v98';
+const CACHE = 'domo-v99';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'domo.png', 'nest.png', 'domo-poster.jpg',
-  'domo-192.mp4', 'domo-192.webm', 'domo-360.mp4', 'domo-360.webm', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'skylab-logo.png', 'voice-start.wav', 'voice-end.wav', 'voice-wake.wav', 'qr.js'];
+  'domo-192.mp4', 'domo-192.webm', 'domo-360.mp4', 'domo-360.webm', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'skylab-logo.png', 'wake-local.js', 'wake-microphone.js', 'wake-detector.js', 'voice-start.wav', 'voice-end.wav', 'voice-wake.wav', 'qr.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
