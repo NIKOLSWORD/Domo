@@ -1193,7 +1193,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.03-abt';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.03-abu';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -2157,7 +2157,7 @@ function walletItemForm(cur, month, item) {
 }
 
 function unexpectedButton(cur, month, entry) {
-  if (!entry || (!entry.delta && !entry.items.length)) return '';
+  if (!entry || (!entry.delta && !entry.items?.length)) return '';
   return '<button type="button" class="wallet-line" data-wallet-unexpected="' + esc(cur) + '" data-wallet-month="' + esc(month) + '">' +
     '<span>' + unexpectedName() + '</span><b>' + walletMoney(entry.remaining,cur) + ' <span aria-hidden="true">›</span></b></button>';
 }
@@ -2198,7 +2198,7 @@ function moneyOverview() {
     const base = x.leftBeforeWallet ?? (inc - (x.cashSpent ?? x.spent) - (x.bills - x.billsPaid));
     const adjustment = M.unexpected?.[c]?.delta ?? 0;
     const left = Math.round(base * 100) - adjustment, selected = moneyBreakdowns.get(moneyBreakdownKey(c));
-    const stats = [['income','💰',t('income'),x.received,t('of',num(x.expected))],
+    const stats = [['income','💰',t('income'),x.received,t('of',num(inc))],
       ['bills','🧾',t('bills'),x.billsPaid,t('of',num(x.bills))], ['spent','💸',t('spentShort'),x.spent + adjustment / 100,esc(c)]];
     const buttons = stats.map(([kind,icon,label,value,sub]) => '<button type="button" data-money-detail="' + kind +
       '" data-money-cur="' + esc(c) + '" aria-expanded="' + (selected === kind) + '" aria-controls="money-detail-' + index + '-' + kind +
@@ -4692,7 +4692,7 @@ function render() {
 // ---------- interactions ----------
 function applyLang() {
   document.documentElement.lang = LANG;
-  $('menuBtn').setAttribute('aria-label', LANG === 'ru' ? 'Меню. Удерживайте 3 секунды для переключения микрофона' : 'Menu. Hold 3 seconds to switch wake listening');
+  $('menuBtn').setAttribute('aria-label', LANG === 'ru' ? 'Меню. Удерживайте 2,5 секунды для переключения микрофона' : 'Menu. Hold 2.5 seconds to switch wake listening');
   $('langEn').classList.toggle('on', LANG === 'en'); $('langRu').classList.toggle('on', LANG === 'ru');
   $('say').placeholder = t('say');
   document.querySelectorAll('[data-i]').forEach(el => { el.innerHTML = t(el.dataset.i); });
@@ -6341,8 +6341,8 @@ function closeMenu() { $('menuSheet').classList.remove('on'); $('shade').classLi
 bindHeaderHold($('menuBtn'), () => {
   if (!wakeAllowed()) return null;
   const enable = !wakeWanted() || !localWake.session;
-  return { icon: enable ? 'mic-on' : 'mic-off', fillMs: 3000 - HOLD_REVEAL_MS, run: () => setWakePreference(enable) };
-}, openMenu, null, true);
+  return { icon: enable ? 'mic-on' : 'mic-off', fillMs: 2500 - HOLD_REVEAL_MS, run: () => setWakePreference(enable) };
+}, openMenu);
 $('mPlaces').addEventListener('click', () => openMenuChild(placesSettings));
 bindTodayMap();
 $('menuClose').addEventListener('click', closeMenu);
