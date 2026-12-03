@@ -719,8 +719,8 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .meal-fold>summary::-webkit-details-marker{display:none}
 .meal-fold>summary .mo-detail-caret{color:var(--plum-2)}
 .meal-fold[open]>summary .mo-detail-caret{transform:rotate(180deg)}
-.meal-fold-content{display:grid;gap:10px;margin-top:12px}
-.meal-fold-content .diet-mini{width:100%;margin:0;box-shadow:none;border:1px solid var(--cream-3);text-align:start}
+.meal-fold-content{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:12px}
+.meal-fold-content .diet-mini{min-width:0;width:100%;margin:0;box-shadow:none;border:1px solid var(--cream-3);text-align:start}
 .meal-fold-content .diet{margin:0;padding:0;box-shadow:none;background:transparent}
 .meal-plan-row{display:flex;align-items:center;gap:8px;min-width:0;padding:7px 0;border-bottom:1px solid var(--cream-3)}
 .meal-plan-row .txt{min-width:0;flex:1;overflow-wrap:anywhere}
@@ -1015,6 +1015,23 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-sel
 .fasting-record{display:flex;width:100%;gap:8px;justify-content:space-between;align-items:center;text-align:start;padding:11px 0;border-bottom:1px solid var(--cream-3)}
 .fasting-record small{overflow-wrap:anywhere}
 .fasting-record>b{white-space:nowrap}
+
+@media(max-width:360px){.meal-fold-content .diet-mini{padding:10px;gap:7px}.diet-mini .txt b{white-space:normal;overflow-wrap:anywhere}}
+.today-map .today-eta-preview{width:clamp(100px,29vw,132px);padding-inline:5px}
+.today-eta-preview :is(small,b){white-space:normal;text-align:center;overflow-wrap:anywhere;line-height:1.16}
+.today-eta-preview b{font-size:12px}
+.prow .txt :is(b,i),.row.info .txt b,.mrow>span>b{white-space:normal;overflow-wrap:anywhere}
+[data-money-detail] :is(i,b,small){white-space:normal;overflow-wrap:anywhere}
+@media(max-width:360px){button[data-money-detail]{padding-inline:3px}button[data-money-detail] i{font-size:11px}}
+.floating-field{container-type:inline-size}
+@container(max-width:205px){
+ .floating-field>span{font-size:12px;white-space:normal;overflow-wrap:anywhere;line-height:1.15;inset-inline:8px}
+ .floating-field>input:is(:focus,:not(:placeholder-shown),:autofill)+span{font-size:10px;top:5px}
+ .floating-field>input{min-height:62px;padding:30px 8px 5px}
+}
+.floating-field.long-label{display:flex;flex-direction:column}
+.floating-field.long-label>input+span{position:static;order:-1;transform:none;white-space:normal;overflow-wrap:anywhere;font-size:12px;line-height:1.25;margin:0 3px 5px}
+.floating-field.long-label>input{min-height:48px;padding:10px}
 </style>
 </head>
 <body>
@@ -1193,7 +1210,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.03-abu';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.04-abv';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1794,10 +1811,15 @@ function rollUiSound(durationMs = Infinity, style = store.get('nest_roll_style')
 const buttonSoundClicks = new WeakMap();
 document.addEventListener('click', event => {
   if (!event.isTrusted || !uiSoundsOn()) return;
-  const control = event.target.closest?.('button,summary,[role="button"],a[href]');
+  const control = event.target.closest?.('button,summary,[role="button"],a[href],.row.info,[data-sw],.mrow.tap,[data-date],select,input[type=checkbox],input[type=radio]');
   if (!control || control.matches(':disabled,[aria-disabled="true"],#todayChip,#uiSoundToggle,#micBtn,#av,#recSend,#recCancel') ||
       control.closest('[inert]')) return;
-  buttonSoundClicks.set(event, uiSoundSequence);
+  const seq = uiSoundSequence;
+  buttonSoundClicks.set(event, seq);
+  if (window.DomoAndroid) {
+    const style = control.matches('button,summary,[role="button"],a[href]') ? 'light' : 'soft';
+    setTimeout(() => { if (seq === uiSoundSequence && uiSoundsOn()) uiSound(style); }, 0);
+  }
 }, true);
 document.addEventListener('click', event => {
   const heardBefore = buttonSoundClicks.get(event);
@@ -2321,7 +2343,7 @@ function viewBills() {
 // forms (in the details sheet)
 const KINDS = ['bill', 'utility', 'tax', 'loan', 'rent', 'subscription', 'insurance', 'other'];
 const KIND_E = { bill: '🧾', tax: '🏛', loan: '🏦', rent: '🏠', subscription: '📺', utility: '💡', insurance: '🛡', other: '📌' };
-const field = (id, label, val, ph, type) => `<label class="fld floating-field"><input ${id ? 'id="' + id + '"' : ''} ${type ? 'inputmode="' + type + '"' : ''} value="${esc(val == null ? '' : val)}" placeholder="${esc(ph || ' ') }"><span>${label}</span></label>`;
+const field = (id, label, val, ph, type) => `<label class="fld floating-field${String(label).length>20 ? ' long-label' : ''}"><input ${id ? 'id="' + id + '"' : ''} ${type ? 'inputmode="' + type + '"' : ''} value="${esc(val == null ? '' : val)}" placeholder="${esc(ph || ' ') }"><span>${label}</span></label>`;
 function billForm(b) {
   b = b || { kind: 'bill', cur: 'GEL' };
   openInfo(`<div class="hd"><div class="big-ic">${esc(b.emoji || KIND_E[b.kind] || '🧾')}</div><h3>${b.id ? esc(b.name) : t('addBill').replace(/^\S+\s/, '')}</h3></div>
@@ -6169,7 +6191,7 @@ async function tapTodayMap() {
   };
   const route = headerEtaRoute();
   if (!route || (!route.place.origin && !route.gps)) {
-    return brief(localLabel('Set up route', 'Настройте маршрут'), localLabel('Hold for settings', 'Удерживайте'));
+    return brief(localLabel('Set up route', 'Маршрут'), localLabel('Hold 3 sec', 'Зажмите 3 с'));
   }
   if (todayEtaCached?.key === route.key && Date.now() - todayEtaCached.at < TODAY_ETA_INTERVAL &&
       (!route.gps || (todayEtaCached.position && Date.now() - todayEtaCached.positionAt < ETA_POSITION_TTL))) {
