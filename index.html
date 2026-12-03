@@ -357,8 +357,8 @@ button.dbox:not(.sel){opacity:.62}button.dbox.sel{border-color:rgba(255,255,255,
 .logrow .logbtn{margin:0}
 .mo-grid>button{text-align:start;min-width:0}
 .mo-grid>button[aria-expanded="true"]{box-shadow:inset 0 0 0 2px var(--orange)}
-.cash-check-line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:7px 0 12px}
-.cash-check-line button{margin:0}
+.mo .cash-check-button{display:block;margin:0 0 12px auto}
+.mo .money-month{margin:0 0 6px}
 .grab:has(+ .sheet-back:not([hidden])){margin-bottom:6px}
 .sheet-back{position:relative;z-index:1;margin:0 0 9px}
 .sheet-back[hidden]{display:none}
@@ -1179,7 +1179,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.02-abj';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.03-abk';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1237,7 +1237,7 @@ const T = {
     logMeal: '＋ Log what you ate', logPh: 'We had… (e.g. “we had khinkali and salad”)', each: 'each', perPerson: 'per person', foods: '🍽 Foods',
     meals: { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack' }, ate: 'Ate', delMeal: '🗑 Delete', loggedBy: 'logged by {n}',
     mealPhoto: '📸 Photo of meal', logMealShort: '✍️ Type it', readingMeal: '📸 Domo is looking at your meal…', mealLogged: '🍽 Logged',
-    leftEst: '≈ Left this month', of: 'of {n}',
+    of: 'of {n}',
     now: 'now', accounts: '👥 Accounts',
     lowT: 'Running low?', lowSub: 'from your receipts', lowEvery: 'every ~{n} d', lowAgo: 'last {n} d ago', lowAdded: 'Added to the list',
     cheaperAt: 'cheaper at', dealsT: 'Where it’s cheaper', dealsHint: 'from your receipts', usually: 'usually',
@@ -1367,7 +1367,7 @@ const T = {
     logMeal: '＋ Записать, что ели', logPh: 'Мы ели… (например «мы ели хинкали и салат»)', each: 'на чел.', perPerson: 'на человека', foods: '🍽 Блюда',
     meals: { breakfast: 'Завтрак', lunch: 'Обед', dinner: 'Ужин', snack: 'Перекус' }, ate: 'Ели', delMeal: '🗑 Удалить', loggedBy: 'записал(а) {n}',
     mealPhoto: '📸 Фото еды', logMealShort: '✍️ Написать', readingMeal: '📸 Домо смотрит на вашу еду…', mealLogged: '🍽 Записано',
-    leftEst: '≈ Останется в этом месяце', of: 'из {n}',
+    of: 'из {n}',
     now: 'сейчас', accounts: '👥 Аккаунты',
     lowT: 'Заканчивается?', lowSub: 'по вашим чекам', lowEvery: 'раз в ~{n} дн.', lowAgo: 'было {n} дн. назад', lowAdded: 'Добавлено в список',
     cheaperAt: 'дешевле в', dealsT: 'Где дешевле', dealsHint: 'по вашим чекам', usually: 'обычно',
@@ -2111,15 +2111,16 @@ function moneyOverview() {
     if (!canSet) return '';
     curs.push('GEL');
   }
-  return `<div class="card hero mo"><div class="sub">${esc(M.month)}</div>` + curs.map((c, index) => {
+  return `<div class="card hero mo">` + curs.map((c, index) => {
     const x = M.totals?.[c] || { received: 0, expected: 0, spent: 0, bills: 0, billsPaid: 0 }, inc = x.expectedRemaining === undefined ? Math.max(x.received, x.expected) : x.received + x.expectedRemaining;
-    const left = inc - (x.cashSpent ?? x.spent) - (x.bills - x.billsPaid);
-    const actual = M.actualBalances?.[c]?.amount ?? null, selected = moneyBreakdowns.get(moneyBreakdownKey(c));
+    const actual = M.actualBalances?.[c]?.amount, hasActual = Number.isFinite(actual);
+    const selected = moneyBreakdowns.get(moneyBreakdownKey(c));
     const stats = [['income','💰',t('income'),x.received,t('of',num(x.expected))],
       ['bills','🧾',t('bills'),x.billsPaid,t('of',num(x.bills))], ['spent','💸',t('spentShort'),x.spent,esc(c)]];
-    return `<div class="mo-left"><span>${t('leftEst')}</span><b class="${left < 0 ? 'neg' : ''}">${num(left)} ${esc(c)}</b></div>
-      ${actual !== null || canSet ? `<div class="cash-check-line">${actual === null ? '' : `<b>${localLabel('Actual household balance', 'Семейный остаток')} · ${num(actual)} ${esc(c)}</b>`}
-      ${canSet ? `<button type="button" class="small-btn ghost" data-cash-check="${esc(c)}">${actual === null ? localLabel('Set actual balance','Указать остаток') : localLabel('Update balance','Обновить остаток')}</button>` : ''}</div>` : ''}
+    return `<div class="mo-left"><span>${localLabel('Actual household balance','Семейный остаток')}${hasActual ? '' : ' · ' + esc(c)}</span>
+      <b class="${hasActual && actual < 0 ? 'neg' : ''}">${hasActual ? num(actual) + ' ' + esc(c) : localLabel('Not set','Не указан')}</b></div>
+      ${canSet ? `<button type="button" class="small-btn ghost cash-check-button" data-cash-check="${esc(c)}">${hasActual ? localLabel('Update balance','Обновить остаток') : localLabel('Set actual balance','Указать остаток')}</button>` : ''}
+      <div class="sub money-month">${esc(M.month)}</div>
       <div class="mo-grid">${stats.map(([kind,icon,label,value,sub]) => `<button type="button" data-money-detail="${kind}" data-money-cur="${esc(c)}" aria-expanded="${selected === kind}" aria-controls="money-detail-${index}-${kind}"><i>${icon} ${label}</i><b>${num(value)}</b><small>${sub}</small></button>`).join('')}</div>
       ${stats.map(([kind]) => `<div class="cash-details" id="money-detail-${index}-${kind}"${selected === kind ? '' : ' hidden'}>${moneyDetail(kind,x,inc,c)}</div>`).join('')}`; }).join('') + `</div>`;
 }
