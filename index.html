@@ -1129,8 +1129,6 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-sel
       <div class="menu-group-items">
         <div class="mrow"><span class="menu-item-icon" aria-hidden="true">🔊</span><span><b id="uiSoundLabel"></b></span><button type="button" class="switch" id="uiSoundToggle" aria-labelledby="uiSoundLabel" aria-pressed="true"><i></i></button></div>
         <div class="mrow"><span class="menu-item-icon" aria-hidden="true">🌐</span><span data-i="language"></span><div class="mini-seg"><button id="langEn">EN</button><button id="langRu">RU</button></div></div>
-        <div class="mrow"><span class="menu-item-icon" aria-hidden="true">🍽️</span><span><b data-i="mealsSet"></b><i data-i="mealsSetHint"></i></span><div class="mini-seg" id="mealNSeg"><button data-mn="6">6</button><button data-mn="8">8</button><button data-mn="10">10</button></div></div>
-        <div class="mrow"><span class="menu-item-icon" aria-hidden="true">⚖️</span><span><b data-i="forecast"></b><i data-i="forecastHint"></i></span><button class="switch" id="fcBtn" aria-label="Weight forecast"><i></i></button></div>
         <button type="button" class="mrow tap" id="mFx"><span class="menu-item-icon" aria-hidden="true">🎉</span><span><b data-i="fxSet"></b><i id="fxSub"></i></span><span class="chev">›</span></button>
       </div>
     </details>
@@ -1143,11 +1141,23 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-sel
       </div>
     </details>
     <details class="card menu-group">
+      <summary><span class="menu-item-icon" aria-hidden="true">🍽️</span><span data-menu-group="nutrition"></span></summary>
+      <div class="menu-group-items">
+        <div class="mrow"><span class="menu-item-icon" aria-hidden="true">🍽️</span><span><b data-i="mealsSet"></b><i data-i="mealsSetHint"></i></span><div class="mini-seg" id="mealNSeg"><button data-mn="6">6</button><button data-mn="8">8</button><button data-mn="10">10</button></div></div>
+        <div class="mrow"><span class="menu-item-icon" aria-hidden="true">⚖️</span><span><b data-i="forecast"></b><i data-i="forecastHint"></i></span><button class="switch" id="fcBtn" aria-label="Weight forecast"><i></i></button></div>
+      </div>
+    </details>
+    <details class="card menu-group">
+      <summary><span class="menu-item-icon" aria-hidden="true">📍</span><span data-menu-group="location"></span></summary>
+      <div class="menu-group-items">
+        <button type="button" class="mrow tap" id="mPlaces"><span class="menu-item-icon" aria-hidden="true">📍</span><span><b></b><i></i></span><span class="chev">›</span></button>
+        <button type="button" class="mrow tap" id="mWx"><span class="menu-item-icon" aria-hidden="true">🌦️</span><span><b data-i="wxT"></b><i id="wxSub"></i></span><span class="chev">›</span></button>
+      </div>
+    </details>
+    <details class="card menu-group">
       <summary><span class="menu-item-icon" aria-hidden="true">🔔</span><span data-menu-group="alerts"></span></summary>
       <div class="menu-group-items">
         <button type="button" class="mrow tap" id="mTg" style="display:none"><span class="menu-item-icon" aria-hidden="true"><svg class="tglogo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2AABEE"/><path d="M17.6 7.4 15.8 16.3c-.1.6-.5.8-1 .5l-2.8-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-2.9 5.2-4.7c.2-.2-.1-.3-.4-.1l-6.4 4-2.8-.9c-.6-.2-.6-.6.1-.9l10.9-4.2c.5-.2 1 .1.8.8z" fill="#fff"/></svg></span><span><b data-i="tgT"></b><i id="tgSub"></i></span><span class="chev">›</span></button>
-        <button type="button" class="mrow tap" id="mPlaces"><span class="menu-item-icon" aria-hidden="true">📍</span><span><b></b><i></i></span><span class="chev">›</span></button>
-        <button type="button" class="mrow tap" id="mWx"><span class="menu-item-icon" aria-hidden="true">🌦️</span><span><b data-i="wxT"></b><i id="wxSub"></i></span><span class="chev">›</span></button>
       </div>
     </details>
   </div>
@@ -1210,7 +1220,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.04-abw';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.04-abx';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1342,7 +1352,7 @@ const T = {
     paid: 'Paid', overdue: '{n} days late', dueToday: 'Due today', dueIn: 'in {n} days', every: 'every {n}', left: '{n} left', pay: 'Pay',
     unpay: '↩️ Not paid', addBill: '＋ Add a bill', lastPaid: 'Last paid', fName: 'Name', billPh: 'e.g. Internet, Bank loan, Tax',
     fAmount: 'Amount', fCur: 'Currency', fDay: 'Day of month', fMonths: 'Payments left', fPerson: 'Who', fIncName: 'What', salary: 'Salary', fDays: 'Pay days (e.g. 5, 20)',
-    voiceGuide: 'Voice commands', oneIncome: 'One-time income', dateReceived: 'Date received', incomeSource: 'From / for',
+    voiceGuide: 'What can I say?', oneIncome: 'One-time income', dateReceived: 'Date received', incomeSource: 'From / for',
     gift: 'Gift', bonus: 'Bonus', freelance: 'Side job', otherIncome: 'Other', otherReceived: 'One-time income received',
     k_bill: 'Bill', k_utility: 'Utility', k_tax: 'Tax', k_loan: 'Loan', k_rent: 'Rent', k_subscription: 'Subscription', k_insurance: 'Insurance', k_other: 'Other' },
   ru: { say: 'Скажите Домо… «купить молоко и хлеб»', tabs: ['Покупки', 'Деньги', 'Напом.', 'Расходы', 'Еда', 'Дневник'], hi: 'Привет, {n} 👋', there: 'друг',
@@ -1472,7 +1482,7 @@ const T = {
     paid: 'Оплачено', overdue: 'просрочено на {n} дн.', dueToday: 'Оплатить сегодня', dueIn: 'через {n} дн.', every: 'каждое {n}', left: 'осталось {n}', pay: 'Оплатить',
     unpay: '↩️ Не оплачено', addBill: '＋ Добавить платёж', lastPaid: 'Последняя оплата', fName: 'Название', billPh: 'например Интернет, Кредит, Налог',
     fAmount: 'Сумма', fCur: 'Валюта', fDay: 'День месяца', fMonths: 'Осталось платежей', fPerson: 'Кто', fIncName: 'Что', salary: 'Зарплата', fDays: 'Дни выплаты (например 5, 20)',
-    voiceGuide: 'Голосовые команды', oneIncome: 'Разовый доход', dateReceived: 'Дата получения', incomeSource: 'От кого / за что',
+    voiceGuide: 'Что можно сказать?', oneIncome: 'Разовый доход', dateReceived: 'Дата получения', incomeSource: 'От кого / за что',
     gift: 'Подарок', bonus: 'Премия', freelance: 'Подработка', otherIncome: 'Другое', otherReceived: 'Получено разовых доходов',
     k_bill: 'Счёт', k_utility: 'Коммуналка', k_tax: 'Налог', k_loan: 'Кредит', k_rent: 'Аренда', k_subscription: 'Подписка', k_insurance: 'Страховка', k_other: 'Другое' },
 };
@@ -5450,6 +5460,7 @@ let localWakeError = false, localWakeAccount = '';
 const WakeEngine = window.DomoLocalWake;
 const localWake = WakeEngine ? new WakeEngine({
   state(mode) {
+    if (mode === 'standby') { WAKE.recover = false; localWakeError = false; }
     const rec = $('rec');
     if (mode === 'recording') {
       $('ask').style.display = 'none';
@@ -5484,7 +5495,7 @@ const localWake = WakeEngine ? new WakeEngine({
     if (WAKE.recover || !wakeAllowed() || !wakeWanted()) return;
     WAKE.recover = true;
     const token = WAKE.token;
-    setTimeout(() => { if (token === WAKE.token) void armLocalWake(); }, 900);
+    setTimeout(() => { if (token === WAKE.token && WAKE.recover) void armLocalWake(); }, 900);
   }
 }) : {mode:'off', stop() {}, capture() { return false; }};
 const voiceInProgress = () => REC.starting || REC.ctx || localWake.mode === 'recording' || localWake.mode === 'processing';
@@ -6358,12 +6369,16 @@ function openMenu() {
   $('uiSoundLabel').textContent = localLabel('Sound feedback', 'Звуки интерфейса');
   paintUiSounds();
   const groups = {
-    alerts: ['Alerts & places', 'Уведомления и места'], voice: ['Voice', 'Голос'],
-    prefs: ['Preferences', 'Опции'], account: ['Account & app', 'Аккаунт и приложение']
+    alerts: ['Notifications', 'Уведомления'], voice: ['Voice & training', 'Голос и обучение'],
+    nutrition: ['Meals & weight','Питание и вес'], location: ['Travel & weather','Маршруты и погода'],
+    prefs: ['Preferences', 'Опции'], account: ['Account & family', 'Аккаунт и семья']
   };
   document.querySelectorAll('[data-menu-group]').forEach(label => {
     label.textContent = localLabel(...groups[label.dataset.menuGroup]);
   });
+  $('mTg').closest('details').hidden = !$('androidDeviceMenu') && !tgOK();
+  $('heyBtn').closest('.mrow').querySelector('b').removeAttribute('data-i');
+  $('heyBtn').closest('.mrow').querySelector('b').textContent = localLabel('Listen for “Hey Domo”','Слушать «Эй, Домо»');
   $('mPlaces').querySelector('b').textContent = localLabel('Places & location', 'Места и геолокация');
   $('mPlaces').querySelector('i').textContent = localLabel('Home, work and traffic', 'Дом, работа и пробки');
   const h = S.household || { title: '', members: [] };
