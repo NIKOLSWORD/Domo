@@ -358,7 +358,11 @@ button.dbox:not(.sel){opacity:.62}button.dbox.sel{border-color:rgba(255,255,255,
 .mo-grid>button{text-align:start;min-width:0}
 .mo-grid>button[aria-expanded="true"]{box-shadow:inset 0 0 0 2px var(--orange)}
 .mo .cash-check-button{display:block;margin:0 0 12px auto}
-.wallet-rows{display:grid;gap:5px;margin:0 0 12px}.wallet-line{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;text-align:start;font-size:13px;color:var(--ink);background:rgba(255,255,255,.27);border:0;border-radius:12px}.wallet-line b{white-space:nowrap}.wallet-item{gap:8px}.wallet-item>span{overflow-wrap:anywhere}
+.wallet-details{margin:-4px 0 9px}
+.wallet-details>summary{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 4px;list-style:none;cursor:pointer;color:var(--plum-2);font-size:13px;font-weight:800}
+.wallet-details>summary::-webkit-details-marker{display:none}
+.wallet-details[open]>summary .mo-detail-caret{transform:rotate(180deg)}
+.wallet-rows{display:grid;gap:5px;padding-bottom:3px}.wallet-line{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;text-align:start;font-size:13px;color:var(--ink);background:rgba(255,255,255,.27);border:0;border-radius:12px}.wallet-line b{white-space:nowrap}.wallet-item{gap:8px}.wallet-item>span{overflow-wrap:anywhere}
 .mo .money-month{margin:0 0 6px}
 .grab:has(+ .sheet-back:not([hidden])){margin-bottom:6px}
 .sheet-back{position:relative;z-index:1;margin:0 0 9px}
@@ -1181,7 +1185,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.03-abl';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.03-abm';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -2066,6 +2070,7 @@ const MONEY = { sub: (() => { try { return localStorage.getItem('nest_money') ||
 const ord = d => LANG === 'ru' ? d + '-го' : d + (d % 10 === 1 && d !== 11 ? 'st' : d % 10 === 2 && d !== 12 ? 'nd' : d % 10 === 3 && d !== 13 ? 'rd' : 'th');
 const DISCLOSURE_TRIANGLE = '<svg class="mo-detail-caret" viewBox="0 0 24 20" aria-hidden="true" focusable="false"><path d="M3.7 2h16.6a2.5 2.5 0 0 1 2 4l-8.3 11.7a2.4 2.4 0 0 1-4 0L1.7 6a2.5 2.5 0 0 1 2-4Z"/></svg>';
 const moneyBreakdowns = new Map();
+const openWalletDetails = new Set();
 const moneyBreakdownKey = cur => JSON.stringify([S.household?.id || '', S.money?.monthKey || S.spending?.ym || '', cur]);
 const walletMoney = (cents, cur) => num(cents / 100) + ' ' + esc(cur);
 const unexpectedName = () => localLabel('Unexpected / Uncategorized', 'Непредвиденные / Без категории');
@@ -2149,16 +2154,20 @@ function unexpectedButton(cur, month, entry) {
     '<span>' + unexpectedName() + '</span><b>' + walletMoney(entry.remaining,cur) + ' <span aria-hidden="true">›</span></b></button>';
 }
 
-function walletRows(money,cur) {
+function walletDetails(money,cur) {
   if (!money.wallets?.length) return '';
   const rows = money.wallets.map(wallet => {
     const entry = wallet.amounts[cur], editable = wallet.mine && canDo('money');
-    const label = esc(walletLabel(wallet));
-    const value = entry ? walletMoney(entry.cents,cur) : editable ? localLabel('Set balance','Указать остаток') : localLabel('Not entered','Не введён');
-    const info = '<span>' + label + '</span><b>' + value + (editable ? ' <span aria-hidden="true">›</span>' : '') + '</b>';
+    if (!entry && !editable) return '';
+    const label = entry ? esc(walletLabel(wallet)) : localLabel('Set my actual balance','Указать мой остаток');
+    const info = '<span>' + label + '</span><b>' + (entry ? walletMoney(entry.cents,cur) : '') + (editable ? ' <span aria-hidden="true">›</span>' : '') + '</b>';
     return editable ? '<button type="button" class="wallet-line" data-cash-check="' + esc(cur) + '">' + info + '</button>' : '<div class="wallet-line">' + info + '</div>';
   }).join('');
-  return '<div class="wallet-rows">' + rows + unexpectedButton(cur,money.monthKey,money.unexpected?.[cur]) + '</div>';
+  const contents = rows + unexpectedButton(cur,money.monthKey,money.unexpected?.[cur]);
+  if (!contents) return '';
+  const key = moneyBreakdownKey(cur);
+  return '<details class="wallet-details" data-wallet-details="' + esc(key) + '"' + (openWalletDetails.has(key) ? ' open' : '') +
+    '><summary>' + localLabel('Balance details','Подробнее об остатке') + DISCLOSURE_TRIANGLE + '</summary><div class="wallet-rows">' + contents + '</div></details>';
 }
 
 function moneyDetail(kind, x, inc, cur) {
@@ -2189,7 +2198,7 @@ function moneyOverview() {
     const details = stats.map(([kind]) => '<div class="cash-details" id="money-detail-' + index + '-' + kind + '"' + (selected === kind ? '' : ' hidden') + '>' +
       moneyDetail(kind,x,inc,c) + (kind === 'spent' && adjustment ? kv(localLabel('Wallet adjustment','Поправка по остаткам'),walletMoney(adjustment,c)) : '') + '</div>').join('');
     return '<div class="mo-left"><span>' + localLabel('Left This Month','Остаток за месяц') + '</span><b class="' + (left < 0 ? 'neg' : '') + '">' + walletMoney(left,c) +
-      '</b></div>' + walletRows(M,c) + '<div class="mo-grid">' + buttons + '</div>' + details;
+      '</b></div>' + walletDetails(M,c) + '<div class="mo-grid">' + buttons + '</div>' + details;
   }).join('') + '</div>';
 }
 function viewMoney() {
@@ -4629,6 +4638,10 @@ function render() {
   $('hi').textContent = t('hi', S.me || t('there'));
   applyAccess();
   refreshSkySalary();
+  if (render.last === 'debts') $('view').querySelectorAll('[data-wallet-details]').forEach(details => {
+    const key = details.dataset.walletDetails;
+    if (details.open) openWalletDetails.add(key); else openWalletDetails.delete(key);
+  });
   const v = viewPending() + { list: viewList, debts: viewMoney, rem: viewRem, spent: viewSpent, meals: viewMeals, diary: viewDiary }[tab]();
   const order = ['list', 'debts', 'rem', 'spent', 'meals', 'diary'], dir = render.last && render.last !== tab
     ? (order.indexOf(tab) > order.indexOf(render.last) ? 'r' : 'l') : '';
