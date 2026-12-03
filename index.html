@@ -1186,7 +1186,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.03-abn';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.03-abo';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1708,113 +1708,103 @@ function uiSound(style = 'light') {
     const start = uiAudio.currentTime;
     if (start - lastUiSound < .035) return;
     lastUiSound = start;
-    const [duration, frequency, peak] = style === 'heavy' ? [.064, 244, .12] :
-      style === 'medium' ? [.050, 285, .091] : [.033, 343, .065];
+    const [duration, frequency, peak] = style === 'heavy' ? [.064, 244, .19] :
+      style === 'medium' ? [.050, 285, .145] : [.033, 343, .105];
     uiVoice(start, duration, frequency, peak, style === 'heavy' ? 'triangle' : 'sine');
-    if (style === 'ok') uiVoice(start + .055, .041, 438, .07);
+    if (style === 'ok') uiVoice(start + .055, .041, 438, .115);
   };
   if (uiAudio.state === 'running') play();
   else uiAudioResume?.then(play);
 }
 const VOICE_KITS = {
-  marimba: { name: 'Marimba', stopDelay: 660 },
-  orbit: { name: 'Orbit', stopDelay: 800 }
+  marimba: { name: 'Marimba' },
+  orbit: { name: 'Orbit' }
 };
 const currentVoiceKit = () => store.get('nest_voice_kit') === 'orbit' ? 'orbit' : 'marimba';
 const voiceKitFile = (kit, cue) => 'voice-kits/' + kit + '-' + cue + '.wav';
-const cueMedia = new Map(), loopBuffers = new Map();
-let playingCue, cueSequence = 0, stopKitPreview = () => {};
-
-function kitMedia(kit, cue) {
-  const path = voiceKitFile(kit, cue);
-  if (!cueMedia.has(path)) {
-    const clip = new Audio();
-    clip.preload = 'auto';
-    clip.src = path;
-    cueMedia.set(path, clip);
-  }
-  return cueMedia.get(path);
-}
+const kitFiles = new Map(), kitBuffers = new Map();
+let stopVoicePlayback = () => {}, stopKitPreview = () => {};
 
 function prepareVoiceKit(kit = currentVoiceKit()) {
-  kitMedia(kit, 'start-listening');
-  kitMedia(kit, 'stop-listening');
-  if (!uiAudio || loopBuffers.has(kit)) return;
-  const ctx = uiAudio;
-  const buffer = fetch(voiceKitFile(kit, 'processing-loop'))
-    .then(r => { if (!r.ok) throw new Error('Sound unavailable'); return r.arrayBuffer(); })
-    .then(data => ctx.decodeAudioData(data)).catch(() => null);
-  loopBuffers.set(kit, buffer);
+  for (const phase of ['start-listening', 'stop-listening', 'processing-loop']) {
+    const path = voiceKitFile(kit, phase);
+    if (!kitFiles.has(path)) kitFiles.set(path, fetch(path).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null));
+    if (uiAudio && !kitBuffers.has(path)) {
+      const ctx = uiAudio;
+      kitBuffers.set(path, kitFiles.get(path).then(data => data && ctx.decodeAudioData(data)).catch(() => null));
+    }
+  }
 }
 
-function stopVoiceCue() {
-  cueSequence++;
-  if (playingCue) playingCue.pause();
-  playingCue = null;
-}
-
-function voiceCue(listening, valid = () => true, wake = false) {
-  if (!uiSoundsOn() || !valid() || document.hidden) return;
-  uiSoundSequence++;
-  stopVoiceCue();
-  const playId = cueSequence;
-  const clip = playingCue = kitMedia(currentVoiceKit(), listening ? 'start-listening' : 'stop-listening');
-  clip.currentTime = 0;
-  clip.play().catch(() => {
-    const ctx = unlockUiAudio();
-    if (!ctx) return;
-    const play = () => {
-      if (playId !== cueSequence || !uiSoundsOn() || !valid() || document.hidden || ctx.state !== 'running') return;
-      const start = lastUiSound = ctx.currentTime;
-      uiVoice(start, .074, wake ? 620 : listening ? 710 : 890, .45, 'triangle', uiAudioOutput);
-      uiVoice(start + .085, .094, wake ? 1010 : listening ? 940 : 610, .45, 'triangle', uiAudioOutput);
-    };
-    if (ctx.state === 'running') play();
-    else uiAudioResume?.then(play);
-  });
-}
-
-function playKitLoop(kit) {
-  let finished = false, stopOutput = () => {};
+function playKitAudio(phase, { delay = 0, valid = () => true, wake = false, duck = false } = {}) {
+  const kit = currentVoiceKit(), loop = phase === 'processing-loop';
   const ctx = unlockUiAudio();
   prepareVoiceKit(kit);
-  const buffer = loopBuffers.get(kit);
-  const start = decoded => {
-    if (finished || !uiSoundsOn() || document.hidden) return;
+  const path = voiceKitFile(kit, phase), audible = () => !stopped && uiSoundsOn() && !document.hidden && valid();
+  let stopped = false, stopOutput = () => {}, timer;
+  const play = async () => {
+    if (!audible()) return;
+    const decoded = await kitBuffers.get(path);
+    if (ctx && decoded && ctx.state !== 'running') {
+      unlockUiAudio();
+      if (uiAudioResume) await Promise.race([uiAudioResume, new Promise(resolve => setTimeout(resolve, 180))]);
+    }
+    if (!audible()) return;
     if (decoded && ctx?.state === 'running') {
-      const loop = ctx.createBufferSource(), volume = ctx.createGain(), now = ctx.currentTime;
-      loop.buffer = decoded;
-      loop.loop = true;
+      const source = ctx.createBufferSource(), volume = ctx.createGain(), now = ctx.currentTime;
+      source.buffer = decoded;
+      source.loop = loop;
       volume.gain.setValueAtTime(0, now);
-      volume.gain.linearRampToValueAtTime(.52, now + .035);
-      loop.connect(volume).connect(uiAudioOutput);
-      loop.onended = () => { loop.disconnect(); volume.disconnect(); };
-      loop.start();
+      volume.gain.linearRampToValueAtTime(loop ? (duck ? .30 : .9) : .95, now + .015);
+      if (loop && duck) volume.gain.linearRampToValueAtTime(.9, now + .62);
+      source.connect(volume).connect(uiAudioOutput);
+      source.onended = () => { source.disconnect(); volume.disconnect(); };
+      source.start();
       stopOutput = () => {
         const end = ctx.currentTime;
         volume.gain.cancelScheduledValues(end);
-        volume.gain.setTargetAtTime(0, end, .012);
-        loop.stop(end + .055);
+        volume.gain.setTargetAtTime(0, end, .01);
+        source.stop(end + .045);
       };
       return;
     }
-    const clip = kitMedia(kit, 'processing-loop');
-    clip.currentTime = 0;
-    clip.volume = .52;
-    clip.loop = true;
+    const clip = new Audio(path);
+    clip.loop = loop;
+    clip.volume = loop ? .9 : .95;
     stopOutput = () => clip.pause();
-    clip.play().catch(() => {});
+    clip.play().catch(() => {
+      if (!audible() || loop || ctx?.state !== 'running') return;
+      const start = lastUiSound = ctx.currentTime;
+      const listening = phase === 'start-listening';
+      uiVoice(start, .074, wake ? 620 : listening ? 710 : 890, .45, 'triangle');
+      uiVoice(start + .085, .094, wake ? 1010 : listening ? 940 : 610, .45, 'triangle');
+    });
   };
-  if (buffer) buffer.then(start);
-  else start(null);
-  return () => { finished = true; stopOutput(); };
+  if (delay) timer = setTimeout(play, delay);
+  else void play();
+  return () => {
+    if (stopped) return;
+    stopped = true;
+    clearTimeout(timer);
+    stopOutput();
+  };
 }
 
-let processingJobs = 0, processingTimer = null, processingAfter = 0, stopProcessingAudio;
-let recordingCueUntil = 0;
+function stopVoiceCue() {
+  stopVoicePlayback();
+  stopVoicePlayback = () => {};
+}
+
+function voiceCue(listening, valid = () => true, wake = false, delay = 0) {
+  if (!uiSoundsOn() || !valid() || document.hidden) return;
+  uiSoundSequence++;
+  stopVoiceCue();
+  stopVoicePlayback = playKitAudio(listening ? 'start-listening' : 'stop-listening', { valid, wake, delay });
+}
+
+let processingJobs = 0, stopProcessingAudio;
+let recordingEndedAt = -Infinity;
 function stopProcessingSound() {
-  clearTimeout(processingTimer);
-  processingTimer = null;
   stopProcessingAudio?.();
   stopProcessingAudio = null;
 }
@@ -1823,16 +1813,14 @@ function syncProcessingSound() {
     stopProcessingSound();
     return;
   }
-  if (processingTimer !== null || stopProcessingAudio) return;
-  processingTimer = setTimeout(() => {
-    processingTimer = null;
-    if (processingJobs && !document.hidden && uiSoundsOn() && !REC.ctx && !REC.starting)
-      stopProcessingAudio = playKitLoop(currentVoiceKit());
-  }, Math.max(0, Math.max(processingAfter, recordingCueUntil) - Date.now()));
+  if (!stopProcessingAudio) {
+    const recentRecording = Date.now() - recordingEndedAt < 650;
+    stopProcessingAudio = playKitAudio('processing-loop', { duck: recentRecording, delay: recentRecording ? 95 : 0 });
+  }
 }
-function beginProcessingSound(delay = 170) {
+function beginProcessingSound() {
   stopKitPreview();
-  if (processingJobs++ === 0) processingAfter = Date.now() + delay;
+  processingJobs++;
   syncProcessingSound();
   let ended = false;
   return () => {
@@ -1870,7 +1858,7 @@ function rollUiSound(durationMs = Infinity, style = store.get('nest_roll_style')
       while (beat < Math.min(end, now + .18)) {
         oscillator.frequency.setValueAtTime((crisp ? 224 : 158) + step % 6 * 11, beat);
         envelope.gain.setValueAtTime(.0001, beat);
-        envelope.gain.exponentialRampToValueAtTime(crisp ? .076 : .061, beat + .008);
+        envelope.gain.exponentialRampToValueAtTime(crisp ? .12 : .098, beat + .008);
         envelope.gain.exponentialRampToValueAtTime(.0001, beat + beatLength - .004);
         beat += beatLength; step++;
       }
@@ -1929,7 +1917,7 @@ async function submitToDomo(action, data, onResult) {
   progress.textContent = LANG === 'ru' ? '🏠 Домо обрабатывает запрос…' : '🏠 Domo is processing…';
   progress.classList.add('show');
   domoRequests++;
-  const stopProcessing = beginProcessingSound(action === 'voice' ? VOICE_KITS[currentVoiceKit()].stopDelay : undefined);
+  const stopProcessing = beginProcessingSound();
   let result, failure;
   try {
     result = await call(action, data, { suppressNote: true });
@@ -5311,17 +5299,14 @@ $('wave').innerHTML = Array.from({ length: 28 }, () => '<i></i>').join('');
 REC.bars = [...$('wave').children];
 async function startRec(auto, wake = false) {
   if (REC.starting || REC.ctx) return;
-  const startup = REC.starting = { cueUntil: Date.now() + (uiSoundsOn() ? 760 : 0) };
+  const startup = REC.starting = {};
+  stopVoiceCue();
   stopKitPreview();
   syncProcessingSound();
   REC.auto = auto === true; REC.spoke = 0; REC.loud = Date.now(); REC.floor = 0; REC.n = 0;
   $('recTime').textContent = '0:00';
   $('recSend').disabled = true;
   $('ask').style.display = 'none'; $('rec').classList.add('on');
-  // Play through the media output before Android opens the recording input.
-  voiceCue(true, () => REC.starting === startup, wake);
-  if (!isIOS) await new Promise(resolve => setTimeout(resolve, wake ? 220 : 200));
-  if (REC.starting !== startup) return;
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
     if (REC.starting !== startup) {
@@ -5344,6 +5329,7 @@ async function startRec(auto, wake = false) {
   REC.chunks = []; REC.samples = 0;
   const src = ctx.createMediaStreamSource(REC.stream);
   const node = REC.node = ctx.createScriptProcessor(4096, 1, 1);
+  let cueUntil = Infinity;
   node.onaudioprocess = e => {
     if (REC.node !== node) return;
     const input = e.inputBuffer.getChannelData(0);
@@ -5354,7 +5340,7 @@ async function startRec(auto, wake = false) {
 
     REC.chunks.push(new Float32Array(input));
     REC.samples += input.length;
-    if (REC.auto && Date.now() >= startup.cueUntil) {
+    if (REC.auto && Date.now() >= cueUntil) {
       let sumSquares = 0, measured = 0;
       for (let i = 0; i < input.length; i += 16) { sumSquares += input[i] * input[i]; measured++; }
       const rms = Math.sqrt(sumSquares / measured), now = Date.now();
@@ -5370,6 +5356,9 @@ async function startRec(auto, wake = false) {
   if (REC.node !== node) return;
   if (ctx.state === 'suspended') toast(t('tapOnce'));
   REC.t0 = Date.now();
+  // Start the cue after the input route is open. Keep its tail out of hands-free detection.
+  cueUntil = REC.t0 + (uiSoundsOn() ? 800 : 0);
+  voiceCue(true, () => REC.node === node, wake);
   $('recSend').disabled = false;
   REC.timer = setInterval(() => {
     const s = Math.floor((Date.now() - REC.t0) / 1000);
@@ -5453,20 +5442,21 @@ function showVoiceResult(result, heard) {
   return true;
 }
 function finishRec(send) {
-  const resume = () => { if (HEY.on) setTimeout(heyListen, 600); };
+  const resume = () => {
+    if (HEY.on) setTimeout(heyListen, Math.max(600, uiSoundsOn() ? 1320 - (Date.now() - recordingEndedAt) : 0));
+  };
   if (REC.starting) {
     REC.starting = null;
     hideRecording();
-    recordingCueUntil = Date.now() + VOICE_KITS[currentVoiceKit()].stopDelay;
-    voiceCue(false);
+    stopVoiceCue();
     syncProcessingSound();
     return resume();
   }
   if (!REC.ctx) return;
   const rate = stopRec(), chunks = REC.chunks, secs = REC.samples / rate;
   REC.ctx = null;
-  recordingCueUntil = Date.now() + VOICE_KITS[currentVoiceKit()].stopDelay;
-  voiceCue(false);
+  recordingEndedAt = Date.now();
+  voiceCue(false, () => !REC.starting && !REC.ctx, false, 85);
   if (!send || secs < 0.8) syncProcessingSound();
   if (!send) return resume();
   if (secs < 0.8) { toast(t('sayMore')); return resume(); }
@@ -6309,7 +6299,7 @@ function openVoiceKits() {
       stopKitPreview = () => { stopVoiceCue(); stopKitPreview = () => {}; };
       return;
     }
-    const stop = playKitLoop(currentVoiceKit());
+    const stop = playKitAudio('processing-loop');
     const timer = setTimeout(() => stopKitPreview(), currentVoiceKit() === 'orbit' ? 4500 : 4000);
     stopKitPreview = () => {
       clearTimeout(timer);
