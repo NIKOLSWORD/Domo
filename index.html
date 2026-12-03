@@ -1210,7 +1210,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.04-abv';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.04-abw';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1628,15 +1628,45 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
 
 let updateReady = false;
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {}); // check for a new version on every open
-  // a new version arrived: if you only just opened the app and haven't touched anything, switch right away (it's already on the phone)
-  // also checks every time you come back to the app (phones often resume it instead of reopening) and when you pull down
-  let bootAt = Date.now(), touchedApp = false; addEventListener('pointerdown', () => { touchedApp = true; }, { capture: true });
-  navigator.serviceWorker.addEventListener('message', e => { if (e.data !== 'nest-updated') return;
-    if (Date.now() - bootAt < 8000 && !touchedApp && !voiceInProgress()) location.reload(); else { updateReady = true; toast(t('updReady')); } });
-  window.swCheck = () => { bootAt = Date.now(); touchedApp = false; const c = navigator.serviceWorker.controller; if (c) c.postMessage('check');
-    navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); };
-  document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (updateReady && !voiceInProgress()) location.reload(); else swCheck(); });
+  const sw = navigator.serviceWorker;
+  let checking, switching = false, lastTouch = 0;
+  const drafts = new Set();
+  document.addEventListener('input', e => { if (e.target.matches('input,textarea,select,[contenteditable]')) drafts.add(e.target); },true);
+  document.addEventListener('pointerdown', () => lastTouch = Date.now(),true);
+  function applyUpdate(manual) {
+    if (!updateReady || switching || document.hidden) return;
+    for (const el of drafts) if (!el.isConnected || !el.getClientRects().length || el.closest('.sheet:not(.on)') || !el.value) drafts.delete(el);
+    if (busy || document.querySelector('[aria-busy=true]') || voiceInProgress() || wakeTraining || drafts.size || document.querySelector('.sheet.on,dialog[open],input:focus,textarea:focus') || (!manual && Date.now()-lastTouch<3000)) {
+      toast(t('updReady')); return;
+    }
+    switching = true;
+    location.reload();
+  }
+  function compare(manual=false) {
+    const worker = sw.controller;
+    if (!worker) return;
+    const channel = new MessageChannel();
+    const timer = setTimeout(()=>channel.port1.close(),4000);
+    channel.port1.onmessage = e => {
+      clearTimeout(timer); channel.port1.close();
+      if (worker !== sw.controller || !e.data) return;
+      updateReady = e.data !== APP_VERSION;
+      applyUpdate(manual);
+    };
+    worker.postMessage('domo-version',[channel.port2]);
+  }
+  let pullUntil = 0;
+  sw.addEventListener('controllerchange',()=>compare(Date.now()<pullUntil));
+  window.swCheck = (manual=false) => {
+    if (manual) pullUntil=Date.now()+30000;
+    compare(manual);
+    if (!checking) checking=sw.getRegistration().then(r=>r?.update()).catch(()=>{}).finally(()=>{checking=null;compare(Date.now()<pullUntil)});
+    return checking;
+  };
+  sw.register('sw.js',{updateViaCache:'none'}).then(()=>swCheck()).catch(()=>{});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden) swCheck()});
+  window.addEventListener('online',()=>swCheck());
+  setInterval(()=>{if(!document.hidden) swCheck()},15*60*1000);
 }
 let S = null, busy = 0, holdUntil = 0;
 let tab = (() => { try { const v = localStorage.getItem('nest_tab'); return ['list', 'debts', 'rem', 'spent', 'meals', 'diary'].indexOf(v) !== -1 ? v : 'list'; } catch (e) { return 'list'; } })();
@@ -6444,8 +6474,9 @@ $('adminBox').addEventListener('click', e => {
   const app = document.querySelector('.app'), ptr = $('ptr');
   let y0 = null, dy = 0;
   const sheetOpen = () => !!document.querySelector('.sheet.on');
+  document.addEventListener('touchcancel',()=>{if(y0===null)return; y0=null;dy=0;app.classList.remove('pulling');app.style.transform='';ptr.style.opacity=0;ptr.style.transform='';},{passive:true});
   document.addEventListener('touchstart', e => {
-    if (sheetOpen() || window.scrollY > 0 || !S || e.target.closest('.tabs,textarea,input')) { y0 = null; return; }
+    if (sheetOpen() || voiceInProgress() || window.scrollY > 0 || !S || e.target.closest('.tabs,textarea,input,select,[contenteditable]')) { y0 = null; return; }
     y0 = e.touches[0].clientY; dy = 0;
   }, { passive: true });
   document.addEventListener('touchmove', e => {
@@ -6462,8 +6493,9 @@ $('adminBox').addEventListener('click', e => {
     app.classList.remove('pulling'); app.style.transform = '';
     if (dy * 0.45 > 65) {
       uiSound('medium'); ptr.classList.add('go'); ptr.style.transform = 'translateY(10px)';
-      if (updateReady) return location.reload(); if (window.swCheck) setTimeout(swCheck, 50);
+      if (window.swCheck && !busy) void swCheck(true);
       call('state').then(prefetch).catch(e => toast('⚠️ ' + e.message)).finally(() => {
+        if (updateReady && window.swCheck) void swCheck(true);
         ptr.classList.remove('go'); ptr.style.opacity = 0; ptr.style.transform = ''; if (tab === 'meals') loadMeals(); });
     } else { ptr.style.opacity = 0; ptr.style.transform = ''; }
     y0 = null;

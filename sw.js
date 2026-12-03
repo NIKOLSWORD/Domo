@@ -1,13 +1,13 @@
 // Nest service worker: the app opens instantly from the phone, and updates itself in the background.
-const CACHE = 'domo-v102';
+const CACHE = 'domo-v103';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'domo.png', 'nest.png', 'domo-poster.jpg',
   'domo-192.mp4', 'domo-192.webm', 'domo-360.mp4', 'domo-360.webm', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'skylab-logo.png', 'wake-local.js', 'wake-microphone.js', 'wake-detector.js', 'voice-start.wav', 'voice-end.wav', 'voice-wake.wav', 'qr.js'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(path=>new Request(new URL(path,self.registration.scope),{cache:"reload"})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k.indexOf('domo-') === 0).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k.indexOf('domo-') === 0).map(k => caches.delete(k)))).then(() => self.clients.claim()).then(()=>tell('nest-updated')));
 });
 
 async function tell(msg) {
@@ -21,12 +21,17 @@ async function checkFresh(cache, saved) {
     const r = await fetch(new URL('index.html?fresh=' + Date.now(), self.registration.scope), { cache: 'no-store' });
     if (!r.ok) return r;
     const text = await r.clone().text(), old = saved ? await saved.clone().text() : '';
+    if (!text.includes("const APP_VERSION = 'app ")) return null;
+    if (old && old !== text) { await self.registration.update().catch(()=>{}); return r; }
     await cache.put('index.html', r.clone());
-    if (old && old !== text) tell('nest-updated'); // a new version is ready
+
     return r;
   } catch (e) { return null; }
 }
-self.addEventListener('message', e => { if (e.data === 'check') e.waitUntil(checkFresh()); }); // the app asks when you come back to it
+self.addEventListener('message', e => {
+  if(e.data === 'domo-version' && e.ports[0]) e.waitUntil(caches.open(CACHE).then(c=>c.match('index.html')).then(r=>r?.text()).then(html=>e.ports[0].postMessage(html?.match(/const APP_VERSION = '([^']+)'/)?.[1] || '')));
+  if(e.data === 'check') e.waitUntil(self.registration.update().catch(()=>{}));
+}); // the app asks when you come back to it
 
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
