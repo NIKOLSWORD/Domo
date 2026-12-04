@@ -145,6 +145,15 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .3s cubic-bezier(.2,1.4,.4,1),opacity .2s,visibility 0s}
 
 /* cards */
+.pending{display:flex;flex-direction:column;gap:8px;margin:-8px 0 14px}.pending:empty{display:none}
+.pend{display:flex;align-items:center;gap:10px;background:var(--cream);border-radius:18px;box-shadow:var(--clay);padding:10px 14px;animation:fadeup .25s ease-out;transition:opacity .3s,transform .3s}
+.pend .pt{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pend .ps{font-size:12px;opacity:.6;white-space:nowrap}
+.pend .pi{width:16px;height:16px;flex:none;border-radius:50%;border:2.5px solid rgba(74,29,63,.15);border-top-color:var(--plum);animation:spin .8s linear infinite}
+.pend.ok .pi{animation:none;border:none;background:#2fb36b;-webkit-mask:none}
+.pend.ok .pi::after{content:'✓';display:block;color:#fff;font-size:11px;line-height:16px;text-align:center;font-weight:900}
+.pend.out{opacity:0;transform:translateY(-6px)}
+@media(prefers-reduced-motion:reduce){.pend{animation:none}.pend .pi{animation:none}}
 .card{background:var(--cream);border-radius:var(--r);box-shadow:var(--clay);padding:16px;margin-bottom:14px}
 .card h2{font-size:15px;font-weight:900;display:flex;align-items:center;gap:8px;margin:0 2px 10px;letter-spacing:.2px;min-height:26px}
 .card h2 .count{margin-left:auto;background:var(--cream-2);border-radius:999px;padding:2px 10px;font-size:12px;color:var(--plum-2)}
@@ -1222,6 +1231,7 @@ html.wxp-lock,html.wxp-lock body{overflow:hidden}
     <button class="send" id="sendBtn" aria-label="Send">
       <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
   </form>
+  <div class="pending" id="pending" aria-live="polite"></div>
   <input type="file" id="receiptIn" accept="image/*" hidden>
   <input type="file" id="mealIn" accept="image/*" hidden>
   <input type="file" id="stockIn" accept="image/*" multiple hidden>
@@ -1360,7 +1370,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Domo/'; // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'android 2026.12.04-acq';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'android 2026.12.04-acr';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -2159,7 +2169,7 @@ let domoRequests = 0;
 async function submitToDomo(action, data, onResult, processingSound = true) {
   const progress = $('domoProgress');
   progress.textContent = LANG === 'ru' ? '🏠 Домо обрабатывает запрос…' : '🏠 Domo is processing…';
-  progress.classList.add('show');
+  if (action !== 'say') progress.classList.add('show'); // typed commands show their own pending row
   domoRequests++;
   let stopRoll = () => {};
   const rollDelay = processingSound ? setTimeout(() => { stopRoll = rollUiSound(); }, action === 'voice' ? 210 : 0) : null;
@@ -5628,11 +5638,19 @@ $('view').addEventListener('click', e => {
 
 $('ask').addEventListener('submit', e => {
   e.preventDefault();
-  const text = $('say').value.trim(); if (!text || $('sendBtn').disabled) return;
-  $('say').value = ''; $('say').blur(); $('ask').classList.remove('typing'); $('say').placeholder = t('say'); $('sendBtn').disabled = true; uiSound('light');
+  const text = $('say').value.trim(); if (!text) return;
+  $('say').value = ''; $('say').blur(); $('ask').classList.remove('typing'); $('say').placeholder = t('say'); uiSound('light');
   $('sendBtn').classList.remove('fly'); void $('sendBtn').offsetWidth; $('sendBtn').classList.add('fly');
-  submitToDomo('say', { text }, j => { afterDomo(j); if (showDomoAnswer(j.answer) && !j.voiceResult) return; if (showVoiceResult(j.voiceResult, j.heard)) return; if (!j.note) { toast(t('done')); uiSound('ok'); } })
-    .finally(() => { $('sendBtn').disabled = false; });
+  // Show the command straight away; the server takes several seconds, and the next command can be typed meanwhile.
+  const pend = document.createElement('div'); pend.className = 'pend';
+  pend.innerHTML = `<i class="pi"></i><span class="pt">${esc(text)}</span><span class="ps">${LANG === 'ru' ? 'Домо добавляет…' : 'Domo is on it…'}</span>`;
+  $('pending').prepend(pend);
+  let ok = false;
+  submitToDomo('say', { text }, j => { ok = true; afterDomo(j); if (showDomoAnswer(j.answer) && !j.voiceResult) return; if (showVoiceResult(j.voiceResult, j.heard)) return; if (!j.note) { toast(t('done')); uiSound('ok'); } })
+    .finally(() => {
+      if (ok) { pend.classList.add('ok'); pend.querySelector('.ps').textContent = LANG === 'ru' ? 'Готово' : 'Done'; }
+      setTimeout(() => { pend.classList.add('out'); setTimeout(() => pend.remove(), 300); }, ok ? 900 : 0);
+    });
 });
 
 // ---------- reminder alert sheet ----------
