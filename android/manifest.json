@@ -1,5 +1,5 @@
 {
- "version": "2026.12.04-acc",
+ "version": "2026.12.04-acd",
  "minNative": 9,
  "files": {
   "about.html": {
@@ -113,8 +113,8 @@
    "url": "icon-maskable.png"
   },
   "index.html": {
-   "sha256": "440a5c188c942a14e26de745213a3ab01df991e440b7c884557fe3895c60cf78",
-   "size": 549375,
+   "sha256": "dc1688b12c1d611445ebb7d679d6f5466ecbf358b27c66c5da0dab75cee3313b",
+   "size": 554487,
    "url": "android/index.html"
   },
   "manifest.webmanifest": {
@@ -143,8 +143,8 @@
    "url": "skylab-logo.png"
   },
   "voice-end.wav": {
-   "sha256": "ffe0b316fc5dd1d76b179123cd6eee3ea7402ec917bd277c1b91e7415c4b901c",
-   "size": 8424,
+   "sha256": "3654268df4636c39f575fafd71bc3c78735bae2047211d1ff06ee3cb384c2374",
+   "size": 34442,
    "url": "voice-end.wav"
   },
   "voice-kits/marimba-processing-loop.wav": {
@@ -178,13 +178,13 @@
    "url": "voice-kits/orbit-stop-listening.wav"
   },
   "voice-start.wav": {
-   "sha256": "9d6ffb62e5403221e188dfb2273f923dbbe01c14c6f5d7f750954229d3a49e62",
-   "size": 8424,
+   "sha256": "d4478344a22272866399c92154db8afec4d77683f5516727f39e12c3eff211e9",
+   "size": 35324,
    "url": "voice-start.wav"
   },
   "voice-wake.wav": {
-   "sha256": "9669b1e27e385ea75eac90ab1b0d1800f3684ba2e3c9726fcd2521b1c04feba7",
-   "size": 8864,
+   "sha256": "d4478344a22272866399c92154db8afec4d77683f5516727f39e12c3eff211e9",
+   "size": 35324,
    "url": "voice-wake.wav"
   },
   "wake-detector.js": {

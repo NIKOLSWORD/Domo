@@ -1096,6 +1096,18 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-sel
 .wxp-gust{position:absolute;left:-40%;height:2px;width:40%;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:wxpGust 1.8s linear infinite}
 @keyframes wxpGust{to{left:110%}}
 @media (prefers-reduced-motion:reduce){.wxp-sky *,.wxp-sky::after,.wxp.show .wxp-in>*{animation:none!important}.wxp.show .wxp-in>*{opacity:1;transform:none}}
+/* Domo answers a question */
+.ans-q{font-size:13px;color:var(--mute);margin:0 0 10px;padding-right:20px}
+.ans-a{display:flex;gap:10px;align-items:flex-start}
+.ans-a img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;background:#9C86C2}
+.ans-a p{margin:0;background:var(--card,#fff);border:1px solid rgba(120,90,150,.15);border-radius:4px 16px 16px 16px;padding:10px 12px;font-size:15px;line-height:1.45;white-space:pre-line;animation:ansIn .35s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes ansIn{from{opacity:0;transform:translateY(6px) scale(.97)}}
+.ans-offers{display:flex;flex-direction:column;gap:6px;margin:12px 0 0 50px}
+.ans-offers a{display:flex;justify-content:space-between;gap:10px;align-items:center;text-decoration:none;color:inherit;padding:9px 11px;border-radius:12px;background:rgba(155,107,203,.08)}
+.ans-offers a b{font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ans-offers a span{flex:none;text-align:right;font-size:12.5px;white-space:nowrap}.ans-offers a span strong{display:block;font-size:14px}
+.ans-offers a:first-child{background:rgba(63,167,114,.14)}
+.ans-src{display:block;margin:8px 0 0 50px;color:var(--mute);font-size:11.5px}
 </style>
 </head>
 <body>
@@ -1284,7 +1296,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.04-acc';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.04-acd';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1762,6 +1774,22 @@ function goTab(name, quiet, fromBack) {
   if (tab === 'spent') { spentMonthContext(); if (SPENT_MONTH.month) loadSpentMonth(SPENT_MONTH.month); }
 }
 const PAGE = { list: 'list', debts: 'debts', reminders: 'rem', expenses: 'spent', food: 'diary', meals: 'meals' };
+// Domo answers a question ("where is the cheapest gas stove?", "how many grams in a cup?")
+function showDomoAnswer(answer) {
+  if (!answer || !answer.text) return false;
+  const offers = Array.isArray(answer.offers) ? answer.offers.filter(o => /^https:\/\/myprices\.ge\//.test(o.url)).slice(0, 5) : [];
+  const price = p => (Math.round(p * 100) / 100).toFixed(2).replace(/\.00$/, '') + ' ₾';
+  openInfo(`${answer.q ? `<p class="ans-q">🎙 “${esc(answer.q)}”</p>` : ''}
+    <div class="ans-a"><img src="domo-poster.jpg" alt=""><p>${esc(answer.text)}</p></div>
+    ${offers.length ? `<div class="ans-offers">${offers.map(o => `<a href="${esc(o.url)}" target="_blank" rel="noopener noreferrer"><b>${esc(o.name)}</b><span><strong>${price(o.price)}</strong>${esc(o.store)}</span></a>`).join('')}</div>
+    <small class="ans-src">${localLabel('Prices from MyPrices.ge', 'Цены с MyPrices.ge')}</small>` : ''}`, [], false);
+  $('infoBody').querySelectorAll('.ans-offers a').forEach(a => a.addEventListener('click', event => {
+    const tg = window.Telegram?.WebApp;
+    if (tg?.initData && tg.openLink) { try { tg.openLink(a.href); event.preventDefault(); } catch (_) {} }
+  }));
+  uiSound('ok');
+  return true;
+}
 function afterDomo(j) {
   if (!j || !j.go) return;
   const [page, part] = String(j.go).split(':');
@@ -1827,6 +1855,22 @@ function uiVoice(start, duration, frequency, peak, type = 'sine', output = uiAud
   oscillator.start(start);
   oscillator.stop(start + duration);
 }
+// "warm wood" chimes: a soft mallet (FM sine that settles into a pure tone) with a quiet octave on top
+const woodHz = midi => 440 * Math.pow(2, (midi - 69) / 12);
+const WOOD_WAKE = [[0, 72, .45, .3], [.1, 79, .6, .3]], WOOD_DONE = [[0, 79, .4, .26], [.11, 72, .55, .26]];
+function woodNote(ctx, output, start, midi, duration, peak) {
+  const f = woodHz(midi), carrier = ctx.createOscillator(), mod = ctx.createOscillator(), depth = ctx.createGain(), amp = ctx.createGain();
+  const over = ctx.createOscillator(), overAmp = ctx.createGain();
+  carrier.frequency.value = f; mod.frequency.value = f * 4; over.frequency.value = f * 2;
+  depth.gain.setValueAtTime(f * 1.4, start); depth.gain.exponentialRampToValueAtTime(1, start + .09);
+  amp.gain.setValueAtTime(.0001, start); amp.gain.exponentialRampToValueAtTime(peak, start + .008); amp.gain.exponentialRampToValueAtTime(.0001, start + duration);
+  overAmp.gain.setValueAtTime(.0001, start); overAmp.gain.exponentialRampToValueAtTime(peak * .18, start + .006); overAmp.gain.exponentialRampToValueAtTime(.0001, start + duration * .5);
+  mod.connect(depth).connect(carrier.frequency);
+  carrier.connect(amp).connect(output); over.connect(overAmp).connect(output);
+  for (const osc of [carrier, mod, over]) { osc.start(start); osc.stop(start + duration + .03); }
+  carrier.onended = () => { for (const node of [carrier, mod, over, depth, amp, overAmp]) node.disconnect(); };
+}
+const woodChime = (ctx, output, start, notes, scale = 1) => notes.forEach(([at, midi, duration, peak]) => woodNote(ctx, output, start + at, midi, duration, peak * scale));
 function uiSound(style = 'light') {
   if (!uiSoundsOn() || document.hidden || !uiAudio) return;
   uiSoundSequence++;
@@ -1861,16 +1905,46 @@ function voiceCue(listening, valid = () => true, wake = false) {
     const play = () => {
       if (!valid() || document.hidden || ctx.state !== 'running') return;
       const start = lastUiSound = ctx.currentTime;
-      uiVoice(start, .074, wake ? 620 : listening ? 710 : 890, .45, 'triangle', ctx.destination);
-      uiVoice(start + .085, .094, wake ? 1010 : listening ? 940 : 610, .45, 'triangle', ctx.destination);
+      woodChime(ctx, ctx.destination, start, wake || listening ? WOOD_WAKE : WOOD_DONE, 1.4);
     };
     if (ctx.state === 'running') play();
     else uiAudioResume?.then(play);
   });
 }
-function rollUiSound(durationMs = Infinity, style = store.get('nest_roll_style') || 'soft') {
+// "thinking": a soft two-note hum that breathes, instead of ticking
+function humUiSound(durationMs) {
+  let nodes = null, stopped = false;
+  const play = () => {
+    if (stopped || !uiSoundsOn() || document.hidden || uiAudio.state !== 'running') return;
+    const now = uiAudio.currentTime, low = uiAudio.createOscillator(), high = uiAudio.createOscillator(), amp = uiAudio.createGain();
+    const lfo = uiAudio.createOscillator(), lfoAmp = uiAudio.createGain();
+    low.frequency.value = woodHz(60); high.frequency.value = woodHz(67) * 1.003;
+    lfo.frequency.value = .9; lfoAmp.gain.value = .022;
+    amp.gain.setValueAtTime(.0001, now); amp.gain.setTargetAtTime(.04, now, .15);
+    lfo.connect(lfoAmp).connect(amp.gain);
+    low.connect(amp); high.connect(amp); amp.connect(uiAudioOutput);
+    nodes = [low, high, lfo, amp, lfoAmp];
+    for (const osc of [low, high, lfo]) osc.start(now);
+    low.onended = () => nodes.forEach(node => node.disconnect());
+    if (Number.isFinite(durationMs)) fadeOut(now + durationMs / 1000);
+  };
+  const fadeOut = at => {
+    const [low, high, lfo, amp] = nodes;
+    amp.gain.cancelScheduledValues(at); amp.gain.setTargetAtTime(.0001, at, .06);
+    for (const osc of [low, high, lfo]) osc.stop(at + .4);
+  };
+  if (uiAudio.state === 'running') play();
+  else uiAudioResume?.then(play);
+  return () => {
+    if (stopped) return;
+    stopped = true;
+    if (nodes) try { fadeOut(uiAudio.currentTime); } catch (_) {}
+  };
+}
+function rollUiSound(durationMs = Infinity, style = store.get('nest_roll_style') || 'hum') {
   if (!uiSoundsOn() || document.hidden || !uiAudio) return () => {};
   uiSoundSequence++;
+  if (style === 'hum') return humUiSound(durationMs);
   let oscillator, envelope, scheduleTimer, stopped = false;
   const play = () => {
     if (stopped || !uiSoundsOn() || document.hidden || uiAudio.state !== 'running') return;
@@ -5252,7 +5326,7 @@ $('ask').addEventListener('submit', e => {
   const text = $('say').value.trim(); if (!text || $('sendBtn').disabled) return;
   $('say').value = ''; $('say').blur(); $('ask').classList.remove('typing'); $('say').placeholder = t('say'); $('sendBtn').disabled = true; uiSound('light');
   $('sendBtn').classList.remove('fly'); void $('sendBtn').offsetWidth; $('sendBtn').classList.add('fly');
-  submitToDomo('say', { text }, j => { afterDomo(j); if (showVoiceResult(j.voiceResult, j.heard)) return; if (!j.note) { toast(t('done')); uiSound('ok'); } })
+  submitToDomo('say', { text }, j => { afterDomo(j); if (showDomoAnswer(j.answer) && !j.voiceResult) return; if (showVoiceResult(j.voiceResult, j.heard)) return; if (!j.note) { toast(t('done')); uiSound('ok'); } })
     .finally(() => { $('sendBtn').disabled = false; });
 });
 
@@ -5621,6 +5695,7 @@ function finishRec(send) {
 function sendVoiceAudio(chunks, rate, processingSound = true) {
   return submitToDomo('voice', { audio: toWavBase64(chunks, rate), mime: 'audio/wav' }, j => {
     afterDomo(j);
+    if (showDomoAnswer(j.answer) && !j.voiceResult) return;
     if (showVoiceResult(j.voiceResult, j.heard)) return;
     if (j.heard && !j.note) toast('🎙 “' + (j.heard.length > 70 ? j.heard.slice(0, 68) + '…' : j.heard) + '”');
     else if (!j.note) toast(t('done'));
@@ -5700,16 +5775,7 @@ function paintLocalWake() {
 function playLocalWakeCue() {
   const ctx = localWake.session?.ctx;
   if (!uiSoundsOn() || ctx?.state !== 'running') return;
-  const oscillator = ctx.createOscillator(), gain = ctx.createGain(), now = ctx.currentTime;
-  oscillator.frequency.setValueAtTime(850, now);
-  oscillator.frequency.exponentialRampToValueAtTime(1370, now + .08);
-  gain.gain.setValueAtTime(.001, now);
-  gain.gain.exponentialRampToValueAtTime(.11, now + .014);
-  gain.gain.exponentialRampToValueAtTime(.001, now + .09);
-  oscillator.connect(gain).connect(ctx.destination);
-  oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
-  oscillator.start(now);
-  oscillator.stop(now + .097);
+  woodChime(ctx, ctx.destination, ctx.currentTime, WOOD_WAKE, .9);
 }
 async function armLocalWake() {
   if (!wakeAllowed() || !wakeWanted() || localWake.session || wakeTraining || REC.starting || REC.ctx) return;
