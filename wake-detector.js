@@ -100,7 +100,7 @@ function similarLengths(profiles) {
 let previous, profileList = [], lengths = [], frames = [], heard = [], ambient = .003;
 let match = null, cooldown = 0;
 // diagnostics (off unless the app asks): what the detector thought of each thing that was said
-let debug = false, diag = null, quietRun = 0;
+let debug = false, diag = null, quietRun = 0, levelPeak = 0;
 function reset() {
   previous = undefined;
   frames = [];
@@ -122,6 +122,8 @@ function analyze(block, frame) {
     frames.shift();
   }
   if (debug) {
+    levelPeak = Math.max(levelPeak, rms);
+    if (frame % 100 === 0 && !diag) { self.postMessage({ type: 'diag', level: true, peak: levelPeak, ambient, gate }); levelPeak = 0; }
     if (heard[heard.length - 1]) {
       diag = diag || { type: 'diag', peak: 0, top: 0, second: 0, gate, why: '-' };
       diag.peak = Math.max(diag.peak, rms); diag.gate = gate; quietRun = 0;
