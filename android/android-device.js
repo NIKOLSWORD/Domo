@@ -142,6 +142,11 @@ function androidTap(event) {
   AndroidDevice.haptic(el.matches('.tab,.switch,[role=switch],input') ? 'light' : 'soft');
 }
 document.addEventListener('click',androidTap,true);
+// Haptics only answer the finger (taps, long presses, holds), never results that arrive later.
+let androidFingerDown = false, androidFingerUp = 0;
+document.addEventListener('pointerdown', () => androidFingerDown = true, true);
+for (const type of ['pointerup','pointercancel']) document.addEventListener(type, () => { androidFingerDown = false; androidFingerUp = Date.now(); }, true);
+const androidFingerActive = () => androidFingerDown || Date.now() - androidFingerUp < 300;
 document.addEventListener('change',e=>{if(e.target.matches('select,input[type=radio],input[type=checkbox]')) androidTap(e)},true);
 
 function androidTouchSettings(){

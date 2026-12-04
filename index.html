@@ -1298,7 +1298,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.04-aci';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.04-acj';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1778,6 +1778,7 @@ function goTab(name, quiet, fromBack) {
 const PAGE = { list: 'list', debts: 'debts', reminders: 'rem', expenses: 'spent', food: 'diary', meals: 'meals' };
 // Domo answers a question ("where is the cheapest gas stove?", "how many grams in a cup?")
 function showDomoAnswer(answer) {
+  if (answer && (answer.kind === 'traffic' || answer.kind === 'weather')) { void answerFromApp(answer); return true; }
   if (!answer || !answer.text) return false;
   const offers = Array.isArray(answer.offers) ? answer.offers.filter(o => /^https:\/\/myprices\.ge\//.test(o.url)).slice(0, 5) : [];
   const price = p => (Math.round(p * 100) / 100).toFixed(2).replace(/\.00$/, '') + ' ₾';
@@ -1791,6 +1792,50 @@ function showDomoAnswer(answer) {
   }));
   uiSound('ok');
   return true;
+}
+// Traffic and weather questions are answered here, from the same places, routes and forecast the app shows.
+async function answerFromApp(answer) {
+  const weather = answer.kind === 'weather';
+  openInfo(`${answer.q ? `<p class="ans-q">🎙 “${esc(answer.q)}”</p>` : ''}
+    <div class="ans-a"><img src="domo-poster.jpg" alt=""><p id="ansText">${weather ? '🌤' : '🚗'} …</p></div>`,
+    weather ? [{ label: localLabel('Full forecast', 'Весь прогноз'), main: true, fn: () => { closeInfo(); setTimeout(openWxPop, 250); } }] : [], false);
+  let text;
+  try { text = weather ? await weatherAnswer(answer) : await trafficAnswer(answer); }
+  catch (_) { text = weather ? localLabel('Couldn’t load the forecast right now.', 'Не удалось загрузить прогноз.') : etaDescription(null); }
+  const out = $('ansText');
+  if (out) { out.textContent = text; uiSound('ok'); }
+}
+async function weatherAnswer({ day, hour }) {
+  const w = await wxForecast(), ru = LANG === 'ru', name = kind => WX_NAME[kind][ru ? 1 : 0];
+  const today = w.days[0]?.d, want = day || today, d = w.days.find(x => x.d === want);
+  const rainText = p => p >= 20 ? localLabel(`${p}% chance of rain`, `вероятность осадков ${p}%`) : localLabel('no rain expected', 'без осадков');
+  if (!d) return localLabel('I only have the forecast for the next 7 days.', 'Прогноз есть только на 7 дней вперёд.');
+  const label = want === today ? localLabel('Today', 'Сегодня') : want === w.days[1]?.d ? localLabel('Tomorrow', 'Завтра') :
+    new Date(want + 'T12:00').toLocaleDateString(ru ? 'ru-RU' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  if (hour) { // the hourly forecast covers the next 24 hours, counted from this hour
+    const start = new Date(); start.setMinutes(0, 0, 0);
+    const k = w.hours.findIndex((h, i) => { const at = new Date(start.getTime() + i * 3600000);
+      return h.h === hour && at.toLocaleDateString('en-CA') === want; });
+    if (k >= 0) { const h = w.hours[k]; return `${label}, ${hour}:00 — ${h.temp}°, ${name(h.kind).toLowerCase()}, ${rainText(h.rain)}.`; }
+  }
+  const range = `${d.lo}…${d.hi}°`;
+  if (want === today) return localLabel(`Now ${w.now.temp}° (feels like ${w.now.feels}°), ${name(w.now.kind).toLowerCase()}. Today ${range}, ${rainText(d.rain)}.`,
+    `Сейчас ${w.now.temp}° (ощущается ${w.now.feels}°), ${name(w.now.kind).toLowerCase()}. Сегодня ${range}, ${rainText(d.rain)}.`);
+  return `${label}: ${name(d.kind).toLowerCase()}, ${range}, ${rainText(d.rain)}.`;
+}
+async function trafficAnswer({ place: asked }) {
+  const places = readPlaces(), list = savedDestinations(places);
+  if (!list.length) return localLabel('Save your home and work in ☰ → Places first, then ask me again.', 'Сначала сохраните дом и работу в ☰ → Места, потом спросите снова.');
+  const q = String(asked || '').trim().toLowerCase();
+  const place = !q ? preferredDestination(list) : list.find(p => p.id === q || String(p.name).toLowerCase() === q) ||
+    list.find(p => String(p.name).toLowerCase().includes(q) || q.includes(String(p.name).toLowerCase()));
+  if (!place) return localLabel(`I don’t know where “${asked}” is. Add it in ☰ → Places.`, `Не знаю, где «${asked}». Добавьте место в ☰ → Места.`);
+  let origin = null;
+  if (places.gps) try { const p = await domoPosition(); origin = { lat: +p.latitude.toFixed(4), lng: +p.longitude.toFixed(4) }; } catch (_) {}
+  if (!origin) origin = place.origin;
+  if (!origin) return localLabel('Turn on location in ☰ → Places so I know where you start.', 'Включите геолокацию в ☰ → Места, чтобы я знал, откуда вы едете.');
+  const eta = await requestRouteEta(origin, place);
+  return `${place.name}: ${etaDescription(eta)}.`;
 }
 function afterDomo(j) {
   if (!j || !j.go) return;

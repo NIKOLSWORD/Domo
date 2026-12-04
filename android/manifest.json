@@ -1,5 +1,5 @@
 {
- "version": "2026.12.04-aci",
+ "version": "2026.12.04-acj",
  "minNative": 9,
  "files": {
   "about.html": {
@@ -8,8 +8,8 @@
    "url": "about.html"
   },
   "android-device.js": {
-   "sha256": "8e0a67a42d0445cda643059a186448a303a0a9cb75652029c21a65186a72eb2f",
-   "size": 9105,
+   "sha256": "d32f9958732a9829ebc47cc3232cf75f81b9eb481667ec891de7a87ec6bd4a00",
+   "size": 9581,
    "url": "android/android-device.js"
   },
   "apple-touch-icon.png": {
@@ -113,8 +113,8 @@
    "url": "icon-maskable.png"
   },
   "index.html": {
-   "sha256": "9106754841f5c2a051da88a2905692dc5a8fae33d748f2842bb6fa8726321246",
-   "size": 555970,
+   "sha256": "ae2ae481667249db033fddbb32aef8a0cb73422548a3b517a405324b25131bd4",
+   "size": 560123,
    "url": "android/index.html"
   },
   "manifest.webmanifest": {
