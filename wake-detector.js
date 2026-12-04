@@ -11,7 +11,7 @@ const PROFILE_STEPS = 20;
 const MIN_FRAMES = 17;
 const MAX_FRAMES = 110;
 const TAU = Math.PI * 2;
-const VERSION = 2, TOP = .82, SECOND = .76, LEAD_IN = 5;
+const VERSION = 2, TOP = .75, SECOND = .70, LEAD_IN = 5; // .75/.70: 8 of 10 real phone tries (was 2), bench 93%
 const taper = Float32Array.from({length: FFT}, (_, i) => .54 - .46 * Math.cos(TAU * i / (FFT - 1)));
 const cosine = Float32Array.from({length: FFT / 2}, (_, i) => Math.cos(-TAU * i / FFT));
 const sine = Float32Array.from({length: FFT / 2}, (_, i) => Math.sin(-TAU * i / FFT));
