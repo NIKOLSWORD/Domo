@@ -1037,6 +1037,64 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-sel
 .floating-field.long-label{display:flex;flex-direction:column}
 .floating-field.long-label>input+span{position:static;order:-1;transform:none;white-space:normal;overflow-wrap:anywhere;font-size:12px;line-height:1.25;margin:0 3px 5px}
 .floating-field.long-label>input{min-height:48px;padding:10px}
+/* hold Domo 1 s → weather card */
+.avatar{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.avatar.holding{animation:avhold 1s ease-in forwards}
+@keyframes avhold{to{transform:scale(.88);box-shadow:0 0 0 5px rgba(255,255,255,.6),0 0 26px 8px rgba(255,190,110,.65)}}
+.avatar.wxp-away{opacity:0;transition:opacity .12s}
+.wxp{position:fixed;inset:0;z-index:60}
+.wxp-shade{position:absolute;inset:0;background:rgba(30,18,44,.42);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;transition:opacity .4s}
+.wxp.show .wxp-shade{opacity:1}
+.wxp-card{position:fixed;overflow:hidden;color:#fff;box-shadow:0 24px 60px rgba(30,10,50,.45);background:linear-gradient(165deg,var(--a),var(--b));border-radius:26px}
+.wxp-face{position:absolute;inset:0;background:#9C86C2 url(domo-poster.jpg) center/cover;pointer-events:none;z-index:3}
+.wxp-sky{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.wxp-in{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:18px 16px 20px;z-index:1}
+.wxp-in>*{opacity:0;transform:translateY(14px)}
+.wxp.show .wxp-in>*{animation:wxpIn .5s cubic-bezier(.2,.9,.3,1.1) forwards;animation-delay:calc(.28s + var(--i,0) * .07s)}
+@keyframes wxpIn{to{opacity:1;transform:none}}
+.wxp-x{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:15px;z-index:2;cursor:pointer}
+.wxp-now{text-align:center;padding:6px 0 10px;text-shadow:0 1px 8px rgba(0,0,0,.18)}
+.wxp-now small{font-size:13px;opacity:.9}
+.wxp-temp{font-size:76px;font-weight:250;line-height:1;margin:4px 0 2px;letter-spacing:-2px}
+.wxp-cond{font-size:16px;font-weight:600}
+.wxp-hl{font-size:13px;opacity:.88;margin-top:3px}
+.wxp h4{margin:14px 2px 6px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;opacity:.78}
+.wxp-box{background:rgba(255,255,255,.16);border-radius:16px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.wxp-hours{display:flex;overflow-x:auto;gap:2px;padding:10px 6px;scrollbar-width:none}
+.wxp-hours::-webkit-scrollbar{display:none}
+.wxp-hours>div{flex:none;width:50px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px}
+.wxp-hours i{font-style:normal;opacity:.85}.wxp-hours span{font-size:20px;line-height:1.2}.wxp-hours b{font-size:15px;font-weight:600}
+.wxp-hours em,.wxp-days em{font-style:normal;font-size:10.5px;color:#cfe8ff;min-height:13px}
+.wxp-days{padding:4px 12px}
+.wxp-days>div{display:grid;grid-template-columns:minmax(0,1fr) 26px 30px 32px minmax(60px,1.25fr) 32px;align-items:center;gap:6px;padding:8px 0;border-top:1px solid rgba(255,255,255,.14);font-size:14px}
+.wxp-days>div:first-child{border-top:0}
+.wxp-days i{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wxp-days span{font-size:18px;text-align:center}.wxp-days s{text-decoration:none;opacity:.7;text-align:right}.wxp-days b{font-weight:600}
+.wxp-days u{position:relative;height:5px;border-radius:3px;background:rgba(255,255,255,.2)}
+.wxp-days u a{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#8fd3ff,#ffe27a,#ff9b5e)}
+.wxp-msg{text-align:center;padding:60px 10px;opacity:.9}
+.wxp-load{width:28px;height:28px;margin:70px auto 0;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* skies */
+.wxp-card.k-sun{--a:#ffb057;--b:#b86fd6}.wxp-card.k-partly{--a:#6fb6f2;--b:#8a7fdc}.wxp-card.k-clouds{--a:#8d9cb8;--b:#6a6b93}
+.wxp-card.k-rain{--a:#5d7398;--b:#3c4266}.wxp-card.k-storm{--a:#433d66;--b:#1e1b33}.wxp-card.k-snow{--a:#9cc4ec;--b:#7b88c4}
+.wxp-card.k-fog{--a:#a9a5b8;--b:#7a748e}.wxp-card.k-wind{--a:#72a9cc;--b:#6b7cb3}.wxp-card.k-night{--a:#2f3170;--b:#141433}
+.wxp-sun{position:absolute;right:-40px;top:-40px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,#fff6b8 0 30%,rgba(255,214,90,.75) 31% 42%,rgba(255,214,90,0) 70%);animation:wxpPulse 4s ease-in-out infinite}
+@keyframes wxpPulse{50%{transform:scale(1.12)}}
+.wxp-moon{position:absolute;right:24px;top:22px;width:54px;height:54px;border-radius:50%;box-shadow:-12px 8px 0 0 #f3efd2;transform:rotate(-20deg);opacity:.9}
+.wxp-star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:blink 2.6s infinite}
+.wxp-cloud{position:absolute;width:150px;height:46px;border-radius:30px;background:rgba(255,255,255,.22);filter:blur(2px);animation:wxpDrift 14s linear infinite}
+.wxp-cloud::before{content:'';position:absolute;left:28px;top:-24px;width:70px;height:60px;border-radius:50%;background:inherit}
+@keyframes wxpDrift{from{transform:translateX(-170px)}to{transform:translateX(440px)}}
+.wxp-fall{position:absolute;inset:-60px 0 0;animation:wxpFall .7s linear infinite}
+.k-rain .wxp-fall,.k-storm .wxp-fall{background:repeating-linear-gradient(105deg,transparent 0 18px,rgba(210,230,255,.32) 18px 19px,transparent 19px 41px);background-size:100% 60px}
+.k-snow .wxp-fall{background:radial-gradient(circle,rgba(255,255,255,.85) 0 1.6px,transparent 2.4px) 0 0/34px 30px,radial-gradient(circle,rgba(255,255,255,.6) 0 1.2px,transparent 2px) 17px 15px/34px 30px;animation-duration:3.2s}
+@keyframes wxpFall{to{transform:translateY(60px)}}
+.k-storm .wxp-sky::after{content:'';position:absolute;inset:0;background:#fff;opacity:0;animation:wxpFlash 5s infinite}
+@keyframes wxpFlash{0%,93%,97%,100%{opacity:0}94%,98%{opacity:.35}}
+.wxp-gust{position:absolute;left:-40%;height:2px;width:40%;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:wxpGust 1.8s linear infinite}
+@keyframes wxpGust{to{left:110%}}
+@media (prefers-reduced-motion:reduce){.wxp-sky *,.wxp-sky::after,.wxp.show .wxp-in>*{animation:none!important}.wxp.show .wxp-in>*{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -1226,7 +1284,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Domo/'; // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'android 2026.12.04-acb';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'android 2026.12.04-acc';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -3663,6 +3721,128 @@ function celebrate(force) {
     confettiRain(80); fireworks(why === 'ny' ? 6000 : 3500); uiSound('ok');
   }, 700);
 }
+// ---------- hold Domo for 1 s: he opens into a weather card (now, 24 hours, 7 days) and folds back when closed ----------
+const WXP = { open: false, el: null, held: 0, busy: false };
+const WX_NAME = { sun: ['Clear', 'Ясно'], partly: ['Partly cloudy', 'Переменная облачность'], clouds: ['Cloudy', 'Облачно'], rain: ['Rain', 'Дождь'],
+  snow: ['Snow', 'Снег'], storm: ['Thunderstorm', 'Гроза'], fog: ['Fog', 'Туман'], wind: ['Windy', 'Ветрено'], night: ['Clear night', 'Ясная ночь'] };
+async function wxForecast() {
+  const loc = wxLoc(), c = cacheGet('wxf');
+  if (c && c.loc === loc.name && Date.now() - c.at < 20 * 60000) return c;
+  const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}` +
+    '&current=weather_code,temperature_2m,apparent_temperature,wind_speed_10m,is_day' +
+    '&hourly=weather_code,temperature_2m,is_day,precipitation_probability' +
+    '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=7&timezone=auto');
+  if (!r.ok) throw Error('weather ' + r.status);
+  const j = await r.json(), cur = j.current, H = j.hourly, D = j.daily, hourNow = cur.time.slice(0, 13);
+  const from = Math.max(0, H.time.findIndex(time => time.slice(0, 13) >= hourNow));
+  const w = { loc: loc.name, at: Date.now(),
+    now: { temp: Math.round(cur.temperature_2m), feels: Math.round(cur.apparent_temperature), kind: wxKind(cur.weather_code, cur.is_day, cur.wind_speed_10m || 0) },
+    hours: H.time.slice(from, from + 24).map((time, k) => ({ h: time.slice(11, 13), temp: Math.round(H.temperature_2m[from + k]),
+      kind: wxKind(H.weather_code[from + k], H.is_day[from + k], 0), rain: H.precipitation_probability[from + k] || 0 })),
+    days: D.time.map((d, k) => ({ d, hi: Math.round(D.temperature_2m_max[k]), lo: Math.round(D.temperature_2m_min[k]),
+      kind: wxKind(D.weather_code[k], 1, 0), rain: D.precipitation_probability_max[k] || 0 })) };
+  cacheSet('wxf', w);
+  return w;
+}
+function wxSky(kind) {
+  if (kind === 'sun' || kind === 'partly') return '<div class="wxp-sun"></div>' + (kind === 'partly' ? '<i class="wxp-cloud" style="top:70px"></i><i class="wxp-cloud" style="top:150px;animation-delay:-7s"></i>' : '');
+  if (kind === 'night') return '<div class="wxp-moon"></div>' + Array.from({ length: 26 }, () => `<i class="wxp-star" style="left:${R(2, 98)}%;top:${R(2, 60)}%;animation-delay:${R(0, 2.6)}s"></i>`).join('');
+  if (kind === 'clouds' || kind === 'fog') return [40, 120, 210, 300].map((y, k) => `<i class="wxp-cloud" style="top:${y}px;animation-delay:${-k * 3.6}s;animation-duration:${kind === 'fog' ? 22 : 14}s"></i>`).join('');
+  if (kind === 'rain' || kind === 'storm' || kind === 'snow') return '<div class="wxp-fall"></div>';
+  if (kind === 'wind') return [50, 110, 190, 260, 340].map((y, k) => `<i class="wxp-gust" style="top:${y}px;animation-delay:${-k * .37}s"></i>`).join('');
+  return '';
+}
+function wxCardHtml(w) {
+  const ru = LANG === 'ru', today = w.days[0] || {}, deg = v => v + '°', rain = p => p >= 20 ? p + '%' : '';
+  const lo = Math.min(...w.days.map(d => d.lo)), hi = Math.max(...w.days.map(d => d.hi)), span = Math.max(1, hi - lo);
+  const dayName = (d, k) => k === 0 ? localLabel('Today', 'Сегодня') : new Date(d + 'T12:00').toLocaleDateString(ru ? 'ru-RU' : 'en-GB', { weekday: 'short' });
+  return `<div class="wxp-now" style="--i:0"><small>📍 ${esc(w.loc)}</small><div class="wxp-temp"><b data-to="${w.now.temp}">${w.now.temp}</b>°</div>
+    <div class="wxp-cond">${WX_IC[w.now.kind]} ${WX_NAME[w.now.kind][ru ? 1 : 0]}</div>
+    <div class="wxp-hl">${localLabel('High', 'Макс')} ${deg(today.hi)} · ${localLabel('Low', 'Мин')} ${deg(today.lo)} · ${localLabel('Feels like', 'Ощущается')} ${deg(w.now.feels)}</div></div>
+  <h4 style="--i:1">${localLabel('Next 24 hours', 'Ближайшие 24 часа')}</h4>
+  <div class="wxp-box wxp-hours" style="--i:2">${w.hours.map((h, k) => `<div><i>${k ? h.h : localLabel('Now', 'Сейчас')}</i><span>${WX_IC[h.kind]}</span><b>${deg(h.temp)}</b><em>${rain(h.rain)}</em></div>`).join('')}</div>
+  <h4 style="--i:3">${localLabel('7 days', '7 дней')}</h4>
+  <div class="wxp-box wxp-days" style="--i:4">${w.days.map((d, k) => `<div><i>${dayName(d.d, k)}</i><span>${WX_IC[d.kind]}</span><em>${rain(d.rain)}</em><s>${deg(d.lo)}</s>
+    <u><a style="left:${(d.lo - lo) / span * 100}%;right:${(hi - d.hi) / span * 100}%"></a></u><b>${deg(d.hi)}</b></div>`).join('')}</div>`;
+}
+function wxCountUp(el) {
+  const to = +el.dataset.to, from = to - 8, t0 = performance.now();
+  const step = now => { const p = Math.min(1, (now - t0) / 700); el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+const wxReduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function wxAvatarBox() {
+  const r = $('av').getBoundingClientRect();
+  return { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: r.width / 2 + 'px' };
+}
+async function openWxPop() {
+  if (WXP.open || WXP.busy) return;
+  WXP.open = true;
+  const cached = cacheGet('wxf'), kind = (cached && cached.now.kind) || (cacheGet('wx') || {}).kind || 'partly';
+  const root = WXP.el = document.createElement('div');
+  root.className = 'wxp';
+  root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', localLabel('Weather', 'Погода'));
+  root.innerHTML = `<div class="wxp-shade"></div><div class="wxp-card k-${kind}"><div class="wxp-sky">${wxSky(kind)}</div>
+    <div class="wxp-in"><div class="wxp-load" style="--i:0"></div></div>
+    <button type="button" class="wxp-x" aria-label="${localLabel('Close', 'Закрыть')}">✕</button><div class="wxp-face"></div></div>`;
+  document.body.appendChild(root);
+  const card = root.querySelector('.wxp-card');
+  const W = Math.min(390, innerWidth - 24), Hh = Math.min(640, innerHeight - 40);
+  Object.assign(card.style, { left: (innerWidth - W) / 2 + 'px', top: Math.max(20, (innerHeight - Hh) / 2) + 'px', width: W + 'px', height: Hh + 'px' });
+  root.querySelector('.wxp-shade').onclick = closeWxPop;
+  root.querySelector('.wxp-x').onclick = closeWxPop;
+  $('av').classList.add('wxp-away');
+  requestAnimationFrame(() => root.classList.add('show'));
+  if (!wxReduced()) {
+    const end = { left: card.style.left, top: card.style.top, width: card.style.width, height: card.style.height, borderRadius: '26px' };
+    card.animate([wxAvatarBox(), end], { duration: 560, easing: 'cubic-bezier(.22,1,.3,1.04)' });
+    root.querySelector('.wxp-face').animate([{ opacity: 1 }, { opacity: 1, offset: .25 }, { opacity: 0 }], { duration: 460, fill: 'forwards' });
+  } else root.querySelector('.wxp-face').style.opacity = 0;
+  let w = null;
+  try { w = await wxForecast(); } catch (e) { w = cached; }
+  if (WXP.el !== root) return;
+  const inner = root.querySelector('.wxp-in');
+  if (!w) { inner.innerHTML = `<div class="wxp-msg">🌦<br>${localLabel('Weather is unavailable right now.', 'Погода сейчас недоступна.')}</div>`; return; }
+  if (w.now.kind !== kind) { card.className = 'wxp-card k-' + w.now.kind; root.querySelector('.wxp-sky').innerHTML = wxSky(w.now.kind); }
+  inner.innerHTML = wxCardHtml(w);
+  if (!wxReduced()) wxCountUp(inner.querySelector('.wxp-temp b'));
+}
+function closeWxPop() {
+  const root = WXP.el;
+  if (!root || WXP.busy) return;
+  WXP.busy = true;
+  root.classList.remove('show');
+  const card = root.querySelector('.wxp-card'), done = () => {
+    root.remove(); WXP.el = null; WXP.open = WXP.busy = false;
+    const av = $('av'); av.classList.remove('wxp-away', 'boing'); void av.offsetWidth; av.classList.add('boing');
+  };
+  if (wxReduced()) return done();
+  root.querySelector('.wxp-in').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' });
+  root.querySelector('.wxp-face').animate([{ opacity: 0 }, { opacity: 0, offset: .45 }, { opacity: 1 }], { duration: 420, fill: 'forwards' });
+  card.animate([{ left: card.style.left, top: card.style.top, width: card.style.width, height: card.style.height, borderRadius: '26px' }, wxAvatarBox()],
+    { duration: 440, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' }).onfinish = done;
+}
+(() => {
+  const av = $('av');
+  let timer = 0, x0 = 0, y0 = 0;
+  const cancel = () => { clearTimeout(timer); timer = 0; av.classList.remove('holding'); };
+  av.addEventListener('pointerdown', e => {
+    if (e.button || WXP.open || !S || S.needsSetup || REC.ctx || REC.starting || localWake.mode === 'recording') return;
+    x0 = e.clientX; y0 = e.clientY;
+    av.classList.add('holding');
+    timer = setTimeout(() => {
+      timer = 0; av.classList.remove('holding'); WXP.held = Date.now();
+      try { navigator.vibrate && navigator.vibrate(15); } catch (_) {}
+      uiSound('medium');
+      openWxPop();
+    }, 1000);
+  });
+  av.addEventListener('pointermove', e => { if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > 12) cancel(); });
+  for (const type of ['pointerup', 'pointercancel', 'pointerleave']) av.addEventListener(type, () => { if (timer) cancel(); });
+  av.addEventListener('contextmenu', e => e.preventDefault());
+  // the finger lifting after a hold must not also count as a tap (tap = talk to Domo)
+  av.addEventListener('click', e => { if (Date.now() - WXP.held < 1500 || WXP.open) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+})();
 $('av').addEventListener('click', () => { if (fxOn() && (myBirthdayToday() || festiveNow())) { confettiRain(40); if (newYearNow() || partyToday().length) fireworks(1500); } }, true);
 
 // ---------- 🧊 what we have at home (fridge photos, voice) ----------
@@ -6587,13 +6767,14 @@ function closeSheetEl(sh) {
 var NAV = { tabs: [] }; // var: goTab may run before this line
 const SHEET_ORDER = ['infoSheet', 'mealSheet', 'sheet', 'iosSheet', 'acctSheet', 'menuSheet']; // top-most first
 function closeTop() {
+  if (WXP.open) { closeWxPop(); return true; }
   if (SWX.open) { swClose(); return true; }
   for (const id of SHEET_ORDER) { const el = $(id); if (el && el.classList.contains('on')) { closeSheetEl(el); return true; } }
   if (tab === 'diary' && DIARY.mode !== 'food') { setDiaryMode('food'); diaryTab(true); return true; }
   if (tab === 'rem' && REMSUB.v === 'dates') { setRemMode('rem'); remTab(true); return true; }
   return false;
 }
-function canGoBack() { return !!(localWake.mode === 'recording' || REC.ctx || REC.starting || $('remTranscriptDialog').open || SWX.open || SHEET_ORDER.some(id => $(id) && $(id).classList.contains('on')) || (tab === 'diary' && DIARY.mode !== 'food') || (tab === 'rem' && REMSUB.v === 'dates') || NAV.tabs.length); }
+function canGoBack() { return !!(localWake.mode === 'recording' || REC.ctx || REC.starting || $('remTranscriptDialog').open || WXP.open || SWX.open || SHEET_ORDER.some(id => $(id) && $(id).classList.contains('on')) || (tab === 'diary' && DIARY.mode !== 'food') || (tab === 'rem' && REMSUB.v === 'dates') || NAV.tabs.length); }
 function navBack() {
   if ($('remTranscriptDialog').open) { $('remTranscriptDialog').close(); return true; }
   if (localWake.mode === 'recording' || REC.ctx || REC.starting) { finishRec(false); return true; }
