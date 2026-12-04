@@ -1,5 +1,5 @@
 {
- "version": "2026.12.04-acr",
+ "version": "2026.12.05-acs",
  "minNative": 9,
  "latestNative": 13,
  "apkUrl": "https://github.com/NIKOLSWORD/Domo/releases/latest/download/DOMO-Android.apk",
@@ -115,8 +115,8 @@
    "url": "icon-maskable.png"
   },
   "index.html": {
-   "sha256": "5fe30cd2d3c977e242d199c687b739aa874c102e915e9a7b08531341d5ac9b93",
-   "size": 583120,
+   "sha256": "5ab9a36cdb55deec7bf257c40d7d94a006e259495074e96ef8c1dacf9347d0da",
+   "size": 583305,
    "url": "android/index.html"
   },
   "manifest.webmanifest": {
@@ -195,8 +195,8 @@
    "url": "wake-detector.js"
   },
   "wake-local.js": {
-   "sha256": "14b242f6a49c0809b22a547d6f7f9c83d2c0284f4f976cfaeae591ef529afc0c",
-   "size": 9502,
+   "sha256": "8a443d3be91d9c0b1730e08c44d733e55cb443642140b27171de0f0b28ece558",
+   "size": 9504,
    "url": "android/wake-local.js"
   },
   "wake-microphone.js": {

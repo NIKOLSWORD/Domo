@@ -163,7 +163,7 @@ class DomoLocalWake {
     command.blocks.push(item.block);
     if (item.rms < Math.max(.008, command.floor * 2.9)) return;
     const after = item.index - command.from;
-    // Still talking as DOMO wakes ("Hey Domo turn on..."): that is the command. Otherwise the next 0.8 s
+    // Still talking as DOMO wakes ("Hello Domo turn on..."): that is the command. Otherwise the next 0.8 s
     // is our own wake chime coming back through the mic (heard at +5..+38 frames on a phone), not speech.
     if (after > 0 && after <= 4) command.flowing = true;
     if (after <= 7 || (!command.flowing && !command.manual && after <= 40)) return;

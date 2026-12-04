@@ -836,7 +836,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .admin-tabs button{transition:background .2s,color .2s}
 .rplist{display:grid;gap:8px;margin:10px 0 4px;max-height:40vh;overflow-y:auto}
 .rplist button{display:flex;align-items:center;gap:10px;text-align:left;padding:9px 12px;border-radius:16px;background:var(--cream-2);border:2px solid transparent;transition:all .2s}
-.rplist button.on{border-color:var(--orange);background:#FFF1E2;transform:scale(1.01)}
+.rplist button.on{border-color:var(--orange);background:#FFF1E2}
 .rplist .ini{width:34px;height:34px;font-size:14px}.rplist .txt{flex:1;min-width:0}.rplist .txt b{display:block;font-weight:900}.rplist .txt i{font-style:normal;font-size:12px;color:var(--mute);font-weight:700}
 .rplist b.neg{color:#D9383E}.rplist b.pos{color:#3FA772}
 .rpamt{display:flex;align-items:center;gap:8px;background:var(--cream-2);border-radius:16px;padding:6px 16px;box-shadow:inset 0 2px 5px rgba(74,29,63,.1)}
@@ -1370,7 +1370,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.04-acr';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.05-acs';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1378,7 +1378,7 @@ const T = {
   en: { say: 'Tell Domo… “buy milk & bread”', tabs: ['List', 'Money', 'Remind', 'Spent', 'Meals', 'Diary'], hi: 'Hi {n} 👋', there: 'there',
     toBuy: '{n} to buy', allDone: 'All done! 🎉', inBasketN: '{n} already in the basket', tapHint: 'Tap an item when it’s in the basket',
     addedBy: 'added by {n}', by: 'by {n}', inBasket: '✅ In the basket', clear: 'Clear',
-    emptyList: 'Your list is empty', emptyListHint: 'Say “Hey Domo”, use the mic, or type above ✨',
+    emptyList: 'Your list is empty', emptyListHint: 'Say “Hello Domo”, use the mic, or type above ✨',
     noDebts: 'No debts — all clear!', noDebtsHint: 'Try “I borrowed 50 lari from Giorgi”', weOwe: 'We owe', owedUs: 'Owed to us',
     weOweThem: 'we owe them', owesUs: 'owes us', delDebt: 'Delete this debt?',
     noRem: 'No reminders', noRemHint: 'Try “horse riding Saturday at 2, remind me a day before”', comingUp: 'Coming up',
@@ -1389,8 +1389,8 @@ const T = {
     nothingSpent: 'Nothing spent in {n}', nothingSpentHint: 'Scan a receipt, or say “spent 45 lari on groceries”',
     monthTotal: '{n} total', byCat: '📊 By category', recent: '🧾 Recent', done: '✨ Done',
     micBlocked: '🎤 Microphone blocked — allow it in phone settings', tapOnce: '👆 Tap the screen once so Domo can hear you',
-    sayMore: 'Hold on — say a bit more 🙂', heyBlocked: '🎤 Allow the microphone to use “Hey Domo”',
-    voiceOn: '👂 “Hey Domo” listening enabled', voiceOff: '🔇 Wake listening off',
+    sayMore: 'Hold on — say a bit more 🙂', heyBlocked: '🎤 Allow the microphone to use “Hello Domo”',
+    voiceOn: '👂 “Hello Domo” listening enabled', voiceOff: '🔇 Wake listening off',
     readingReceipt: '🧾 Domo is reading the receipt…', badPhoto: '⚠️ Couldn’t open that photo',
     hiLines: ['Hi {n}! 💜', 'Need anything, {n}?', 'All under control 🏠', 'Tell me what to buy 🛒', 'I’m listening 🎧', 'You’re doing great, {n} ✨'],
     friend: 'friend', installed: '📲 Domo installed — open it from your home screen', installNest: 'Install Domo',
@@ -1424,7 +1424,7 @@ const T = {
     joined: '🏠 You joined a household', moveTo: 'Move {n} to which household?', itemsN: 'items', groupKind: 'Telegram group',
     privateKind: 'personal', googleKind: 'Google', members: 'Members',
     ideas: '💡 Ideas', diary: '📒 Diary', today: 'Today', yesterday: 'Yesterday', kcal: 'kcal', protein: 'Protein', carbs: 'Carbs', fat: 'Fat', fiber: 'Fiber',
-    eatenToday: 'eaten', roughNote: 'Rough estimates · bars compare to a typical adult day', nothingEaten: 'Nothing logged', nothingEatenHint: 'Say “Hey Domo, we had chicken soup” or type it above',
+    eatenToday: 'eaten', roughNote: 'Rough estimates · bars compare to a typical adult day', nothingEaten: 'Nothing logged', nothingEatenHint: 'Say “Hello Domo, we had chicken soup” or type it above',
     logMeal: '＋ Log what you ate', logPh: 'We had… (e.g. “we had khinkali and salad”)', each: 'each', perPerson: 'per person', foods: '🍽 Foods',
     meals: { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack' }, ate: 'Ate', delMeal: '🗑 Delete', loggedBy: 'logged by {n}',
     mealPhoto: '📸 Photo of meal', logMealShort: '✍️ Type it', readingMeal: '📸 Domo is looking at your meal…', mealLogged: '🍽 Logged',
@@ -1455,8 +1455,8 @@ const T = {
     b_mom: 'Mom', b_dad: 'Dad', b_daughter: 'Daughter', b_son: 'Son', b_grandma: 'Grandma', b_grandpa: 'Grandpa', b_partner: 'Partner', b_aunt: 'Aunt', b_uncle: 'Uncle', b_nanny: 'Nanny', b_none: 'No badge',
     area_list: 'Shopping', area_money: 'Money', area_reminders: 'Reminders', area_spent: 'Spending', area_meals: 'Meals', area_diary: 'Diary', area_notes: 'Notes',
     lv_full: 'Can change', lv_ask: 'Asks first', lv_view: 'Can only look', lv_off: 'Hidden', voiceL: 'Talk to Domo', voiceLHint: 'Voice and typing',
-    wakeT: 'Train “Hey Domo”', wakeHint: 'Teach Domo how you say it — works better for your voice', wakeTrained: 'Trained on your voice ✓ ({n} samples) · tap to redo',
-    wakeHow: 'Say “Hey Domo” the way you normally would, each time the mic glows', wakeSay: 'Say “Hey Domo” ({n})', wakeDone: 'All done — sounds like you!',
+    wakeT: 'Train “Hello Domo”', wakeHint: 'Teach Domo how you say it — works better for your voice', wakeTrained: 'Trained on your voice ✓ ({n} samples) · tap to redo',
+    wakeHow: 'Say “Hello Domo” the way you normally would, each time the mic glows', wakeSay: 'Say “Hello Domo” ({n})', wakeDone: 'All done — sounds like you!',
     wakeSaved: 'Domo knows your voice now',
     payBack: '💸 Pay back a debt', repayWho: 'Pick whose debt, then how much', repayWe: 'How much we pay back', repayThey: 'How much they paid us back',
     repayAll: 'All', repayGo: 'Done',
@@ -1508,7 +1508,7 @@ const T = {
   ru: { say: 'Скажите Домо… «купить молоко и хлеб»', tabs: ['Покупки', 'Деньги', 'Напом.', 'Расходы', 'Еда', 'Дневник'], hi: 'Привет, {n} 👋', there: 'друг',
     toBuy: 'Купить: {n}', allDone: 'Всё куплено! 🎉', inBasketN: 'Уже в корзине: {n}', tapHint: 'Нажмите на товар, когда он в корзине',
     addedBy: 'добавил(а) {n}', by: '{n}', inBasket: '✅ В корзине', clear: 'Очистить',
-    emptyList: 'Список пуст', emptyListHint: 'Скажите «Эй, Домо», нажмите микрофон или напишите выше ✨',
+    emptyList: 'Список пуст', emptyListHint: 'Скажите «Привет, Домо», нажмите микрофон или напишите выше ✨',
     noDebts: 'Долгов нет — всё чисто!', noDebtsHint: 'Например: «я занял 50 лари у Гиорги»', weOwe: 'Мы должны', owedUs: 'Нам должны',
     weOweThem: 'мы должны', owesUs: 'должен нам', delDebt: 'Удалить этот долг?',
     noRem: 'Напоминаний нет', noRemHint: 'Например: «конный спорт в субботу в 2, напомни за день»', comingUp: 'Скоро',
@@ -1519,8 +1519,8 @@ const T = {
     nothingSpent: 'В {n} расходов нет', nothingSpentHint: 'Отсканируйте чек или скажите «потратил 45 лари на продукты»',
     monthTotal: 'Итого за {n}', byCat: '📊 По категориям', recent: '🧾 Последние', done: '✨ Готово',
     micBlocked: '🎤 Микрофон заблокирован — разрешите его в настройках телефона', tapOnce: '👆 Коснитесь экрана, чтобы Домо вас услышал',
-    sayMore: 'Скажите чуть больше 🙂', heyBlocked: '🎤 Разрешите микрофон для «Эй, Домо»',
-    voiceOn: '👂 Активация «Эй, Домо» включена', voiceOff: '🔇 Активация голосом выключена',
+    sayMore: 'Скажите чуть больше 🙂', heyBlocked: '🎤 Разрешите микрофон для «Привет, Домо»',
+    voiceOn: '👂 Активация «Привет, Домо» включена', voiceOff: '🔇 Активация голосом выключена',
     readingReceipt: '🧾 Домо читает чек…', badPhoto: '⚠️ Не удалось открыть фото',
     hiLines: ['Привет, {n}! 💜', 'Что-нибудь нужно, {n}?', 'Всё под контролем 🏠', 'Скажи, что купить 🛒', 'Я слушаю 🎧', 'Ты молодец, {n} ✨'],
     friend: 'друг', installed: '📲 Домо установлен — откройте его с главного экрана', installNest: 'Установить Домо',
@@ -1554,7 +1554,7 @@ const T = {
     joined: '🏠 Вы присоединились к семье', moveTo: 'В какую семью перенести {n}?', itemsN: 'товаров', groupKind: 'группа Telegram',
     privateKind: 'личная', googleKind: 'Google', members: 'Участники',
     ideas: '💡 Идеи', diary: '📒 Дневник', today: 'Сегодня', yesterday: 'Вчера', kcal: 'ккал', protein: 'Белки', carbs: 'Углеводы', fat: 'Жиры', fiber: 'Клетчатка',
-    eatenToday: 'съедено', roughNote: 'Примерные оценки · шкалы сравнивают с обычным днём взрослого', nothingEaten: 'Ничего не записано', nothingEatenHint: 'Скажите «Эй, Домо, мы ели куриный суп» или напишите выше',
+    eatenToday: 'съедено', roughNote: 'Примерные оценки · шкалы сравнивают с обычным днём взрослого', nothingEaten: 'Ничего не записано', nothingEatenHint: 'Скажите «Привет, Домо, мы ели куриный суп» или напишите выше',
     logMeal: '＋ Записать, что ели', logPh: 'Мы ели… (например «мы ели хинкали и салат»)', each: 'на чел.', perPerson: 'на человека', foods: '🍽 Блюда',
     meals: { breakfast: 'Завтрак', lunch: 'Обед', dinner: 'Ужин', snack: 'Перекус' }, ate: 'Ели', delMeal: '🗑 Удалить', loggedBy: 'записал(а) {n}',
     mealPhoto: '📸 Фото еды', logMealShort: '✍️ Написать', readingMeal: '📸 Домо смотрит на вашу еду…', mealLogged: '🍽 Записано',
@@ -1585,8 +1585,8 @@ const T = {
     b_mom: 'Мама', b_dad: 'Папа', b_daughter: 'Дочь', b_son: 'Сын', b_grandma: 'Бабушка', b_grandpa: 'Дедушка', b_partner: 'Партнёр', b_aunt: 'Тётя', b_uncle: 'Дядя', b_nanny: 'Няня', b_none: 'Без значка',
     area_list: 'Покупки', area_money: 'Деньги', area_reminders: 'Напоминания', area_spent: 'Расходы', area_meals: 'Еда', area_diary: 'Дневник', area_notes: 'Записки',
     lv_full: 'Может менять', lv_ask: 'Спрашивает', lv_view: 'Только смотрит', lv_off: 'Скрыто', voiceL: 'Говорить с Домо', voiceLHint: 'Голос и текст',
-    wakeT: 'Обучить «Эй, Домо»', wakeHint: 'Научите Домо, как вы это говорите — будет лучше слышать вас', wakeTrained: 'Обучено на вашем голосе ✓ ({n}) · нажмите, чтобы повторить',
-    wakeHow: 'Говорите «Эй, Домо» как обычно, каждый раз когда светится микрофон', wakeSay: 'Скажите «Эй, Домо» ({n})', wakeDone: 'Готово — запомнил ваш голос!',
+    wakeT: 'Обучить «Привет, Домо»', wakeHint: 'Научите Домо, как вы это говорите — будет лучше слышать вас', wakeTrained: 'Обучено на вашем голосе ✓ ({n}) · нажмите, чтобы повторить',
+    wakeHow: 'Говорите «Привет, Домо» как обычно, каждый раз когда светится микрофон', wakeSay: 'Скажите «Привет, Домо» ({n})', wakeDone: 'Готово — запомнил ваш голос!',
     wakeSaved: 'Домо запомнил ваш голос',
     payBack: '💸 Вернуть долг', repayWho: 'Выберите, чей долг, и сколько', repayWe: 'Сколько мы возвращаем', repayThey: 'Сколько нам вернули',
     repayAll: 'Всё', repayGo: 'Готово',
@@ -6016,10 +6016,10 @@ function sendVoiceAudio(chunks, rate, processingSound = true) {
 $('micBtn').addEventListener('click', () => startRec(false));
 $('recSend').addEventListener('click', () => finishRec(true));
 
-// ---------- On-device “Hey Domo” ----------
-const localWakeKey = () => S?.deviceAccountKey ? 'nest_local_wake_v2:' + S.deviceAccountKey : '';
-// v1 training used a different sound fingerprint; it cannot be converted, only redone once
-const legacyWakeKey = () => S?.deviceAccountKey ? 'nest_local_wake_v1:' + S.deviceAccountKey : '';
+// ---------- On-device “Hello Domo” ----------
+const localWakeKey = () => S?.deviceAccountKey ? 'nest_local_wake_v3:' + S.deviceAccountKey : '';
+// v3 (2026-12-05): the phrase became "Hello Domo"; samples saved for "Hello Domo" (v2) are redone once
+const legacyWakeKey = () => S?.deviceAccountKey ? 'nest_local_wake_v2:' + S.deviceAccountKey : '';
 function wakeProfiles() {
   const key = localWakeKey();
   try {
@@ -6080,7 +6080,7 @@ function paintLocalWake() {
   const mode = localWake.mode;
   label.hidden = !using || (mode !== 'standby' && mode !== 'starting' && !localWakeError);
   const text = localWakeError ? localLabel('Wake mic paused · hold Menu to retry', 'Микрофон приостановлен · удерживайте меню') :
-    mode === 'standby' ? localLabel('Ready for “Hey Domo”', 'Жду «Эй, Домо»') : localLabel('Starting microphone…', 'Включаю микрофон…');
+    mode === 'standby' ? localLabel('Ready for “Hello Domo”', 'Жду «Привет, Домо»') : localLabel('Starting microphone…', 'Включаю микрофон…');
   if (label.textContent !== text) label.textContent = text;
   $('av').classList.toggle('hearing', using && mode === 'standby');
 }
@@ -6117,9 +6117,9 @@ function offerWakeRetrain() {
   if (!old || !store.get(old) || wakeProfiles().length || wakeTraining || !wakeAllowed()) return;
   store.set(old, null);
   if (wakePreference() === '0') return;
-  openInfo(`<div class="hd"><div class="big-ic">🎯</div><div><h3>${localLabel('“Hey Domo” got better','«Эй, Домо» стал лучше')}</h3></div></div>
-<p>${localLabel('Domo now hears you from further away, through noise, and when you start with “Okay…”. Say “Hey Domo” five times once more so it learns your voice the new way.',
-'Домо теперь слышит вас издалека, сквозь шум и после «Окей…». Скажите «Эй, Домо» ещё пять раз, чтобы он заново запомнил ваш голос.')}</p>`, [
+  openInfo(`<div class="hd"><div class="big-ic">🎯</div><div><h3>${localLabel('Now it’s “Hello Domo”','Теперь «Привет, Домо»')}</h3></div></div>
+<p>${localLabel('Domo now wakes up to “Hello Domo” — it gets set off by mistake far less often. Say it five times so Domo learns your voice: once normally, a couple of times faster and slower.',
+'Теперь Домо просыпается на «Привет, Домо» — он гораздо реже срабатывает по ошибке. Скажите это пять раз, чтобы он запомнил ваш голос: обычно, пару раз быстрее и медленнее.')}</p>`, [
     { label:localLabel('Later','Позже'), fn:closeInfo },
     { label:localLabel('Retrain now','Обучить'), main:true, fn:trainWake }
   ], false);
@@ -6233,7 +6233,7 @@ function paintTraining(training, phase) {
     listen:t('wakeSay', (count + 1) + '/' + WAKE_SAMPLE_COUNT),
     wait:localLabel('Got it. Wait for the mic to glow.','Записано. Дождитесь подсветки микрофона.'),
     done:t('wakeDone'),
-    retry:localLabel('Try saying just “Hey Domo” in a quiet moment.','Попробуйте сказать только «Эй, Домо» в тишине.'),
+    retry:localLabel('Try saying just “Hello Domo” in a quiet moment.','Попробуйте сказать только «Привет, Домо» в тишине.'),
     blocked:localLabel('The microphone is unavailable. Check permission and try again.','Микрофон недоступен. Проверьте разрешение и повторите.')
   })[phase];
   retry.hidden = phase !== 'retry' && phase !== 'blocked';
@@ -6907,7 +6907,7 @@ function bindTodayMap() {
     const route = todayNavRoute;
     return {
       icon: route ? 'route' : 'settings',
-      fillMs: route ? HOLD_FILL_MS : 3000 - HOLD_REVEAL_MS,
+      fillMs: route ? HOLD_FILL_MS : 2000 - HOLD_REVEAL_MS,
       run: () => {
         clearTodayPreview();
         uiSound('heavy');
@@ -6959,7 +6959,7 @@ function openMenu() {
   });
   $('mTg').closest('details').hidden = !$('androidDeviceMenu') && !tgOK();
   $('heyBtn').closest('.mrow').querySelector('b').removeAttribute('data-i');
-  $('heyBtn').closest('.mrow').querySelector('b').textContent = localLabel('Listen for “Hey Domo”','Слушать «Эй, Домо»');
+  $('heyBtn').closest('.mrow').querySelector('b').textContent = localLabel('Listen for “Hello Domo”','Слушать «Привет, Домо»');
   $('mPlaces').querySelector('b').textContent = localLabel('Places & location', 'Места и геолокация');
   $('mPlaces').querySelector('i').textContent = localLabel('Home, work and traffic', 'Дом, работа и пробки');
   const h = S.household || { title: '', members: [] };
