@@ -99,6 +99,8 @@ function similarLengths(profiles) {
 
 let previous, profileList = [], lengths = [], frames = [], heard = [], ambient = .003;
 let match = null, cooldown = 0;
+// diagnostics (off unless the app asks): what the detector thought of each thing that was said
+let debug = false, diag = null, quietRun = 0;
 function reset() {
   previous = undefined;
   frames = [];
@@ -119,13 +121,28 @@ function analyze(block, frame) {
     heard.shift();
     frames.shift();
   }
+  if (debug) {
+    if (heard[heard.length - 1]) {
+      diag = diag || { type: 'diag', peak: 0, top: 0, second: 0, gate, why: '-' };
+      diag.peak = Math.max(diag.peak, rms); diag.gate = gate; quietRun = 0;
+    } else if (diag && ++quietRun >= 12) { self.postMessage(diag); diag = null; }
+  }
   if (!profileList.length || frame < cooldown || frame % 2) return;
   let best = null;
   for (const length of lengths) {
     const first = frames.length - length;
-    if (first < 3 || !heard.slice(first, first + 5).some(Boolean) || !heard.slice(-7).some(Boolean)) continue;
-    if (heard.slice(first - 5 < 0 ? 0 : first - 5, first - 1).filter(Boolean).length > LEAD_IN) continue;
-    if (heard.slice(first).filter(Boolean).length < length * .48) continue;
+    if (first < 3) continue;
+    const blocked = !heard.slice(first, first + 5).some(Boolean) || !heard.slice(-7).some(Boolean) ? 'edges' :
+      heard.slice(first - 5 < 0 ? 0 : first - 5, first - 1).filter(Boolean).length > LEAD_IN ? 'lead' :
+      heard.slice(first).filter(Boolean).length < length * .48 ? 'quiet' : '';
+    if (diag) { // the best-looking window, and why it did not count
+      const raw = profileList.map(profile => score(frames, first, length, profile)).sort((a,b) => b - a);
+      if (raw[0] * .7 + raw[1] * .3 > diag.top * .7 + diag.second * .3) {
+        diag.top = raw[0]; diag.second = raw[1];
+        diag.why = blocked || (raw[0] < TOP || raw[1] < SECOND ? 'score' : 'ok');
+      }
+    }
+    if (blocked) continue;
     const scores = profileList.map(profile => score(frames, first, length, profile)).sort((a,b) => b - a);
     if (scores[0] < TOP || scores[1] < SECOND) continue;
     const rank = scores[0] * .7 + scores[1] * .3;
@@ -146,5 +163,6 @@ self.onmessage = ({data}) => {
     lengths = similarLengths(profileList);
     reset();
   } else if (data.type === 'reset') reset();
+  else if (data.type === 'debug') { debug = !!data.on; diag = null; }
   else if (data.type === 'frame') analyze(data.block, data.frame);
 };

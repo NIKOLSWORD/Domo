@@ -48,6 +48,7 @@ class DomoLocalWake {
       worker.onmessage = event => this.onDetector(session, event.data);
       worker.onerror = () => this.fail(session);
       worker.postMessage({type:'profiles', profiles});
+      try { worker.postMessage({type:'debug', on: localStorage.getItem('nest_wake_debug') === '1'}); } catch (_) {}
       await ctx.audioWorklet.addModule('wake-microphone.js');
       if (this.session !== session) return false;
       session.node = new AudioWorkletNode(ctx, 'domo-microphone', {numberOfInputs:1, numberOfOutputs:1, outputChannelCount:[1]});
@@ -162,6 +163,8 @@ class DomoLocalWake {
     if (this.session !== session) return;
     if (msg.type === 'wake' && this.mode === 'standby' && msg.frame >= Math.max(session.block - 65, session.firstWakeFrame || 0)) {
       this.capture(false, msg.frame, msg.floor);
+    } else if (msg.type === 'diag') {
+      this.callbacks.diag?.(msg);
     } else if (msg.type === 'profile' && session.enrollment?.id === msg.id) {
       const {resolve} = session.enrollment;
       session.enrollment = null;

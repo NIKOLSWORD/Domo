@@ -1043,7 +1043,9 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-sel
 .avatar.holding{animation:avhold 1s ease-in forwards}
 @keyframes avhold{to{transform:scale(.88);box-shadow:0 0 0 5px rgba(255,255,255,.6),0 0 26px 8px rgba(255,190,110,.65)}}
 .avatar.wxp-away{opacity:0;transition:opacity .12s}
-.wxp{position:fixed;inset:0;z-index:60}
+.wxp{position:fixed;inset:0;z-index:60;touch-action:none;overscroll-behavior:none}
+html.wxp-lock,html.wxp-lock body{overflow:hidden}
+.wxp-in{touch-action:pan-y}.wxp-hours{touch-action:pan-x}
 .wxp-shade{position:absolute;inset:0;background:rgba(30,18,44,.42);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;transition:opacity .4s}
 .wxp.show .wxp-shade{opacity:1}
 .wxp-card{position:fixed;overflow:hidden;color:#fff;box-shadow:0 24px 60px rgba(30,10,50,.45);background:linear-gradient(165deg,var(--a),var(--b));border-radius:26px}
@@ -1296,7 +1298,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.04-acd';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.04-ace';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -3857,6 +3859,7 @@ async function openWxPop() {
   root.querySelector('.wxp-shade').onclick = closeWxPop;
   root.querySelector('.wxp-x').onclick = closeWxPop;
   $('av').classList.add('wxp-away');
+  document.documentElement.classList.add('wxp-lock');
   requestAnimationFrame(() => root.classList.add('show'));
   if (!wxReduced()) {
     const end = { left: card.style.left, top: card.style.top, width: card.style.width, height: card.style.height, borderRadius: '26px' };
@@ -3879,6 +3882,7 @@ function closeWxPop() {
   root.classList.remove('show');
   const card = root.querySelector('.wxp-card'), done = () => {
     root.remove(); WXP.el = null; WXP.open = WXP.busy = false;
+    document.documentElement.classList.remove('wxp-lock');
     const av = $('av'); av.classList.remove('wxp-away', 'boing'); void av.offsetWidth; av.classList.add('boing');
   };
   if (wxReduced()) return done();
@@ -5745,6 +5749,12 @@ const localWake = WakeEngine ? new WakeEngine({
     const seconds = Math.floor(time);
     $('recTime').textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2,'0');
   },
+  diag(d) { // hidden: tap "Ready for Hey Domo" 5 times
+    WAKE.diag = `🔬 ${d.top.toFixed(2)}/${d.second.toFixed(2)} need .82/.76 · vol ${d.peak.toFixed(3)} gate ${d.gate.toFixed(3)} · ${d.why}`;
+    clearTimeout(WAKE.diagTimer);
+    WAKE.diagTimer = setTimeout(() => { WAKE.diag = ''; paintLocalWake(); }, 8000);
+    paintLocalWake();
+  },
   command: chunks => {
     if (localWakeAccount === localWakeKey() && wakeAllowed()) return sendVoiceAudio(chunks, 16000, false);
   },
@@ -5767,7 +5777,7 @@ function paintLocalWake() {
   const using = wakeAllowed() && wakeWanted() && !wakeTraining;
   const mode = localWake.mode;
   label.hidden = !using || (mode !== 'standby' && mode !== 'starting' && !localWakeError);
-  const text = localWakeError ? localLabel('Wake mic paused · hold Menu to retry', 'Микрофон приостановлен · удерживайте меню') :
+  const text = WAKE.diag && mode === 'standby' ? WAKE.diag : localWakeError ? localLabel('Wake mic paused · hold Menu to retry', 'Микрофон приостановлен · удерживайте меню') :
     mode === 'standby' ? localLabel('Ready for “Hey Domo”', 'Жду «Эй, Домо»') : localLabel('Starting microphone…', 'Включаю микрофон…');
   if (label.textContent !== text) label.textContent = text;
   $('av').classList.toggle('hearing', using && mode === 'standby');
@@ -5859,6 +5869,20 @@ function setWakePreference(enable) {
 }
 
 $('heyBtn').addEventListener('click', () => setWakePreference(!wakeWanted()));
+{ // hidden wake diagnostics: tap "Ready for Hey Domo" 5 times
+  let taps = [];
+  $('wakeMicState').addEventListener('click', () => {
+    taps = taps.filter(time => Date.now() - time < 3000).concat(Date.now());
+    if (taps.length < 5) return;
+    taps = [];
+    const on = store.get('nest_wake_debug') !== '1';
+    store.set('nest_wake_debug', on ? '1' : null);
+    WAKE.diag = '';
+    toast(on ? '🔬 Wake diagnostics on' : 'Wake diagnostics off');
+    localWake.stop();
+    setTimeout(armLocalWake, 300);
+  });
+}
 document.addEventListener('click', event => {
   if (!WAKE.awaitingTap || !event.isTrusted || !wakeAllowed() || !wakeWanted() || voiceInProgress() ||
       wakeTraining || event.target.closest?.('#heyBtn,#micBtn,#av,#mWake')) return;
@@ -6760,7 +6784,7 @@ $('adminBox').addEventListener('click', e => {
   const sheetOpen = () => !!document.querySelector('.sheet.on');
   document.addEventListener('touchcancel',()=>{if(y0===null)return; y0=null;dy=0;app.classList.remove('pulling');app.style.transform='';ptr.style.opacity=0;ptr.style.transform='';},{passive:true});
   document.addEventListener('touchstart', e => {
-    if (sheetOpen() || voiceInProgress() || window.scrollY > 0 || !S || e.target.closest('.tabs,textarea,input,select,[contenteditable]')) { y0 = null; return; }
+    if (sheetOpen() || WXP.open || voiceInProgress() || window.scrollY > 0 || !S || e.target.closest('.tabs,textarea,input,select,[contenteditable]')) { y0 = null; return; }
     y0 = e.touches[0].clientY; dy = 0;
   }, { passive: true });
   document.addEventListener('touchmove', e => {
