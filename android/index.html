@@ -983,6 +983,12 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-sel
 .ios-layout :is(#sheet,#infoSheet,#menuSheet,#acctSheet,#mealSheet,#iosSheet){bottom:var(--domo-keyboard-inset,0px);max-height:calc(var(--domo-visible-height,100dvh) - 14px);overflow:auto;overscroll-behavior:contain;scroll-padding-bottom:25px}
 .ios-layout.keyboard-open .tabs,.ios-layout.keyboard-open .balloon{visibility:hidden}
 .ios-layout.keyboard-open .sheet{padding-bottom:16px}
+html.ios-layout{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* iOS draws date/time fields as centred pills that collapse when empty: make them ordinary left-aligned fields. */
+.ios-layout input:is([type=date],[type=time],[type=datetime-local],[type=month]){-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;min-height:48px;box-sizing:border-box;text-align:start;line-height:1.3}
+.ios-layout input::-webkit-date-and-time-value{text-align:start;margin:0;min-height:1.3em}
+.ios-layout input::-webkit-datetime-edit{padding:0}
+.ios-layout input:is([type=text],[type=number],[type=search],[type=email],[type=tel],:not([type])),.ios-layout textarea{-webkit-appearance:none;appearance:none}
 @media(max-width:390px){
   .top,.top:has(.today-map:not([hidden])){gap:7px}
   .top .btns,.top:has(.today-map:not([hidden])) .btns{gap:5px}
@@ -1298,7 +1304,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Domo/'; // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'android 2026.12.04-ack';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'android 2026.12.04-acl';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
