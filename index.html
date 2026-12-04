@@ -1006,23 +1006,75 @@ html.ios-layout{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .fasting-nav-button[aria-pressed="true"] .sand{fill:#ffc289}
 .fasting-nav-button[aria-pressed="true"]{background:var(--plum);color:#fff;box-shadow:none}
 .fasting-hero{background:linear-gradient(155deg,#fff9f0 0%,#f6ecf7 80%,#f3ddf0)}
+.fasting-hero.eat{background:linear-gradient(155deg,#fbfff6 0%,#eaf7ee 85%,#e1f2e6)}
 .fasting-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .fasting-heading h2,.fasting-heading button{margin:0}
-.fasting-clock{width:min(200px,75vw);aspect-ratio:1;margin:18px auto;display:grid;place-items:center;border-radius:50%;background:conic-gradient(var(--orange) var(--fast-progress),rgba(121,81,135,.16) 0)}
-.fasting-clock-face{width:calc(100% - 16px);aspect-ratio:1;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;background:#fff8f1;border-radius:50%;text-align:center}
-.fasting-clock-face .sub{font-size:12px}
-.fasting-time{font-size:clamp(23px,7vw,36px);font-variant-numeric:tabular-nums;font-weight:900}
-.fasting-window{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
-.fasting-window div{padding:10px;border-radius:14px;background:rgba(255,255,255,.62)}
+.fast-streak{padding:5px 11px;border-radius:999px;background:#fff;font-weight:900;font-size:14px;color:var(--orange-d);box-shadow:var(--clay-s)}
+.fast-ring{position:relative;width:min(272px,78vw);aspect-ratio:1;margin:8px auto 6px}
+.fast-ring svg{width:100%;height:100%;overflow:visible;display:block}
+.fr-track{fill:none;stroke:rgba(74,29,63,.08);stroke-width:18}
+.fr-prog{fill:none;stroke:url(#frGrad);stroke-width:18;stroke-linecap:round;transition:stroke-dashoffset .9s linear}
+.fast-ring.eat .fr-prog{stroke:url(#frEat)}
+.fast-ring.idle .fr-prog{stroke:none}
+.fr-over{fill:none;stroke:var(--green);stroke-width:8;stroke-linecap:round;opacity:.9;transition:stroke-dashoffset .9s linear}
+.fr-tick{fill:#fff;stroke:rgba(74,29,63,.22);stroke-width:1.5}
+.fr-tick.hit{fill:var(--orange-l);stroke:#fff}
+.fr-emo{font-size:15px;text-anchor:middle;dominant-baseline:central;opacity:.45;filter:grayscale(.7)}
+.fr-emo.hit{opacity:1;filter:none}
+#frKnob{transition:transform .9s linear}
+.fr-knob{fill:#fff;stroke:var(--orange);stroke-width:5;filter:drop-shadow(0 2px 4px rgba(74,29,63,.3));animation:frPulse 2s ease-in-out infinite}
+.fast-ring.eat .fr-knob{stroke:#3E9F62}
+@keyframes frPulse{50%{stroke-width:8}}
+.fast-center{position:absolute;inset:16%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px;background:radial-gradient(circle at 50% 35%,#fff,#fff8f1 70%);box-shadow:inset 0 2px 8px rgba(74,29,63,.08)}
+.fast-center small{font-size:11.5px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+.fast-center strong{font-size:clamp(30px,10vw,42px);line-height:1.05;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.5px;color:var(--plum)}
+.fast-center span{font-size:13px;font-weight:800;color:var(--plum-2);max-width:88%}
+.fast-plans{display:flex;gap:7px;overflow-x:auto;padding:3px 4px 8px;margin:4px -4px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.fast-plans::-webkit-scrollbar{display:none}
+.fast-plans button{flex:none;min-width:58px;padding:7px 11px;border-radius:14px;background:rgba(255,255,255,.75);color:var(--plum-2);box-shadow:var(--clay-s);line-height:1.15;transition:transform .2s}
+.fast-plans button b{display:block;font-size:14px;font-weight:900}
+.fast-plans button small{display:block;font-size:10.5px;font-weight:800;opacity:.7}
+.fast-plans button.on{background:var(--plum);color:#fff;box-shadow:0 4px 10px rgba(74,29,63,.3);transform:translateY(-1px)}
+.fasting-window{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 12px}
+.fasting-window button{padding:9px 10px;border-radius:14px;background:rgba(255,255,255,.66);text-align:start;min-width:0}
 .fasting-window small,.fasting-window b,.fasting-record small{display:block}
+.fasting-window b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fasting-window small,.fasting-record small{color:var(--mute)}
 .fasting-main{margin:0}
-.fasting-guide p{margin:9px 0}
-.fasting-stage{padding:10px 12px;border-radius:14px;background:var(--cream-2)}
-.fasting-stage p{margin:4px 0 0}
-.fasting-record{display:flex;width:100%;gap:8px;justify-content:space-between;align-items:center;text-align:start;padding:11px 0;border-bottom:1px solid var(--cream-3)}
+.fasting-main.end{background:linear-gradient(180deg,#8a4f7d,var(--plum));box-shadow:0 6px 14px rgba(74,29,63,.3),inset 0 -3px 0 rgba(0,0,0,.15)}
+.fasting-guide p{margin:9px 0 0}
+.fast-stages{display:grid;gap:6px;margin-top:10px}
+.fst{display:grid;grid-template-columns:38px minmax(0,1fr) auto;column-gap:10px;row-gap:5px;align-items:center;padding:7px 9px;border-radius:15px}
+.fst>i{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--cream-2);font-style:normal;font-size:19px}
+.fst>b{font-size:14.5px}
+.fst>em{font-style:normal;font-size:12px;font-weight:900;color:var(--mute)}
+.fst.done{opacity:.62}
+.fst.done>em{color:var(--green);font-size:15px}
+.fst.later{opacity:.72}
+.fst.now{background:linear-gradient(135deg,#fff4e6,#f7e6f5);box-shadow:var(--clay-s)}
+.fst.now>i{background:linear-gradient(180deg,var(--orange-l),var(--orange));box-shadow:0 3px 8px rgba(217,111,23,.35)}
+.fst .fst-bar{grid-column:2/4;height:6px;border-radius:4px;background:rgba(74,29,63,.08);overflow:hidden}
+.fst .fst-bar b{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--orange-l),var(--orange))}
+.fst p{grid-column:1/4;margin:2px 2px 2px;font-size:13px;font-weight:700;color:var(--plum-2)}
+.fast-week{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:7px;height:104px;margin:14px 0 5px;align-items:end}
+.fast-week-goal{position:absolute;left:0;right:0;border-top:2px dashed rgba(74,29,63,.22);pointer-events:none}
+.fw{height:100%;display:flex;align-items:flex-end;justify-content:center}
+.fw b{width:100%;max-width:28px;min-height:5px;border-radius:9px 9px 5px 5px;background:var(--cream-3);transition:height .6s cubic-bezier(.2,1.2,.4,1)}
+.fw.met b{background:linear-gradient(180deg,var(--orange-l),var(--orange))}
+.fw.live b{background:repeating-linear-gradient(135deg,var(--orange-l) 0 6px,#ffd3a6 6px 12px)}
+.fast-week-days{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;text-align:center}
+.fast-week-days small{font-size:11.5px;font-weight:900;color:var(--mute)}
+.fast-week-days small.today{color:var(--plum)}
+.fast-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.fast-stats div{padding:9px 6px;border-radius:14px;background:var(--cream-2);text-align:center}
+.fast-stats b{display:block;font-size:18px}
+.fast-stats small{font-size:11.5px;color:var(--mute);font-weight:800}
+.fasting-record{display:flex;width:100%;gap:10px;justify-content:space-between;align-items:center;text-align:start;padding:10px 0;border-bottom:1px solid var(--cream-3)}
+.fasting-record>span:nth-child(2){flex:1;min-width:0}
 .fasting-record small{overflow-wrap:anywhere}
 .fasting-record>b{white-space:nowrap}
+.fr-badge{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;color:var(--plum-2);background:radial-gradient(circle,var(--cream) 58%,transparent 60%),conic-gradient(var(--orange) var(--p),var(--cream-3) 0)}
+.fasting-record.met .fr-badge{color:#fff;font-size:16px;background:var(--green)}
 
 @media(max-width:360px){.meal-fold-content .diet-mini{padding:10px;gap:7px}.diet-mini .txt b{white-space:normal;overflow-wrap:anywhere}}
 .today-map .today-eta-preview{width:clamp(100px,29vw,132px);padding-inline:5px}
@@ -1032,7 +1084,7 @@ html.ios-layout{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .mo-grid>button[data-money-detail]{container-type:inline-size;padding-inline:6px}
 .mo-grid>button[data-money-detail] b{font-size:clamp(11px,20cqi,17px);white-space:nowrap;letter-spacing:-.25px}
 .mo-grid>button[data-money-detail] b.long-amount{font-size:clamp(10px,15cqi,16px);white-space:normal;overflow-wrap:anywhere}
-.mo-grid>button[data-money-detail] i{font-size:clamp(10px,17cqi,12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px}
+.mo-grid>button[data-money-detail] i{font-size:clamp(10px,17cqi,12px);line-height:18px;height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px}
 [data-money-detail] small{white-space:normal;overflow-wrap:anywhere}
 @media(max-width:360px){button[data-money-detail]{padding-inline:3px}button[data-money-detail] i{font-size:11px}}
 .floating-field{container-type:inline-size}
@@ -1304,7 +1356,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.04-acl';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.04-acm';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1784,7 +1836,7 @@ function goTab(name, quiet, fromBack) {
 const PAGE = { list: 'list', debts: 'debts', reminders: 'rem', expenses: 'spent', food: 'diary', meals: 'meals' };
 // Domo answers a question ("where is the cheapest gas stove?", "how many grams in a cup?")
 function showDomoAnswer(answer) {
-  if (answer && (answer.kind === 'traffic' || answer.kind === 'weather')) { void answerFromApp(answer); return true; }
+  if (answer && (['traffic','weather','fasting'].includes(answer.kind))) { void answerFromApp(answer); return true; }
   if (!answer || !answer.text) return false;
   const offers = Array.isArray(answer.offers) ? answer.offers.filter(o => /^https:\/\/myprices\.ge\//.test(o.url)).slice(0, 5) : [];
   const price = p => (Math.round(p * 100) / 100).toFixed(2).replace(/\.00$/, '') + ' ₾';
@@ -1800,7 +1852,22 @@ function showDomoAnswer(answer) {
   return true;
 }
 // Traffic and weather questions are answered here, from the same places, routes and forecast the app shows.
+function fastingAnswer() {
+  const state = readFast(), m = fastMode(state);
+  if (m.mode === 'fast') return m.over
+    ? localLabel(`You've been fasting ${fastElapsed(m.elapsed)} — your ${m.goal} h goal is done, ${fastElapsed(m.over)} over. 🎉`, `Вы голодаете ${fastElapsed(m.elapsed)} — цель ${m.goal} ч выполнена, сверх на ${fastElapsed(m.over)}. 🎉`)
+    : localLabel(`You've been fasting ${fastElapsed(m.elapsed)}. ${fastElapsed(m.goalMs - m.elapsed)} left to your ${m.goal} h goal (ends ${fastClockLabel(m.start + m.goalMs)}).`, `Вы голодаете ${fastElapsed(m.elapsed)}. До цели ${m.goal} ч осталось ${fastElapsed(m.goalMs - m.elapsed)} (конец в ${fastClockLabel(m.start + m.goalMs)}).`);
+  if (m.mode === 'eat') return localLabel(`You're in your eating window — ${fastElapsed(m.left)} left. Next fast starts ${fastClockLabel(m.start + m.windowMs)}.`, `Сейчас окно питания — осталось ${fastElapsed(m.left)}. Следующее голодание в ${fastClockLabel(m.start + m.windowMs)}.`);
+  return localLabel(`No fast running. Your plan is ${FAST_PLANS[m.goal]} — tap below to start.`, `Голодание не запущено. Ваш план ${FAST_PLANS[m.goal]} — нажмите ниже, чтобы начать.`);
+}
 async function answerFromApp(answer) {
+  if (answer.kind === 'fasting') {
+    const openFast = () => { closeInfo(); goTab('diary'); setDiaryMode('fasting'); };
+    openInfo(`${answer.q ? `<p class="ans-q">🎙 “${esc(answer.q)}”</p>` : ''}<div class="ans-a"><img src="domo-poster.jpg" alt=""><p id="ansText">⏳ ${esc(fastingKey() ? fastingAnswer() : localLabel('Sign in to use the fasting timer.', 'Войдите, чтобы пользоваться таймером.'))}</p></div>`,
+      [{ label: localLabel('Open timer', 'Открыть таймер'), main: true, fn: openFast }], false);
+    uiSound('ok');
+    return;
+  }
   const weather = answer.kind === 'weather';
   openInfo(`${answer.q ? `<p class="ans-q">🎙 “${esc(answer.q)}”</p>` : ''}
     <div class="ans-a"><img src="domo-poster.jpg" alt=""><p id="ansText">${weather ? '🌤' : '🚗'} …</p></div>`,
@@ -2442,6 +2509,8 @@ function moneyDetail(kind, x, inc, cur) {
     line('Debt repayments','Возврат долгов',x.repayments || 0) +
     line('Purchases on a friend’s card','Покупки по карте друга',x.friendCardSpent || 0);
 }
+// Summary tiles are narrow: drop the cents from big amounts so all three tiles keep one tidy line.
+const moneyTile = value => Math.abs(value) >= 1000 ? num(Math.round(value)) : num(value);
 function moneyOverview() {
   const M = S.money; if (!M) return '';
   const curs = Object.keys(M.totals || {}).sort((a, b) => (b === 'GEL') - (a === 'GEL'));
@@ -2457,7 +2526,7 @@ function moneyOverview() {
       ['bills','🧾',t('bills'),x.billsPaid,t('of',num(x.bills))], ['spent','💸',t('spentShort'),x.spent + adjustment / 100,esc(c)]];
     const buttons = stats.map(([kind,icon,label,value,sub]) => '<button type="button" data-money-detail="' + kind +
       '" data-money-cur="' + esc(c) + '" aria-expanded="' + (selected === kind) + '" aria-controls="money-detail-' + index + '-' + kind +
-      '"><i>' + icon + ' ' + label + '</i><b class="' + (num(value).length>8?'long-amount':'') + '">' + num(value) + '</b><small>' + sub + '</small></button>').join('');
+      '"><i>' + icon + ' ' + label + '</i><b class="' + (moneyTile(value).length>8?'long-amount':'') + '" title="' + num(value) + '">' + moneyTile(value) + '</b><small>' + sub + '</small></button>').join('');
     const details = stats.map(([kind]) => '<div class="cash-details" id="money-detail-' + index + '-' + kind + '"' + (selected === kind ? '' : ' hidden') + '>' +
       moneyDetail(kind,x,inc,c) + (kind === 'spent' && adjustment ? kv(localLabel('Wallet adjustment','Поправка по остаткам'),walletMoney(adjustment,c)) : '') + '</div>').join('');
     return '<div class="mo-left"><span>' + localLabel('Left This Month','Остаток за месяц') + '</span><b class="' + (left < 0 ? 'neg' : '') + '">' + walletMoney(left,c) +
@@ -3101,10 +3170,27 @@ const HOLD_REVEAL_MS = 300, HOLD_FILL_MS = 800;
 })();
 // 🎈 one-time hint
 function showBalloon() {
-  const on = tab === 'diary' && S && !S.needsSetup && store.get('nest_balloon') !== '1';
-  const el = $('balloon'); if (on && !el.classList.contains('on')) el.innerHTML = `${t('holdHint')}<small>${t('holdHint2')}</small>`;
+  if (tab !== 'diary') showBalloon.hidden = false;
+  const on = tab === 'diary' && DIARY.mode !== 'fasting' && S && !S.needsSetup && store.get('nest_balloon') !== '1' && !showBalloon.hidden;
+  const el = $('balloon');
+  if (on && !el.classList.contains('on')) {
+    // Shown on the first three Diary visits only, and only for a few seconds, so it never sits over buttons.
+    const seen = Number(store.get('nest_balloon_seen') || 0) + 1;
+    store.set('nest_balloon_seen', String(seen));
+    if (seen > 3) { store.set('nest_balloon', '1'); el.classList.remove('on'); return; }
+    el.innerHTML = `${t('holdHint')}<small>${t('holdHint2')}</small>`;
+    clearTimeout(showBalloon.timer);
+    showBalloon.timer = setTimeout(hideBalloon, 6000);
+  }
   el.classList.toggle('on', on);
 }
+function hideBalloon() {
+  const el = $('balloon');
+  if (!el.classList.contains('on') || el.classList.contains('pop')) return;
+  showBalloon.hidden = true;
+  el.classList.add('pop'); setTimeout(() => el.classList.remove('on', 'pop'), 320);
+}
+addEventListener('scroll', () => { if ($('balloon').classList.contains('on')) hideBalloon(); }, {passive:true});
 function popBalloon(quiet) {
   const el = $('balloon'); if (!el.classList.contains('on')) { store.set('nest_balloon', '1'); return; }
   store.set('nest_balloon', '1'); const r = el.getBoundingClientRect();
@@ -4206,21 +4292,36 @@ function fastElapsed(ms) {
   const minutes = Math.max(0, Math.floor(ms / 60000));
   return Math.floor(minutes / 60) + localLabel('h ', ' ч ') + (minutes % 60) + localLabel('m', ' мин');
 }
+const FAST_STAGES = [
+  {from:0, icon:'🍽️', en:'Digesting', ru:'Пищеварение',
+    ten:'You may still be digesting and absorbing your last meal. How long this lasts depends on what you ate.',
+    tru:'Пищеварение и всасывание последней еды могут продолжаться. Длительность зависит от того, что вы ели.'},
+  {from:4, icon:'📉', en:'Blood sugar settles', ru:'Сахар выравнивается',
+    ten:'As absorption slows, insulin drifts down and your liver releases glucose from stored glycogen.',
+    tru:'Всасывание замедляется, инсулин снижается, печень отдаёт глюкозу из запасов гликогена.'},
+  {from:8, icon:'🔋', en:'Using glycogen', ru:'Расход гликогена',
+    ten:'The liver keeps supplying glucose, and your body gradually draws more energy from fatty acids.',
+    tru:'Печень продолжает снабжать глюкозой, а доля энергии из жирных кислот постепенно растёт.'},
+  {from:12, icon:'🔥', en:'Fat burning ramps up', ru:'Больше энергии из жира',
+    ten:'Liver glycogen can run low, so more energy comes from fat. Timing varies with meals and activity.',
+    tru:'Запасы гликогена могут заканчиваться, и больше энергии идёт из жира. Время зависит от еды и активности.'},
+  {from:16, icon:'⚡', en:'Ketones rising', ru:'Растут кетоны',
+    ten:'Ketone production can rise as fat is broken down. Drink water; stop if you feel unwell.',
+    tru:'По мере расщепления жира может расти выработка кетонов. Пейте воду; прекратите, если плохо себя чувствуете.'},
+  {from:18, icon:'🧠', en:'Deeper ketosis', ru:'Глубже кетоз',
+    ten:'Ketones may keep climbing. Many people find the hunger wave has passed by now.',
+    tru:'Кетоны могут продолжать расти. Многие замечают, что волна голода уже прошла.'},
+  {from:24, icon:'🧬', en:'Long fast', ru:'Длительное голодание',
+    ten:'Beyond a day without food. Longer fasts are best discussed with a doctor, especially with medication.',
+    tru:'Больше суток без еды. Длительное голодание лучше обсудить с врачом, особенно если вы принимаете лекарства.'}
+];
+const fastStageAt = hour => FAST_STAGES.reduce((found, stage, i) => hour >= stage.from ? i : found, 0);
 function fastingPhase(hour) {
-  if (hour < 4) return localLabel(
-    'After a meal · You may still be digesting and absorbing nutrients. How long this lasts depends on what you ate.',
-    'После еды · Пищеварение и всасывание питательных веществ могут продолжаться. Длительность зависит от еды.');
-  if (hour < 8) return localLabel(
-    'Between meals · As absorption slows, your liver releases glucose from stored glycogen to help maintain blood sugar.',
-    'Между приёмами пищи · По мере замедления всасывания печень высвобождает глюкозу из запасов гликогена.');
-  if (hour < 12) return localLabel(
-    'Overnight · The liver keeps supplying glucose, and your body can gradually draw more energy from fatty acids.',
-    'Ночной интервал · Печень продолжает снабжать организм глюкозой, а доля энергии из жирных кислот может постепенно расти.');
-  return localLabel(
-    'Longer interval · Liver glycogen can fall and ketone production can rise. Meal size and activity affect the timing.',
-    'Длительный интервал · Запасы гликогена могут уменьшаться, а образование кетонов — расти. Время зависит от еды и активности.');
+  const stage = FAST_STAGES[fastStageAt(hour)];
+  return localLabel(stage.en + ' · ' + stage.ten, stage.ru + ' · ' + stage.tru);
 }
-const FAST_GOALS = [12, 14, 16, 18];
+const FAST_GOALS = [12, 13, 14, 16, 18, 20, 23, 36];
+const FAST_PLANS = {12:'12:12', 13:'13:11', 14:'14:10', 16:'16:8', 18:'18:6', 20:'20:4', 23:'OMAD', 36:'36h'};
 const FAST_HOUR_MS = 3600000;
 let fastTicker;
 const fastDateField = ms => new Date(ms - new Date(ms).getTimezoneOffset() * 60000).toISOString().slice(0,16);
@@ -4247,62 +4348,152 @@ function diaryScopeBar() {
     <button type="button" data-scope="family" class="${!fasting && scope==='family'?'on':''}" aria-pressed="${!fasting && scope==='family'}">${t('family')}</button>
     </div>${fastingKey() && !isKid() ? `<button type="button" class="fasting-nav-button" data-fasting aria-pressed="${fasting}"><svg class="fasting-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3.5h14M5 20.5h14M7 3.5v3a3.4 3.4 0 0 0 1.2 2.6l2.5 2.1a1 1 0 0 1 0 1.6l-2.5 2.1A3.4 3.4 0 0 0 7 17.5v3m10-17v3a3.4 3.4 0 0 1-1.2 2.6l-2.5 2.1a1 1 0 0 0 0 1.6l2.5 2.1a3.4 3.4 0 0 1 1.2 2.6v3"/><path class="sand" d="m8.8 18.6 3.2-3.3 3.2 3.3Z"/></svg><span>${localLabel('Fasting','Голодание')}</span></button>` : ''}</div>`;
 }
+const FAST_R = 100, FAST_C = 2 * Math.PI * FAST_R;
+const fastClockText = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+const fastHoursText = ms => { const h = ms / FAST_HOUR_MS; return (h >= 10 ? Math.round(h) : Math.round(h * 10) / 10) + localLabel(' h', ' ч'); };
+const fastDayKey = ms => { const d = new Date(ms); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+const fastMet = entry => entry.end - entry.start >= fastGoal(entry.goal) * FAST_HOUR_MS;
+function fastClockLabel(ms) {
+  const today = fastDayKey(Date.now()) === fastDayKey(ms), tomorrow = fastDayKey(Date.now() + 864e5) === fastDayKey(ms);
+  const time = new Date(ms).toLocaleTimeString(LOCALE(), { hour:'2-digit', minute:'2-digit' });
+  return today ? time : tomorrow ? localLabel('Tomorrow ', 'Завтра ') + time : fastDateLabel(ms);
+}
+// What the big ring shows right now: an active fast, the eating window after one, or nothing.
+function fastMode(state, now = Date.now()) {
+  const goal = fastGoal(state.goal);
+  if (activeFast(state, now)) {
+    const elapsed = now - state.start, goalMs = goal * FAST_HOUR_MS;
+    return {mode:'fast', goal, start:state.start, elapsed, p:Math.min(1, elapsed / goalMs), over:Math.max(0, elapsed - goalMs), goalMs};
+  }
+  const last = fastHistory(state)[0];
+  if (last) {
+    const windowMs = Math.max(1, 24 - fastGoal(last.goal)) * FAST_HOUR_MS, since = now - last.end;
+    if (since >= 0 && since < windowMs) return {mode:'eat', goal, start:last.end, elapsed:since, p:since / windowMs, windowMs, left:windowMs - since};
+  }
+  return {mode:'idle', goal, p:0, elapsed:0};
+}
+function fastRingSvg(m) {
+  const ticks = m.mode === 'fast' ? FAST_STAGES.filter(s => s.from > 0 && s.from < m.goal).map(s => {
+    const a = s.from / m.goal * 2 * Math.PI - Math.PI / 2, reached = m.elapsed >= s.from * FAST_HOUR_MS;
+    return `<circle class="fr-tick${reached ? ' hit' : ''}" cx="${(130 + FAST_R * Math.cos(a)).toFixed(1)}" cy="${(130 + FAST_R * Math.sin(a)).toFixed(1)}" r="4"/>
+      <text class="fr-emo${reached ? ' hit' : ''}" x="${(130 + 125 * Math.cos(a)).toFixed(1)}" y="${(130 + 125 * Math.sin(a)).toFixed(1)}">${s.icon}</text>`;
+  }).join('') : '';
+  const overP = m.mode === 'fast' ? Math.min(1, m.over / m.goalMs) : 0;
+  return `<svg viewBox="-8 -8 276 276" aria-hidden="true" focusable="false">
+    <defs><linearGradient id="frGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB76E"/><stop offset=".55" stop-color="#F28A2E"/><stop offset="1" stop-color="#C9508A"/></linearGradient>
+      <linearGradient id="frEat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9BE0AE"/><stop offset="1" stop-color="#3E9F62"/></linearGradient></defs>
+    <circle class="fr-track" cx="130" cy="130" r="${FAST_R}"/>
+    <circle class="fr-prog" id="frProg" cx="130" cy="130" r="${FAST_R}" stroke-dasharray="${FAST_C.toFixed(2)}" stroke-dashoffset="${(FAST_C * (1 - m.p)).toFixed(2)}" transform="rotate(-90 130 130)"/>
+    <circle class="fr-over" id="frOver" cx="130" cy="130" r="${FAST_R}" stroke-dasharray="${FAST_C.toFixed(2)}" stroke-dashoffset="${(FAST_C * (1 - overP)).toFixed(2)}" transform="rotate(-90 130 130)"/>
+    ${ticks}
+    <g id="frKnob" transform="rotate(${((overP || m.p) * 360).toFixed(2)} 130 130)"${m.mode === 'idle' ? ' style="display:none"' : ''}><circle class="fr-knob" cx="130" cy="${130 - FAST_R}" r="11"/></g>
+  </svg>`;
+}
+function fastCenterText(m) {
+  if (m.mode === 'fast') return {
+    label: m.over ? localLabel('Goal reached 🎉', 'Цель достигнута 🎉') : localLabel('Fasting', 'Голодание'),
+    big: fastClockText(m.elapsed),
+    sub: m.over ? '+' + fastElapsed(m.over) + localLabel(' over goal', ' сверх цели') : Math.floor(m.p * 100) + '% · ' + fastElapsed(m.goalMs - m.elapsed) + localLabel(' left', ' осталось')};
+  if (m.mode === 'eat') return {label: localLabel('Eating window', 'Окно питания'), big: fastClockText(m.left),
+    sub: localLabel('Next fast at ', 'Следующий старт в ') + fastClockLabel(m.start + m.windowMs)};
+  return {label: localLabel('Ready', 'Готово'), big: '0:00:00', sub: FAST_PLANS[m.goal] + ' · ' + m.goal + localLabel(' h goal', ' ч цель')};
+}
+function fastWeek(state, m) {
+  const history = fastHistory(state), days = [], now = Date.now();
+  for (let i = 6; i >= 0; i--) {
+    const day = new Date(now - i * 864e5), key = fastDayKey(day.getTime());
+    const ended = history.filter(entry => fastDayKey(entry.end) === key);
+    const best = ended.reduce((max, entry) => Math.max(max, entry.end - entry.start), 0);
+    const live = i === 0 && m.mode === 'fast' ? m.elapsed : 0;
+    days.push({label: day.toLocaleDateString(LOCALE(), { weekday:'narrow' }), ms: Math.max(best, live), met: ended.some(fastMet), live: live > best, today: i === 0});
+  }
+  const goal = fastGoal(state.goal), top = Math.max(goal * FAST_HOUR_MS, ...days.map(d => d.ms)) * 1.12;
+  let streak = 0;
+  for (let i = 0; i < 400; i++) {
+    const key = fastDayKey(now - i * 864e5), met = history.some(entry => fastDayKey(entry.end) === key && fastMet(entry));
+    if (met) streak++; else if (i > 0) break;
+  }
+  const week = history.filter(entry => now - entry.end < 7 * 864e5);
+  return {days, top, goalPct: goal * FAST_HOUR_MS / top * 100, streak,
+    avg: week.length ? week.reduce((sum, entry) => sum + entry.end - entry.start, 0) / week.length : 0,
+    longest: history.reduce((max, entry) => Math.max(max, entry.end - entry.start), 0), total: history.length};
+}
+function fastStagesHtml(m) {
+  const hours = m.mode === 'fast' ? m.elapsed / FAST_HOUR_MS : -1, current = m.mode === 'fast' ? fastStageAt(hours) : -1;
+  const lastShown = Math.max(fastStageAt(m.goal - .01) + 1, current + 2);
+  return FAST_STAGES.slice(0, Math.min(FAST_STAGES.length, lastShown)).map((s, i) => {
+    const next = FAST_STAGES[i + 1]?.from, range = next ? s.from + '–' + next + localLabel(' h', ' ч') : s.from + localLabel('+ h', '+ ч');
+    const state = i < current ? 'done' : i === current ? 'now' : 'later';
+    const within = state === 'now' && next ? Math.min(100, (hours - s.from) / (next - s.from) * 100) : 100;
+    return `<div class="fst ${state}"><i aria-hidden="true">${s.icon}</i><b>${localLabel(s.en, s.ru)}</b><em>${state === 'done' ? '✓' : range}</em>
+      ${state === 'now' ? `<span class="fst-bar"><b style="width:${within.toFixed(1)}%"></b></span><p>${localLabel(s.ten, s.tru)}</p>` : ''}</div>`;
+  }).join('');
+}
 function viewFasting() {
-  const state = readFast(), now = Date.now(), running = activeFast(state,now), goal = fastGoal(state.goal);
-  const elapsed = running ? now - state.start : 0, history = fastHistory(state);
-  const hour = Math.floor(elapsed/FAST_HOUR_MS);
+  const state = readFast(), m = fastMode(state), history = fastHistory(state), week = fastWeek(state, m), c = fastCenterText(m);
   const href = 'https://www.nia.nih.gov/news/research-intermittent-fasting-shows-health-benefits';
-  return diaryScopeBar() + `<section class="card fasting-hero" id="fastPage" data-start="${running?state.start:0}" data-goal="${goal}">
-    <div class="fasting-heading"><h2>${localLabel('Fasting timer','Таймер голодания')}</h2>
-      <button type="button" class="small-btn ghost" data-fast-edit>${localLabel('Edit timer','Настроить')}</button></div>
-    <div class="fasting-clock" id="fastClock" style="--fast-progress:${Math.min(100,elapsed/(goal*FAST_HOUR_MS)*100)}%">
-      <div class="fasting-clock-face"><span class="sub">${localLabel('Elapsed','Прошло')}</span><strong id="fastElapsed" class="fasting-time">${fastElapsed(elapsed)}</strong>
-      <span id="fastGoalLabel" class="sub"></span></div></div>
-    <div class="fasting-window"><div><small>${localLabel('Started','Начало')}</small><b>${running?esc(fastDateLabel(state.start)):'—'}</b></div>
-      <div><small>${localLabel('Goal time','Время цели')}</small><b>${running?esc(fastDateLabel(state.start+goal*FAST_HOUR_MS)):goal+' '+localLabel('hours','ч')}</b></div></div>
-    <button type="button" class="logbtn photo fasting-main" ${running?'data-fast-end':'data-fast-start'}>${running?localLabel('End fast','Завершить'):localLabel('Start fast','Начать')}</button>
+  const plans = FAST_GOALS.map(n => `<button type="button" data-fast-goal="${n}" class="${n === m.goal ? 'on' : ''}" aria-pressed="${n === m.goal}"><b>${FAST_PLANS[n]}</b><small>${n}${localLabel(' h', ' ч')}</small></button>`).join('');
+  const startLabel = m.mode === 'fast' ? fastClockLabel(m.start) : localLabel('Now', 'Сейчас');
+  const endLabel = m.mode === 'fast' ? fastClockLabel(m.start + m.goalMs) : fastClockLabel(Date.now() + m.goal * FAST_HOUR_MS);
+  return diaryScopeBar() + `<section class="card fasting-hero ${m.mode}" id="fastPage" data-mode="${m.mode}" data-start="${m.start || 0}" data-goal="${m.goal}" data-window="${m.windowMs || 0}" data-stage="${m.mode === 'fast' ? fastStageAt(m.elapsed / FAST_HOUR_MS) : -1}">
+    <div class="fasting-heading"><h2>${localLabel('Fasting', 'Голодание')}</h2>
+      ${week.streak ? `<span class="fast-streak" title="${localLabel('Days in a row with a completed goal', 'Дней подряд с выполненной целью')}">🔥 ${week.streak}</span>` : ''}</div>
+    <div class="fast-ring ${m.mode}">${fastRingSvg(m)}
+      <div class="fast-center" aria-live="polite"><small id="fastLabel">${c.label}</small><strong id="fastElapsed">${c.big}</strong><span id="fastGoalLabel">${c.sub}</span></div></div>
+    <div class="fast-plans" role="group" aria-label="${localLabel('Fasting plan', 'План голодания')}">${plans}</div>
+    <div class="fasting-window">
+      <button type="button" data-fast-edit><small>${m.mode === 'fast' ? localLabel('Started', 'Начало') : localLabel('Start', 'Старт')}</small><b>${esc(startLabel)}</b></button>
+      <button type="button" data-fast-edit><small>${localLabel('Goal', 'Цель')}</small><b>${m.goal}${localLabel(' h', ' ч')}</b></button>
+      <button type="button" data-fast-edit><small>${localLabel('Ends', 'Конец')}</small><b>${esc(endLabel)}</b></button></div>
+    <button type="button" class="logbtn photo fasting-main${m.mode === 'fast' ? ' end' : ''}" ${m.mode === 'fast' ? 'data-fast-end' : 'data-fast-start'}>${m.mode === 'fast' ? localLabel('End fast', 'Завершить') : m.mode === 'eat' ? localLabel('Start fast now', 'Начать сейчас') : localLabel('Start fast', 'Начать голодание')}</button>
     </section>
     <section class="card fasting-guide">
-      <h2>${localLabel('Hour by hour','По часам')}</h2>
-      <div class="fasting-stage" aria-live="polite" aria-atomic="true">
-        <b id="fastHourTitle">${running ? localLabel('Hour ','Час ')+hour : localLabel('Ready when you are','Готово к запуску')}</b>
-        <p id="fastPhase">${running ? fastingPhase(hour) : localLabel('Start a fast to see automatic hourly updates.','Запустите таймер, чтобы видеть обновления каждый час.')}</p>
-      </div>
-      <p class="sub">${localLabel('Approximate stages. The timer cannot tell what is happening in your body.', 'Этапы приблизительны. Таймер не может определить, что происходит именно в вашем организме.')}</p>
-      <a href="${href}" target="_blank" rel="noopener noreferrer">${localLabel('Research overview','Обзор исследований')}</a>
+      <div class="fasting-heading"><h2>${localLabel('What’s happening', 'Что происходит')}</h2><small class="sub">${m.mode === 'fast' ? localLabel('Hour ', 'Час ') + Math.floor(m.elapsed / FAST_HOUR_MS) : ''}</small></div>
+      <div class="fast-stages" id="fastStages">${fastStagesHtml(m)}</div>
+      <p class="sub">${localLabel('Approximate stages. The timer cannot tell what is happening in your body.', 'Этапы приблизительны. Таймер не может определить, что происходит именно в вашем организме.')} <a href="${href}" target="_blank" rel="noopener noreferrer">${localLabel('Research overview', 'Обзор исследований')}</a></p>
     </section>
     <section class="card">
-      <div class="fasting-heading"><h2>${localLabel('Recent fasts','Недавние интервалы')}</h2><button type="button" class="small-btn ghost" data-fast-log>${localLabel('Log past fast','Добавить прошлый')}</button></div>
-      ${history.length ? history.slice(0,10).map(entry => `<button type="button" class="fasting-record" data-fast-record="${esc(entry.id)}"><span><b>${esc(fastDateLabel(entry.start))}</b><small>${entry.note ? esc(entry.note) : localLabel('Ended ','Конец ')+esc(fastDateLabel(entry.end))}</small></span><b>${fastElapsed(entry.end-entry.start)} ›</b></button>`).join('') :
-        `<p class="sub">${Number.isFinite(state.last)?localLabel('Previous fast','Последний интервал')+' · '+fastElapsed(state.last):localLabel('Completed fasts appear here.','Здесь будут завершённые интервалы.')}</p>`}
-      <small class="sub">${localLabel('Personal history stored on this device.','Личная история хранится на этом устройстве.')}</small>
+      <h2>${localLabel('Last 7 days', 'Последние 7 дней')}</h2>
+      <div class="fast-week"><span class="fast-week-goal" style="bottom:${week.goalPct.toFixed(1)}%"></span>${week.days.map(d => `<div class="fw${d.met ? ' met' : ''}${d.live ? ' live' : ''}${d.today ? ' today' : ''}"><b style="height:${(d.ms / week.top * 100).toFixed(1)}%" title="${d.ms ? fastElapsed(d.ms) : ''}"></b></div>`).join('')}</div>
+      <div class="fast-week-days">${week.days.map(d => `<small class="${d.today ? 'today' : ''}">${esc(d.label)}</small>`).join('')}</div>
+      <div class="fast-stats">
+        <div><b>${week.streak}</b><small>${localLabel('day streak', 'дней подряд')}</small></div>
+        <div><b>${week.avg ? fastHoursText(week.avg) : '—'}</b><small>${localLabel('7-day average', 'среднее за 7 дн.')}</small></div>
+        <div><b>${week.longest ? fastHoursText(week.longest) : '—'}</b><small>${localLabel('longest', 'рекорд')}</small></div></div>
+    </section>
+    <section class="card">
+      <div class="fasting-heading"><h2>${localLabel('Recent fasts', 'Недавние интервалы')}</h2><button type="button" class="small-btn ghost" data-fast-log>${localLabel('Log past fast', 'Добавить прошлый')}</button></div>
+      ${history.length ? history.slice(0, 10).map(entry => { const ms = entry.end - entry.start, pct = Math.min(100, ms / (fastGoal(entry.goal) * FAST_HOUR_MS) * 100);
+        return `<button type="button" class="fasting-record${fastMet(entry) ? ' met' : ''}" data-fast-record="${esc(entry.id)}"><span class="fr-badge" style="--p:${pct.toFixed(0)}%">${fastMet(entry) ? '✓' : Math.round(pct) + '%'}</span><span><b>${esc(fastDateLabel(entry.start))}</b><small>${entry.note ? esc(entry.note) : FAST_PLANS[fastGoal(entry.goal)] + ' · ' + localLabel('ended ', 'конец ') + esc(fastDateLabel(entry.end))}</small></span><b>${fastElapsed(ms)} ›</b></button>`; }).join('') :
+        `<p class="sub">${Number.isFinite(state.last) ? localLabel('Previous fast', 'Последний интервал') + ' · ' + fastElapsed(state.last) : localLabel('Completed fasts appear here.', 'Здесь будут завершённые интервалы.')}</p>`}
+      <small class="sub">${localLabel('Personal history stored on this device.', 'Личная история хранится на этом устройстве.')}</small>
     </section>`;
 }
 function paintFastingView() {
   clearInterval(fastTicker);
   const page = $('fastPage');
-  if (!page) return;
-  const start = Number(page.dataset.start), goal = Number(page.dataset.goal);
-  let shownHour = start ? Math.floor(Math.max(0,Date.now()-start)/FAST_HOUR_MS) : null;
+  if (!page || page.dataset.mode === 'idle') return;
+  const key = fastingKey(), shownStage = Number(page.dataset.stage), wasOver = !!readFast(key).celebrated && readFast(key).celebrated === Number(page.dataset.start);
   const tick = () => {
     if (!page.isConnected) return clearInterval(fastTicker);
-    const elapsed = start ? Math.max(0, Date.now()-start) : 0;
-    $('fastElapsed').textContent = fastElapsed(elapsed);
-    $('fastClock').style.setProperty('--fast-progress',Math.min(100,elapsed/(goal*FAST_HOUR_MS)*100)+'%');
-    $('fastGoalLabel').textContent = !start ? localLabel('Ready to start','Готово к запуску')
-      : elapsed >= goal*FAST_HOUR_MS ? localLabel('Timer goal reached','Цель таймера достигнута')
-      : fastElapsed(goal*FAST_HOUR_MS-elapsed) + localLabel(' to your goal',' до цели');
-    if (start) {
-      const hour = Math.floor(elapsed/FAST_HOUR_MS);
-      if (hour !== shownHour) {
-        shownHour = hour;
-        $('fastHourTitle').textContent = localLabel('Hour ','Час ')+hour;
-        $('fastPhase').textContent = fastingPhase(hour);
-      }
+    const state = readFast(key), m = fastMode(state);
+    if (m.mode !== page.dataset.mode) return render();
+    const c = fastCenterText(m), overP = m.mode === 'fast' ? Math.min(1, m.over / m.goalMs) : 0;
+    $('fastLabel').textContent = c.label; $('fastElapsed').textContent = c.big; $('fastGoalLabel').textContent = c.sub;
+    $('frProg').setAttribute('stroke-dashoffset', (FAST_C * (1 - m.p)).toFixed(2));
+    $('frOver').setAttribute('stroke-dashoffset', (FAST_C * (1 - overP)).toFixed(2));
+    $('frKnob').setAttribute('transform', `rotate(${((overP || m.p) * 360).toFixed(2)} 130 130)`);
+    if (m.mode !== 'fast') return;
+    if (m.over && !wasOver && state.celebrated !== state.start) {
+      writeFast(key, {...state, celebrated:state.start});
+      confettiRain(60); uiSound('ok');
+      toast(localLabel('🎉 Fasting goal reached! ', '🎉 Цель голодания достигнута! ') + m.goal + localLabel(' h', ' ч'));
+      return render();
     }
+    if (fastStageAt(m.elapsed / FAST_HOUR_MS) !== shownStage) render();
   };
   tick();
-  if (start) fastTicker = setInterval(tick,1000);
+  fastTicker = setInterval(tick, 1000);
 }
 function fastingForm(mode, id) {
   const key = fastingKey();
@@ -4321,7 +4512,7 @@ function fastingForm(mode, id) {
     <label class="fld"><span>${localLabel('Start time','Начало')}</span><input type="datetime-local" id="fastEditStart" value="${fastDateField(start)}" max="${fastDateField(now)}"></label>
     ${completed?`<label class="fld"><span>${localLabel('End time','Конец')}</span><input type="datetime-local" id="fastEditEnd" value="${fastDateField(endDefault)}" max="${fastDateField(now)}"></label>
     ${field('fastEditNote',localLabel('Note (optional)','Заметка (необязательно)'),previous?.note || '')}`:''}
-    <label class="fld"><span>${localLabel('Timer goal','Цель таймера')}</span><select id="fastEditGoal">${FAST_GOALS.map(n=>`<option value="${n}"${n===goal?' selected':''}>${n} ${localLabel('hours','ч')}</option>`).join('')}</select></label>
+    <label class="fld"><span>${localLabel('Timer goal','Цель таймера')}</span><select id="fastEditGoal">${FAST_GOALS.map(n=>`<option value="${n}"${n===goal?' selected':''}>${FAST_PLANS[n]} · ${n} ${localLabel('hours','ч')}</option>`).join('')}</select></label>
     <p id="fastEditError" role="status"></p>`,[
     ...(historyEdit?[{label:localLabel('Delete','Удалить'),danger:true,fn:()=>{
       if (!confirm(localLabel('Delete this fast?','Удалить этот интервал?'))) return;
@@ -4351,7 +4542,10 @@ function fastingForm(mode, id) {
         if (running) next.start=at;
         else next.plannedStart=at;
       }
-      if (writeFast(key,next)) { closeInfo(); render(); }
+      if (writeFast(key,next)) {
+        closeInfo(); render();
+        if (mode==='end' && end-at >= selectedGoal*FAST_HOUR_MS) { confettiRain(70); toast(localLabel('🎉 Great fast: ','🎉 Отличный интервал: ')+fastElapsed(end-at)); }
+      }
     }}
   ]);
   if ($('fastEditNote')) $('fastEditNote').maxLength = 240;
@@ -4369,6 +4563,11 @@ $('view').addEventListener('click', event => {
     const key=fastingKey(), state=readFast(key);
     const now=Date.now(), start=state.plannedStart && state.plannedStart<=now ? state.plannedStart : now;
     if (!activeFast(state) && writeFast(key,{...state,start,plannedStart:undefined,goal:fastGoal(state.goal)})) render();
+  }
+  if (button.matches('[data-fast-goal]')) {
+    const key=fastingKey(), state=readFast(key), goal=fastGoal(Number(button.dataset.fastGoal));
+    if (goal!==fastGoal(state.goal) && writeFast(key,{...state,goal})) render();
+    return;
   }
   if (button.matches('[data-fast-edit]')) return fastingForm('settings');
   if (button.matches('[data-fast-end]')) return fastingForm('end');
