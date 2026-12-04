@@ -187,7 +187,6 @@ class DomoLocalWake {
     if (this.session !== session) return;
     if (!session.ready) {
       session.ready = true;
-      try { session.worker?.postMessage({type:'debug', on: localStorage.getItem('nest_wake_debug') === '1'}); } catch (_) {}
       clearTimeout(session.timeout);
       if (session.target === 'manual' || session.target === 'handsfree') {
         this.mode = 'standby';

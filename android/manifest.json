@@ -1,5 +1,5 @@
 {
- "version": "2026.12.04-acj",
+ "version": "2026.12.04-ack",
  "minNative": 9,
  "files": {
   "about.html": {
@@ -113,8 +113,8 @@
    "url": "icon-maskable.png"
   },
   "index.html": {
-   "sha256": "ae2ae481667249db033fddbb32aef8a0cb73422548a3b517a405324b25131bd4",
-   "size": 560123,
+   "sha256": "6cd31c5495a920a3d86e852f285dd3333ffbccf39153d033f581302bc4a9d37b",
+   "size": 560516,
    "url": "android/index.html"
   },
   "manifest.webmanifest": {
@@ -193,8 +193,8 @@
    "url": "wake-detector.js"
   },
   "wake-local.js": {
-   "sha256": "1db11f55b174f0f7417f5b51807ec0badd6689cbb3e5e4730b5f9ca94263b8a0",
-   "size": 9627,
+   "sha256": "14b242f6a49c0809b22a547d6f7f9c83d2c0284f4f976cfaeae591ef529afc0c",
+   "size": 9502,
    "url": "android/wake-local.js"
   },
   "wake-microphone.js": {

@@ -1054,7 +1054,7 @@ html.wxp-lock,html.wxp-lock body{overflow:hidden}
 .wxp-in>*{opacity:0;transform:translateY(14px)}
 .wxp.show .wxp-in>*{animation:wxpIn .5s cubic-bezier(.2,.9,.3,1.1) forwards;animation-delay:calc(.28s + var(--i,0) * .07s)}
 @keyframes wxpIn{to{opacity:1;transform:none}}
-.wxp-x{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:15px;z-index:2;cursor:pointer}
+.wxp-grip{position:absolute;top:8px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:rgba(255,255,255,.6);z-index:2;pointer-events:none}
 .wxp-now{text-align:center;padding:6px 0 10px;text-shadow:0 1px 8px rgba(0,0,0,.18)}
 .wxp-now small{font-size:13px;opacity:.9}
 .wxp-temp{font-size:76px;font-weight:250;line-height:1;margin:4px 0 2px;letter-spacing:-2px}
@@ -1298,7 +1298,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Domo/'; // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'android 2026.12.04-acj';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'android 2026.12.04-ack';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1991,6 +1991,8 @@ function humUiSound(durationMs) {
   };
 }
 function rollUiSound(durationMs = Infinity, style = store.get('nest_roll_style') || 'hum') {
+  // a voice command can start this with no tap since the app came back: wake the audio output first (Android allows it)
+  if (!uiAudio || uiAudio.state !== 'running') unlockUiAudio({ isTrusted: true, type: 'roll' });
   if (!uiSoundsOn() || document.hidden) return () => {};
   uiSoundSequence++;
   if (AndroidDevice && Number.isFinite(durationMs)) { // a hold-to-fill gesture; processing keeps its sound
@@ -3905,13 +3907,13 @@ async function openWxPop() {
   root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', localLabel('Weather', 'Погода'));
   root.innerHTML = `<div class="wxp-shade"></div><div class="wxp-card k-${kind}"><div class="wxp-sky">${wxSky(kind)}</div>
     <div class="wxp-in"><div class="wxp-load" style="--i:0"></div></div>
-    <button type="button" class="wxp-x" aria-label="${localLabel('Close', 'Закрыть')}">✕</button><div class="wxp-face"></div></div>`;
+    <i class="wxp-grip" aria-hidden="true"></i><div class="wxp-face"></div></div>`;
   document.body.appendChild(root);
   const card = root.querySelector('.wxp-card');
   const W = Math.min(390, innerWidth - 24), Hh = Math.min(640, innerHeight - 40);
   Object.assign(card.style, { left: (innerWidth - W) / 2 + 'px', top: Math.max(20, (innerHeight - Hh) / 2) + 'px', width: W + 'px', height: Hh + 'px' });
   root.querySelector('.wxp-shade').onclick = closeWxPop;
-  root.querySelector('.wxp-x').onclick = closeWxPop;
+  wxSwipeToClose(root, card);
   $('av').classList.add('wxp-away');
   document.documentElement.classList.add('wxp-lock');
   requestAnimationFrame(() => root.classList.add('show'));
@@ -3929,6 +3931,33 @@ async function openWxPop() {
   inner.innerHTML = wxCardHtml(w);
   if (!wxReduced()) wxCountUp(inner.querySelector('.wxp-temp b'));
 }
+// swipe the card down to close (from the top of its scroll); the 24-hour strip keeps its own sideways swipe
+function wxSwipeToClose(root, card) {
+  const shade = root.querySelector('.wxp-shade'), inner = () => root.querySelector('.wxp-in');
+  let y0 = null, dy = 0;
+  const reset = () => { card.style.transition = 'transform .28s cubic-bezier(.2,.9,.3,1.2)'; card.style.transform = ''; shade.style.opacity = ''; };
+  card.addEventListener('touchstart', e => {
+    y0 = e.touches.length === 1 && !WXP.busy && !e.target.closest('.wxp-hours') ? e.touches[0].clientY : null;
+    dy = 0; card.style.transition = 'none';
+  }, { passive: true });
+  card.addEventListener('touchmove', e => {
+    if (y0 == null) return;
+    const d = e.touches[0].clientY - y0;
+    if (d > 0 && (dy > 0 || inner().scrollTop <= 0)) {
+      e.preventDefault();
+      dy = d; card.style.transform = `translateY(${d}px)`; shade.style.opacity = Math.max(.15, 1 - d / 350);
+    } else if (dy > 0) { dy = 0; card.style.transform = ''; shade.style.opacity = ''; }
+    else y0 = null; // scrolling the forecast instead
+  }, { passive: false });
+  const end = () => {
+    if (y0 == null) return;
+    y0 = null;
+    if (dy > 90) closeWxPop(); else if (dy > 0) reset();
+    dy = 0;
+  };
+  card.addEventListener('touchend', end);
+  card.addEventListener('touchcancel', end);
+}
 function closeWxPop() {
   const root = WXP.el;
   if (!root || WXP.busy) return;
@@ -3942,7 +3971,8 @@ function closeWxPop() {
   if (wxReduced()) return done();
   root.querySelector('.wxp-in').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' });
   root.querySelector('.wxp-face').animate([{ opacity: 0 }, { opacity: 0, offset: .45 }, { opacity: 1 }], { duration: 420, fill: 'forwards' });
-  card.animate([{ left: card.style.left, top: card.style.top, width: card.style.width, height: card.style.height, borderRadius: '26px' }, wxAvatarBox()],
+  card.animate([{ left: card.style.left, top: card.style.top, width: card.style.width, height: card.style.height, borderRadius: '26px', transform: card.style.transform || 'none' },
+    { ...wxAvatarBox(), transform: 'none' }],
     { duration: 440, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' }).onfinish = done;
 }
 (() => {
@@ -5807,20 +5837,8 @@ const localWake = WakeEngine ? new WakeEngine({
     const seconds = Math.floor(time);
     $('recTime').textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2,'0');
   },
-  diag(d) { // hidden: tap "Ready for Hey Domo" 5 times
-    if (d.level) {
-      if (Date.now() - (WAKE.diagAt || 0) < 6000) return; // keep a recent match result on screen
-      WAKE.diag = `🔬 level ${d.peak.toFixed(4)} · room ${d.ambient.toFixed(4)} · gate ${d.gate.toFixed(4)}`;
-      return paintLocalWake();
-    }
-    WAKE.diagAt = Date.now();
-    WAKE.diag =`🔬 ${d.top.toFixed(2)}/${d.second.toFixed(2)} need .75/.70 · vol ${d.peak.toFixed(3)} gate ${d.gate.toFixed(3)} · ${d.why}`;
-    clearTimeout(WAKE.diagTimer);
-    WAKE.diagTimer = setTimeout(() => { WAKE.diag = ''; paintLocalWake(); }, 8000);
-    paintLocalWake();
-  },
   command: chunks => {
-    if (localWakeAccount === localWakeKey() && wakeAllowed()) return sendVoiceAudio(chunks, 16000, false);
+    if (localWakeAccount === localWakeKey() && wakeAllowed()) return sendVoiceAudio(chunks, 16000);
   },
   error() {
     if (wakeTraining) {
@@ -5841,7 +5859,7 @@ function paintLocalWake() {
   const using = wakeAllowed() && wakeWanted() && !wakeTraining;
   const mode = localWake.mode;
   label.hidden = !using || (mode !== 'standby' && mode !== 'starting' && !localWakeError);
-  const text = WAKE.diag && mode === 'standby' ? WAKE.diag : localWakeError ? localLabel('Wake mic paused · hold Menu to retry', 'Микрофон приостановлен · удерживайте меню') :
+  const text = localWakeError ? localLabel('Wake mic paused · hold Menu to retry', 'Микрофон приостановлен · удерживайте меню') :
     mode === 'standby' ? localLabel('Ready for “Hey Domo”', 'Жду «Эй, Домо»') : localLabel('Starting microphone…', 'Включаю микрофон…');
   if (label.textContent !== text) label.textContent = text;
   $('av').classList.toggle('hearing', using && mode === 'standby');
@@ -5942,20 +5960,7 @@ function setWakePreference(enable) {
 }
 
 $('heyBtn').addEventListener('click', () => setWakePreference(!wakeWanted()));
-{ // hidden wake diagnostics: tap "Ready for Hey Domo" 5 times
-  let taps = [];
-  $('wakeMicState').addEventListener('click', () => {
-    taps = taps.filter(time => Date.now() - time < 3000).concat(Date.now());
-    if (taps.length < 5) return;
-    taps = [];
-    const on = store.get('nest_wake_debug') !== '1';
-    store.set('nest_wake_debug', on ? '1' : null);
-    WAKE.diag = '';
-    toast(on ? '🔬 Wake diagnostics on' : 'Wake diagnostics off');
-    localWake.stop();
-    setTimeout(armLocalWake, 300);
-  });
-}
+store.set('nest_wake_debug', null); // the tuning diagnostics are gone
 document.addEventListener('click', event => {
   if (!WAKE.awaitingTap || !event.isTrusted || !wakeAllowed() || !wakeWanted() || voiceInProgress() ||
       wakeTraining || event.target.closest?.('#heyBtn,#micBtn,#av,#mWake')) return;
