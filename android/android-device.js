@@ -23,7 +23,8 @@ window.domoNativePcm = (id, batch) => {
       for (let i = 0; i < 320; i++) {
         const index = offset + i * 2;
         const sample = raw.charCodeAt(index) | (raw.charCodeAt(index + 1) << 8);
-        block[i] = ((sample << 16) >> 16) / 32768;
+        // VOICE_RECOGNITION has no AGC: speech arrives ~4x quieter than in browsers, under the wake/speech gates.
+        block[i] = Math.max(-1, Math.min(1, ((sample << 16) >> 16) / 8192));
       }
       androidAudioInput.onAudio(block);
     }

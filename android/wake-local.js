@@ -1,7 +1,7 @@
 /* Single-stream wake capture. Only the activated command reaches DOMO's existing voice endpoint. */
 class DomoLocalWake {
-  constructor({state, level, command, error}) {
-    this.callbacks = {state, level, command, error};
+  constructor({state, level, command, error, diag}) {
+    this.callbacks = {state, level, command, error, diag};
     this.mode = 'off';
     this.session = null;
   }
