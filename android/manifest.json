@@ -1,0 +1,221 @@
+{
+ "version": "2026.12.04-abz",
+ "minNative": 9,
+ "files": {
+  "about.html": {
+   "sha256": "3b464eebc31bd227133c5e20da11e3d402f654310c21c4ac5da28c2981ed779a",
+   "size": 2411,
+   "url": "about.html"
+  },
+  "android-device.js": {
+   "sha256": "98e7c967b7635709e62b0cca238be3f5f3ce81c6bbdb17697c27d331e678aa57",
+   "size": 8964,
+   "url": "android/android-device.js"
+  },
+  "apple-touch-icon.png": {
+   "sha256": "d7a91fe6ce0ef9d65390e79aaa66d5425a82e386d6a041cd6e59a1c432d084fd",
+   "size": 40244,
+   "url": "apple-touch-icon.png"
+  },
+  "domo-192.mp4": {
+   "sha256": "87aa7ddf2916e93b783ebe1720e4374d85bcf04e2f9482c8774225b11d051b34",
+   "size": 54314,
+   "url": "domo-192.mp4"
+  },
+  "domo-192.webm": {
+   "sha256": "f4d9406bb5f23d90871188cef045dc16ce9bbc4eccc67bb86d022de56d04db57",
+   "size": 46053,
+   "url": "domo-192.webm"
+  },
+  "domo-360.mp4": {
+   "sha256": "11cc8bc285037cc85847efe303dde43240589cda0339a2fcafe2d28150d33609",
+   "size": 110312,
+   "url": "domo-360.mp4"
+  },
+  "domo-360.webm": {
+   "sha256": "a8a619bc2a9a2bcf78f1adbf98c90c7f79966dc02f40c59550e9a58cde1c13cc",
+   "size": 86606,
+   "url": "domo-360.webm"
+  },
+  "domo-bday-192.mp4": {
+   "sha256": "14881679641353586b6324e4410054b780fa67b11c038fd67117d8fc3d6006d9",
+   "size": 57312,
+   "url": "domo-bday-192.mp4"
+  },
+  "domo-bday-192.webm": {
+   "sha256": "b4c58f712b389c99eb842bed7d0326a93cc9e8b13dcc3560fdf269c599062202",
+   "size": 63894,
+   "url": "domo-bday-192.webm"
+  },
+  "domo-bday-360.mp4": {
+   "sha256": "96f07ed56717a24e9252cd598aedfb0d93b8b60ad8d4f78794c78e2c6ac807ad",
+   "size": 120572,
+   "url": "domo-bday-360.mp4"
+  },
+  "domo-bday-360.webm": {
+   "sha256": "7a3d4e7039aef02fce41d56e9701b8d709b902aa614f3ce42d8f25010e49b2c6",
+   "size": 123411,
+   "url": "domo-bday-360.webm"
+  },
+  "domo-bday-poster.jpg": {
+   "sha256": "632e99136362f6c3afaa495797a1adadf38784c8d7ee2de4e42a70ee4ce6cd6c",
+   "size": 11077,
+   "url": "domo-bday-poster.jpg"
+  },
+  "domo-ny-192.mp4": {
+   "sha256": "3332386c0220d7f71705b4e2dc936b630b6c0d4e479ea1ce47629f316134506d",
+   "size": 109456,
+   "url": "domo-ny-192.mp4"
+  },
+  "domo-ny-192.webm": {
+   "sha256": "17643559c9841fe892da5440753d1f6b01d239419354ef40b63451092b20c6ec",
+   "size": 136585,
+   "url": "domo-ny-192.webm"
+  },
+  "domo-ny-360.mp4": {
+   "sha256": "731d99f2f27ad8e5f4634dad6e5f4af220ded6163d326b0bb75887ce19f484bd",
+   "size": 261019,
+   "url": "domo-ny-360.mp4"
+  },
+  "domo-ny-360.webm": {
+   "sha256": "9f757140a39771760bec61a6b259079ad6909d084537d6b4f900aa734ebaba75",
+   "size": 281139,
+   "url": "domo-ny-360.webm"
+  },
+  "domo-ny-poster.jpg": {
+   "sha256": "0a440a8d5c1c7b708d4d03db1f1be15ddfce64dc1f52854c2a05fa4da7b6b4c8",
+   "size": 16827,
+   "url": "domo-ny-poster.jpg"
+  },
+  "domo-poster.jpg": {
+   "sha256": "874b450e7288b4a1cbc9645f4c502a73a530ccf272ecfa9a381ae34bc1a15938",
+   "size": 9661,
+   "url": "domo-poster.jpg"
+  },
+  "domo.png": {
+   "sha256": "c38fb698487d92f233b83d45dee02941ec64ea45d5df9335a3ecdc3f36ae0ac5",
+   "size": 66564,
+   "url": "domo.png"
+  },
+  "icon-192.png": {
+   "sha256": "11abdf48aa5a462b53cd9540e84b491c9f47fa884d2887116497cabefeafd159",
+   "size": 45100,
+   "url": "icon-192.png"
+  },
+  "icon-512.png": {
+   "sha256": "da57aa97b5400e9ba2099d60454129cc028d227eb006ab2aff0693f5e5ad0708",
+   "size": 289863,
+   "url": "icon-512.png"
+  },
+  "icon-maskable.png": {
+   "sha256": "d1be183459fb7be657d7ea1144b391753bd933b596c1b0000ff7642b4af179b0",
+   "size": 191551,
+   "url": "icon-maskable.png"
+  },
+  "index.html": {
+   "sha256": "1ec12e0c5010b00104d81bfed7119c68a0f4762a909e9f0a2aff17fd16b39f29",
+   "size": 532446,
+   "url": "android/index.html"
+  },
+  "manifest.webmanifest": {
+   "sha256": "e3f90c84a73f35276cceacf5495fc12d8b904da2387d403a7a9d7f4b2f2bf1ba",
+   "size": 580,
+   "url": "manifest.webmanifest"
+  },
+  "nest.png": {
+   "sha256": "a98e6a248b3583a3b226242833ecbbdd8dacf72513b1bcd1b83cf2fe5758f769",
+   "size": 66163,
+   "url": "nest.png"
+  },
+  "privacy.html": {
+   "sha256": "c3473d6b9c8fd30b51a2f79fe80023032ef8322968620b89dc782844aba7aaa1",
+   "size": 4084,
+   "url": "privacy.html"
+  },
+  "qr.js": {
+   "sha256": "a5d4bc6dc4b7f7f3b2a22328b254d57fdf88f47fc0169a694b4d3730637f8578",
+   "size": 27263,
+   "url": "qr.js"
+  },
+  "skylab-logo.png": {
+   "sha256": "e2d1b5cdbc91f689876f112452823c6577444bd61cec8cf3ce92a7f2b893a134",
+   "size": 19008,
+   "url": "skylab-logo.png"
+  },
+  "voice-end.wav": {
+   "sha256": "ffe0b316fc5dd1d76b179123cd6eee3ea7402ec917bd277c1b91e7415c4b901c",
+   "size": 8424,
+   "url": "voice-end.wav"
+  },
+  "voice-kits/marimba-processing-loop.wav": {
+   "sha256": "e17ea2d0a9709dbba62c0690580a02700656c1c784b3c260e8a5c65c4b022768",
+   "size": 768044,
+   "url": "voice-kits/marimba-processing-loop.wav"
+  },
+  "voice-kits/marimba-start-listening.wav": {
+   "sha256": "a0f066828a2c2a23d9d1fea36e8b8e43e7e6c5474c01ed88673fb210b765207c",
+   "size": 215196,
+   "url": "voice-kits/marimba-start-listening.wav"
+  },
+  "voice-kits/marimba-stop-listening.wav": {
+   "sha256": "e5faaf088089e1ef89ac5b26864b9ab2048d5e1a2c57951d3af32763768abf4a",
+   "size": 208196,
+   "url": "voice-kits/marimba-stop-listening.wav"
+  },
+  "voice-kits/orbit-processing-loop.wav": {
+   "sha256": "3c87edb746730bdb74af301979f09526902fb716f750ce205144ac7a75c73825",
+   "size": 864044,
+   "url": "voice-kits/orbit-processing-loop.wav"
+  },
+  "voice-kits/orbit-start-listening.wav": {
+   "sha256": "9cc1c7e8dda134493976b1fbb821b15a0eb2c14101aed9362622bd8a2e696e86",
+   "size": 244752,
+   "url": "voice-kits/orbit-start-listening.wav"
+  },
+  "voice-kits/orbit-stop-listening.wav": {
+   "sha256": "6c6a51bc79681c8e0b6f6e6270ebdc9b68328c660c8244e24db52f010669b663",
+   "size": 244532,
+   "url": "voice-kits/orbit-stop-listening.wav"
+  },
+  "voice-start.wav": {
+   "sha256": "9d6ffb62e5403221e188dfb2273f923dbbe01c14c6f5d7f750954229d3a49e62",
+   "size": 8424,
+   "url": "voice-start.wav"
+  },
+  "voice-wake.wav": {
+   "sha256": "9669b1e27e385ea75eac90ab1b0d1800f3684ba2e3c9726fcd2521b1c04feba7",
+   "size": 8864,
+   "url": "voice-wake.wav"
+  },
+  "wake-detector.js": {
+   "sha256": "1253657e67a620830dc7534322e5a4657368a152a4c66def3c9d46727a0e1733",
+   "size": 5938,
+   "url": "wake-detector.js"
+  },
+  "wake-local.js": {
+   "sha256": "0542f5fe5dbdae0d52ed6ef248c19ef020f9d40068d3cec8628a0120cf3b72f8",
+   "size": 9053,
+   "url": "android/wake-local.js"
+  },
+  "wake-microphone.js": {
+   "sha256": "94c5c09db5b088713b694c9e29a196d9907da7cc2c61debfe835a3b587fe1ad9",
+   "size": 913,
+   "url": "wake-microphone.js"
+  },
+  "wx-cat-go.webp": {
+   "sha256": "404eaa9f26ce29f38e0a15ebc93adf55ee6da96411f19cbf531edc472e97c0df",
+   "size": 186288,
+   "url": "wx-cat-go.webp"
+  },
+  "wx-cat-hold.webp": {
+   "sha256": "18a822aa0fc0083774c8c4780e58f88b7c805aa0657e00eb7dfa98c3d8da6f1d",
+   "size": 407078,
+   "url": "wx-cat-hold.webp"
+  },
+  "wx-tumble.webp": {
+   "sha256": "52530870310d279f12bc307e9c86b8d982ca5d6194182e02c6806a42400f2c88",
+   "size": 88400,
+   "url": "wx-tumble.webp"
+  }
+ }
+}
