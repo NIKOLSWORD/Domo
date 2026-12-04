@@ -1,5 +1,5 @@
 {
- "version": "2026.12.04-abz",
+ "version": "2026.12.04-aca",
  "minNative": 9,
  "files": {
   "about.html": {
@@ -113,8 +113,8 @@
    "url": "icon-maskable.png"
   },
   "index.html": {
-   "sha256": "1ec12e0c5010b00104d81bfed7119c68a0f4762a909e9f0a2aff17fd16b39f29",
-   "size": 532446,
+   "sha256": "1be1cf51e15f9112a07be61b2ca9ac83ce3936fe733ef012602bafb54e0425f4",
+   "size": 532582,
    "url": "android/index.html"
   },
   "manifest.webmanifest": {
