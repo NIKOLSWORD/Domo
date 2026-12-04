@@ -83,7 +83,7 @@ function syncAndroidReminders() {
   AndroidDevice.syncReminders(data);
 }
 
-function clearAndroidReminders() {
+let clearAndroidReminders = function () {
   lastAndroidAlarms = '';
   AndroidDevice.syncReminders('[]');
 }
@@ -103,6 +103,11 @@ window.domoNativeEvent = kind => {
   } else if (kind === 'update-ready') {
     updateReady = true;
     androidApplyUpdate(Date.now() < androidPullUntil);
+  } else if (kind === 'list' || kind === 'add') {
+    const go = () => { if (typeof S === 'undefined' || !S || S.needsSetup) return setTimeout(go, 300); goTab('list'); if (kind === 'add') $('say').focus(); };
+    go();
+  } else if (kind === 'shop-permission') {
+    syncAndroidShops(); paintShopAccess();
   } else if (kind === 'notification-permission') {
     lastAndroidAlarms = '';
     syncAndroidReminders();
@@ -209,3 +214,82 @@ async function androidCheckApk() {
   } catch (_) {}
 }
 window.addEventListener('load', () => setTimeout(androidCheckApk, 6000));
+
+// Home-screen widget (APK 14+): the open list items, sent to Android whenever they change.
+let lastAndroidWidget = '', lastShopAccount = '';
+function syncAndroidWidget() {
+  if (!AndroidDevice.syncWidget || !S || !Array.isArray(S.items)) return;
+  const items = S.items.filter(i => !i.done).map(i => ({n: String(i.n || ''), e: String(i.e || ''), g: String(i.g || 'other')}));
+  const data = JSON.stringify({title: localLabel('Shopping list', 'Список покупок'), empty: localLabel('Nothing to buy 🎉', 'Ничего не нужно 🎉'), items});
+  if (data !== lastAndroidWidget) { lastAndroidWidget = data; AndroidDevice.syncWidget(data); }
+  if (S.deviceAccountKey && lastShopAccount !== S.deviceAccountKey) { lastShopAccount = S.deviceAccountKey; syncAndroidShops(); }
+}
+setInterval(() => { if (!document.hidden) syncAndroidWidget(); }, 3000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) syncAndroidWidget(); });
+const clearAndroidRemindersBase = clearAndroidReminders;
+clearAndroidReminders = () => { // signing out also empties the widget and forgets the shop alerts on this phone
+  clearAndroidRemindersBase();
+  lastAndroidWidget = ''; lastShopAccount = '';
+  AndroidDevice.clearWidget?.();
+  AndroidDevice.syncShops?.('[]');
+};
+
+// Near-a-shop reminders (APK 14+): shops saved on this phone; Android watches for them even when DOMO is closed.
+const shopsKey = () => S?.deviceAccountKey ? 'nest_shops_' + S.deviceAccountKey : '';
+function readShops() { try { return JSON.parse(store.get(shopsKey()) || '[]'); } catch (_) { return []; } }
+function syncAndroidShops() {
+  if (!AndroidDevice.syncShops || !shopsKey()) return;
+  const lists = S?.lists || [];
+  AndroidDevice.syncShops(JSON.stringify(readShops().map(s => ({...s, listName: lists.find(l => l.key === s.list)?.name || localLabel('All lists', 'Все списки')}))));
+}
+function paintShopAccess() {
+  const el = $('shopAccess');
+  if (!el) return;
+  const access = AndroidDevice.shopAccess();
+  el.textContent = access === 'always' ? localLabel('✅ Location: allowed all the time.', '✅ Геолокация: разрешена всегда.')
+    : access === 'app' ? localLabel('⚠️ Location is only allowed while DOMO is open. Choose “Allow all the time” so it works in your pocket.', '⚠️ Геолокация разрешена только при открытом Домо. Выберите «Разрешить всегда», чтобы работало в кармане.')
+    : localLabel('⚠️ Location is off for DOMO.', '⚠️ Геолокация для Домо выключена.');
+  $('shopAllow').hidden = access === 'always';
+}
+function openShopAlerts() {
+  if (!shopsKey()) return toast(localLabel('Refresh DOMO to load your account', 'Обновите Домо, чтобы загрузить профиль'));
+  const lists = S?.lists || [], shops = readShops();
+  const listLabel = key => { const l = lists.find(x => x.key === key); return l ? l.e + ' ' + l.name : localLabel('All lists', 'Все списки'); };
+  openInfo(`<h3>📍 ${localLabel('Near-a-shop reminders', 'Напоминания у магазина')}</h3>
+    <p>${localLabel('When you walk past a saved shop and its list has things on it, DOMO sends a notification — at most once every 3 hours per shop.',
+      'Когда вы проходите мимо сохранённого магазина, а в его списке что-то есть, Домо пришлёт уведомление — не чаще раза в 3 часа.')}</p>
+    <p class="sub" id="shopAccess" role="status"></p>
+    <button type="button" class="small-btn" id="shopAllow">${localLabel('Allow location', 'Разрешить геолокацию')}</button>
+    <div id="shopList" style="margin-top:12px">${shops.map(s => `<div style="display:flex;align-items:center;gap:12px;margin:10px 0"><span style="flex:1;min-width:0"><b>${esc(s.name)}</b><br><small>${esc(listLabel(s.list))}</small></span>
+      <button type="button" class="small-btn ghost" style="flex:none;width:auto;padding:8px 16px" data-shop-del="${esc(s.id)}" aria-label="${localLabel('Remove', 'Удалить')}">✕</button></div>`).join('')}</div>
+    <h3 style="margin-top:16px">${localLabel('Add a shop', 'Добавить магазин')}</h3>
+    ${field('shopName', localLabel('Shop name', 'Название магазина'), '', 'Carrefour')}
+    <label class="fld"><span>${localLabel('Remind me about', 'Напоминать о')}</span><select id="shopListPick">${lists.map(l =>
+      `<option value="${esc(l.key)}">${l.e} ${esc(l.name)}</option>`).join('')}<option value="">${localLabel('All lists', 'Все списки')}</option></select></label>
+    <button type="button" class="small-btn" id="shopHere">📍 ${localLabel('Save where I am now', 'Сохранить, где я сейчас')}</button>
+    <p class="sub">${localLabel('Stand in or right next to the shop when you save it.', 'Сохраняйте, когда вы в магазине или прямо у входа.')}</p>`, []);
+  paintShopAccess();
+  $('shopAllow').onclick = () => AndroidDevice.askShopAccess();
+  $('shopList').onclick = e => {
+    const del = e.target.closest('[data-shop-del]');
+    if (!del) return;
+    store.set(shopsKey(), JSON.stringify(readShops().filter(s => s.id !== del.dataset.shopDel)));
+    syncAndroidShops(); del.parentElement.remove(); uiSound('medium');
+  };
+  $('shopHere').onclick = async () => {
+    const name = $('shopName').value.trim().slice(0, 40);
+    if (!name) { $('shopName').focus(); return toast(localLabel('Type the shop’s name first', 'Сначала введите название магазина')); }
+    if (readShops().length >= 20) return toast(localLabel('You can save up to 20 shops', 'Можно сохранить до 20 магазинов'));
+    const button = $('shopHere'); button.disabled = true;
+    try {
+      const p = await domoPosition();
+      const shop = {id: Date.now().toString(36), name, lat: +(+p.latitude).toFixed(5), lng: +(+p.longitude).toFixed(5), list: $('shopListPick').value};
+      store.set(shopsKey(), JSON.stringify(readShops().concat(shop)));
+      syncAndroidShops(); uiSound('ok'); toast(localLabel('Shop saved', 'Магазин сохранён'));
+      if (AndroidDevice.shopAccess() !== 'always') AndroidDevice.askShopAccess();
+      openShopAlerts();
+    } catch (_) {
+      toast(localLabel('Couldn’t get your location — check that location is on', 'Не удалось определить место — проверьте, что геолокация включена'));
+    } finally { button.disabled = false; }
+  };
+}
