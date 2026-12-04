@@ -189,3 +189,23 @@ window.swCheck = (manual = false) => {
 window.addEventListener('load', () => setTimeout(() => {
   if (typeof render === 'function' && typeof S !== 'undefined' && document.getElementById('tabs')) AndroidDevice.bundleBooted();
 }, 1500));
+
+// New APK: offer it once a day when GitHub Releases has a newer app than the one installed.
+// APKs before 13 have no nativeVersion(), so they count as 0 and are offered the update too.
+async function androidCheckApk() {
+  try {
+    if (Date.now() - Number(store.get('nest_apk_offer') || 0) < 864e5) return;
+    const info = await (await fetch('https://nikolsword.github.io/Domo/android/manifest.json', {cache:'no-store'})).json();
+    const installed = Number(AndroidDevice.nativeVersion?.() || 0);
+    if (!info.apkUrl || !(info.latestNative > installed) || document.hidden || document.querySelector('.sheet.on')) return;
+    store.set('nest_apk_offer', String(Date.now()));
+    openInfo(`<h3>📲 ${localLabel('New DOMO app version', 'Новая версия приложения DOMO')}</h3>
+      <p>${localLabel('An updated Android app is ready. Download it, open the file and tap Update — your data stays.',
+        'Готово обновлённое приложение для Android. Скачайте, откройте файл и нажмите «Обновить» — данные сохранятся.')}</p>
+      <p class="sub">${localLabel('If Android asks, allow installing apps from your browser.', 'Если Android спросит, разрешите установку приложений из браузера.')}</p>`, [
+      {label: localLabel('Later', 'Позже'), fn: closeInfo},
+      {label: localLabel('Download', 'Скачать'), main: true, fn: () => { closeInfo(); location.href = info.apkUrl; }}
+    ]);
+  } catch (_) {}
+}
+window.addEventListener('load', () => setTimeout(androidCheckApk, 6000));
