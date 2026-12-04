@@ -229,7 +229,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 /* reminders */
 .rem{display:flex;gap:12px;padding:10px 2px;border-top:2px dashed rgba(74,29,63,.07)}
 .card h2+.rem{border-top:0}
-.date{width:52px;flex:none;text-align:center;background:linear-gradient(180deg,var(--orange-l),var(--orange));color:#fff;border-radius:16px;padding:6px 0;
+.date{width:52px;flex:none;align-self:flex-start;text-align:center;background:linear-gradient(180deg,var(--orange-l),var(--orange));color:#fff;border-radius:16px;padding:6px 0;
   box-shadow:0 4px 10px rgba(217,111,23,.3),inset 0 -3px 0 rgba(0,0,0,.1);line-height:1.05}
 .date b{display:block;font-size:20px;font-weight:900}.date small{font-size:11px;text-transform:uppercase}
 
@@ -317,7 +317,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .mo-grid i{display:block;font-style:normal;font-size:12px;color:var(--mute);white-space:nowrap}.mo-grid b{display:block;font-size:17px;font-weight:900;margin-top:2px}
 .mo-grid small{display:block;font-size:11px;color:var(--mute)}
 button.dbox{text-align:left;font:inherit;color:inherit;border:3px solid transparent;transition:transform .3s cubic-bezier(.2,1.6,.4,1),border-color .2s,opacity .2s}
-button.dbox:not(.sel){opacity:.62}button.dbox.sel{border-color:rgba(255,255,255,.9)}
+button.dbox:not(.sel){opacity:.86;filter:saturate(.75)}button.dbox.sel{border-color:rgba(255,255,255,.9)}
 .st{display:inline-block;margin-top:4px;font-size:11.5px;font-weight:900;border-radius:999px;padding:2px 9px}
 .st.ok{background:#DDF2E3;color:#2E7D4F}.st.wait{background:var(--cream-2);color:var(--plum-2)}.st.soon{background:#FFE3C6;color:var(--orange-d)}.st.late{background:#FBE1EA;color:#B23A6A}
 .pill-btn{flex:none;border-radius:14px;padding:9px 14px;font-weight:900;font-size:13px;color:#fff;background:linear-gradient(180deg,var(--orange-l),var(--orange));
@@ -359,7 +359,7 @@ button.dbox:not(.sel){opacity:.62}button.dbox.sel{border-color:rgba(255,255,255,
 .mo-grid>button[aria-expanded="true"]{box-shadow:inset 0 0 0 2px var(--orange)}
 .mo .cash-check-button{display:block;margin:0 0 12px auto}
 .wallet-details{margin:-4px 0 9px}
-.wallet-details>summary{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 4px;list-style:none;cursor:pointer;color:var(--plum-2);font-size:13px;font-weight:800}
+.wallet-details>summary{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0;list-style:none;cursor:pointer;color:var(--plum-2);font-size:13px;font-weight:800}
 .wallet-details>summary::-webkit-details-marker{display:none}
 .wallet-details[open]>summary .mo-detail-caret{transform:rotate(180deg)}
 .wallet-rows{display:grid;gap:5px;padding-bottom:3px}.wallet-line{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;text-align:start;font-size:13px;color:var(--ink);background:rgba(255,255,255,.27);border:0;border-radius:12px}.wallet-line b{white-space:nowrap}.wallet-item{gap:8px}.wallet-item>span{overflow-wrap:anywhere}
@@ -499,6 +499,9 @@ button.dbox:not(.sel){opacity:.62}button.dbox.sel{border-color:rgba(255,255,255,
 .switch{width:52px;height:32px;border-radius:999px;background:var(--cream-3);position:relative;flex:none;transition:background .2s}
 .switch i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(74,29,63,.25);transition:transform .25s cubic-bezier(.2,1.4,.4,1)}
 .switch.on{background:linear-gradient(180deg,var(--orange-l),var(--orange))}.switch.on i{transform:translateX(20px)}
+.mrow input[type=checkbox]{-webkit-appearance:none;appearance:none;margin:0;width:52px;height:32px;border-radius:999px;background:var(--cream-3);position:relative;flex:none;cursor:pointer;transition:background .2s}
+.mrow input[type=checkbox]::after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(74,29,63,.25);transition:transform .25s cubic-bezier(.2,1.4,.4,1)}
+.mrow input[type=checkbox]:checked{background:linear-gradient(180deg,var(--orange-l),var(--orange))}.mrow input[type=checkbox]:checked::after{transform:translateX(20px)}
 .me-card{display:flex;align-items:center;gap:14px;margin-bottom:4px}
 .me-card .ini{width:56px;height:56px;font-size:22px}
 .me-card .txt b{font-size:18px}
@@ -529,6 +532,7 @@ button.dbox:not(.sel){opacity:.62}button.dbox.sel{border-color:rgba(255,255,255,
 .hh-head .hh-ic{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;font-size:22px;background:linear-gradient(160deg,#FFE9D2,#FFD9B3);box-shadow:var(--clay-s)}
 .arow.tap{cursor:pointer}.arow .st{margin-left:0}
 .small-btn.wide{width:100%;margin-top:10px;padding:12px}
+a.small-btn{display:inline-block;text-decoration:none;text-align:center;box-sizing:border-box}a.small-btn.wide{display:block}
 .welcome{margin-bottom:14px}.welcome .big-domo{width:130px;height:130px}
 .choose .fld{margin:8px 0 0}
 /* info sheet (details for anything you tap) */
@@ -963,7 +967,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .rem-add-actions{display:flex;justify-content:center;margin:0 0 14px}
-.rem-add-actions .logbtn{width:min(100%,280px);margin:0;text-align:center}
+.rem-add-actions .logbtn{width:100%;margin:0;text-align:center}
 /* Floating label adapted from alexruix, https://uiverse.io/alexruix/slippery-snail-18 */
 .floating-field{position:relative;min-width:0}
 .floating-field>input{display:block;min-width:0;min-height:54px;padding:21px 14px 7px;border:1px solid transparent}
@@ -1255,7 +1259,7 @@ html.wxp-lock,html.wxp-lock body{overflow:hidden}
       <summary><span class="menu-item-icon" aria-hidden="true">👤</span><span data-menu-group="account"></span></summary>
       <div class="menu-group-items">
         <button type="button" class="mrow tap" id="mLinkAccounts" hidden><span class="menu-item-icon" aria-hidden="true">🔗</span><span><b></b></span><span class="chev">›</span></button>
-        <button type="button" class="mrow tap" id="mAccounts"><span class="menu-item-icon" aria-hidden="true">👤</span><span><b data-i="accounts"></b><i data-i="accountsHint"></i></span><span class="chev">›</span></button>
+        <button type="button" class="mrow tap" id="mAccounts"><span class="menu-item-icon" aria-hidden="true">🏠</span><span><b data-i="accounts"></b><i data-i="accountsHint"></i></span><span class="chev">›</span></button>
         <button type="button" class="mrow tap" id="mInstall"><span class="menu-item-icon" aria-hidden="true">📲</span><span data-i="installApp"></span><span class="chev">›</span></button>
       </div>
     </details>
@@ -1270,7 +1274,7 @@ html.wxp-lock,html.wxp-lock body{overflow:hidden}
     <details class="card menu-group">
       <summary><span class="menu-item-icon" aria-hidden="true">🎙️</span><span data-menu-group="voice"></span></summary>
       <div class="menu-group-items">
-        <div class="mrow"><span class="menu-item-icon" aria-hidden="true">🎙️</span><span><b data-i="voice"></b><i data-i="voiceHint"></i></span><button class="switch" id="heyBtn" aria-label="Listen for the wake phrase" aria-pressed="false"><i></i></button></div>
+        <div class="mrow"><span class="menu-item-icon" aria-hidden="true">👂</span><span><b data-i="voice"></b><i data-i="voiceHint"></i></span><button class="switch" id="heyBtn" aria-label="Listen for the wake phrase" aria-pressed="false"><i></i></button></div>
         <button type="button" class="mrow tap" id="mWake"><span class="menu-item-icon" aria-hidden="true">🧠</span><span><b id="trainMenuLabel"></b><i id="wakeSub"></i></span><span class="chev">›</span></button>
         <button type="button" class="mrow tap" id="mVoiceGuide" style="width:100%;text-align:start"><span class="menu-item-icon" aria-hidden="true">📖</span><span><b data-i="voiceGuide"></b></span><span class="chev">›</span></button>
       </div>
@@ -1278,14 +1282,14 @@ html.wxp-lock,html.wxp-lock body{overflow:hidden}
     <details class="card menu-group">
       <summary><span class="menu-item-icon" aria-hidden="true">🍽️</span><span data-menu-group="nutrition"></span></summary>
       <div class="menu-group-items">
-        <div class="mrow"><span class="menu-item-icon" aria-hidden="true">🍽️</span><span><b data-i="mealsSet"></b><i data-i="mealsSetHint"></i></span><div class="mini-seg" id="mealNSeg"><button data-mn="6">6</button><button data-mn="8">8</button><button data-mn="10">10</button></div></div>
+        <div class="mrow"><span class="menu-item-icon" aria-hidden="true">💡</span><span><b data-i="mealsSet"></b><i data-i="mealsSetHint"></i></span><div class="mini-seg" id="mealNSeg"><button data-mn="6">6</button><button data-mn="8">8</button><button data-mn="10">10</button></div></div>
         <div class="mrow"><span class="menu-item-icon" aria-hidden="true">⚖️</span><span><b data-i="forecast"></b><i data-i="forecastHint"></i></span><button class="switch" id="fcBtn" aria-label="Weight forecast"><i></i></button></div>
       </div>
     </details>
     <details class="card menu-group">
       <summary><span class="menu-item-icon" aria-hidden="true">📍</span><span data-menu-group="location"></span></summary>
       <div class="menu-group-items">
-        <button type="button" class="mrow tap" id="mPlaces"><span class="menu-item-icon" aria-hidden="true">📍</span><span><b></b><i></i></span><span class="chev">›</span></button>
+        <button type="button" class="mrow tap" id="mPlaces"><span class="menu-item-icon" aria-hidden="true">🗺️</span><span><b></b><i></i></span><span class="chev">›</span></button>
         <button type="button" class="mrow tap" id="mWx"><span class="menu-item-icon" aria-hidden="true">🌦️</span><span><b data-i="wxT"></b><i id="wxSub"></i></span><span class="chev">›</span></button>
       </div>
     </details>
@@ -1356,7 +1360,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Domo/'; // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'android 2026.12.04-acn';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'android 2026.12.04-acp';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1415,11 +1419,11 @@ const T = {
     meals: { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack' }, ate: 'Ate', delMeal: '🗑 Delete', loggedBy: 'logged by {n}',
     mealPhoto: '📸 Photo of meal', logMealShort: '✍️ Type it', readingMeal: '📸 Domo is looking at your meal…', mealLogged: '🍽 Logged',
     of: 'of {n}',
-    now: 'now', accounts: '👥 Accounts',
+    now: 'now', accounts: 'Accounts',
     lowT: 'Running low?', lowSub: 'from your receipts', lowEvery: 'every ~{n} d', lowAgo: 'last {n} d ago', lowAdded: 'Added to the list',
     cheaperAt: 'cheaper at', dealsT: 'Where it’s cheaper', dealsHint: 'from your receipts', usually: 'usually',
     remTab: '⏰ Reminders', datesTab: '🎂 Dates', noDates: 'No dates yet', noDatesHint: 'Say “Nikka’s birthday is March 14” or add one here',
-    addDate: '＋ Add a date', dateT: 'Important date', kind_birthday: '🎂 Birthday', kind_anniversary: '💍 Anniversary', kind_nameday: '😇 Name day', kind_other: '⭐ Other',
+    addDate: '🎂 Add a date', dateT: 'Important date', kind_birthday: '🎂 Birthday', kind_anniversary: '💍 Anniversary', kind_nameday: '😇 Name day', kind_other: '⭐ Other',
     dayL: 'Day', monthL: 'Month', yearL: 'Year (optional)', whoSees: 'Who sees it', seeFamily: '👨‍👩‍👧 Family', seeMe: '🔒 Only me', remindL: 'Remind',
     lead0: 'On the day', lead1: '1 day before', lead3: '3 days before', lead7: '1 week before', lead14: '2 weeks before',
     todayL: 'today', daysL: 'days', tomorrowL: 'tomorrow', turnsN: 'turns {n}', yearsN: '{n} years',
@@ -1466,7 +1470,7 @@ const T = {
     toGoal: 'to goal {n} kg', weightKg: 'Weight (kg)', heightCm: 'Height (cm)', birthYear: 'Birth year', goalKg: 'Goal weight (kg)', sex: 'Sex',
     sex_male: '♂ Male', sex_female: '♀ Female', activity: 'Activity', act_sedentary: '🪑 Mostly sitting', act_light: '🚶 Light', act_moderate: '🏃 Moderate', act_active: '🏋️ Very active',
     bmi_under: 'underweight range', bmi_normal: 'healthy range', bmi_over: 'overweight range', bmi_obese: 'obesity range',
-    forecast: 'Weight forecast', forecastHint: 'Diary ▸ Just me: where you’d be if you keep eating like this',
+    forecast: 'Weight forecast', forecastHint: 'Your weight trend in Diary',
     fcNeedInfo: 'Add height, birth year, sex and a weigh-in in 🧍 Body info to see a forecast.', fcNeedDays: 'Log your meals for at least 3 days for a forecast ({n} so far).',
     fcEat: 'Eating ~{n} kcal/day', fcBurn: 'burning ~{n}', perWeek: 'per week',
     fc_w1: '1 week', fc_w2: '2 weeks', fc_m1: '1 month', fc_m3: '3 months', fc_m6: '6 months',
@@ -1545,11 +1549,11 @@ const T = {
     meals: { breakfast: 'Завтрак', lunch: 'Обед', dinner: 'Ужин', snack: 'Перекус' }, ate: 'Ели', delMeal: '🗑 Удалить', loggedBy: 'записал(а) {n}',
     mealPhoto: '📸 Фото еды', logMealShort: '✍️ Написать', readingMeal: '📸 Домо смотрит на вашу еду…', mealLogged: '🍽 Записано',
     of: 'из {n}',
-    now: 'сейчас', accounts: '👥 Аккаунты',
+    now: 'сейчас', accounts: 'Аккаунты',
     lowT: 'Заканчивается?', lowSub: 'по вашим чекам', lowEvery: 'раз в ~{n} дн.', lowAgo: 'было {n} дн. назад', lowAdded: 'Добавлено в список',
     cheaperAt: 'дешевле в', dealsT: 'Где дешевле', dealsHint: 'по вашим чекам', usually: 'обычно',
     remTab: '⏰ Напоминания', datesTab: '🎂 Даты', noDates: 'Дат пока нет', noDatesHint: 'Скажите «день рождения Никки 14 марта» или добавьте здесь',
-    addDate: '＋ Добавить дату', dateT: 'Важная дата', kind_birthday: '🎂 День рождения', kind_anniversary: '💍 Годовщина', kind_nameday: '😇 Именины', kind_other: '⭐ Другое',
+    addDate: '🎂 Добавить дату', dateT: 'Важная дата', kind_birthday: '🎂 День рождения', kind_anniversary: '💍 Годовщина', kind_nameday: '😇 Именины', kind_other: '⭐ Другое',
     dayL: 'День', monthL: 'Месяц', yearL: 'Год (необяз.)', whoSees: 'Кто видит', seeFamily: '👨‍👩‍👧 Семья', seeMe: '🔒 Только я', remindL: 'Напомнить',
     lead0: 'В этот день', lead1: 'За 1 день', lead3: 'За 3 дня', lead7: 'За неделю', lead14: 'За 2 недели',
     todayL: 'сегодня', daysL: 'дн.', tomorrowL: 'завтра', turnsN: 'исполнится {n}', yearsN: '{n} лет',
@@ -1596,7 +1600,7 @@ const T = {
     toGoal: 'до цели {n} кг', weightKg: 'Вес (кг)', heightCm: 'Рост (см)', birthYear: 'Год рождения', goalKg: 'Цель (кг)', sex: 'Пол',
     sex_male: '♂ Мужской', sex_female: '♀ Женский', activity: 'Активность', act_sedentary: '🪑 Сидячая', act_light: '🚶 Лёгкая', act_moderate: '🏃 Средняя', act_active: '🏋️ Высокая',
     bmi_under: 'ниже нормы', bmi_normal: 'норма', bmi_over: 'избыточный вес', bmi_obese: 'ожирение',
-    forecast: 'Прогноз веса', forecastHint: 'Дневник ▸ Только я: каким будет вес, если питаться так же',
+    forecast: 'Прогноз веса', forecastHint: 'Тренд веса в Дневнике',
     fcNeedInfo: 'Укажите рост, год рождения, пол и вес в «🧍 Параметры», чтобы увидеть прогноз.', fcNeedDays: 'Записывайте еду хотя бы 3 дня для прогноза (пока {n}).',
     fcEat: 'Едите ~{n} ккал/день', fcBurn: 'тратите ~{n}', perWeek: 'в неделю',
     fc_w1: '1 неделя', fc_w2: '2 недели', fc_m1: '1 месяц', fc_m3: '3 месяца', fc_m6: '6 месяцев',
@@ -2136,6 +2140,8 @@ document.addEventListener('click', event => {
   setTimeout(() => { if (heardBefore === uiSoundSequence) uiSound(); }, 0);
 });
 const num = n => (Math.round(n * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
+// Money keeps two decimals once it has cents (412.50, not 412.5); whole amounts stay whole.
+const cash = n => { const v = Math.round(n * 100) / 100; return v.toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
 const COLORS = ['#F28A2E', '#9C6BC9', '#E0607E', '#4FA98A', '#4A87D6', '#D9A21B'];
 const colorFor = s => COLORS[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
 
@@ -2411,7 +2417,7 @@ const DISCLOSURE_TRIANGLE = '<svg class="mo-detail-caret" viewBox="0 0 24 20" ar
 const moneyBreakdowns = new Map();
 const openWalletDetails = new Set();
 const moneyBreakdownKey = cur => JSON.stringify([S.household?.id || '', S.money?.monthKey || S.spending?.ym || '', cur]);
-const walletMoney = (cents, cur) => num(cents / 100) + ' ' + esc(cur);
+const walletMoney = (cents, cur) => cash(cents / 100) + ' ' + esc(cur);
 const unexpectedName = () => localLabel('Unexpected / Uncategorized', 'Непредвиденные / Без категории');
 const walletLabel = wallet => localLabel(wallet.name + '’s Actual Balance', 'Фактический остаток · ' + wallet.name);
 
@@ -2438,7 +2444,7 @@ function cashBalanceForm(cur) {
   const existing = wallet.amounts[cur], month = money.monthKey;
   openInfo(
     '<h3>💵 ' + esc(walletLabel(wallet)) + '</h3>' +
-    '<p>' + localLabel('Enter what you have now. Left This Month will update to the sum of the wallets entered for this month.', 'Укажите ваш текущий остаток. Остаток за месяц обновится до суммы введённых остатков.') + '</p>' +
+    '<p>' + localLabel('Enter what you have now. Left this month will update to the sum of the wallets entered for this month.', 'Укажите ваш текущий остаток. Остаток за месяц обновится до суммы введённых остатков.') + '</p>' +
     '<label class="fld"><span>' + esc(cur) + '</span><input id="cashCheckAmount" type="number" step=".01" inputmode="decimal" value="' + (existing ? existing.cents / 100 : '') + '"></label>' +
     '<p id="walletError" role="status"></p>',
     [{label:t('cancel'),fn:closeInfo},{label:t('save'),main:true,fn:() => {
@@ -2481,7 +2487,7 @@ function walletItemForm(cur, month, item) {
     return saveWalletLedger(cur,month,{...data,kind:'item',name:name.value,amount:amount.valueAsNumber},done);
   }});
   openInfo('<h3>' + (item ? localLabel('Edit expense detail','Изменить расход') : localLabel('Add expense detail','Уточнить расход')) + '</h3>' +
-    '<p>' + localLabel('This moves part of the adjustment into a named expense. Left This Month stays the same.', 'Часть поправки станет отдельным расходом. Остаток за месяц не изменится.') + '</p>' +
+    '<p>' + localLabel('This moves part of the adjustment into a named expense. Left this month stays the same.', 'Часть поправки станет отдельным расходом. Остаток за месяц не изменится.') + '</p>' +
     '<label class="fld"><span>' + localLabel('Description','Описание') + '</span><input id="walletItemName" maxlength="100" value="' + esc(item?.name) + '"></label>' +
     '<label class="fld"><span>' + esc(cur) + '</span><input type="number" min=".01" step=".01" id="walletItemAmount" inputmode="decimal" value="' + (item ? item.cents / 100 : '') + '"></label>' +
     '<p id="walletError" role="status"></p>', actions);
@@ -2510,7 +2516,7 @@ function walletDetails(money,cur) {
 }
 
 function moneyDetail(kind, x, inc, cur) {
-  const line = (en, ru, value) => kv(localLabel(en,ru), num(value) + ' ' + esc(cur));
+  const line = (en, ru, value) => kv(localLabel(en,ru), cash(value) + ' ' + esc(cur));
   if (kind === 'income') return line('Received','Получено',x.received) +
     line('Still expected','Ещё ожидается',inc - x.received) + line('Other income','Другие доходы',x.otherIncome || 0);
   if (kind === 'bills') return line('Paid','Оплачено',x.billsPaid) + line('Unpaid bills','Неоплаченные счета',x.bills - x.billsPaid);
@@ -2538,7 +2544,7 @@ function moneyOverview() {
       '"><i>' + icon + ' ' + label + '</i><b class="' + (moneyTile(value).length>8?'long-amount':'') + '" title="' + num(value) + '">' + moneyTile(value) + '</b><small>' + sub + '</small></button>').join('');
     const details = stats.map(([kind]) => '<div class="cash-details" id="money-detail-' + index + '-' + kind + '"' + (selected === kind ? '' : ' hidden') + '>' +
       moneyDetail(kind,x,inc,c) + (kind === 'spent' && adjustment ? kv(localLabel('Wallet adjustment','Поправка по остаткам'),walletMoney(adjustment,c)) : '') + '</div>').join('');
-    return '<div class="mo-left"><span>' + localLabel('Left This Month','Остаток за месяц') + '</span><b class="' + (left < 0 ? 'neg' : '') + '">' + walletMoney(left,c) +
+    return '<div class="mo-left"><span>' + localLabel('Left this month','Остаток за месяц') + '</span><b class="' + (left < 0 ? 'neg' : '') + '">' + walletMoney(left,c) +
       '</b></div>' + walletDetails(M,c) + '<div class="mo-grid">' + buttons + '</div>' + details;
   }).join('') + '</div>';
 }
@@ -2558,14 +2564,14 @@ function viewDebts() {
   const curs = [...new Set(S.debts.map(d => d.cur))];
   const side = MONEY.side, list = side === 'owe' ? owe : owed, cls = side === 'owe' ? 'neg' : 'pos';
   let h = `<div class="dpair">
-    <button class="dbox owe${side === 'owe' ? ' sel' : ''}" data-side="owe"><small>🔻 ${t('weOwe')} · ${owe.length}</small>${curs.filter(c => sum(owe, c)).map(c => `<div>${num(sum(owe, c))} ${c}</div>`).join('') || '<div>0</div>'}</button>
-    <button class="dbox owed${side === 'owed' ? ' sel' : ''}" data-side="owed"><small>🔺 ${t('owedUs')} · ${owed.length}</small>${curs.filter(c => sum(owed, c)).map(c => `<div>${num(sum(owed, c))} ${c}</div>`).join('') || '<div>0</div>'}</button></div>`;
+    <button class="dbox owe${side === 'owe' ? ' sel' : ''}" data-side="owe"><small>🔻 ${t('weOwe')} · ${owe.length}</small>${curs.filter(c => sum(owe, c)).map(c => `<div>${cash(sum(owe, c))} ${c}</div>`).join('') || '<div>0</div>'}</button>
+    <button class="dbox owed${side === 'owed' ? ' sel' : ''}" data-side="owed"><small>🔺 ${t('owedUs')} · ${owed.length}</small>${curs.filter(c => sum(owed, c)).map(c => `<div>${cash(sum(owed, c))} ${c}</div>`).join('') || '<div>0</div>'}</button></div>`;
   if (!list.length) return h + empty(side === 'owe' ? t('noOwe') : t('noOwed'), t('noDebtsHint'));
   return h + `<div class="card"><h2>${side === 'owe' ? '🔻 ' + t('weOwe') : '🔺 ' + t('owedUs')}<span class="count">${list.length}</span></h2>` + list.map(d => `
     <div class="row info" data-person="${esc(d.key)}" data-sw="person:${esc(d.key)}">
       <div class="ini" style="background:${colorFor(d.person)}">${esc(d.person.charAt(0).toUpperCase())}</div>
       <div class="txt"><b>${esc(d.person)}</b><i>${cls === 'neg' ? t('weOweThem') : t('owesUs')}</i></div>
-      <div class="amt ${cls}">${num(Math.abs(d.amount))} ${esc(d.cur)}</div>
+      <div class="amt ${cls}">${cash(Math.abs(d.amount))} ${esc(d.cur)}</div>
       <span class="chev">›</span>
     </div>`).join('') + `</div><button class="logbtn" data-repay>${t('payBack')}</button>`;
 }
@@ -2596,7 +2602,7 @@ function viewIncome() {
     const row = `<div class="row info" ${piece ? '' : `data-inc="${i.id}"`} data-sw="inc:${i.id}">
       <div class="ini" style="background:${colorFor(i.person)}">${esc(i.person.charAt(0).toUpperCase())}</div>
       <div class="txt"><b>${esc(i.person)}${i.name ? ' · ' + esc(i.name) : ''}</b>
-        ${piece ? '' : `<i>${num(i.amount)} ${esc(i.cur)}${i.days.length ? ' · ' + i.days.map(ord).join(', ') : ''}</i>`}
+        ${piece ? '' : `<i>${cash(i.amount)} ${esc(i.cur)}${i.days.length ? ' · ' + i.days.map(ord).join(', ') : ''}</i>`}
         ${i.estGel != null ? `<i>≈ ${num(i.estGel)} GEL · NBG${M.fx?.date ? ' · ' + esc(M.fx.date) : ''}</i>` : ''}
         ${recent && i.actualGel ? `<i>✓ ${num(i.actualGel)} GEL</i>` : ''}
         ${status ? `<span class="st ${done ? 'ok' : 'wait'}">${status}</span>` : ''}</div>
@@ -2608,11 +2614,11 @@ function viewIncome() {
   if (M.incomeLog.length) h += `<div class="card"><h2>${t('history')}</h2>${M.incomeLog.map(e => e.kind
     ? `<button type="button" class="row info" style="width:100%;text-align:start" data-inclog="${esc(e.id)}">
         <div class="emo">${oneIncomeTypes[e.kind]?.emoji || '💰'}</div><div class="txt"><b>${esc(e.person)} · ${t(oneIncomeTypes[e.kind]?.label || 'otherIncome')}</b>
-        <i>${e.source ? esc(e.source) + ' · ' : ''}${esc(when(e.ts))}</i></div><div class="amt">+${num(e.amount)} ${esc(e.cur)}</div><span class="chev">›</span></button>`
+        <i>${e.source ? esc(e.source) + ' · ' : ''}${esc(when(e.ts))}</i></div><div class="amt">+${cash(e.amount)} ${esc(e.cur)}</div><span class="chev">›</span></button>`
     : e.incomeId && canDo('money')
-      ? `<button type="button" class="kv income-history-receipt" data-incgot="${e.incomeId}" aria-label="${esc(localLabel('Edit received', 'Изменить выплату') + ' · ' + e.person + ' · ' + num(e.amount) + ' ' + e.cur)}">
-          <span>${esc(e.person)} · ${esc(when(e.ts))}</span><b>+${num(e.amount)} ${esc(e.cur)}<span class="chev" aria-hidden="true">›</span></b></button>`
-      : `<div class="kv"><span>${esc(e.person)} · ${esc(when(e.ts))}</span><b>+${num(e.amount)} ${esc(e.cur)}</b></div>`).join('')}</div>`;
+      ? `<button type="button" class="kv income-history-receipt" data-incgot="${e.incomeId}" aria-label="${esc(localLabel('Edit received', 'Изменить выплату') + ' · ' + e.person + ' · ' + cash(e.amount) + ' ' + e.cur)}">
+          <span>${esc(e.person)} · ${esc(when(e.ts))}</span><b>+${cash(e.amount)} ${esc(e.cur)}<span class="chev" aria-hidden="true">›</span></b></button>`
+      : `<div class="kv"><span>${esc(e.person)} · ${esc(when(e.ts))}</span><b>+${cash(e.amount)} ${esc(e.cur)}</b></div>`).join('')}</div>`;
   return h;
 }
 function skySalaryStats(income, money) {
@@ -2645,7 +2651,7 @@ function viewBills() {
   else h += `<div class="card"><h2>🧾 ${t('billsTitle')}<span class="count">${M.bills.filter(b => !b.paid).length}/${M.bills.length}</span></h2>` + M.bills.map(b => {
     const [cls, txt] = billStatus(b);
     return `<div class="row info${b.paid ? ' paidrow' : ''}" data-bill="${b.id}" data-sw="bill:${b.id}"><div class="emo">${esc(b.emoji)}</div>
-      <div class="txt"><b>${esc(b.name)}</b><i>${num(b.amount)} ${esc(b.cur)} · ${t('every', ord(b.day))}${b.months ? ' · ' + t('left', b.months) : ''}</i>
+      <div class="txt"><b>${esc(b.name)}</b><i>${cash(b.amount)} ${esc(b.cur)} · ${t('every', ord(b.day))}${b.months ? ' · ' + t('left', b.months) : ''}</i>
         <span class="st ${cls}">${txt}</span></div>
       ${b.paid ? '<span class="chev">›</span>' : `<button class="pill-btn" data-billpay="${b.id}">${t('pay')}</button>`}</div>`; }).join('') + `</div>`;
   return h + `<div class="logrow"><button class="logbtn" data-billadd>${t('addBill')}</button>${S.debts.length ? `<button class="logbtn photo" data-repay>${t('payBack')}</button>` : ''}</div>`;
@@ -2675,7 +2681,7 @@ function openBill(id) {
   const b = S.money.bills.find(x => x.id === id); if (!b) return;
   const [cls, txt] = billStatus(b);
   openInfo(`<div class="hd"><div class="big-ic">${esc(b.emoji)}</div><div><h3>${esc(b.name)}</h3><span class="st ${cls}">${txt}</span></div>${voiceDetailButton(b.voiceId)}</div>
-    ${kv(t('fAmount'), num(b.amount) + ' ' + esc(b.cur))}${kv(t('fDay'), t('every', ord(b.day)))}${b.months ? kv(t('fMonths'), b.months) : ''}
+    ${kv(t('fAmount'), cash(b.amount) + ' ' + esc(b.cur))}${kv(t('fDay'), t('every', ord(b.day)))}${b.months ? kv(t('fMonths'), b.months) : ''}
     ${kv(t('lastPaid'), b.lastPaid ? esc(when(b.lastPaid)) : '—')}`, [
     { label: '✏️', fn: () => billForm(b) },
     b.paid ? { label: t('unpay'), fn: () => { closeInfo(); safe(call('fin', { op: 'bill_unpaid', data: { id } })); } }
@@ -2940,7 +2946,7 @@ function viewSpent() {
   return head + `<div class="card hero"><div class="sub">${t('monthTotal', esc(sp.month))}</div>
       <div class="big">${sp.totals.map(t => num(t.amount) + ' ' + esc(t.cur)).join(' + ')}</div></div>
     <div class="card"><h2>${t('byCat')}</h2>${walletExpenses}${sp.cats.map(c => `
-      <div class="bar" data-cat="${esc(c.key || '')}"><div class="l"><span>${c.e} ${esc(c.name)}</span><b>${num(c.amount)} ${esc(c.cur)}</b></div>
+      <div class="bar" data-cat="${esc(c.key || '')}"><div class="l"><span>${c.e} ${esc(c.name)}</span><b>${cash(c.amount)} ${esc(c.cur)}</b></div>
       <div class="track"><div class="fill" data-w="${max > 0 ? Math.max(6, c.amount / max * 100) : 0}"></div></div></div>`).join('')}</div>
     <div class="card"><h2>${t('recent')}</h2>${sp.recent.map(x => `
       <div class="row info" data-exp="${x.id || ''}" data-sw="exp:${x.id || ''}"><div class="emo">${x.e}</div>
@@ -3139,7 +3145,7 @@ const HOLD_REVEAL_MS = 300, HOLD_FILL_MS = 800;
   const stop = () => { stopRoll(); stopRoll = () => {}; cancelAnimationFrame(raf); if (b) b.classList.remove('holding', 'hold-connected'); t0 = 0;
     if (shown && !done) { blob.classList.remove('on'); } shown = false; $('balloon').style.visibility = ''; };
   const step = () => {
-    const el = Date.now() - t0, reminder = b.dataset.t === 'rem', FILL = reminder ? 2000 - WAIT : HOLD_FILL_MS;
+    const el = Date.now() - t0, reminder = b.dataset.t === 'rem', FILL = HOLD_FILL_MS; // one hold length everywhere
     if (el >= WAIT && !shown) { shown = true; const r = b.getBoundingClientRect();
       blob.style.left = (r.left + r.width / 2) + 'px'; blob.style.top = r.top + 'px';
       b.classList.add('hold-connected');
@@ -3180,7 +3186,7 @@ const HOLD_REVEAL_MS = 300, HOLD_FILL_MS = 800;
 // 🎈 one-time hint
 function showBalloon() {
   if (tab !== 'diary') showBalloon.hidden = false;
-  const on = tab === 'diary' && DIARY.mode !== 'fasting' && S && !S.needsSetup && store.get('nest_balloon') !== '1' && !showBalloon.hidden;
+  const on = tab === 'diary' && DIARY.mode === 'food' && S && !S.needsSetup && store.get('nest_balloon') !== '1' && !showBalloon.hidden;
   const el = $('balloon');
   if (on && !el.classList.contains('on')) {
     // Shown on the first three Diary visits only, and only for a few seconds, so it never sits over buttons.
@@ -3443,7 +3449,7 @@ function repayForm(key) {
     const full = Math.abs(sel.amount), owe = sel.amount < 0;
     openInfo(`<div class="hd"><div class="big-ic">💸</div><div><h3>${t('payBack').replace(/^\S+\s/, '')}</h3><i style="font-style:normal;color:var(--mute)">${t('repayWho')}</i></div></div>
       <div class="rplist" id="rpList">${D.map(d => `<button data-k="${esc(d.key)}" class="${d.key === sel.key ? 'on' : ''}"><span class="ini" style="background:${colorFor(d.person)}">${esc(d.person.charAt(0).toUpperCase())}</span>
-        <span class="txt"><b>${esc(d.person)}</b><i>${d.amount < 0 ? t('weOweThem') : t('owesUs')}</i></span><b class="${d.amount < 0 ? 'neg' : 'pos'}">${num(Math.abs(d.amount))} ${esc(d.cur)}</b></button>`).join('')}</div>
+        <span class="txt"><b>${esc(d.person)}</b><i>${d.amount < 0 ? t('weOweThem') : t('owesUs')}</i></span><b class="${d.amount < 0 ? 'neg' : 'pos'}">${cash(Math.abs(d.amount))} ${esc(d.cur)}</b></button>`).join('')}</div>
       <h4>${owe ? t('repayWe') : t('repayThey')}</h4>
       <div class="rpamt"><input id="rpIn" inputmode="decimal" value="${full}"><span>${esc(sel.cur)}</span></div>
       <div class="quick" id="rpQuick"><button data-f="1">${t('repayAll')} · ${num(full)}</button><button data-f=".5">½ · ${num(Math.round(full * 50) / 100)}</button></div>`,
@@ -3466,7 +3472,7 @@ function mealSeg() { document.querySelectorAll('#mealNSeg button').forEach(b => 
 $('mealNSeg').addEventListener('click', e => { const b = e.target.closest('[data-mn]'); if (!b) return; store.set('nest_mealn', b.dataset.mn); uiSound('light'); mealSeg(); });
 const TGP_ROWS = [['list', '🛒'], ['debts', '💰'], ['reminders', '⏰'], ['expenses', '💸'], ['alerts', '🔔'], ['daily', '🗓'], ['asks', '🙋'], ['silent', '🔕']];
 const tgOK = () => S && S.tgPrefs && S.household && S.household.kind === 'group' && (!S.perm || S.perm.role === 'adult');
-const untilTxt = ts => ts > Date.now() ? t('untilT', fmtParts(ts).time + (new Date(ts).toDateString() !== new Date().toDateString() ? ' ' + fmtParts(ts).date : '')) : '';
+const untilTxt = ts => ts > Date.now() ? t('untilT', fmtParts(ts).time + (new Date(ts).toDateString() !== new Date().toDateString() ? ' ' + fmtParts(ts).day + ' ' + fmtParts(ts).mon : '')) : '';
 function tgRow() {
   $('mTg').style.display = tgOK() ? '' : 'none'; if (!tgOK()) return;
   const P = S.tgPrefs, off = TGP_ROWS.filter(([k]) => k !== 'silent' && !P[k]).length;
@@ -3503,13 +3509,13 @@ function viewLow() {
 }
 function tipLine(id) {
   const x = S.shop && S.shop.tips && S.shop.tips[id]; if (!x || !x.last || !x.last.p) return '';
-  return `<span class="tip">💡 ${t('usually')} ${num(x.last.p)} ${esc(x.cur)} · ${esc(x.last.s)}${x.best ? ` — ${t('cheaperAt')} ${esc(x.best.s)} ${num(x.best.p)}` : ''}</span>`;
+  return `<span class="tip">💡 ${t('usually')} ${cash(x.last.p)} ${esc(x.cur)} · ${esc(x.last.s)}${x.best ? ` — ${t('cheaperAt')} ${esc(x.best.s)} ${cash(x.best.p)}` : ''}</span>`;
 }
 const pastDealsTitle = () => LANG === 'ru' ? 'Скидки на прошлые покупки' : 'Deals on past purchases';
 function viewDeals() {
   const D = (S.shop && S.shop.deals) || []; if (!D.length) return '';
   return `<div class="card"><h2>💡 ${t('dealsT')}<small style="font-size:12px;color:var(--mute);margin-left:6px">${t('dealsHint')}</small></h2>${D.map(d => `
-    <div class="deal"><div class="txt"><b>${esc(d.n)}</b><i>${esc(d.best.s)} ${num(d.best.p)} · ${esc(d.worst.s)} ${num(d.worst.p)} ${esc(d.cur)}</i></div><span class="save">−${d.save}%</span></div>`).join('')}</div>`;
+    <div class="deal"><div class="txt"><b>${esc(d.n)}</b><i>${esc(d.best.s)} ${cash(d.best.p)} · ${esc(d.worst.s)} ${cash(d.worst.p)} ${esc(d.cur)}</i></div><span class="save">−${d.save}%</span></div>`).join('')}</div>`;
 }
 async function openPastGroceryDeals() {
   const ru = LANG === 'ru', title = pastDealsTitle();
@@ -3747,8 +3753,8 @@ function openFx() {
     <div class="mrow"><span><b>${t('fxOnL')}</b><i>${t('wxForAll')}</i></span><button class="switch${fxOn() ? ' on' : ''}" id="fxOnSw"><i></i></button></div>
     <h4>${t('fxStyleL')}</h4><div class="fxstyles" id="fxStyles">${['icicles', 'colour', 'fairy', 'snow'].map(k => `<button data-st="${k}" class="${st === k ? 'on' : ''}"><b>${t('fxIc_' + k)}</b><span>${t('fxStyle_' + k)}</span></button>`).join('')}</div>
     <h4>${t('fxAmtL')}</h4><div class="pick" id="fxAmt">${[1, 2, 3].map(n => `<button data-v="${n}" class="${FXS.amt() === n ? 'on' : ''}">${t('fxAmt' + n)}</button>`).join('')}</div>
-    ${adult ? `<h4>${t('fxSeason')}</h4><i class="fnote">${t('fxSeasonHint')}</i><b class="sublbl">${t('fromL')}</b>${sel('fxF', r.from)}<b class="sublbl">${t('toL')}</b>${sel('fxT', r.to)}` : ''}
-    <button class="logbtn" id="fxPreview" style="width:100%;margin-top:12px">${t('fxPreview')}</button>`,
+    <button class="logbtn" id="fxPreview" style="width:100%;margin-top:12px">${t('fxPreview')}</button>
+    ${adult ? `<h4>${t('fxSeason')}</h4><i class="fnote">${t('fxSeasonHint')}</i><b class="sublbl">${t('fromL')}</b>${sel('fxF', r.from)}<b class="sublbl">${t('toL')}</b>${sel('fxT', r.to)}` : ''}`,
     adult ? [{ label: t('save'), main: true, fn: () => { const md = id => String($(id + 'M').value).padStart(2, '0') + '-' + String($(id + 'D').value).padStart(2, '0');
       const from = md('fxF'), to = md('fxT'); closeInfo(); uiSound('ok'); if (S) S.festive = { from, to }; celebrate(); fxRowSub();
       safe(call('festive_save', { from, to }, { quiet: true }).then(j => { if (j && j.festive) { S.festive = j.festive; celebrate(); toast(t('saved')); } })); } }] : []);
@@ -4996,7 +5002,7 @@ function showPerson(p) {
       ${h.receipt ? '<span class="chev">›</span>' : ''}</div>`; }).join('') : `<div class="kv"><span>${t('noHistory')}</span></div>`;
   openInfo(`<div class="hd"><div class="big-ic" style="background:${colorFor(p.name)}">${esc(p.name.charAt(0).toUpperCase())}</div>
       <div><h3>${esc(p.name)}</h3><i style="font-style:normal;color:var(--mute)">${owe ? t('weOweThem') : t('owesUs')}</i></div></div>
-    <div class="card hero" style="margin:6px 0 4px"><div class="sub">${t('balance')}</div><div class="big ${owe ? 'neg' : 'pos'}">${num(Math.abs(p.amount))} ${esc(p.cur)}</div></div>
+    <div class="card hero" style="margin:6px 0 4px"><div class="sub">${t('balance')}</div><div class="big ${owe ? 'neg' : 'pos'}">${cash(Math.abs(p.amount))} ${esc(p.cur)}</div></div>
     <h4>${t('history')}</h4><div id="histList">${hist}</div>`, [
     { label: t('close'), fn: closeInfo },
     { label: t('payBack'), main: true, fn: () => repayForm(key) },
@@ -5190,7 +5196,7 @@ function showCategory(x) {
   SWX.cat = x;
   const totals = new Map();
   x.list.forEach(r => { if (r.hasTotal !== false) totals.set(r.cur, (totals.get(r.cur) || 0) + r.amount); });
-  const totalLabel = [...totals].map(([cur, amount]) => num(amount) + ' ' + esc(cur)).join(' + ') || '—';
+  const totalLabel = [...totals].map(([cur, amount]) => cash(amount) + ' ' + esc(cur)).join(' + ') || '—';
   openInfo(`<div class="hd"><div class="big-ic">${esc(x.e)}</div><h3>${esc(t('allIn', x.name))}</h3></div>
     <div class="card hero" style="margin:6px 0 4px"><div class="sub">${t('total')}</div><div class="big">${totalLabel}</div></div>
     <div id="catList">${x.list.map(r => `<div class="hrow tap" data-rc="${r.id}" data-sw="exp:${r.id}"><div class="emo">${r.isReceipt ? '🧾' : '💸'}</div>
@@ -7345,7 +7351,7 @@ function openAccountLink() {
   if (S.linkedSignIns) return openInfo(heading + `<p>${localLabel('Google and Telegram are linked to this profile.', 'Google и Telegram связаны с этим профилем.')}</p>`, []);
   if (S.account !== 'telegram') return openInfo(heading +
     `<p>${localLabel('Open DOMO in Telegram and choose Link accounts there. Sign in with the Google account you use here, then confirm in Telegram.', 'Откройте Домо в Telegram и выберите «Связать аккаунты». Войдите в тот же аккаунт Google и подтвердите связь в Telegram.')}</p>
-      <a class="small-btn" href="https://t.me/${BOT}/nest" target="_blank" rel="noopener noreferrer">${localLabel('Open DOMO in Telegram', 'Открыть Домо в Telegram')}</a>`, []);
+      <a class="small-btn wide" href="https://t.me/${BOT}/nest" target="_blank" rel="noopener noreferrer">${localLabel('Open DOMO in Telegram', 'Открыть Домо в Telegram')}</a>`, []);
   const paint = () => {
     const code = accountLinkCode;
     const href = location.origin + location.pathname + '#link-google=' + code;
