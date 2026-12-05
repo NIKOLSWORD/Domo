@@ -118,11 +118,16 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .send svg,.mic svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .mic{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;
   background:linear-gradient(180deg,#8E5FB8,var(--plum-2));box-shadow:0 4px 10px rgba(74,29,63,.35),inset 0 -3px 0 rgba(0,0,0,.15),inset 0 2px 0 rgba(255,255,255,.3)}
+.mic{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .ask.typing .mic{display:none}.ask:not(.typing) .send{display:none}
 /* recording pill */
 .rec{display:none;align-items:center;gap:10px;background:var(--plum);color:var(--cream);border-radius:999px;padding:6px 6px 6px 16px;
   box-shadow:0 10px 24px rgba(74,29,63,.35),inset 0 2px 0 rgba(255,255,255,.12);margin-bottom:18px}
 .rec.on{display:flex}
+.rec .hint{display:none;font-size:12.5px;font-weight:800;opacity:.85;white-space:nowrap;padding-right:12px}
+.rec.hold{transform:translateX(var(--slide,0px));transition:transform .05s}
+.rec.hold .hint{display:block}.rec.hold .cx,.rec.hold .ok{display:none}
+.rec.hold.near-cancel .hint{color:#FFB4BE}
 .rec .dot{width:12px;height:12px;border-radius:50%;background:#FF5A6E;box-shadow:0 0 0 0 rgba(255,90,110,.6);animation:pulse 1.2s infinite;flex:none}
 @keyframes pulse{70%{box-shadow:0 0 0 10px rgba(255,90,110,0)}100%{box-shadow:0 0 0 0 rgba(255,90,110,0)}}
 .rec .tm{font-variant-numeric:tabular-nums;font-weight:900;min-width:42px}
@@ -810,6 +815,20 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .place-extra{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:6px;align-items:end}
 .place-extra-actions{grid-column:1/-1;display:flex;justify-content:flex-end;align-items:center;gap:6px}
 .place-extra-actions button{margin:0 0 8px}
+.addr-wrap{position:relative}.addr-wrap input{padding-right:48px}
+.addr-map{position:absolute;right:6px;bottom:6px;width:36px;height:36px;border:0;border-radius:11px;background:#fff;font-size:17px;box-shadow:0 2px 6px rgba(74,29,63,.15);cursor:pointer}
+.addr-wrap.pinned .addr-map{background:#DDF5E6}
+.addr-sug{position:absolute;left:0;right:0;top:100%;z-index:30;background:#fff;border-radius:14px;box-shadow:0 10px 26px rgba(74,29,63,.25);overflow:hidden;margin-top:4px}
+.addr-sug button{display:block;width:100%;text-align:left;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--plum);padding:11px 13px;border-bottom:1px solid rgba(74,29,63,.07);cursor:pointer}
+.addr-sug button:last-child{border-bottom:0}
+.addr-sug[hidden]{display:none}
+.arrive .prow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid rgba(74,29,63,.07)}
+.arrive .prow:first-of-type{border-top:0}
+.arrive .pi{font-size:22px;flex:none}.arrive .pt{flex:1;min-width:0}.arrive .pt b{display:block;white-space:normal}.arrive .pt i{font-size:12.5px;opacity:.7;font-style:normal}
+.arrive .pdone{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:#DDF5E6;font-size:17px;cursor:pointer}
+.arrive .pwarn{display:block;width:100%;text-align:left;margin-top:8px;border:0;border-radius:14px;padding:10px 12px;background:#FFF0DC;color:#8A4B0F;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.low-auto{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:13.5px;font-weight:800}
+.low-auto small{display:block;font-weight:600;opacity:.65;font-size:12px}
 .diary-date-dot{font-size:9px;color:var(--orange-d)}
 #tabs .tab:not([data-t="diary"]){touch-action:manipulation;user-select:none;-webkit-touch-callout:none}
 .spent-period{padding:0;margin:0 0 14px;overflow:hidden}
@@ -1253,6 +1272,7 @@ html.wxp-lock,html.wxp-lock body{overflow:hidden}
   <div class="rec" id="rec">
     <span class="dot"></span><span class="tm" id="recTime">0:00</span>
     <div class="wave" id="wave"></div>
+    <span class="hint" id="recHint"></span>
     <button class="cx" id="recCancel" aria-label="Cancel">✕</button>
     <button class="ok" id="recSend" aria-label="Send voice"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
   </div>
@@ -1384,7 +1404,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.05-act';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.05-acu';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1392,7 +1412,7 @@ const T = {
   en: { say: 'Tell Domo… “buy milk & bread”', tabs: ['List', 'Money', 'Remind', 'Spent', 'Meals', 'Diary'], hi: 'Hi {n} 👋', there: 'there',
     toBuy: '{n} to buy', allDone: 'All done! 🎉', inBasketN: '{n} already in the basket', tapHint: 'Tap an item when it’s in the basket',
     addedBy: 'added by {n}', by: 'by {n}', inBasket: '✅ In the basket', clear: 'Clear',
-    emptyList: 'Your list is empty', emptyListHint: 'Say “Hello Domo”, use the mic, or type above ✨',
+    emptyList: 'Your list is empty', emptyListHint: 'Say “Hello Domo”, hold the mic, or type above ✨',
     noDebts: 'No debts — all clear!', noDebtsHint: 'Try “I borrowed 50 lari from Giorgi”', weOwe: 'We owe', owedUs: 'Owed to us',
     weOweThem: 'we owe them', owesUs: 'owes us', delDebt: 'Delete this debt?',
     noRem: 'No reminders', noRemHint: 'Try “horse riding Saturday at 2, remind me a day before”', comingUp: 'Coming up',
@@ -1403,7 +1423,8 @@ const T = {
     nothingSpent: 'Nothing spent in {n}', nothingSpentHint: 'Scan a receipt, or say “spent 45 lari on groceries”',
     monthTotal: '{n} total', byCat: '📊 By category', recent: '🧾 Recent', done: '✨ Done',
     micBlocked: '🎤 Microphone blocked — allow it in phone settings', tapOnce: '👆 Tap the screen once so Domo can hear you',
-    sayMore: 'Hold on — say a bit more 🙂', heyBlocked: '🎤 Allow the microphone to use “Hello Domo”',
+    sayMore: 'Hold on — say a bit more 🙂', holdMic: '🎙 Hold the mic at least 1 second to record',
+    micHint: '‹ slide to cancel · ↓ lock', holdLocked: '🔒 Hands-free — tap ✓ to send', heyBlocked: '🎤 Allow the microphone to use “Hello Domo”',
     voiceOn: '👂 “Hello Domo” listening enabled', voiceOff: '🔇 Wake listening off',
     readingReceipt: '🧾 Domo is reading the receipt…', badPhoto: '⚠️ Couldn’t open that photo',
     hiLines: ['Hi {n}! 💜', 'Need anything, {n}?', 'All under control 🏠', 'Tell me what to buy 🛒', 'I’m listening 🎧', 'You’re doing great, {n} ✨'],
@@ -1522,7 +1543,7 @@ const T = {
   ru: { say: 'Скажите Домо… «купить молоко и хлеб»', tabs: ['Покупки', 'Деньги', 'Напом.', 'Расходы', 'Еда', 'Дневник'], hi: 'Привет, {n} 👋', there: 'друг',
     toBuy: 'Купить: {n}', allDone: 'Всё куплено! 🎉', inBasketN: 'Уже в корзине: {n}', tapHint: 'Нажмите на товар, когда он в корзине',
     addedBy: 'добавил(а) {n}', by: '{n}', inBasket: '✅ В корзине', clear: 'Очистить',
-    emptyList: 'Список пуст', emptyListHint: 'Скажите «Привет, Домо», нажмите микрофон или напишите выше ✨',
+    emptyList: 'Список пуст', emptyListHint: 'Скажите «Привет, Домо», удерживайте микрофон или напишите выше ✨',
     noDebts: 'Долгов нет — всё чисто!', noDebtsHint: 'Например: «я занял 50 лари у Гиорги»', weOwe: 'Мы должны', owedUs: 'Нам должны',
     weOweThem: 'мы должны', owesUs: 'должен нам', delDebt: 'Удалить этот долг?',
     noRem: 'Напоминаний нет', noRemHint: 'Например: «конный спорт в субботу в 2, напомни за день»', comingUp: 'Скоро',
@@ -1533,7 +1554,8 @@ const T = {
     nothingSpent: 'В {n} расходов нет', nothingSpentHint: 'Отсканируйте чек или скажите «потратил 45 лари на продукты»',
     monthTotal: 'Итого за {n}', byCat: '📊 По категориям', recent: '🧾 Последние', done: '✨ Готово',
     micBlocked: '🎤 Микрофон заблокирован — разрешите его в настройках телефона', tapOnce: '👆 Коснитесь экрана, чтобы Домо вас услышал',
-    sayMore: 'Скажите чуть больше 🙂', heyBlocked: '🎤 Разрешите микрофон для «Привет, Домо»',
+    sayMore: 'Скажите чуть больше 🙂', holdMic: '🎙 Удерживайте микрофон хотя бы 1 секунду',
+    micHint: '‹ отмена · ↓ без рук', holdLocked: '🔒 Без рук — нажмите ✓, чтобы отправить', heyBlocked: '🎤 Разрешите микрофон для «Привет, Домо»',
     voiceOn: '👂 Активация «Привет, Домо» включена', voiceOff: '🔇 Активация голосом выключена',
     readingReceipt: '🧾 Домо читает чек…', badPhoto: '⚠️ Не удалось открыть фото',
     hiLines: ['Привет, {n}! 💜', 'Что-нибудь нужно, {n}?', 'Всё под контролем 🏠', 'Скажи, что купить 🛒', 'Я слушаю 🎧', 'Ты молодец, {n} ✨'],
@@ -2889,11 +2911,104 @@ function incomeForm(i) {
   if (allowed) { $('incomeMode').addEventListener('change', syncIncomeMode); syncIncomeMode(); }
 }
 
+// ---------- 📍 reminders for when you get somewhere ("remind me at work to call the bank") ----------
+const PLACE_KIND = { work: '💼', home: '🏠', store: '🛒', pharmacy: '💊' };
+function placeNamed(name, places = readPlaces()) {
+  const n = String(name || '').toLowerCase();
+  if (n === 'home' || n === 'дом') return { id: 'home', name: localLabel('Home', 'Дом'), address: places.home, at: placeAt(places.homeAt) };
+  if (n === 'work' || n === 'работа') return { id: 'work', name: localLabel('Work', 'Работа'), address: places.work, at: placeAt(places.workAt) };
+  if (n === 'store' || n === 'pharmacy') return { id: n, name: n === 'store' ? localLabel('Any store', 'Любой магазин') : localLabel('Any pharmacy', 'Любая аптека'), any: true };
+  const x = (places.extra || []).find(p => p.name.toLowerCase() === n);
+  return x ? { id: x.id, name: x.name, address: x.address, at: placeAt(x.at) } : { id: n, name: name, missing: true };
+}
+const placeIcon = name => PLACE_KIND[String(name).toLowerCase()] || '📍';
+function viewArrive() {
+  const list = S.placeReminders || []; if (!list.length) return '';
+  const places = readPlaces(), android = !!window.AndroidDevice?.syncPlaces;
+  let warn = '';
+  const rows = list.map(r => {
+    const p = placeNamed(r.place, places);
+    if (!warn && !p.any && !p.at) warn = `<button type="button" class="pwarn" data-place-setup>⚠️ ${localLabel(`Pin “${esc(p.name)}” on the map so Domo knows when you get there`, `Отметьте «${esc(p.name)}» на карте, чтобы Домо знал, когда вы там`)}</button>`;
+    if (!warn && p.any && !android) warn = `<div class="pwarn">📱 ${localLabel('Store and pharmacy reminders need the Domo Android app', 'Напоминания в магазине и аптеке работают в Android-приложении Домо')}</div>`;
+    return `<div class="prow"><span class="pi">${placeIcon(r.place)}</span><div class="pt"><b>${esc(r.text)}</b><i>${localLabel('When you get to', 'Когда будете')} ${esc(p.name)}</i></div>
+      <button type="button" class="pdone" data-place-done="${r.id}" aria-label="${localLabel('Done', 'Готово')}">✓</button></div>`;
+  }).join('');
+  return `<div class="card arrive"><h2>📍 ${localLabel('When you arrive', 'Когда приедете')}<span class="count">${list.length}</span></h2>${rows}${warn}</div>`;
+}
+function placeRemDone(ids) {
+  S.placeReminders = (S.placeReminders || []).filter(r => !ids.includes(r.id));
+  render(); uiSound('ok');
+  safe(call('place_rem_done', { ids }));
+}
+$('view').addEventListener('click', e => {
+  const done = e.target.closest('[data-place-done]');
+  if (done) { e.stopPropagation(); return placeRemDone([+done.dataset.placeDone]); }
+  if (e.target.closest('[data-place-setup]')) { e.stopPropagation(); placesSettings(); }
+  const auto = e.target.closest('[data-low-auto]');
+  if (auto) {
+    e.stopPropagation(); S.autoLow = !S.autoLow; render(); uiSound('light');
+    toast(S.autoLow ? localLabel('🔁 Domo will add these to your list every morning', '🔁 Домо будет добавлять их в список каждое утро') : localLabel('Auto-add is off', 'Автодобавление выключено'));
+    safe(call('low_auto', { on: S.autoLow }));
+  }
+}, true);
+const distM = (a, b) => { const r = Math.PI / 180, x = (b[1] - a[1]) * r * Math.cos((a[0] + b[0]) * r / 2), y = (b[0] - a[0]) * r; return Math.sqrt(x * x + y * y) * 6371000; };
+const geoGranted = async () => { try { return (await navigator.permissions?.query({ name: 'geolocation' }))?.state === 'granted'; } catch (_) { return false; } };
+// While Domo is open (the Android app also does this in the background): you are at a place with reminders → show them.
+const arriveShown = new Set();
+async function arriveCheck(spot) {
+  const list = (S?.placeReminders || []).filter(r => !arriveShown.has(r.id)); if (!list.length) return;
+  const places = await placesWithCoords();
+  const here = list.filter(r => { const p = placeNamed(r.place, places); return p.at && distM(spot, p.at) < 160; });
+  if (!here.length) return;
+  here.forEach(r => arriveShown.add(r.id));
+  const p = placeNamed(here[0].place, places);
+  openInfo(`<h3>${placeIcon(here[0].place)} ${localLabel('You’re at', 'Вы на месте:')} ${esc(p.name)}</h3>
+    <div class="voice-result-list">${here.map(r => `<div class="voice-result-panel"><b>${esc(r.text)}</b></div>`).join('')}</div>`,
+    [{ label: localLabel('Later', 'Позже'), fn: closeInfo }, { label: localLabel('Done ✓', 'Готово ✓'), main: true, fn: () => { closeInfo(); placeRemDone(here.map(r => r.id)); } }]);
+}
+// Home and work, guessed: where the phone usually is at night, and on weekday afternoons.
+const seenKey = () => S?.deviceAccountKey ? 'nest_seen_' + S.deviceAccountKey : '';
+function guessPlaces(spot) {
+  const key = seenKey(); if (!key) return;
+  let seen = []; try { seen = JSON.parse(store.get(key)) || []; } catch (_) {}
+  const now = new Date(), h = now.getHours(), day = now.toISOString().slice(0, 10), wd = now.getDay();
+  const kind = h >= 21 || h < 7 ? 'n' : wd >= 1 && wd <= 5 && h >= 10 && h < 17 ? 'w' : '';
+  if (!kind) return;
+  const cell = spot.map(v => Math.round(v * 500) / 500).join(',');   // ~200 m squares
+  if (!seen.some(s => s.c === cell && s.d === day && s.k === kind)) seen.push({ c: cell, d: day, k: kind, at: spot.map(v => +v.toFixed(5)) });
+  seen = seen.slice(-120); store.set(key, JSON.stringify(seen));
+  const places = readPlaces(), asked = new Set(seen.filter(s => s.k === 'x').map(s => s.c));
+  const pick = k => { const days = {}; seen.filter(s => s.k === k).forEach(s => (days[s.c] = days[s.c] || new Set()).add(s.d));
+    return Object.entries(days).filter(([c, d]) => d.size >= 3 && !asked.has(c)).sort((a, b) => b[1].size - a[1].size)[0]?.[0]; };
+  const want = !places.home ? ['home', pick('n')] : !places.work ? ['work', pick('w')] : null;
+  if (!want?.[1] || want[1] === (placeAt(places.homeAt) || []).map(v => Math.round(v * 500) / 500).join(',')) return;
+  const at = seen.find(s => s.c === want[1]).at;
+  seen.push({ c: want[1], k: 'x' }); store.set(key, JSON.stringify(seen));
+  loadMapPicker().then(P => P.reverse(at[0], at[1], LANG)).catch(() => '').then(label => {
+    const home = want[0] === 'home';
+    openInfo(`<h3>${home ? '🏠' : '💼'} ${home ? localLabel('Is this your home?', 'Это ваш дом?') : localLabel('Is this where you work?', 'Здесь ваша работа?')}</h3>
+      <p>${esc(label || at.join(', '))}</p><p style="opacity:.7;font-size:13px">${localLabel('Domo noticed you’re often here. Saving it makes “remind me at ' + (home ? 'home' : 'work') + '” work.', 'Домо заметил, что вы часто здесь. Тогда «напомни ' + (home ? 'дома' : 'на работе') + '» будет работать.')}</p>`,
+      [{ label: localLabel('No', 'Нет'), fn: closeInfo }, { label: localLabel('Yes, save', 'Да, сохранить'), main: true, fn: () => {
+        const p = readPlaces(); p[want[0]] = label || at.join(', '); p[want[0] + 'At'] = at;
+        store.set(placesKey(), JSON.stringify(p)); closeInfo(); toast(t('saved')); placesChanged();
+      } }]);
+  });
+}
+async function locationTick() {
+  if (!S || document.hidden || !(await geoGranted())) return;
+  let c; try { c = await domoPosition(); } catch (_) { return; }
+  const spot = [c.latitude, c.longitude]; if (!placeAt(spot)) return;
+  store.set('nest_last_spot', JSON.stringify(spot.map(v => +v.toFixed(4))));
+  arriveCheck(spot); guessPlaces(spot);
+}
+function placesChanged() { window.syncAndroidPlaces?.(); }
+setTimeout(locationTick, 6000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(locationTick, 1500); });
 function viewRem() {
   if (REMSUB.v === 'dates') return viewDates();
   const seg = lvOf('reminders') === 'full' ? `<div class="rem-add-actions"><button class="logbtn" data-rem-add>⏰ ${localLabel('Add reminder','Добавить напоминание')}</button></div>` : '', hint = '';
-  if (!S.reminders.length) return seg + empty(t('noRem'), t('noRemHint')) + hint;
-  return seg + `<div class="card"><h2>⏰ ${t('comingUp')}<span class="count">${S.reminders.length}</span></h2>` + S.reminders.map(r => {
+  if (!S.reminders.length) return seg + viewArrive() + ((S.placeReminders || []).length ? '' : empty(t('noRem'), t('noRemHint'))) + hint;
+  return seg + viewArrive() + `<div class="card"><h2>⏰ ${t('comingUp')}<span class="count">${S.reminders.length}</span></h2>` + S.reminders.map(r => {
     const p = fmtParts(r.ts), m = [null, p.wd, p.day, p.mon, p.time];
     return `<div class="rem tap" data-open="${r.id}" data-sw="rem:${r.id}">
       <div class="date"><small>${esc(m[3] || '')}</small><b>${esc(m[2] || '•')}</b><small>${esc(m[1] || '')}</small></div>
@@ -3565,7 +3680,9 @@ function viewLow() {
   const L = (S.shop && S.shop.low) || []; if (!L.length) return '';
   return `<div class="card lowcard"><h2>🔁 ${t('lowT')}<small>${t('lowSub')}</small></h2><div class="lowrow">${L.map(x => `
     <div class="lowchip"><div class="txt"><b>${esc(x.n)}</b><i>${t('lowEvery', x.every)} · ${t('lowAgo', x.ago)}</i></div>
-      <button class="add" data-lowadd="${esc(x.k)}" aria-label="Add">＋</button><button class="no" data-lowno="${esc(x.k)}" aria-label="Not now">✕</button></div>`).join('')}</div></div>`;
+      <button class="add" data-lowadd="${esc(x.k)}" aria-label="Add">＋</button><button class="no" data-lowno="${esc(x.k)}" aria-label="Not now">✕</button></div>`).join('')}</div>
+    <div class="low-auto" role="switch" aria-checked="${!!S.autoLow}" data-low-auto><span>${localLabel('Add these automatically', 'Добавлять автоматически')}<small>${localLabel('Every morning, when something is about to run out', 'Каждое утро, когда что-то заканчивается')}</small></span>
+      <input type="checkbox" tabindex="-1" style="pointer-events:none"${S.autoLow ? ' checked' : ''}></div></div>`;
 }
 function tipLine(id) {
   const x = S.shop && S.shop.tips && S.shop.tips[id]; if (!x || !x.last || !x.last.p) return '';
@@ -6135,7 +6252,46 @@ function sendVoiceAudio(chunks, rate, processingSound = true) {
     else if (!j.note) toast(t('done'));
   }, processingSound);
 }
-$('micBtn').addEventListener('click', () => startRec(false));
+// Hold the mic to talk, let go to send. Slide left to cancel, slide down to keep recording hands-free.
+// A short tap only explains how it works. (A keyboard "click" still starts a recording you finish with ✓.)
+const HOLD = { id: null, x: 0, y: 0, t: 0, timer: null, live: false };
+function holdRelease(how) {
+  if (HOLD.id == null) return;
+  clearTimeout(HOLD.timer);
+  const held = Date.now() - HOLD.t, live = HOLD.live, rec = $('rec');
+  HOLD.id = null; HOLD.live = false;
+  rec.classList.remove('hold', 'near-cancel'); rec.style.removeProperty('--slide');
+  if (how === 'lock' && live) { uiSound('light'); toast(t('holdLocked')); return; }
+  if (how === 'cancel') { if (live) finishRec(false); return; }
+  if (!live || held < 1000) { if (live) finishRec(false); toast(t('holdMic')); return; }
+  finishRec(true);
+}
+$('micBtn').addEventListener('contextmenu', e => e.preventDefault());
+$('micBtn').addEventListener('pointerdown', e => {
+  if (e.button > 0 || HOLD.id != null || REC.ctx || REC.starting || localWake?.mode === 'recording') return;
+  e.preventDefault();
+  try { $('micBtn').setPointerCapture(e.pointerId); } catch (_) {}
+  Object.assign(HOLD, { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now(), live: false });
+  $('recHint').textContent = t('micHint');
+  HOLD.timer = setTimeout(() => {
+    if (HOLD.id == null) return;
+    HOLD.live = true; $('rec').classList.add('hold');
+    try { navigator.vibrate?.(15); } catch (_) {}
+    startRec(false);
+  }, 160);
+});
+addEventListener('pointermove', e => {
+  if (e.pointerId !== HOLD.id || !HOLD.live) return;
+  const dx = e.clientX - HOLD.x, dy = e.clientY - HOLD.y, rec = $('rec');
+  rec.style.setProperty('--slide', Math.max(-110, Math.min(0, dx)) + 'px');
+  rec.classList.toggle('near-cancel', dx < -50);
+  if (dx < -100) holdRelease('cancel');
+  else if (dy > 60 && dy > Math.abs(dx)) holdRelease('lock');
+});
+addEventListener('pointerup', e => { if (e.pointerId === HOLD.id) holdRelease('up'); });
+// The phone took the touch away (a permission prompt, a call): keep recording and let you finish with ✓ or ✕.
+addEventListener('pointercancel', e => { if (e.pointerId === HOLD.id) holdRelease(HOLD.live ? 'lock' : 'up'); });
+$('micBtn').addEventListener('click', e => { if (e.detail === 0) startRec(false); });
 $('recSend').addEventListener('click', () => finishRec(true));
 
 // ---------- On-device “Hello Domo” ----------
@@ -6583,6 +6739,77 @@ function readPlaces() {
   try { return JSON.parse(placesKey() && store.get(placesKey())) || { home: '', work: '', extra: [], gps: false }; }
   catch (e) { return { home: '', work: '', extra: [], gps: false }; }
 }
+// Addresses: type and pick a suggestion (OpenStreetMap search via Photon), or pin it on a map.
+// The chosen point is kept with the address so "remind me at work" and the store radar know where it is.
+const placeAt = v => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite) ? v : null;
+let mapPickerLoad = null;
+const loadMapPicker = () => mapPickerLoad ||= new Promise((ok, no) => {
+  const s = document.createElement('script'); s.src = 'map-picker.js';
+  s.onload = () => ok(window.DomoMapPicker); s.onerror = () => { mapPickerLoad = null; s.remove(); no(new Error('map')); };
+  document.head.appendChild(s);
+});
+const lastSpot = () => { try { return placeAt(JSON.parse(store.get('nest_last_spot'))) || [41.7151, 44.8271]; } catch (_) { return [41.7151, 44.8271]; } };
+const photonLabel = p => [p.name, [p.street, p.housenumber].filter(Boolean).join(' '), p.city || p.district || p.county]
+  .filter((x, i, a) => x && a.indexOf(x) === i).join(', ');
+async function addressSuggest(q) {
+  const [lat, lon] = lastSpot();
+  const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=5&lat=${lat}&lon=${lon}${LANG === 'ru' ? '' : '&lang=en'}`);
+  return ((await r.json()).features || []).map(f => ({ lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], label: photonLabel(f.properties || {}) }))
+    .filter(s => s.label);
+}
+const inputAt = input => placeAt([parseFloat(input.dataset.lat), parseFloat(input.dataset.lng)]);
+function setAddress(input, s) {
+  input.value = s.label; input.dataset.lat = s.lat; input.dataset.lng = s.lng;
+  input.closest('label').classList.add('pinned');
+  input._setting = true; input.dispatchEvent(new Event('input', { bubbles: true })); input._setting = false;
+}
+function wireAddress(input, at) {
+  if (!input || input.dataset.wired) return;
+  input.dataset.wired = '1'; input.autocomplete = 'off';
+  if (placeAt(at)) { input.dataset.lat = at[0]; input.dataset.lng = at[1]; }
+  const label = input.closest('label'); label.classList.add('addr-wrap'); label.classList.toggle('pinned', !!placeAt(at));
+  label.insertAdjacentHTML('beforeend', `<button type="button" class="addr-map" aria-label="${localLabel('Pick on the map', 'Выбрать на карте')}">🗺️</button><div class="addr-sug" hidden></div>`);
+  const sug = label.querySelector('.addr-sug'); let timer, seq = 0, list = [];
+  input.addEventListener('input', () => {
+    if (input._setting) return;
+    delete input.dataset.lat; delete input.dataset.lng; label.classList.remove('pinned');
+    clearTimeout(timer); const q = input.value.trim();
+    if (q.length < 3) { sug.hidden = true; return; }
+    timer = setTimeout(async () => {
+      const n = ++seq; let found = [];
+      try { found = await addressSuggest(q); } catch (_) {}
+      if (n !== seq) return;
+      list = found;
+      sug.innerHTML = found.map((s, i) => `<button type="button" data-i="${i}">📍 ${esc(s.label)}</button>`).join('');
+      sug.hidden = !found.length;
+    }, 320);
+  });
+  sug.addEventListener('pointerdown', e => e.preventDefault());
+  sug.addEventListener('click', e => { e.preventDefault(); const b = e.target.closest('[data-i]'); if (b) { setAddress(input, list[+b.dataset.i]); sug.hidden = true; } });
+  input.addEventListener('blur', () => setTimeout(() => { sug.hidden = true; }, 200));
+  label.querySelector('.addr-map').addEventListener('click', async e => {
+    e.preventDefault();
+    let picker; try { picker = await loadMapPicker(); } catch (_) { return toast(localLabel('The map needs the internet', 'Для карты нужен интернет')); }
+    const start = inputAt(input) || lastSpot();
+    const r = await picker.open({ lat: start[0], lng: start[1], lang: LANG, locate: domoPosition,
+      title: label.querySelector('span')?.textContent || '' });
+    if (r) setAddress(input, { lat: r.lat, lng: r.lng, label: r.label || input.value.trim() || `${r.lat}, ${r.lng}` });
+  });
+}
+// Places saved before coordinates existed get them once, from the best search match.
+async function placesWithCoords() {
+  const key = placesKey(); if (!key) return readPlaces();
+  const p = readPlaces(); let changed = false;
+  const fill = async (address, at) => {
+    if (placeAt(at) || !address) return at;
+    try { const s = (await addressSuggest(address))[0]; if (s) { changed = true; return [s.lat, s.lng]; } } catch (_) {}
+    return at;
+  };
+  p.homeAt = await fill(p.home, p.homeAt); p.workAt = await fill(p.work, p.workAt);
+  for (const x of p.extra || []) x.at = await fill(x.address, x.at);
+  if (changed && placesKey() === key) store.set(key, JSON.stringify(p));
+  return p;
+}
 function placesSettings(feedback = true) {
   const saved = readPlaces();
   const placesAccount = placesKey();
@@ -6608,7 +6835,7 @@ function placesSettings(feedback = true) {
   };
   const readPlaceRow = row => {
     const [name,address] = [...row.querySelectorAll('input')].map(input=>input.value.trim());
-    return { id:row.dataset.placeId, name:name.slice(0,60), address:address.slice(0,240) };
+    return { id:row.dataset.placeId, name:name.slice(0,60), address:address.slice(0,240), at: inputAt(row.querySelectorAll('input')[1]) };
   };
   openInfo(`<h3>📍 ${heading}</h3>
     <p>${localLabel('Places are saved on this device.', 'Места сохраняются на этом устройстве.')}</p>
@@ -6624,11 +6851,14 @@ function placesSettings(feedback = true) {
       const extra = [...$('placeExtra').children].map(readPlaceRow);
       if (extra.some(({name,address}) => !!name !== !!address)) return toast(localLabel('Enter a name and address for each place', 'Укажите название и адрес каждого места'));
       if (persistPlaces({
-        home: $('placeHome').value.trim().slice(0, 240), work: $('placeWork').value.trim().slice(0, 240), gps: $('placeGPS').checked, eta: $('placeEta').checked, etaOnOpen: $('placeEta').checked,
+        home: $('placeHome').value.trim().slice(0, 240), work: $('placeWork').value.trim().slice(0, 240),
+        homeAt: inputAt($('placeHome')), workAt: inputAt($('placeWork')), gps: $('placeGPS').checked, eta: $('placeEta').checked, etaOnOpen: $('placeEta').checked,
         etaDestination: $('placeDestination').value,
         extra: extra.filter(place => place.name && place.address)
-      })) { closeInfo(); toast(t('saved')); }
+      })) { closeInfo(); toast(t('saved')); placesChanged(); }
     } }], feedback);
+  wireAddress($('placeHome'), saved.homeAt); wireAddress($('placeWork'), saved.workAt);
+  [...$('placeExtra').children].forEach((row, i) => wireAddress(row.querySelectorAll('input')[1], saved.extra[i]?.at));
   const syncDestinations = preferred => {
     const select = $('placeDestination');
     select.replaceChildren(new Option(localLabel('Automatic · Home / Work', 'Автоматически · Дом / Работа'), ''));
@@ -6657,7 +6887,7 @@ function placesSettings(feedback = true) {
         if (extra.length >= 8) return toast(localLabel('You can save up to eight places', 'Можно сохранить до восьми мест'));
         extra.push(place);
       } else extra[index] = place;
-      if (persistPlaces({...config,extra})) { button.disabled=true; button.textContent=t('saved'); }
+      if (persistPlaces({...config,extra})) { button.disabled=true; button.textContent=t('saved'); placesChanged(); }
       return;
     }
     const remove = e.target.closest('[data-place-remove]');
@@ -6669,6 +6899,7 @@ function placesSettings(feedback = true) {
     if ($('placeExtra').children.length >= 8) return;
     const id = 'extra-' + (window.crypto?.randomUUID?.() || Date.now());
     $('placeExtra').insertAdjacentHTML('beforeend', extraRow({ id }));
+    wireAddress($('placeExtra').lastElementChild.querySelectorAll('input')[1]);
     $('placeExtra').lastElementChild.querySelector('input').focus();
   });
 }

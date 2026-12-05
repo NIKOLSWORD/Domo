@@ -107,7 +107,7 @@ window.domoNativeEvent = kind => {
     const go = () => { if (typeof S === 'undefined' || !S || S.needsSetup) return setTimeout(go, 300); goTab('list'); if (kind === 'add') $('say').focus(); };
     go();
   } else if (kind === 'shop-permission') {
-    syncAndroidShops(); paintShopAccess();
+    lastAndroidPlaces = ''; syncAndroidPlaces(); paintShopAccess();
   } else if (kind === 'notification-permission') {
     lastAndroidAlarms = '';
     syncAndroidReminders();
@@ -216,80 +216,76 @@ async function androidCheckApk() {
 window.addEventListener('load', () => setTimeout(androidCheckApk, 6000));
 
 // Home-screen widget (APK 14+): the open list items, sent to Android whenever they change.
-let lastAndroidWidget = '', lastShopAccount = '';
+let lastAndroidWidget = '', lastAndroidPlaces = '', lastAndroidAuth = '';
 function syncAndroidWidget() {
   if (!AndroidDevice.syncWidget || !S || !Array.isArray(S.items)) return;
   const items = S.items.filter(i => !i.done).map(i => ({n: String(i.n || ''), e: String(i.e || ''), g: String(i.g || 'other')}));
   const data = JSON.stringify({title: localLabel('Shopping list', 'Список покупок'), empty: localLabel('Nothing to buy 🎉', 'Ничего не нужно 🎉'), items});
   if (data !== lastAndroidWidget) { lastAndroidWidget = data; AndroidDevice.syncWidget(data); }
-  if (S.deviceAccountKey && lastShopAccount !== S.deviceAccountKey) { lastShopAccount = S.deviceAccountKey; syncAndroidShops(); }
+  syncAndroidPlaces();
 }
 setInterval(() => { if (!document.hidden) syncAndroidWidget(); }, 3000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) syncAndroidWidget(); });
 const clearAndroidRemindersBase = clearAndroidReminders;
-clearAndroidReminders = () => { // signing out also empties the widget and forgets the shop alerts on this phone
+clearAndroidReminders = () => { // signing out also empties the widget and forgets places, radar and the sign-in on this phone
   clearAndroidRemindersBase();
-  lastAndroidWidget = ''; lastShopAccount = '';
+  lastAndroidWidget = lastAndroidPlaces = lastAndroidAuth = '';
   AndroidDevice.clearWidget?.();
-  AndroidDevice.syncShops?.('[]');
+  AndroidDevice.clearPlaces?.();
 };
 
-// Near-a-shop reminders (APK 14+): shops saved on this phone; Android watches for them even when DOMO is closed.
-const shopsKey = () => S?.deviceAccountKey ? 'nest_shops_' + S.deviceAccountKey : '';
-function readShops() { try { return JSON.parse(store.get(shopsKey()) || '[]'); } catch (_) { return []; } }
-function syncAndroidShops() {
-  if (!AndroidDevice.syncShops || !shopsKey()) return;
-  const lists = S?.lists || [];
-  AndroidDevice.syncShops(JSON.stringify(readShops().map(s => ({...s, listName: lists.find(l => l.key === s.list)?.name || localLabel('All lists', 'Все списки')}))));
-}
+// Smart location (APK 15+): your places and "remind me at work" reminders, watched by Android even when DOMO is closed;
+// the store radar finds shops around you by itself. The sign-in token lets Android tell DOMO what happened.
+let androidPlacesBusy = false;
+window.syncAndroidPlaces = async function syncAndroidPlaces() {
+  if (!AndroidDevice.syncPlaces || !S?.deviceAccountKey || androidPlacesBusy) return;
+  const token = store.get('nest_token');
+  const auth = token ? JSON.stringify({api: API, token, lang: LANG}) : '{}';
+  if (auth !== lastAndroidAuth) { lastAndroidAuth = auth; AndroidDevice.setAuth(auth); }
+  androidPlacesBusy = true;
+  try {
+    const p = await placesWithCoords(), places = [];
+    if (placeAt(p.homeAt)) places.push({id: 'home', key: 'home', name: localLabel('Home', 'Дом'), lat: p.homeAt[0], lng: p.homeAt[1]});
+    if (placeAt(p.workAt)) places.push({id: 'work', key: 'work', name: localLabel('Work', 'Работа'), lat: p.workAt[0], lng: p.workAt[1]});
+    (p.extra || []).forEach(x => { if (placeAt(x.at)) places.push({id: String(x.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60) || 'x', key: x.name.toLowerCase(), name: x.name, lat: x.at[0], lng: x.at[1]}); });
+    const data = JSON.stringify({places, rems: (S.placeReminders || []).map(r => ({id: r.id, text: r.text, place: r.place}))});
+    if (data !== lastAndroidPlaces) { lastAndroidPlaces = data; AndroidDevice.syncPlaces(data); }
+  } finally { androidPlacesBusy = false; }
+};
 function paintShopAccess() {
-  const el = $('shopAccess');
-  if (!el) return;
-  const access = AndroidDevice.shopAccess();
-  el.textContent = access === 'always' ? localLabel('✅ Location: allowed all the time.', '✅ Геолокация: разрешена всегда.')
-    : access === 'app' ? localLabel('⚠️ Location is only allowed while DOMO is open. Choose “Allow all the time” so it works in your pocket.', '⚠️ Геолокация разрешена только при открытом Домо. Выберите «Разрешить всегда», чтобы работало в кармане.')
-    : localLabel('⚠️ Location is off for DOMO.', '⚠️ Геолокация для Домо выключена.');
-  $('shopAllow').hidden = access === 'always';
+  const el = $('radarAccess'); if (!el || !AndroidDevice.radarSettings) return;
+  const r = JSON.parse(AndroidDevice.radarSettings() || '{}');
+  el.textContent = r.location === 'always' ? localLabel('✅ Location: allowed all the time', '✅ Геолокация: разрешена всегда') :
+    r.location === 'app' ? localLabel('⚠️ Location only while DOMO is open — choose “Allow all the time” so alerts work in your pocket', '⚠️ Геолокация только пока Домо открыт — выберите «Разрешить всегда»') :
+    localLabel('📍 Location is off', '📍 Геолокация выключена');
+  $('radarAllow').hidden = r.location === 'always';
+  for (const k of ['radar', 'family', 'nudge']) if ($('radar_' + k)) $('radar_' + k).checked = r[k] !== false;
+  $('bankAccess').textContent = r.bankAccess ? localLabel('✅ DOMO can read payment notifications from the apps you switch on below', '✅ Домо читает уведомления о платежах только из включённых ниже приложений') :
+    localLabel('Let DOMO see notifications, then switch on your bank’s app below. Nothing is read from apps left off.', 'Разрешите Домо видеть уведомления, затем включите приложение банка ниже. Другие приложения не читаются.');
+  $('bankAllow').hidden = !!r.bankAccess;
+  const apps = r.bankApps || [];
+  $('bankApps').innerHTML = !r.bankAccess ? '' : apps.length ? apps.map(a => `<label class="mrow"><span><b>🏦 ${esc(a.label)}</b><i>${esc(a.pkg)}</i></span><input type="checkbox" data-bank-app="${esc(a.pkg)}"${a.on ? ' checked' : ''}></label>`).join('') :
+    `<p class="sub">${localLabel('Pay with your card once — your bank app will appear here.', 'Оплатите картой один раз — приложение банка появится здесь.')}</p>`;
 }
 function openShopAlerts() {
-  if (!shopsKey()) return toast(localLabel('Refresh DOMO to load your account', 'Обновите Домо, чтобы загрузить профиль'));
-  const lists = S?.lists || [], shops = readShops();
-  const listLabel = key => { const l = lists.find(x => x.key === key); return l ? l.e + ' ' + l.name : localLabel('All lists', 'Все списки'); };
-  openInfo(`<h3>📍 ${localLabel('Near-a-shop reminders', 'Напоминания у магазина')}</h3>
-    <p>${localLabel('When you walk past a saved shop and its list has things on it, DOMO sends a notification — at most once every 3 hours per shop.',
-      'Когда вы проходите мимо сохранённого магазина, а в его списке что-то есть, Домо пришлёт уведомление — не чаще раза в 3 часа.')}</p>
-    <p class="sub" id="shopAccess" role="status"></p>
-    <button type="button" class="small-btn" id="shopAllow">${localLabel('Allow location', 'Разрешить геолокацию')}</button>
-    <div id="shopList" style="margin-top:12px">${shops.map(s => `<div style="display:flex;align-items:center;gap:12px;margin:10px 0"><span style="flex:1;min-width:0"><b>${esc(s.name)}</b><br><small>${esc(listLabel(s.list))}</small></span>
-      <button type="button" class="small-btn ghost" style="flex:none;width:auto;padding:8px 16px" data-shop-del="${esc(s.id)}" aria-label="${localLabel('Remove', 'Удалить')}">✕</button></div>`).join('')}</div>
-    <h3 style="margin-top:16px">${localLabel('Add a shop', 'Добавить магазин')}</h3>
-    ${field('shopName', localLabel('Shop name', 'Название магазина'), '', 'Carrefour')}
-    <label class="fld"><span>${localLabel('Remind me about', 'Напоминать о')}</span><select id="shopListPick">${lists.map(l =>
-      `<option value="${esc(l.key)}">${l.e} ${esc(l.name)}</option>`).join('')}<option value="">${localLabel('All lists', 'Все списки')}</option></select></label>
-    <button type="button" class="small-btn" id="shopHere">📍 ${localLabel('Save where I am now', 'Сохранить, где я сейчас')}</button>
-    <p class="sub">${localLabel('Stand in or right next to the shop when you save it.', 'Сохраняйте, когда вы в магазине или прямо у входа.')}</p>`, []);
+  const row = (id, title, sub) => `<label class="mrow"><span><b>${title}</b><i>${sub}</i></span><input type="checkbox" id="radar_${id}"></label>`;
+  openInfo(`<h3>📍 ${localLabel('Smart location & payments', 'Умная геолокация и платежи')}</h3>
+    <p class="sub" id="radarAccess" role="status"></p>
+    <button type="button" class="small-btn" id="radarAllow">${localLabel('Allow location', 'Разрешить геолокацию')}</button>
+    ${row('radar', localLabel('🛒 Store radar', '🛒 Радар магазинов'), localLabel('Walk into any shop or pharmacy → see what’s on your list. No setup.', 'Зашли в магазин или аптеку — Домо покажет, что в списке. Без настройки.'))}
+    ${row('family', localLabel('👨‍👩‍👧 Tell the family I’m shopping', '👨‍👩‍👧 Сообщать семье, что я в магазине'), localLabel('After a few minutes in a shop: “need anything?”', 'Через пару минут в магазине: «нужно что-нибудь?»'))}
+    ${row('nudge', localLabel('🏠 Leaving work', '🏠 Ухожу с работы'), localLabel('Weekday afternoons: “Heading home? 4 things on the list”', 'По будням: «Едете домой? В списке 4 вещи»'))}
+    <p class="sub">${localLabel('“Remind me at work…” fires when you arrive. Set Home and Work in Places.', '«Напомни на работе…» сработает, когда приедете. Укажите дом и работу в «Местах».')}</p>
+    <button type="button" class="small-btn ghost" id="radarPlaces">📍 ${localLabel('Places', 'Места')}</button>
+    <h3 style="margin-top:18px">🏦 ${localLabel('Card payments → expenses', 'Оплаты картой → расходы')}</h3>
+    <p class="sub" id="bankAccess"></p>
+    <button type="button" class="small-btn" id="bankAllow">${localLabel('Allow notification access', 'Разрешить доступ к уведомлениям')}</button>
+    <div id="bankApps"></div>`, []);
   paintShopAccess();
-  $('shopAllow').onclick = () => AndroidDevice.askShopAccess();
-  $('shopList').onclick = e => {
-    const del = e.target.closest('[data-shop-del]');
-    if (!del) return;
-    store.set(shopsKey(), JSON.stringify(readShops().filter(s => s.id !== del.dataset.shopDel)));
-    syncAndroidShops(); del.parentElement.remove(); uiSound('medium');
-  };
-  $('shopHere').onclick = async () => {
-    const name = $('shopName').value.trim().slice(0, 40);
-    if (!name) { $('shopName').focus(); return toast(localLabel('Type the shop’s name first', 'Сначала введите название магазина')); }
-    if (readShops().length >= 20) return toast(localLabel('You can save up to 20 shops', 'Можно сохранить до 20 магазинов'));
-    const button = $('shopHere'); button.disabled = true;
-    try {
-      const p = await domoPosition();
-      const shop = {id: Date.now().toString(36), name, lat: +(+p.latitude).toFixed(5), lng: +(+p.longitude).toFixed(5), list: $('shopListPick').value};
-      store.set(shopsKey(), JSON.stringify(readShops().concat(shop)));
-      syncAndroidShops(); uiSound('ok'); toast(localLabel('Shop saved', 'Магазин сохранён'));
-      if (AndroidDevice.shopAccess() !== 'always') AndroidDevice.askShopAccess();
-      openShopAlerts();
-    } catch (_) {
-      toast(localLabel('Couldn’t get your location — check that location is on', 'Не удалось определить место — проверьте, что геолокация включена'));
-    } finally { button.disabled = false; }
-  };
+  $('radarAllow').onclick = () => AndroidDevice.askShopAccess();
+  $('bankAllow').onclick = () => AndroidDevice.openBankAccess();
+  $('radarPlaces').onclick = () => { closeInfo(); placesSettings(); };
+  for (const k of ['radar', 'family', 'nudge']) $('radar_' + k).onchange = e => { AndroidDevice.setRadar(k, e.target.checked); uiSound('light'); };
+  $('bankApps').onchange = e => { const a = e.target.closest('[data-bank-app]'); if (a) { AndroidDevice.setBankApp(a.dataset.bankApp, a.checked); uiSound('light'); } };
 }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) paintShopAccess(); });
