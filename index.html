@@ -368,6 +368,32 @@ button.dbox:not(.sel){opacity:.86;filter:saturate(.75)}button.dbox.sel{border-co
 .prow{display:flex;align-items:center;gap:12px;padding:10px 2px;border-top:2px dashed rgba(74,29,63,.07)}
 .card h2+.prow{border-top:0}
 .track.mini{height:8px;margin-top:6px}
+/* 🥗 Diet mode */
+.diet-switch{display:flex;align-items:center;gap:12px}.diet-switch .ic{font-size:30px;flex:none}.diet-switch .txt{flex:1;min-width:0}
+.diet-switch b{display:block;font-size:16px}.diet-switch i{display:block;font-style:normal;font-size:12.5px;opacity:.7;margin-top:2px;line-height:1.35}
+.diet-on .diet-switch{background:linear-gradient(135deg,#E3F6E8,#CDEFD8)}
+.diet-on .card{box-shadow:0 8px 20px rgba(47,140,90,.12),inset 0 -3px 0 rgba(47,140,90,.06),inset 0 2px 0 #fff}
+.diet-on .dset{flex:none;border:0;border-radius:12px;background:#fff;width:38px;height:38px;font-size:17px;box-shadow:0 2px 6px rgba(47,140,90,.2)}
+.dbar{margin:10px 0 0}.dbar .l{display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-bottom:5px}.dbar .l span{opacity:.75}
+.dbar .fill.diet{background:linear-gradient(90deg,#8FD6A5,#2FA36B)}.dbar.over .fill.diet{background:linear-gradient(90deg,#F5A06E,#D9443A)}.dbar.over .l b{color:#C2372D}
+.dmeal{opacity:1;animation:none;display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none;font:inherit;color:inherit;padding:11px 0;border-top:1px solid rgba(47,140,90,.12);cursor:pointer}
+.dmeal:first-of-type{border-top:0}.dmeal .t{flex:none;width:48px;font-weight:900;font-size:13px;color:#2F8C5A}.dmeal .e{font-size:28px;flex:none}
+.dmeal .dx{flex:1;min-width:0;text-align:left}.dmeal .dx b{display:block;white-space:normal;line-height:1.25}.dmeal .dx i{display:block;font-style:normal;font-size:12.5px;opacity:.7;margin-top:2px}
+.dmeal.done{opacity:.55}.dmeal.done .dx b{text-decoration:line-through}.dmeal .ok{flex:none;font-size:18px}
+.dmeal.now{background:linear-gradient(90deg,rgba(143,214,165,.25),transparent);border-radius:14px;padding-left:8px;margin-left:-8px}
+.dtip{background:#E3F6E8;border-radius:14px;padding:10px 12px;font-size:13.5px;font-weight:700;margin-top:10px}
+.dgen{display:block;width:100%;border:0;border-radius:18px;padding:16px;font:inherit;font-weight:900;font-size:16px;color:#fff;background:linear-gradient(180deg,#5CC98A,#2F8C5A);box-shadow:0 6px 16px rgba(47,140,90,.35);cursor:pointer}
+.dgen:disabled{opacity:.6}.dgen i{display:block;font-style:normal;font-weight:700;font-size:12.5px;opacity:.85;margin-top:3px}
+.bplast{display:flex;align-items:center;gap:12px}.bplast .v{font-size:28px;font-weight:900;font-variant-numeric:tabular-nums}.bplast .v small{font-size:13px;opacity:.6}
+.bplvl{display:inline-block;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:900}
+.bplvl.normal{background:#DDF5E6;color:#1E7A48}.bplvl.elevated{background:#FFF3C9;color:#8A6A00}.bplvl.high1{background:#FFE4C9;color:#9A4A00}
+.bplvl.high2{background:#FFD6D1;color:#B0281C}.bplvl.crisis{background:#D9271C;color:#fff}.bplvl.low{background:#DCEBFF;color:#1F4F9A}
+.bpalert{border-radius:16px;padding:12px 14px;font-weight:800;font-size:14px;line-height:1.4;margin:10px 0}.bpalert.crisis{background:#D9271C;color:#fff}.bpalert.high2{background:#FFD6D1;color:#8A1C12}
+.drules li{margin:6px 0;line-height:1.4}.drules{padding-left:20px;margin:6px 0 0;font-size:14px}
+.dcheck{display:flex;align-items:center;gap:10px;font-weight:800;margin:8px 0}.dcheck input{width:22px;height:22px;flex:none;accent-color:#2F8C5A}
+.drecipe h4{margin:14px 0 6px}.drecipe ol{padding-left:20px;margin:0}.drecipe ol li{margin:6px 0;line-height:1.4}
+.dnut{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}.dnut div{background:#E3F6E8;border-radius:12px;padding:8px 4px;text-align:center}
+.dnut b{display:block;font-size:15px}.dnut small{font-size:11px;opacity:.7}
 .kc{flex:none;text-align:right;min-width:64px}.kc b{display:block;font-size:20px;font-weight:900}.kc small{font-size:11px;color:var(--mute)}
 .wcard{cursor:pointer}
 .wtop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
@@ -1404,7 +1430,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.05-acu';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.05-acv';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1879,7 +1905,7 @@ function goTab(name, quiet, fromBack) {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.t === tab)); tabPill();
   if (!quiet) uiSound('light');
   window.scrollTo(0, 0); render(); // jump to the top BEFORE the shorter page is drawn: Android otherwise 'stretches' the screen (tab bar included) as the page shrinks under you
-  if (tab === 'meals') loadMeals();
+  if (tab === 'meals') { loadMeals(); loadDiet(); }
   if (tab === 'diary') loadDiary();
   if (tab === 'spent') { spentMonthContext(); if (SPENT_MONTH.month) loadSpentMonth(SPENT_MONTH.month); }
 }
@@ -3171,7 +3197,205 @@ function familyNeedsView(M) {
       `<div class="fam"><div class="ini" style="background:${colorFor(person.name)}">${esc(person.name.charAt(0).toUpperCase())}</div>
         <div class="txt"><b>${esc(person.name)}</b><i>${esc(person.notes || t('noNotes'))}</i></div></div>`).join('')}</div></details>`;
 }
+// ---------- 🥗 Diet mode (Meals tab): what to eat, when and how much — for weight, blood pressure and blood sugar ----------
+const DIET = { data: null, busy: '' };
+const dietKey = () => 'diet_' + (S?.deviceAccountKey || '');
+function loadDiet() {
+  const c = cacheGet(dietKey()); if (c && !DIET.data) DIET.data = c;
+  return call('diet_get', {}, { quiet: true }).then(j => { if (j?.diet) { DIET.data = j.diet; cacheSet(dietKey(), j.diet); if (tab === 'meals') render(); } }).catch(() => {});
+}
+function dietSet(d) { DIET.data = d; cacheSet(dietKey(), d); render(); }
+const SLOT_NAME = () => LANG === 'ru' ? { breakfast: 'Завтрак', lunch: 'Обед', snack: 'Перекус', snack2: 'Перекус', dinner: 'Ужин' } :
+  { breakfast: 'Breakfast', lunch: 'Lunch', snack: 'Snack', snack2: 'Snack', dinner: 'Dinner' };
+const BP_TEXT = {
+  crisis: ['🚨 Very high', '🚨 Очень высокое'], high2: ['High · stage 2', 'Высокое · 2 стадия'], high1: ['Raised · stage 1', 'Повышенное · 1 стадия'],
+  elevated: ['Slightly raised', 'Немного повышено'], normal: ['Normal', 'Норма'], low: ['Low', 'Низкое'] };
+const bpWord = l => localLabel(...BP_TEXT[l]);
+function bpAdvice(level) {
+  return {
+    crisis: localLabel('If you have chest pain, shortness of breath, back pain, numbness or weakness, trouble seeing or speaking — call 112 now. Otherwise sit quietly for 5 minutes and measure again. If it is still this high, call your doctor or 112 right away.',
+      'Если есть боль в груди, одышка, боль в спине, онемение или слабость, проблемы со зрением или речью — звоните 112 сейчас. Иначе посидите спокойно 5 минут и измерьте снова. Если всё ещё так высоко — сразу звоните врачу или 112.'),
+    high2: localLabel('Take your medicine as prescribed and show these readings to your doctor soon.', 'Принимайте лекарства как назначено и покажите эти цифры врачу в ближайшее время.'),
+    high1: localLabel('Less salt, daily walks and the plan below help. Keep measuring morning and evening.', 'Помогут меньше соли, ежедневные прогулки и план ниже. Измеряйте утром и вечером.'),
+    elevated: localLabel('Close to normal — keep going.', 'Почти норма — так держать.'),
+    normal: localLabel('Great — keep going.', 'Отлично — так держать.'),
+    low: localLabel('If you feel dizzy or faint, sit or lie down and tell your doctor — as you lose weight, blood pressure medicine may need lowering.', 'Если кружится голова или слабость — сядьте или лягте и скажите врачу: при похудении дозу лекарств от давления иногда снижают.')
+  }[level];
+}
+function dietSwitchCard(on) {
+  return `<div class="card diet-switch"><span class="ic">🥗</span><div class="txt"><b>${localLabel('Diet mode', 'Режим диеты')}</b>
+    <i>${on ? localLabel('Domo plans what, when and how much you eat', 'Домо планирует, что, когда и сколько есть') : localLabel('A daily meal plan to lose weight and bring blood pressure and sugar down', 'План питания на каждый день: похудеть, снизить давление и сахар')}</i></div>
+    ${on ? `<button class="dset" data-diet-setup aria-label="${localLabel('Diet settings', 'Настройки диеты')}">⚙️</button>` : ''}
+    <button class="switch${on ? ' on' : ''}" data-diet-toggle aria-label="${localLabel('Diet mode', 'Режим диеты')}"><i></i></button></div>`;
+}
+function viewDiet() {
+  const D = DIET.data, T = D.targets, ru = LANG === 'ru', names = SLOT_NAME();
+  let h = dietSwitchCard(true);
+  if (!T) return h + `<div class="card"><b>${localLabel('Domo needs a few details', 'Домо нужно несколько данных')}</b><p style="margin:6px 0 12px;opacity:.75">${localLabel('Height, birth year, sex and weight — to work out how much you should eat.', 'Рост, год рождения, пол и вес — чтобы рассчитать, сколько вам есть.')}</p>
+    <button class="dgen" data-diet-setup>${localLabel('Fill in', 'Заполнить')}</button></div>`;
+  const E = D.eaten || {}, bar = (label, val, max, unit, measured = true) => {
+    if (!measured) return '';
+    const over = val > max;
+    return `<div class="dbar${over ? ' over' : ''}"><div class="l"><span>${label}</span><b>${num(Math.round(val))} / ${num(max)} ${unit}</b></div>
+      <div class="track"><div class="fill diet" data-w="${Math.max(2, Math.min(100, val / max * 100))}"></div></div></div>`;
+  };
+  // today
+  const lose = T.perWeek < 0;
+  h += `<div class="card"><h2>📊 ${localLabel('Today', 'Сегодня')}<small style="font-size:12px;opacity:.7;margin-left:6px">${lose ? localLabel('≈ −' + num(-T.perWeek) + ' kg a week', '≈ −' + num(-T.perWeek) + ' кг в неделю') : ''}</small></h2>
+    ${bar(localLabel('Calories', 'Калории'), E.kcal || 0, T.kcal, 'kcal')}
+    ${bar(localLabel('Salt (sodium)', 'Соль (натрий)'), E.sodium || 0, T.sodium, 'mg', E.measured > 0)}
+    ${bar(localLabel('Sugar', 'Сахар'), E.sugar || 0, T.sugar, 'g', E.measured > 0)}
+    ${lose ? `<div class="dtip">🎯 ${localLabel(`First goal: ${num(T.milestone)} kg (−7%). That alone more than halves the risk of diabetes.`, `Первая цель: ${num(T.milestone)} кг (−7%). Уже это вдвое снижает риск диабета.`)}${T.weeks ? ' ' + localLabel(`Goal ${num(T.goal || T.milestone)} kg in about ${T.weeks} weeks.`, `Цель ${num(T.goal || T.milestone)} кг — примерно через ${T.weeks} нед.`) : ''}</div>` : ''}</div>`;
+  // blood pressure
+  const last = D.bp?.[0];
+  h += `<div class="card"><h2>❤️ ${localLabel('Blood pressure', 'Давление')}</h2>
+    ${last ? `<div class="bplast"><div class="v">${last.sys}/${last.dia}${last.pulse ? ` <small>♥ ${last.pulse}</small>` : ''}</div><div><span class="bplvl ${last.level}">${bpWord(last.level)}</span><br><small style="opacity:.65">${esc(when(last.ts))}</small></div></div>
+      ${['crisis', 'high2'].includes(last.level) && Date.now() - last.ts < 6 * 3600000 ? `<div class="bpalert ${last.level}">${bpAdvice(last.level)}</div>` : ''}` :
+      `<p style="margin:4px 0 0;opacity:.75">${localLabel('Measure sitting, after 5 minutes of rest — morning and evening.', 'Измеряйте сидя, после 5 минут отдыха — утром и вечером.')}</p>`}
+    <div class="logrow" style="margin-top:10px"><button class="logbtn" data-bp-add>➕ ${localLabel('Add reading', 'Записать давление')}</button>${D.bp?.length > 1 ? `<button class="logbtn" data-bp-list>📈 ${localLabel('History', 'История')}</button>` : ''}</div></div>`;
+  // the plan
+  const P = D.today;
+  if (!P) h += `<button class="dgen" data-diet-plan${DIET.busy ? ' disabled' : ''}>${DIET.busy === 'plan' ? localLabel('Planning your day…', 'Составляю план…') : localLabel('🍽 Plan my meals for today', '🍽 Составить меню на сегодня')}
+      <i>${T.slots.map(s => s.time + ' ' + names[s.slot]).join(' · ')}</i></button>`;
+  else {
+    const now = new Date(), mins = now.getHours() * 60 + now.getMinutes(), done = new Set(P.done || []);
+    const next = P.meals.find(m => !done.has(m.slot) && (() => { const [a, b] = m.time.split(':').map(Number); return a * 60 + b + 90 > mins; })());
+    h += `<div class="card"><h2>🍽 ${localLabel('Today’s menu', 'Меню на сегодня')}<span class="count">${num(P.meals.reduce((a, m) => a + m.kcal, 0))} kcal</span></h2>
+      ${P.meals.map(m => `<button class="dmeal${done.has(m.slot) ? ' done' : ''}${m === next ? ' now' : ''}" data-diet-meal="${esc(m.slot)}">
+        <span class="t">${esc(m.time)}</span><span class="e">${esc(m.emoji)}</span><span class="dx"><b>${esc(m.title)}</b><i>${names[m.slot]} · ${m.kcal} kcal · ⏱ ${m.minutes} ${ru ? 'мин' : 'min'}${DIET.busy === 'swap:' + m.slot ? ' · ↻ …' : ''}</i></span>
+        ${done.has(m.slot) ? '<span class="ok">✅</span>' : ''}</button>`).join('')}
+      ${P.tip ? `<div class="dtip">💡 ${esc(P.tip)}</div>` : ''}
+      <div class="logrow" style="margin-top:12px"><button class="logbtn" data-diet-shop>🛒 ${localLabel('Add ingredients to the list', 'Продукты в список')}</button></div></div>`;
+  }
+  // rules
+  h += `<div class="card"><h2>📋 ${localLabel('Your rules', 'Ваши правила')}</h2><ul class="drules">
+    <li>🧂 ${localLabel(`Salt: no more than ${num(T.sodium)} mg sodium a day — about ${T.sodium <= 1500 ? '⅔' : '1'} teaspoon of salt, including what is already in bread and cheese. No added salt at the table.`, `Соль: не больше ${num(T.sodium)} мг натрия в день — около ${T.sodium <= 1500 ? '⅔' : '1'} чайной ложки соли, включая хлеб и сыр. Не досаливать.`)}</li>
+    <li>🥬 ${localLabel('Half of lunch and dinner is vegetables.', 'Половина обеда и ужина — овощи.')}</li>
+    <li>🌾 ${localLabel('Buckwheat, oats, bulgur, beans and whole-grain bread instead of white bread, puri and pastries.', 'Гречка, овсянка, булгур, фасоль и цельнозерновой хлеб вместо белого хлеба, пури и выпечки.')}</li>
+    <li>🥤 ${localLabel(`No sugary drinks or juice. Sugar ≤ ${T.sugar} g a day. Water, tea, coffee without sugar.`, `Никаких сладких напитков и соков. Сахар ≤ ${T.sugar} г в день. Вода, чай, кофе без сахара.`)}</li>
+    <li>🚶 ${localLabel('Walk 30 minutes, 5 days a week (150 min).', 'Ходите 30 минут 5 дней в неделю (150 мин).')}</li>
+    <li>🍷 ${localLabel('Alcohol raises blood pressure: best none.', 'Алкоголь повышает давление: лучше совсем без него.')}</li>
+    <li>⚖️ ${localLabel('Weigh in once a week, same morning, before breakfast.', 'Взвешивайтесь раз в неделю, в одно утро, до завтрака.')}</li></ul>
+    <p class="fine" style="text-align:left;margin:12px 0 0">${localLabel('Domo isn’t a doctor. Show this plan to yours.', 'Домо не врач. Покажите этот план своему врачу.')}
+    ${D.profile.bpMeds || D.profile.sugarMeds ? localLabel(' You take medicine: as you eat less salt and lose weight, the dose may need to go down — don’t change it yourself, ask your doctor.', ' Вы принимаете лекарства: при меньшем количестве соли и снижении веса дозу иногда снижают — не меняйте её сами, спросите врача.') : ''}</p></div>`;
+  return h;
+}
+function dietSetup(turnOn) {
+  const D = DIET.data || {}, p = D.profile || {}, b = D.body || {}, ru = LANG === 'ru';
+  const chk = (id, on, label) => `<label class="dcheck"><input type="checkbox" id="${id}"${on ? ' checked' : ''}> ${label}</label>`;
+  const acts = ['sedentary', 'light', 'moderate', 'active'];
+  openInfo(`<div class="hd"><div class="big-ic">🥗</div><h3>${localLabel('Diet mode', 'Режим диеты')}</h3></div>
+    <h4>${localLabel('Your health', 'Здоровье')}</h4>
+    ${chk('dBp', p.bp, localLabel('High blood pressure', 'Высокое давление'))}
+    ${chk('dSugar', p.sugar, localLabel('Prediabetes / high blood sugar', 'Преддиабет / высокий сахар'))}
+    ${chk('dChol', p.chol, localLabel('High cholesterol', 'Высокий холестерин'))}
+    ${chk('dBpMeds', p.bpMeds, localLabel('I take blood pressure medicine', 'Принимаю лекарства от давления'))}
+    ${chk('dSugarMeds', p.sugarMeds, localLabel('I take diabetes medicine or insulin', 'Принимаю лекарства от диабета или инсулин'))}
+    <h4>${localLabel('Your body', 'Тело')}</h4>
+    <div class="frow">${field('dH', t('heightCm'), b.height || '', '175', 'numeric')}${field('dBirth', t('birthYear'), b.birth || '', '1985', 'numeric')}</div>
+    <div class="frow">${field('dW', localLabel('Weight now, kg', 'Вес сейчас, кг'), D.targets?.kg || '', '95', 'decimal')}${field('dGoal', t('goalKg'), b.goal || '', '80', 'decimal')}</div>
+    <div class="pick" id="dSex">${['male', 'female'].map(x => `<button data-v="${x}" class="${b.sex === x ? 'on' : ''}">${t('sex_' + x)}</button>`).join('')}</div>
+    <h4>${t('activity')}</h4><div class="pick" id="dAct">${acts.map(x => `<button data-v="${x}" class="${(b.activity || 'light') === x ? 'on' : ''}">${t('act_' + x)}</button>`).join('')}</div>
+    <h4>${localLabel('Your day', 'Ваш день')}</h4>
+    <div class="frow"><label class="fld"><span>${localLabel('I wake up', 'Встаю')}</span><input type="time" id="dWake" value="${esc(p.wake || '07:30')}"></label>
+      <label class="fld"><span>${localLabel('I go to bed', 'Ложусь')}</span><input type="time" id="dSleep" value="${esc(p.sleep || '23:00')}"></label></div>
+    <div class="pick" id="dMeals">${[3, 4, 5].map(n => `<button data-v="${n}" class="${(p.meals || 4) === n ? 'on' : ''}">${n} ${localLabel('meals', 'приёма пищи')}</button>`).join('')}</div>
+    ${field('dAvoid', localLabel('Foods I don’t eat', 'Что я не ем'), p.avoid || '', localLabel('e.g. fish, mushrooms', 'например, рыба, грибы'))}
+    ${chk('dNotify', p.notify !== false, localLabel('Notify me at meal times', 'Напоминать о еде'))}
+    <p class="fine" style="text-align:left">${localLabel('Domo isn’t a doctor: this plan follows the DASH diet and diabetes-prevention guidelines. Show it to your doctor.', 'Домо не врач: план основан на диете DASH и рекомендациях по профилактике диабета. Покажите его врачу.')}</p>`,
+    [{ label: t('cancel'), fn: closeInfo }, { label: turnOn ? localLabel('Start', 'Начать') : t('save'), main: true, fn: () => {
+      const pick = id => document.querySelector('#' + id + ' .on')?.dataset.v || '';
+      const data = { bp: $('dBp').checked, sugar: $('dSugar').checked, chol: $('dChol').checked, bpMeds: $('dBpMeds').checked, sugarMeds: $('dSugarMeds').checked,
+        avoid: $('dAvoid').value.trim(), meals: +pick('dMeals') || 4, wake: $('dWake').value, sleep: $('dSleep').value, notify: $('dNotify').checked };
+      if (turnOn) data.on = true;
+      const body = { height: $('dH').value, birth: $('dBirth').value, goal: $('dGoal').value.replace(',', '.'), sex: pick('dSex'), activity: pick('dAct') };
+      const w = parseFloat($('dW').value.replace(',', '.'));
+      if (w && w !== D.targets?.kg) body.weight = w;
+      if (!body.height || !body.birth || !body.sex || !(w || D.targets?.kg)) return toast(localLabel('Fill in height, birth year, sex and weight', 'Заполните рост, год рождения, пол и вес'));
+      closeInfo(); uiSound('ok');
+      safe(call('diet_save', { data, body }, { quiet: true }).then(j => {
+        if (!j?.diet) return;
+        dietSet(j.diet); BODY.data = null;
+        if (j.diet.on && j.diet.targets && !j.diet.today) dietMakePlan();
+      }));
+    } }]);
+  ['dSex', 'dAct', 'dMeals'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return;
+    document.querySelectorAll('#' + id + ' button').forEach(x => x.classList.toggle('on', x === b)); }));
+}
+function dietMakePlan(swap) {
+  if (DIET.busy) return;
+  DIET.busy = swap ? 'swap:' + swap : 'plan'; render();
+  return safe(call('diet_plan', swap ? { swap } : {}, { quiet: true }).then(j => { if (j?.diet) DIET.data = j.diet; cacheSet(dietKey(), DIET.data); }))
+    .finally(() => { DIET.busy = ''; if (tab === 'meals') render(); });
+}
+function dietRecipe(slot) {
+  const m = DIET.data?.today?.meals.find(x => x.slot === slot); if (!m) return;
+  const done = (DIET.data.today.done || []).includes(slot), ru = LANG === 'ru';
+  openInfo(`<div class="drecipe"><div class="hd"><div class="big-ic">${esc(m.emoji)}</div><h3>${esc(m.title)}</h3></div>
+    <p style="margin:0;opacity:.75">${SLOT_NAME()[m.slot]} · ${esc(m.time)} · ⏱ ${m.minutes} ${ru ? 'мин' : 'min'}</p>
+    <div class="dnut"><div><b>${m.kcal}</b><small>kcal</small></div><div><b>${m.protein}</b><small>${localLabel('protein g', 'белок г')}</small></div>
+      <div><b>${m.fiber}</b><small>${localLabel('fiber g', 'клетч. г')}</small></div><div><b>${m.sodium}</b><small>${localLabel('sodium mg', 'натрий мг')}</small></div></div>
+    ${m.why ? `<div class="dtip">💚 ${esc(m.why)}</div>` : ''}
+    <h4>${localLabel('Ingredients', 'Продукты')}</h4>${m.ingredients.map(i => `<div class="kv"><span>${esc(i.name)}</span><b>${esc(i.amount)}</b></div>`).join('')}
+    <h4>${localLabel('How to make it', 'Как приготовить')}</h4><ol>${m.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></div>`,
+    [{ label: '↻ ' + localLabel('Something else', 'Другое блюдо'), fn: () => { closeInfo(); dietMakePlan(slot); } },
+     ...(done ? [] : [{ label: '✓ ' + localLabel('I ate this', 'Я это съел(а)'), main: true, fn: () => {
+       closeInfo(); uiSound('ok');
+       safe(call('diet_ate', { slot }, { quiet: true }).then(j => { if (j?.diet) { dietSet(j.diet); FOOD.data = null; toast('✅ ' + m.title); } }));
+     } }])]);
+}
+function bpForm() {
+  openInfo(`<div class="hd"><div class="big-ic">❤️</div><h3>${localLabel('Blood pressure', 'Давление')}</h3></div>
+    <div class="frow">${field('bpSys', localLabel('Upper (systolic)', 'Верхнее'), '', '130', 'numeric')}${field('bpDia', localLabel('Lower (diastolic)', 'Нижнее'), '', '85', 'numeric')}</div>
+    ${field('bpPulse', localLabel('Pulse (optional)', 'Пульс (необязательно)'), '', '72', 'numeric')}`,
+    [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
+      const sys = +$('bpSys').value, dia = +$('bpDia').value, pulse = +$('bpPulse').value || 0;
+      if (!sys || !dia) return $(sys ? 'bpDia' : 'bpSys').focus();
+      closeInfo();
+      safe(call('bp_add', { sys, dia, pulse }, { quiet: true }).then(j => {
+        if (!j?.diet) return;
+        dietSet(j.diet);
+        uiSound(['crisis', 'high2'].includes(j.level) ? 'heavy' : 'ok');
+        openInfo(`<div class="hd"><div class="big-ic">${j.level === 'crisis' ? '🚨' : '❤️'}</div><h3>${sys}/${dia}</h3></div>
+          <p><span class="bplvl ${j.level}">${bpWord(j.level)}</span></p><div class="bpalert ${j.level}" style="${['crisis', 'high2'].includes(j.level) ? '' : 'background:#F1F7F2'}">${bpAdvice(j.level)}</div>`,
+          [{ label: t('close'), main: true, fn: closeInfo }]);
+      }));
+    } }]);
+  setTimeout(() => $('bpSys')?.focus(), 350);
+}
+function bpHistory() {
+  const L = DIET.data?.bp || [];
+  openInfo(`<div class="hd"><div class="big-ic">❤️</div><h3>${localLabel('Blood pressure', 'Давление')}</h3></div><div id="bpList">${L.map(r => `<div class="kv"><span>${esc(when(r.ts))}</span>
+    <b>${r.sys}/${r.dia}${r.pulse ? ' ♥' + r.pulse : ''} <span class="bplvl ${r.level}">${bpWord(r.level)}</span> <button class="tiny warn" data-bpdel="${r.ts}">✕</button></b></div>`).join('')}</div>`);
+  $('bpList').addEventListener('click', e => { const b = e.target.closest('[data-bpdel]'); if (!b) return; uiSound('medium');
+    safe(call('bp_del', { ts: +b.dataset.bpdel }, { quiet: true }).then(j => { if (j?.diet) { dietSet(j.diet); bpHistory(); } })); });
+}
+$('view').addEventListener('click', e => {
+  const el = e.target.closest('[data-diet-toggle],[data-diet-setup],[data-diet-plan],[data-diet-meal],[data-diet-shop],[data-bp-add],[data-bp-list]');
+  if (!el) return;
+  e.stopPropagation();
+  const D = DIET.data;
+  if (el.matches('[data-diet-toggle]')) {
+    if (!D?.on) return dietSetup(true);
+    if (!confirm(localLabel('Turn Diet mode off?', 'Выключить режим диеты?'))) return;
+    uiSound('light'); dietSet({ ...D, on: false });
+    return safe(call('diet_save', { data: { on: false } }, { quiet: true }).then(j => j?.diet && dietSet(j.diet)));
+  }
+  if (el.matches('[data-diet-setup]')) return dietSetup(!D?.on);
+  if (el.matches('[data-diet-plan]')) return dietMakePlan();
+  if (el.matches('[data-diet-meal]')) return dietRecipe(el.dataset.dietMeal);
+  if (el.matches('[data-bp-add]')) return bpForm();
+  if (el.matches('[data-bp-list]')) return bpHistory();
+  if (el.matches('[data-diet-shop]')) {
+    el.disabled = true;
+    safe(call('diet_shop', {}, { quiet: true }).then(j => { if (j) { if (j.state) { S = j.state; } toast(j.added ? '🛒 +' + j.added : localLabel('You already have everything', 'Всё уже есть')); } })).finally(() => { el.disabled = false; });
+  }
+}, true);
 function viewMeals() {
+  if (DIET.data?.on) return `<div class="diet-on">${viewDiet()}</div>`;
+  return dietSwitchCard(false) + viewMealsNormal();
+}
+function viewMealsNormal() {
   const M = MEALS.data, sc = MEALS.scope;
   const lock = MEALS.gen ? ' disabled' : '';
   let h = `<div class="seg"><button data-scope="me"${lock} class="${sc === 'me' ? 'on' : ''}">${t('me')}</button>
@@ -5470,7 +5694,7 @@ function render() {
   render.html = v; render.swap = 0;
   renderNotes(); showBalloon(); swPrune($('view')); celebrate(); segPills();
   if (!WX.started && S && !S.needsSetup) { WX.started = 1; setTimeout(() => weatherIntro(), 1400); }
-  if (!render.booted && S && !S.needsSetup) { render.booted = 1; if (tab === 'meals') loadMeals(); if (tab === 'diary') loadDiary(); } // app reopened on Meals/Diary: load them like a tab switch would
+  if (!render.booted && S && !S.needsSetup) { render.booted = 1; if (tab === 'meals') { loadMeals(); loadDiet(); } if (tab === 'diary') loadDiary(); } // app reopened on Meals/Diary: load them like a tab switch would
   const view = $('view').firstChild;
   if (!fresh) view.querySelectorAll('.card,.dpair,.row,.rem,.bar').forEach(el => el.style.animation = 'none');
   view.querySelectorAll(':scope>.card,:scope>.dpair').forEach((c, i) => {
