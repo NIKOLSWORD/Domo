@@ -199,11 +199,12 @@ window.addEventListener('load', () => setTimeout(() => {
 // APKs before 13 have no nativeVersion(), so they count as 0 and are offered the update too.
 async function androidCheckApk() {
   try {
-    if (Date.now() - Number(store.get('nest_apk_offer') || 0) < 864e5) return;
     const info = await (await fetch('https://nikolsword.github.io/Domo/android/manifest.json', {cache:'no-store'})).json();
-    const installed = Number(AndroidDevice.nativeVersion?.() || 0);
+    const installed = Number(AndroidDevice.nativeVersion?.() || 0), seen = Number(store.get('nest_apk_offer_v') || 0);
+    // a version not offered yet → ask now; one already offered → ask again at most once a day
+    if (seen >= info.latestNative && Date.now() - Number(store.get('nest_apk_offer') || 0) < 864e5) return;
     if (!info.apkUrl || !(info.latestNative > installed) || document.hidden || document.querySelector('.sheet.on')) return;
-    store.set('nest_apk_offer', String(Date.now()));
+    store.set('nest_apk_offer', String(Date.now())); store.set('nest_apk_offer_v', String(info.latestNative));
     openInfo(`<h3>📲 ${localLabel('New DOMO app version', 'Новая версия приложения DOMO')}</h3>
       <p>${localLabel('An updated Android app is ready. Download it, open the file and tap Update — your data stays.',
         'Готово обновлённое приложение для Android. Скачайте, откройте файл и нажмите «Обновить» — данные сохранятся.')}</p>

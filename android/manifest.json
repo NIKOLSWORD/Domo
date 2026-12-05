@@ -1,5 +1,5 @@
 {
- "version": "2026.12.05-acy",
+ "version": "2026.12.05-acz",
  "minNative": 9,
  "latestNative": 16,
  "apkUrl": "https://github.com/NIKOLSWORD/Domo/releases/latest/download/DOMO-Android.apk",
@@ -10,8 +10,8 @@
    "url": "about.html"
   },
   "android-device.js": {
-   "sha256": "1429500c3e01425899d8082977615663a8f5c81bfe49145e07a3bc778894a8aa",
-   "size": 20104,
+   "sha256": "2e0ec24813228a22dd68d260175c921952176808203edad5b90f0f46e93e575c",
+   "size": 20341,
    "url": "android/android-device.js"
   },
   "apple-touch-icon.png": {
@@ -115,7 +115,7 @@
    "url": "icon-maskable.png"
   },
   "index.html": {
-   "sha256": "5f47cae97e9e7ecf7f15a2ca48abf235f235157a20afa6d1f299977cc134f8c9",
+   "sha256": "d48b09a16f31eec17b0180c4f0803425dd0087505f9c6551576576cb86aadeef",
    "size": 660310,
    "url": "android/index.html"
   },
