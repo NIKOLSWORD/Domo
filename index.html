@@ -491,7 +491,16 @@ button.dbox:not(.sel){opacity:.86;filter:saturate(.75)}button.dbox.sel{border-co
 .gen{width:100%;border-radius:22px;padding:16px;margin-bottom:14px;color:#fff;text-align:center;
   background:linear-gradient(160deg,#9B6BCB,var(--plum-2));box-shadow:0 10px 22px rgba(74,29,63,.3),inset 0 -4px 0 rgba(0,0,0,.15),inset 0 2px 0 rgba(255,255,255,.25)}
 .gen b{display:block;font-size:18px;font-weight:900}.gen i{font-style:normal;font-size:13px;opacity:.85}
-.gen.busy{pointer-events:none}.gen.busy b::after{content:'';display:inline-block;width:14px;height:14px;margin-left:8px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px}
+.gen.busy{pointer-events:none}
+#workBar{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0);height:3px;z-index:9999;overflow:hidden;opacity:0;transition:opacity .25s;pointer-events:none}
+body.working #workBar{opacity:1}#workBar::before{content:'';position:absolute;top:0;bottom:0;left:-40%;width:40%;border-radius:3px;background:linear-gradient(90deg,transparent,var(--orange),transparent);animation:workbar 1s ease-in-out infinite}
+@keyframes workbar{to{left:100%}}
+.is-busy{pointer-events:none;opacity:.85}.is-busy-rel{position:relative}
+.is-busy::after{content:'';position:absolute;right:12px;top:50%;width:15px;height:15px;margin-top:-9px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite;opacity:.75;background:none!important}
+.is-busy-sm{color:transparent!important}.is-busy-sm::after{right:auto;left:50%;margin-left:-9px;color:var(--plum)}
+.swapping{position:relative;overflow:hidden;pointer-events:none}
+.swapping::before{content:attr(data-busy);position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:12px;text-align:center;font-weight:900;font-size:16px;color:var(--plum);background:rgba(255,248,236,.86);backdrop-filter:blur(2px);animation:swappulse 1.3s ease-in-out infinite}
+@keyframes swappulse{50%{background:rgba(255,248,236,.7)}}.gen.busy b::after{content:'';display:inline-block;width:14px;height:14px;margin-left:8px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px}
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;align-items:stretch}
 .meal{background:var(--cream);border-radius:24px;box-shadow:var(--clay);padding:14px;text-align:left;display:flex;flex-direction:column;gap:6px;
   animation:rise .5s cubic-bezier(.2,1.15,.35,1) both;animation-delay:calc(var(--i,0) * 70ms)}
@@ -1463,7 +1472,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.05-adc';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.05-add';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -2289,6 +2298,19 @@ function syncPill(on, ok) {
   if (ok) { el.classList.add('done'); el.querySelector('svg').innerHTML = tick; $('syncTx').textContent = t('synced'); }
   syncPill.h = setTimeout(() => el.classList.remove('on'), ok ? 900 : 0);
 }
+// Every tap that starts work on the server shows it: the tapped button spins and a thin bar runs across the top.
+const TAP = { el: null, t: 0 }; let workN = 0;
+document.addEventListener('click', e => { const b = e.target.closest('button,[role="button"],a,label.mrow,summary'); TAP.el = b; TAP.t = Date.now(); }, true);
+function workStart() {
+  if (!workN++) { let bar = $('workBar'); if (!bar) { bar = document.createElement('div'); bar.id = 'workBar'; bar.setAttribute('aria-hidden', 'true'); document.body.appendChild(bar); } document.body.classList.add('working'); }
+  const el = TAP.el && Date.now() - TAP.t < 800 && TAP.el.isConnected ? TAP.el : null;
+  if (el) { el.classList.add('is-busy'); if (getComputedStyle(el).position === 'static') el.classList.add('is-busy-rel'); if (el.getBoundingClientRect().width < 90) el.classList.add('is-busy-sm'); el.setAttribute('aria-busy', 'true'); }
+  return el;
+}
+function workEnd(el) {
+  if (--workN <= 0) { workN = 0; document.body.classList.remove('working'); }
+  if (el) { el.classList.remove('is-busy', 'is-busy-sm', 'is-busy-rel'); el.removeAttribute('aria-busy'); }
+}
 function thinking(on) {
   busy += on ? 1 : -1;
   $('av').classList.toggle('think', busy > 0);
@@ -2376,6 +2398,7 @@ async function call(action, extra, opt) {
   const categoryContext = action === 'expenses' ? spentMonthContext() : '';
   const pill = action === 'state' && !(opt && opt.silent); let fine = false;
   if (pill) syncPill(true);
+  const tapped = action !== 'state' && !opt?.background && !opt?.silent && Date.now() - TAP.t < 800, tapEl = tapped ? workStart() : null;
   try {
     const since = action === 'state' && S && STATE_TAG.tag && Date.now() - STATE_TAG.at < 4 * 60000 ? STATE_TAG.tag : undefined;
     const r = await fetch(API, { method: 'POST', body: JSON.stringify(Object.assign(auth, { action, lang: LANG, since }, extra || {})) });
@@ -2425,7 +2448,7 @@ async function call(action, extra, opt) {
       if (skySalaryCode) setTimeout(offerSkySalary, 0);
     }
     return j;
-  } finally { if (showSync) thinking(false); if (pill) syncPill(false, fine); }
+  } finally { if (showSync) thinking(false); if (pill) syncPill(false, fine); if (tapped) workEnd(tapEl); }
 }
 
 /** After the app opens: quietly fetch the things you're likely to tap next. */
@@ -3405,7 +3428,7 @@ function viewDiet() {
   else {
     const now = new Date(), mins = now.getHours() * 60 + now.getMinutes(), done = new Set(P.done || []);
     const next = P.meals.find(m => !done.has(m.slot) && dietMins(m.time) + 90 > mins);
-    if (next) h += `<button class="dhero" data-diet-meal="${esc(next.slot)}"><span class="plate" aria-hidden="true">${esc(next.emoji)}</span>
+    if (next) h += `<button class="dhero${DIET.busy === 'swap:' + next.slot ? ' swapping' : ''}" data-diet-meal="${esc(next.slot)}" data-busy="${localLabel('↻ Cooking something else…', '↻ Придумываю другое…')}"><span class="plate" aria-hidden="true">${esc(next.emoji)}</span>
         <span class="k">${dietMins(next.time) <= mins ? localLabel('Now', 'Сейчас') : localLabel('Next', 'Далее')} · ${names[next.slot]} · ${esc(next.time)}</span>
         <h3>${esc(next.title)}</h3>${next.tagline ? `<p>${esc(next.tagline)}</p>` : ''}
         <div class="meta">⏱ ${next.minutes} ${min} · ${num(next.kcal)} ${KC()}${next.portion ? ' · ' + esc(next.portion) : ''}${DIET.busy === 'swap:' + next.slot ? ' · ↻ …' : ''}</div>
@@ -3414,7 +3437,7 @@ function viewDiet() {
         <h3>${localLabel('All meals done!', 'Всё по плану!')}</h3><p>${localLabel('Great day. A short evening walk makes it even better.', 'Отличный день. Короткая вечерняя прогулка сделает его ещё лучше.')}</p></div>`;
     const rest = P.meals.filter(m => m !== next);
     h += `<div class="card"><h2>🍽 ${localLabel('Today’s menu', 'Меню на сегодня')}</h2>
-      ${rest.map(m => `<button class="dmeal${done.has(m.slot) ? ' done' : ''}" data-diet-meal="${esc(m.slot)}"><span class="e" aria-hidden="true">${esc(m.emoji)}</span>
+      ${rest.map(m => `<button class="dmeal${done.has(m.slot) ? ' done' : ''}${DIET.busy === 'swap:' + m.slot ? ' swapping' : ''}" data-diet-meal="${esc(m.slot)}" data-busy="${localLabel('↻ Cooking something else…', '↻ Придумываю другое…')}"><span class="e" aria-hidden="true">${esc(m.emoji)}</span>
         <span class="dx"><b>${esc(m.title)}</b><small>${esc(m.tagline || names[m.slot] + ' · ' + m.kcal + ' ' + KC())}${DIET.busy === 'swap:' + m.slot ? ' · ↻ …' : ''}</small></span>
         <span class="t">${esc(m.time)}</span></button>`).join('')}
       ${P.tip ? `<div class="dtip">💡 ${esc(P.tip)}</div>` : ''}
