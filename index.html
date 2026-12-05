@@ -867,13 +867,15 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 @media(max-width:375px){.top:has(.today-map:not([hidden])){gap:6px}.top:has(.today-map:not([hidden])) .avatar{width:46px;height:46px}.top:has(.today-map:not([hidden])) .btns{gap:5px}}
 @media(prefers-reduced-motion:reduce){.today-map,.today-map>svg,.today-eta-preview{transition:none}.today-holding .today-hold-progress,.today-holding .today-hold-neck{animation:none}.today-map:active{transform:none}}
 #mPlaces{width:100%;text-align:start}
-.place-grid,.diary-clock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.place-extra{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:6px;align-items:end}
+.diary-clock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.place-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
+.place-extra{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:10px 0;padding:4px 12px 2px;border-radius:18px;background:rgba(74,29,63,.04)}
 .place-extra-actions{grid-column:1/-1;display:flex;justify-content:flex-end;align-items:center;gap:6px}
 .place-extra-actions button{margin:0 0 8px}
-.addr-wrap{position:relative}.addr-wrap input{padding-right:48px}
-.addr-map{position:absolute;right:6px;bottom:6px;width:36px;height:36px;border:0;border-radius:11px;background:#fff;font-size:17px;box-shadow:0 2px 6px rgba(74,29,63,.15);cursor:pointer}
-.addr-wrap.pinned .addr-map{background:#DDF5E6}
+.addr-wrap{position:relative}.addr-wrap input{padding-right:56px;text-overflow:ellipsis}
+.addr-map{position:absolute;right:6px;bottom:5px;width:40px;height:38px;border:0;border-radius:12px;background:var(--cream,#fff8ec);font-size:18px;box-shadow:0 1px 4px rgba(74,29,63,.14);cursor:pointer;display:grid;place-items:center}
+.addr-wrap.pinned .addr-map::after{content:'✓';position:absolute;right:-3px;top:-4px;width:16px;height:16px;border-radius:50%;background:#2e9e5b;color:#fff;font-size:10px;font-weight:900;line-height:16px;text-align:center}
+.addr-wrap.pinned .addr-map{background:#e4f6ea}
 .addr-sug{position:absolute;left:0;right:0;top:100%;z-index:30;background:#fff;border-radius:14px;box-shadow:0 10px 26px rgba(74,29,63,.25);overflow:hidden;margin-top:4px}
 .addr-sug button{display:block;width:100%;text-align:left;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--plum);padding:11px 13px;border-bottom:1px solid rgba(74,29,63,.07);cursor:pointer}
 .addr-sug button:last-child{border-bottom:0}
@@ -1460,7 +1462,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.05-acz';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.05-ada';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
