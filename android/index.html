@@ -1472,7 +1472,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Domo/'; // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'android 2026.12.05-add';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'android 2026.12.05-ade';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -6838,9 +6838,10 @@ function paintLocalWake() {
   const mode = localWake.mode;
   label.hidden = !using || (mode !== 'standby' && mode !== 'starting' && !localWakeError);
   const text = localWakeError ? localLabel('Wake mic paused · hold Menu to retry', 'Микрофон приостановлен · удерживайте меню') :
+    mode === 'standby' && !localWake.session?.modelReady ? localLabel('Loading “Hello Domo”…', 'Загружаю «Привет, Домо»…') :
     mode === 'standby' ? localLabel('Ready for “Hello Domo”', 'Жду «Привет, Домо»') : localLabel('Starting microphone…', 'Включаю микрофон…');
   if (label.textContent !== text) label.textContent = text;
-  $('av').classList.toggle('hearing', using && mode === 'standby');
+  $('av').classList.toggle('hearing', using && mode === 'standby' && !!localWake.session?.modelReady);
 }
 function playLocalWakeCue() {
   const ctx = localWake.session?.ctx;
@@ -6871,7 +6872,8 @@ const WAKE = {attempted:false, awaitingTap:false, recover:false, token:0};
 const wakePreference = () => store.get('nest_wake_enabled');
 const wakeAllowed = () => !!(WakeEngine?.supported() && S && !S.needsSetup && S.perm?.voice !== false &&
   !document.hidden && (inTG || store.get('nest_token')));
-const wakeWanted = () => wakePreference() !== '0' && wakeProfiles().length > 0;
+// v4 (2026-12-05): a trained model hears “Hello Domo” in any voice; samples are only kept as an old opt-in
+const wakeWanted = () => wakePreference() === '1' || (wakePreference() !== '0' && wakeProfiles().length > 0);
 
 function paintWakePreference() {
   const enabled = wakeWanted();
@@ -6881,15 +6883,7 @@ function paintWakePreference() {
 
 function offerWakeRetrain() {
   const old = legacyWakeKey();
-  if (!old || !store.get(old) || wakeProfiles().length || wakeTraining || !wakeAllowed()) return;
-  store.set(old, null);
-  if (wakePreference() === '0') return;
-  openInfo(`<div class="hd"><div class="big-ic">🎯</div><div><h3>${localLabel('Now it’s “Hello Domo”','Теперь «Привет, Домо»')}</h3></div></div>
-<p>${localLabel('Domo now wakes up to “Hello Domo” — it gets set off by mistake far less often. Say it five times so Domo learns your voice: once normally, a couple of times faster and slower.',
-'Теперь Домо просыпается на «Привет, Домо» — он гораздо реже срабатывает по ошибке. Скажите это пять раз, чтобы он запомнил ваш голос: обычно, пару раз быстрее и медленнее.')}</p>`, [
-    { label:localLabel('Later','Позже'), fn:closeInfo },
-    { label:localLabel('Retrain now','Обучить'), main:true, fn:trainWake }
-  ], false);
+  if (old && store.get(old)) store.set(old, null); // voice samples aren't needed any more
 }
 
 async function restoreWakeOnOpen() {
@@ -6924,7 +6918,6 @@ function resumeWakeAfterCommand() {
 
 function setWakePreference(enable) {
   if (!wakeAllowed()) return toast(t('heyBlocked'));
-  if (enable && !wakeProfiles().length) return trainWake();
   WAKE.token++;
   WAKE.attempted = true;
   WAKE.awaitingTap = WAKE.recover = false;
@@ -7062,10 +7055,8 @@ function openTrainMenu() {
   wakeSub();
   const ru = LANG === 'ru', count = wakeProfiles().length;
   openInfo(`<h3>${ru ? 'Обучить Домо' : 'Train Domo'}</h3>
-    <button type="button" class="mrow tap" id="trainWakeOption"><span><b>${t('wakeT')}</b><i>${count ? t('wakeTrained', count) : t('wakeHint')}</i></span><span class="chev" aria-hidden="true">›</span></button>
     ${!isKid() ? `<button type="button" class="mrow tap" id="trainNamesOption"><span><b>${ru ? 'Другие варианты имён' : 'Name aliases'}</b><i>${ru ? 'Связать прозвища и варианты написания' : 'Link nicknames and alternate spellings'}</i></span><span class="chev" aria-hidden="true">›</span></button>` : ''}`,
     [{ label: t('close'), fn: closeInfo }]);
-  $('trainWakeOption').onclick = trainWake;
   $('trainNamesOption')?.addEventListener('click', () => nameAliasesForm());
 }
 $('mWake').addEventListener('click', () => openMenuChild(openTrainMenu));

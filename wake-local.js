@@ -150,6 +150,9 @@ class DomoLocalWake {
     if (this.session !== session) return;
     if (msg.type === 'wake' && this.mode === 'standby' && msg.frame >= Math.max(session.block - 65, session.firstWakeFrame || 0)) {
       this.capture(false, msg.frame, msg.floor);
+    } else if (msg.type === 'diag' && msg.ready) {
+      session.modelReady = true;
+      this.callbacks.state(this.mode);
     } else if (msg.type === 'diag') {
       this.callbacks.diag?.(msg);
     } else if (msg.type === 'profile' && session.enrollment?.id === msg.id) {
