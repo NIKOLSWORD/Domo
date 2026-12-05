@@ -124,6 +124,11 @@
    "size": 580,
    "url": "manifest.webmanifest"
   },
+  "map-picker.js": {
+   "sha256": "087afcf022b5bf609151b565e47cc4fbdf68e4c97b39127572a9b4f9621137df",
+   "size": 168583,
+   "url": "map-picker.js"
+  },
   "nest.png": {
    "sha256": "a98e6a248b3583a3b226242833ecbbdd8dacf72513b1bcd1b83cf2fe5758f769",
    "size": 66163,
