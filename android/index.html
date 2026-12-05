@@ -448,6 +448,13 @@ button.dbox:not(.sel){opacity:.86;filter:saturate(.75)}button.dbox.sel{border-co
 @keyframes quick-destination{0%,35%{box-shadow:0 0 0 3px var(--orange)}100%{box-shadow:0 0 0 0 transparent}}
 @media(prefers-reduced-motion:reduce){.quick-destination{animation:none}}
 .list-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.txt i.claim{color:var(--orange);font-style:normal;font-weight:800}
+.bestst{align-items:center}.bestst.top{background:rgba(217,111,23,.08);border-radius:14px;padding:8px 10px}.bestst small,.subs small,.bankrow small,.dweek small{color:var(--mute);font-weight:600}
+.bankchk{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;font:inherit;color:inherit;cursor:pointer}.bankchk .ic{font-size:26px}.bankchk .grow{flex:1;display:flex;flex-direction:column;gap:2px}.bankchk small{color:var(--mute)}.bankchk .go{font-size:24px;color:var(--mute)}
+.bankrow{padding:8px 0;border-bottom:1px solid var(--line,rgba(0,0,0,.08))}.bankcats{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.bankcats .chip{border:0;font:inherit;font-size:13px;cursor:pointer}.bankcats .chip.on{outline:2px solid var(--orange)}
+.dbpx{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.dbpx .chip{display:inline-flex;width:auto;align-items:center;gap:4px;border:0;font:inherit;font-size:13px;cursor:pointer;padding:8px 12px}.dbpx .chip.on{background:rgba(46,160,90,.15)}
+.dweek h4,#healthRep h4{margin:14px 0 4px}.dweek h4{text-transform:capitalize}.reptab{width:100%;border-collapse:collapse;font-size:13px}.reptab td,.reptab th{padding:4px 6px;border-bottom:1px solid rgba(0,0,0,.08);text-align:left}
+#printRep{display:none}@media print{html,body.printrep{background:#fff!important}body.printrep::before,body.printrep::after{display:none!important}body.printrep{position:static!important;top:auto!important;overflow:visible!important;height:auto!important;padding:0!important;margin:0!important}body.printrep>*:not(#printRep){display:none!important}body.printrep #printRep{display:block;color:#222;font:14px/1.4 system-ui,sans-serif;padding:8mm}#printRep .kv{display:flex;justify-content:space-between;border-bottom:1px solid #ddd;padding:5px 0}#printRep .big-ic{display:none}}
 .list-actions .logbtn{min-height:48px;padding:10px 6px;font-size:14px;line-height:1.2}
 .diary-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .diary-actions .logbtn{padding:10px 4px;min-height:48px;font-size:14px;line-height:1.2;overflow-wrap:anywhere}
@@ -1453,7 +1460,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Domo/'; // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'android 2026.12.05-acx';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'android 2026.12.05-acy';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -2476,6 +2483,8 @@ function viewList() {
   const actions = `<div class="logrow list-actions">
     <button type="button" class="logbtn" data-list-store aria-pressed="${byStore}">🏪 ${byStore ? localLabel('Group by category','По категории') : localLabel('Group by store','По магазинам')}</button>
     ${canBuyAgain ? `<button type="button" class="logbtn" data-buy-again>🔁 ${localLabel('Buy again', 'Купить снова')}</button>` : ''}
+    ${todo.some(i => i.g === 'groceries') ? `<button type="button" class="logbtn" data-best-store>💰 ${localLabel('Best store', 'Где дешевле')}</button>
+    <button type="button" class="logbtn" data-aisle aria-pressed="${aisleOn()}">🧭 ${aisleOn() ? localLabel('Normal order', 'Обычный порядок') : localLabel('Store order', 'Порядок в магазине')}</button>` : ''}
   </div>`;
   if (!S.items.length) return installBanner() + actions + viewLow() + empty(t('emptyList'), t('emptyListHint'));
   let h = installBanner() + `<div class="card hero"><div class="big">${todo.length ? t('toBuy', todo.length) : t('allDone')}</div>
@@ -2490,14 +2499,15 @@ function viewList() {
     if (!grouped.has(key)) grouped.set(key, { ...(byStore ? { e:'🏪', name: name || localLabel('Store not matched','Магазин не найден') } : labels.get(i.g)), items: [] });
     grouped.get(key).items.push(i);
   });
-  const order = byStore ? [...grouped.keys()].sort((a,b) => a === 'store:' ? 1 : b === 'store:' ? -1 : a.localeCompare(b)) : S.lists.map(g => g.key);
+  if (aisleOn()) { grouped.clear(); grouped.set('aisle', { e: '🧭', name: localLabel('In store order', 'По порядку в магазине'), items: aisleSorted(todo) }); }
+  const order = aisleOn() ? ['aisle'] : byStore ? [...grouped.keys()].sort((a,b) => a === 'store:' ? 1 : b === 'store:' ? -1 : a.localeCompare(b)) : S.lists.map(g => g.key);
   order.forEach(key => {
     const g = grouped.get(key), its = g?.items || [];
     if (!its.length) return;
     h += `<div class="card"><h2>${g.e} ${esc(g.name)}<span class="count">${its.length}</span></h2>` + its.map(i => `
       <div class="row info" data-item="${i.id}" data-sw="item:${i.id}">
         <div class="emo">${esc(i.e)}</div>
-        <div class="txt"><b>${esc(i.n)}</b>${i.by ? `<i>${esc(t('addedBy', withBadge(i.by)))}</i>` : ''}${groceryOfferLine(i)}</div>
+        <div class="txt"><b>${esc(i.n)}</b>${i.by ? `<i>${esc(t('addedBy', withBadge(i.by)))}</i>` : ''}${claimLine(i)}${groceryOfferLine(i)}</div>
         <button class="check" data-tick="${i.id}" aria-label="Bought"${domoRowBusy('items', i.id) ? ' disabled aria-busy="true"' : ''}></button>
       </div>`).join('') + `</div>`;
   });
@@ -2511,6 +2521,131 @@ function viewList() {
   }
   return h;
 }
+
+// ---------- 🛒 Store order (learned from the order you tick things in a shop) · 💰 best store · 🙋 "I'll buy it" ----------
+const AISLE = { get: () => { try { return JSON.parse(localStorage.getItem('domo_aisle') || '{}'); } catch (_) { return {}; } } };
+const aisleKey = n => String(n || '').toLowerCase().replace(/[\d.,]+\s*\S*/g, ' ').replace(/[^\p{L}\s]/gu, ' ').trim().split(/\s+/).slice(0, 2).join(' ');
+function aisleLearn(id) {
+  const it = S?.items.find(i => i.id === id); if (!it || it.g !== 'groceries') return;
+  const a = AISLE.get(), now = Date.now(), trip = a._t && now - a._t < 90 * 60000 ? a._i + 1 : 0, k = aisleKey(it.n);
+  if (!k) return;
+  a[k] = k in a ? Math.round((a[k] * .6 + trip * .4) * 10) / 10 : trip; a._t = now; a._i = trip;
+  try { localStorage.setItem('domo_aisle', JSON.stringify(a)); } catch (_) {}
+}
+const aisleOn = () => store.get('domo_aisle_on') === '1';
+function aisleSorted(items) {
+  const a = AISLE.get(), r = i => { const k = aisleKey(i.n); return k in a ? a[k] : 999; };
+  return items.slice().sort((x, y) => r(x) - r(y));
+}
+const claimLine = i => i.cl ? `<i class="claim">🙋 ${i.cl === S.me ? localLabel('You’re getting it', 'Вы купите') : localLabel(i.cl + ' is getting it', i.cl + ' купит')}</i>` : '';
+function itemClaim(id, on) {
+  const it = S.items.find(i => i.id === id); if (!it) return;
+  it.cl = on ? S.me : ''; render(); uiSound(on ? 'ok' : 'light');
+  safe(call('item_claim', { id, on }, { background: true }));
+}
+async function openBestStore() {
+  loadingInfo('💰 ' + localLabel('Best store', 'Лучший магазин'));
+  const j = await safe(call('best_store', {}, { quiet: true }));
+  if (!j || !$('infoSheet').classList.contains('on')) return;
+  if (!j.stores.length) return openInfo(`<div class="hd"><div class="big-ic">💰</div><h3>${localLabel('Best store', 'Лучший магазин')}</h3></div>
+    <p style="color:var(--mute)">${localLabel('No prices found for the groceries on your list yet.', 'Для продуктов из списка пока нет цен.')}</p>`);
+  const top = j.stores[0];
+  openInfo(`<div class="hd"><div class="big-ic">💰</div><h3>${localLabel('Best store for this list', 'Лучший магазин для списка')}</h3></div>
+    <p style="margin:0 0 10px;color:var(--mute)">${localLabel(`Prices found for ${j.known} of ${j.count} groceries (myprices.ge).`, `Цены найдены для ${j.known} из ${j.count} продуктов (myprices.ge).`)}</p>
+    ${j.stores.map((s, n) => `<div class="kv bestst${n ? '' : ' top'}"><span>${n ? '' : '🏆 '}<b>${esc(s.label)}</b><br><small>${localLabel(`${s.n} of ${j.known} items`, `${s.n} из ${j.known} товаров`)}${s.missing.length ? ' · ' + localLabel('no ', 'нет: ') + esc(s.missing.slice(0, 3).join(', ')) : ''}</small></span><b>${cash(s.total)} ₾</b></div>`).join('')}
+    <p class="fine" style="margin-top:10px">${localLabel('Totals are for the items each store has. Prices change — check on the shelf.', 'Суммы — по товарам, которые есть в магазине. Цены меняются — сверяйте на полке.')}</p>`);
+}
+// ---------- 🏦 bank payments to check · 🔁 subscriptions (Spent tab) ----------
+const BANKX = { at: 0, rows: [], subs: [], cats: [] };
+function bankLoad(force) {
+  if (!force && Date.now() - BANKX.at < 10 * 60000) return;
+  BANKX.at = Date.now();
+  Promise.all([call('bank_review', {}, { quiet: true }), call('subs', {}, { quiet: true })]).then(([a, b]) => {
+    BANKX.rows = a?.rows || []; BANKX.cats = a?.cats || []; BANKX.subs = b?.subs || [];
+    if (S && tab === 'spent') render();
+  }).catch(() => {});
+}
+function bankCard() {
+  if (!canDo('spent')) return '';
+  bankLoad();
+  let h = '';
+  if (BANKX.rows.length) h += `<button class="card bankchk" data-bank-review><span class="ic" aria-hidden="true">🏦</span><span class="grow"><b>${localLabel(`${BANKX.rows.length} bank payments to check`, `Проверить банковские платежи: ${BANKX.rows.length}`)}</b>
+    <small>${localLabel('Domo added these from bank notifications — fix the category in one tap.', 'Домо добавил их из уведомлений банка — поправьте категорию в одно касание.')}</small></span><span class="go">›</span></button>`;
+  if (BANKX.subs.length) {
+    const sum = {}; BANKX.subs.forEach(x => sum[x.cur] = (sum[x.cur] || 0) + x.amount);
+    h += `<details class="card meal-fold subs"><summary><span>🔁 ${localLabel('Subscriptions', 'Подписки')} · ${Object.entries(sum).map(([c, v]) => cash(v) + ' ' + esc(c)).join(' + ')} ${localLabel('a month', 'в месяц')}</span>${DISCLOSURE_TRIANGLE}</summary>
+      ${BANKX.subs.map(x => `<div class="kv"><span>${esc(x.name)}<br><small>${localLabel('next ≈ ', 'след. ≈ ')}${esc(new Date(x.next).toLocaleDateString(LANG === 'ru' ? 'ru' : 'en-GB', { day: 'numeric', month: 'short' }))} · ${x.times}×</small></span><b>${cash(x.amount)} ${esc(x.cur)}</b></div>`).join('')}
+      <p class="fine">${localLabel('Charges that repeat about monthly for about the same amount.', 'Платежи, которые повторяются примерно раз в месяц на похожую сумму.')}</p></details>`;
+  }
+  return h;
+}
+function bankReviewSheet() {
+  if (!BANKX.rows.length) { closeInfo(); return render(); }
+  openInfo(`<div class="hd"><div class="big-ic">🏦</div><h3>${localLabel('Bank payments', 'Банковские платежи')}</h3></div><div id="bankList">${BANKX.rows.map(r => `<div class="bankrow" data-bid="${r.id}">
+    <div class="kv"><span><b>${esc(r.note || '—')}</b><br><small>${esc(when(r.ts))}</small></span><b>${cash(r.amount)} ${esc(r.cur)}</b></div>
+    <div class="bankcats">${BANKX.cats.map(c => `<button class="chip${c.k === r.cat ? ' on' : ''}" data-bcat="${esc(c.k)}">${c.e} ${esc(c.n)}</button>`).join('')}
+      <button class="chip ok" data-bok>✓ ${localLabel('Right', 'Верно')}</button><button class="chip bad" data-bdel>✕ ${localLabel('Not mine', 'Не моё')}</button></div></div>`).join('')}</div>`);
+  $('bankList').addEventListener('click', e => {
+    const b = e.target.closest('[data-bcat],[data-bok],[data-bdel]'); if (!b) return;
+    const id = +b.closest('[data-bid]').dataset.bid; uiSound(b.matches('[data-bdel]') ? 'medium' : 'ok');
+    BANKX.rows = BANKX.rows.filter(r => r.id !== id); bankReviewSheet();
+    safe(call('bank_ok', { id, cat: b.dataset.bcat || '', del: b.matches('[data-bdel]') }, { quiet: true }).then(() => { BANKX.at = 0; safe(call('state', null, { background: true, silent: true })); }));
+  });
+}
+// ---------- 🥗 week plan · ❤️ reminders · 📊 health summary & doctor report ----------
+async function dietWeekSheet(make) {
+  const D = DIET.data, names = SLOT_NAME(), today = D.day;
+  let w = D.week;
+  if (make || !w || !w.days.some(d => d.day === today)) {
+    loadingInfo('📅 ' + localLabel('Planning the week…', 'Планирую неделю…'));
+    const j = await safe(call('diet_week', { make: !!make }, { quiet: true }));
+    if (!j?.diet) return; dietSet(j.diet); w = j.diet.week;
+    if (!$('infoSheet').classList.contains('on')) return;
+  }
+  const day = d => new Date(d + 'T12:00').toLocaleDateString(LANG === 'ru' ? 'ru' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
+  openInfo(`<div class="hd"><div class="big-ic">📅</div><h3>${localLabel('This week’s menu', 'Меню на неделю')}</h3></div>
+    ${w.days.filter(d => d.day >= today).map(d => `<div class="dweek"><h4>${esc(day(d.day))}</h4>${d.meals.map(m => `<div class="kv"><span>${esc(m.emoji)} ${esc(m.title)}${m.tagline ? `<br><small>${esc(m.tagline)}</small>` : ''}</span><b>${esc(m.time)}</b></div>`).join('')}</div>`).join('')}
+    ${w.shop.length ? `<p class="fine">🛒 ${localLabel('For the week', 'На неделю')}: ${esc(w.shop.map(x => x.name + (x.amount ? ' ' + x.amount : '')).join(', '))}</p>` : ''}`,
+    [{ label: localLabel('↻ New week', '↻ Новая неделя'), fn: () => dietWeekSheet(true) },
+     { label: localLabel('🛒 Add to list', '🛒 В список'), main: true, fn: () => safe(call('diet_week_shop', {}, { quiet: true }).then(j => { if (j?.state) S = projectDomoState(j.state); closeInfo(); render(); toast(j?.added ? '🛒 +' + j.added : localLabel('You already have everything', 'Всё уже есть')); })) }]);
+}
+async function healthReport() {
+  loadingInfo('📊 ' + localLabel('Health summary', 'Сводка здоровья'));
+  const j = await safe(call('health_report', {}, { quiet: true }));
+  if (!j || !$('infoSheet').classList.contains('on')) return;
+  const W = j.week, ru = LANG === 'ru', d = x => new Date(x).toLocaleString(ru ? 'ru' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const avg = j.bp.length ? [Math.round(j.bp.reduce((a, r) => a + r.sys, 0) / j.bp.length), Math.round(j.bp.reduce((a, r) => a + r.dia, 0) / j.bp.length)] : null;
+  const age = j.body.birth ? new Date().getFullYear() - j.body.birth : '';
+  const conds = [j.diet.bp && localLabel('high blood pressure', 'повышенное давление'), j.diet.sugar && localLabel('prediabetes / high sugar', 'преддиабет / сахар'), j.diet.chol && localLabel('cholesterol', 'холестерин')].filter(Boolean);
+  const meds = [j.diet.bpMeds && localLabel('takes BP medicine', 'принимает лекарства от давления'), j.diet.sugarMeds && localLabel('takes sugar medicine', 'принимает лекарства от сахара')].filter(Boolean);
+  openInfo(`<div id="healthRep"><div class="hd"><div class="big-ic">📊</div><h3>${localLabel('Health report', 'Отчёт о здоровье')} · ${esc(j.name)}</h3></div>
+    <p class="fine">${esc(new Date().toLocaleDateString(ru ? 'ru' : 'en-GB'))} · ${age ? age + (ru ? ' лет' : ' y') + ' · ' : ''}${j.body.height ? j.body.height + ' cm · ' : ''}${esc(conds.join(', '))}${meds.length ? ' · ' + esc(meds.join(', ')) : ''}</p>
+    <h4>${localLabel('Last 7 days', 'Последние 7 дней')}</h4>
+    ${W.kgNow ? kv(localLabel('Weight', 'Вес'), num(W.kgNow) + ' kg' + (W.kgChange != null ? ` (${W.kgChange > 0 ? '+' : ''}${num(W.kgChange)})` : '')) : ''}
+    ${W.bpCount ? kv(localLabel('Blood pressure, average', 'Давление, среднее'), `${W.bpSys}/${W.bpDia} · ${W.bpCount}×`) : ''}
+    ${W.measured ? kv(localLabel('Days within salt limit', 'Дней в норме соли'), `${W.saltOk}/${W.measured}`) : ''}
+    ${W.planned ? kv(localLabel('Planned meals eaten', 'Съедено по плану'), `${W.meals}/${W.planned}`) : ''}
+    <h4>${localLabel('Blood pressure, 90 days', 'Давление, 90 дней')}${avg ? ` · ${localLabel('avg', 'среднее')} ${avg[0]}/${avg[1]}` : ''}</h4>
+    ${j.bp.length ? `<table class="reptab"><tr><th>${localLabel('When', 'Когда')}</th><th>mmHg</th><th>♥</th><th></th></tr>${j.bp.slice().reverse().map(r => `<tr><td>${esc(d(r.ts))}</td><td><b>${r.sys}/${r.dia}</b></td><td>${r.pulse || ''}</td><td>${bpWord(r.level)}</td></tr>`).join('')}</table>` : `<p class="fine">${localLabel('No readings yet.', 'Записей пока нет.')}</p>`}
+    ${j.weight.length ? `<h4>${localLabel('Weight, 90 days', 'Вес, 90 дней')}</h4><p class="fine">${j.weight.map(r => esc(new Date(r.ts).toLocaleDateString(ru ? 'ru' : 'en-GB', { day: 'numeric', month: 'short' })) + ' ' + num(r.kg)).join(' · ')}</p>` : ''}
+    <p class="fine">${localLabel('Recorded by the person at home with Domo. Domo is not a doctor — show this to yours.', 'Записано дома с помощью Домо. Домо — не врач, покажите это своему врачу.')}</p></div>`,
+    [{ label: localLabel('Close', 'Закрыть'), fn: closeInfo }, { label: localLabel('🖨 Print / save PDF', '🖨 Печать / PDF'), main: true, fn: () => { let d = $('printRep'); if (!d) { d = document.createElement('div'); d.id = 'printRep'; document.body.appendChild(d); }
+      d.innerHTML = $('healthRep').innerHTML; document.body.classList.add('printrep'); window.print(); setTimeout(() => document.body.classList.remove('printrep'), 1000); } }]);
+}
+$('view').addEventListener('click', e => {
+  const el = e.target.closest('[data-best-store],[data-aisle],[data-bank-review],[data-diet-week],[data-health],[data-bp-remind]'); if (!el) return;
+  e.stopPropagation(); uiSound('light');
+  if (el.matches('[data-best-store]')) return openBestStore();
+  if (el.matches('[data-aisle]')) { store.set('domo_aisle_on', aisleOn() ? null : '1'); if (aisleOn() && Object.keys(AISLE.get()).length < 4) toast(localLabel('Domo learns the order you tick things in the shop', 'Домо запомнит, в каком порядке вы отмечаете товары в магазине')); return render(); }
+  if (el.matches('[data-bank-review]')) return bankReviewSheet();
+  if (el.matches('[data-diet-week]')) return dietWeekSheet(false);
+  if (el.matches('[data-health]')) return healthReport();
+  if (el.matches('[data-bp-remind]')) {
+    const on = !DIET.data.profile.bpRemind; dietSet({ ...DIET.data, profile: { ...DIET.data.profile, bpRemind: on } });
+    toast(on ? localLabel('⏰ Reminders after waking up and before bed', '⏰ Напоминания утром и перед сном') : localLabel('Reminders off', 'Напоминания выключены'));
+    safe(call('diet_mode_save', { data: { bpRemind: on } }, { quiet: true }).then(j => j?.diet && dietSet(j.diet)));
+  }
+}, true);
 
 // ---------- Money: overview · debts · income · bills ----------
 const MONEY = { sub: (() => { try { return localStorage.getItem('nest_money') || 'debts'; } catch (e) { return 'debts'; } })(), side: 'owe' };
@@ -3131,7 +3266,7 @@ function viewSpent() {
       </span><span><small>${ru ? 'Месяц расходов' : 'Spending month'}</small><b>${esc(spentMonthLabel(selected))}</b></span></span>${DISCLOSURE_TRIANGLE}</summary>
     <div class="spent-period-choices" role="group" aria-label="${ru ? 'Выбрать месяц' : 'Choose a month'}">${months.map((ym, index) =>
       `<button type="button" data-spent-month="${index ? esc(ym) : ''}" aria-pressed="${selected === ym}"><span>${esc(spentMonthLabel(ym))}</span>${selected === ym ? '<span aria-hidden="true">✓</span>' : ''}</button>`).join('')}</div></details>` : '';
-  const head = SCAN + period;
+  const head = SCAN + period + bankCard();
   if (SPENT_MONTH.failed) return head + `<div class="card"><p>${ru ? 'Не удалось загрузить расходы.' : 'Couldn’t load spending.'}</p>
     <button type="button" class="small-btn" data-spent-retry>${ru ? 'Повторить' : 'Try again'}</button></div>`;
   if (!sp) return head + (SPENT_MONTH.pending ? `<div class="card" role="status">${ru ? 'Загрузка расходов…' : 'Loading spending…'}</div>` : empty(t('warming'), t('warmingHint')));
@@ -3289,7 +3424,8 @@ function viewDiet() {
         <span class="dx"><b>${esc(m.title)}</b><small>${esc(m.tagline || names[m.slot] + ' · ' + m.kcal + ' ' + KC())}${DIET.busy === 'swap:' + m.slot ? ' · ↻ …' : ''}</small></span>
         <span class="t">${esc(m.time)}</span></button>`).join('')}
       ${P.tip ? `<div class="dtip">💡 ${esc(P.tip)}</div>` : ''}
-      <button class="logbtn" style="margin:12px 0 0" data-diet-shop>🛒 ${localLabel('Add what’s missing to the list', 'Недостающее — в список')}</button></div>`;
+      <button class="logbtn" style="margin:12px 0 0" data-diet-shop>🛒 ${localLabel('Add what’s missing to the list', 'Недостающее — в список')}</button>
+      <button class="logbtn" style="margin:8px 0 0" data-diet-week>📅 ${localLabel('Plan the whole week', 'Меню на всю неделю')}</button></div>`;
   }
   // 2. how the day is going: one ring, two chips
   const E = D.eaten || {}, pct = Math.round((E.kcal || 0) / T.kcal * 100), left = T.kcal - (E.kcal || 0);
@@ -3304,6 +3440,8 @@ function viewDiet() {
     ${last ? `<span class="v">${last.sys}/${last.dia}${last.pulse ? ` <small>♥ ${last.pulse}</small>` : ''}</span> <span class="bplvl ${last.level}">${bpWord(last.level)}</span><span class="when">${esc(when(last.ts))}${D.bp.length > 1 ? ` · <a href="#" data-bp-list>${localLabel('history', 'история')}</a>` : ''}</span>`
       : `<b>${localLabel('Blood pressure', 'Давление')}</b><span class="when">${localLabel('Sitting, after 5 minutes of rest', 'Сидя, после 5 минут отдыха')}</span>`}</div>
     <button class="dbtn" data-bp-add>＋ ${localLabel('Add', 'Записать')}</button></div>
+    <div class="dbpx"><button class="chip${D.profile?.bpRemind ? ' on' : ''}" data-bp-remind>⏰ ${D.profile?.bpRemind ? localLabel('Reminders on', 'Напоминания вкл.') : localLabel('Remind me to measure', 'Напоминать измерять')}</button>
+      <button class="chip" data-health>📊 ${localLabel('Health report', 'Отчёт для врача')}</button></div>
     ${fresh && ['crisis', 'high2'].includes(last.level) ? `<div class="bpalert ${last.level}">${bpAdvice(last.level)}</div>` : ''}</div>`;
   // 4. the rules, folded away
   h += `<details class="card meal-fold"${DIET.rulesOpen ? ' open' : ''} data-diet-rules><summary><span>📋 ${localLabel('How this plan works', 'Как работает план')}</span>${DISCLOSURE_TRIANGLE}</summary><div style="margin-top:10px"><ul class="drules">
@@ -5410,6 +5548,7 @@ function confirmListDelete(id) {
 }
 function markListItemBought(item) {
   const mark = (scan = false) => {
+    aisleLearn(item.id);
     if (!queueDomoRow('tick', item.id)) return;
     closeInfo();
     uiSound('ok');
@@ -5441,7 +5580,9 @@ function openItem(id) {
     (it.done ? kv(t('boughtBy'), esc((it.doneBy ? it.doneBy + ' · ' : '') + when(it.doneAt))) : ''),
     canEdit ? [it.done
       ? { label: t('putBack'), main: true, fn: () => { if (queueDomoRow('untick', id)) closeInfo(); } }
-      : { label: t('markBought'), main: true, fn: () => markListItemBought(it) }] : []);
+      : { label: t('markBought'), main: true, fn: () => markListItemBought(it) }].concat(it.done ? [] : it.cl === S.me
+        ? [{ label: localLabel('🙋 I won’t buy it', '🙋 Не куплю'), fn: () => { closeInfo(); itemClaim(id, false); } }]
+        : [{ label: localLabel('🙋 I’ll buy it', '🙋 Я куплю'), fn: () => { closeInfo(); itemClaim(id, true); } }]) : []);
   $('itemPrices')?.addEventListener('click', () => openGroceryPrices(it));
   $('itemEdit')?.addEventListener('click', () => editListItem(id));
   $('itemDelete')?.addEventListener('click', () => confirmListDelete(id));
@@ -6079,7 +6220,7 @@ $('view').addEventListener('click', e => {
     row.classList.add('done', 'pop'); el.textContent = '✓'; uiSound('ok'); burst(el);
     row.style.height = row.offsetHeight + 'px'; requestAnimationFrame(() => row.classList.add('leave'));
     holdUntil = Math.max(holdUntil, Date.now() + 580);
-    queueDomoRow('tick', id);
+    aisleLearn(id); queueDomoRow('tick', id);
   } else if (d.untick) {
     if (queueDomoRow('untick', +d.untick)) uiSound('light');
   }

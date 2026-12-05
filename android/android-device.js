@@ -219,7 +219,7 @@ window.addEventListener('load', () => setTimeout(androidCheckApk, 6000));
 let lastAndroidWidget = '', lastAndroidPlaces = '', lastAndroidAuth = '';
 function syncAndroidWidget() {
   if (!AndroidDevice.syncWidget || !S || !Array.isArray(S.items)) return;
-  const items = S.items.filter(i => !i.done).map(i => ({n: String(i.n || ''), e: String(i.e || ''), g: String(i.g || 'other')}));
+  const items = S.items.filter(i => !i.done).map(i => ({id: Number(i.id) || 0, n: String(i.n || ''), e: String(i.e || ''), g: String(i.g || 'other')}));
   const data = JSON.stringify({title: localLabel('Shopping list', 'Список покупок'), empty: localLabel('Nothing to buy 🎉', 'Ничего не нужно 🎉'), items});
   if (data !== lastAndroidWidget) { lastAndroidWidget = data; AndroidDevice.syncWidget(data); }
   syncAndroidPlaces();
@@ -263,6 +263,10 @@ function paintShopAccess() {
   $('bankAccess').textContent = r.bankAccess ? localLabel('✅ DOMO can read payment notifications from the apps you switch on below', '✅ Домо читает уведомления о платежах только из включённых ниже приложений') :
     localLabel('Let DOMO see notifications, then switch on your bank’s app below. Nothing is read from apps left off.', 'Разрешите Домо видеть уведомления, затем включите приложение банка ниже. Другие приложения не читаются.');
   $('bankAllow').hidden = !!r.bankAccess;
+  if ($('batteryAccess') && AndroidDevice.batteryOk) { const ok = AndroidDevice.batteryOk();
+    $('batteryAccess').textContent = ok ? localLabel('✅ Battery: DOMO may run in the background', '✅ Батарея: Домо может работать в фоне') :
+      localLabel('⚠️ Samsung may put DOMO to sleep and alerts stop. Allow “Unrestricted” battery use.', '⚠️ Samsung может усыпить Домо, и оповещения перестанут приходить. Разрешите «Без ограничений».');
+    $('batteryAllow').hidden = ok; }
   const apps = r.bankApps || [];
   $('bankApps').innerHTML = !r.bankAccess ? '' : apps.length ? apps.map(a => `<label class="mrow"><span><b>🏦 ${esc(a.label)}</b><i>${esc(a.pkg)}</i></span><input type="checkbox" data-bank-app="${esc(a.pkg)}"${a.on ? ' checked' : ''}></label>`).join('') :
     `<p class="sub">${localLabel('Pay with your card once — your bank app will appear here.', 'Оплатите картой один раз — приложение банка появится здесь.')}</p>`;
@@ -272,9 +276,11 @@ function openShopAlerts() {
   openInfo(`<h3>📍 ${localLabel('Smart location & payments', 'Умная геолокация и платежи')}</h3>
     <p class="sub" id="radarAccess" role="status"></p>
     <button type="button" class="small-btn" id="radarAllow">${localLabel('Allow location', 'Разрешить геолокацию')}</button>
-    ${row('radar', localLabel('🛒 Store radar', '🛒 Радар магазинов'), localLabel('Walk into any shop or pharmacy → see what’s on your list. No setup.', 'Зашли в магазин или аптеку — Домо покажет, что в списке. Без настройки.'))}
+    ${row('radar', localLabel('🛒 Store radar', '🛒 Радар магазинов'), localLabel('Walk into a shop → what it has from your list and where it’s cheaper. In the shop, the list stays on your lock screen.', 'Зашли в магазин — что из списка там есть и где дешевле. В магазине список остаётся на экране блокировки.'))}
     ${row('family', localLabel('👨‍👩‍👧 Tell the family I’m shopping', '👨‍👩‍👧 Сообщать семье, что я в магазине'), localLabel('After a few minutes in a shop: “need anything?”', 'Через пару минут в магазине: «нужно что-нибудь?»'))}
-    ${row('nudge', localLabel('🏠 Leaving work', '🏠 Ухожу с работы'), localLabel('Weekday afternoons: “Heading home? 4 things on the list”', 'По будням: «Едете домой? В списке 4 вещи»'))}
+    ${row('nudge', localLabel('🏠 Leaving work', '🏠 Ухожу с работы'), localLabel('Weekday afternoons: “Heading home? Nikora on your way has 5 of 6” (+2 min)', 'По будням: «Едете домой? Nikora по пути: 5 из 6» (+2 мин)'))}
+    <p class="sub" id="batteryAccess" role="status"></p>
+    <button type="button" class="small-btn" id="batteryAllow" hidden>${localLabel('Allow background use', 'Разрешить работу в фоне')}</button>
     <p class="sub">${localLabel('“Remind me at work…” fires when you arrive. Set Home and Work in Places.', '«Напомни на работе…» сработает, когда приедете. Укажите дом и работу в «Местах».')}</p>
     <button type="button" class="small-btn ghost" id="radarPlaces">📍 ${localLabel('Places', 'Места')}</button>
     <h3 style="margin-top:18px">🏦 ${localLabel('Card payments → expenses', 'Оплаты картой → расходы')}</h3>
@@ -284,6 +290,7 @@ function openShopAlerts() {
   paintShopAccess();
   $('radarAllow').onclick = () => AndroidDevice.askShopAccess();
   $('bankAllow').onclick = () => AndroidDevice.openBankAccess();
+  $('batteryAllow').onclick = () => AndroidDevice.askBattery?.();
   $('radarPlaces').onclick = () => { closeInfo(); placesSettings(); };
   for (const k of ['radar', 'family', 'nudge']) $('radar_' + k).onchange = e => { AndroidDevice.setRadar(k, e.target.checked); uiSound('light'); };
   $('bankApps').onchange = e => { const a = e.target.closest('[data-bank-app]'); if (a) { AndroidDevice.setBankApp(a.dataset.bankApp, a.checked); uiSound('light'); } };
