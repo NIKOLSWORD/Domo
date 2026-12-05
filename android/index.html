@@ -867,6 +867,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 @media(prefers-reduced-motion:reduce){.today-map,.today-map>svg,.today-eta-preview{transition:none}.today-holding .today-hold-progress,.today-holding .today-hold-neck{animation:none}.today-map:active{transform:none}}
 #mPlaces{width:100%;text-align:start}
 .diary-clock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#newRemTimeBox[hidden],#newRemPlaceBox[hidden]{display:none}
 .place-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
 .place-extra{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:10px 0;padding:4px 12px 2px;border-radius:18px;background:rgba(74,29,63,.04)}
 .place-extra-actions{grid-column:1/-1;display:flex;justify-content:flex-end;align-items:center;gap:6px}
@@ -1462,7 +1463,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Domo/'; // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'android 2026.12.05-adb';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'android 2026.12.05-adc';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -4164,17 +4165,41 @@ function viewDates() {
   return (lvOf('reminders') === 'full' ? `<div class="rem-add-actions"><button class="logbtn" data-dateadd>${t('addDate')}</button></div>` : '') + h;
 }
 function newReminderForm() {
+  const pl = readPlaces(), places = [['home', '🏠 ' + localLabel('Home', 'Дом')], ['work', '💼 ' + localLabel('Work', 'Работа')],
+    ['store', '🛒 ' + localLabel('Any shop', 'Любой магазин')], ['pharmacy', '💊 ' + localLabel('Pharmacy', 'Аптека')]]
+    .concat((pl.extra || []).filter(x => x.name).map(x => [x.name.toLowerCase(), '📍 ' + x.name]));
+  let mode = 'time', place = 'home';
   openInfo(`<h3>⏰ ${localLabel('Add reminder','Добавить напоминание')}</h3>
     <label class="fld"><span>${localLabel('What to remember','О чём напомнить')}</span><input id="newRemText" maxlength="200"></label>
-    <label class="fld"><span>${localLabel('Date and time','Дата и время')}</span><input id="newRemTime" type="datetime-local"></label>`,
+    <div class="seg" id="newRemMode"><button type="button" data-v="time" class="on">⏰ ${localLabel('At a time', 'Ко времени')}</button><button type="button" data-v="place">📍 ${localLabel('When I arrive', 'Когда приду')}</button></div>
+    <label class="fld" id="newRemTimeBox"><span>${localLabel('Date and time','Дата и время')}</span><input id="newRemTime" type="datetime-local"></label>
+    <div id="newRemPlaceBox" hidden><div class="pick" id="newRemPlace">${places.map(([k, n], i) => `<button type="button" data-v="${esc(k)}" class="${i ? '' : 'on'}">${esc(n)}</button>`).join('')}</div>
+      <p class="fine" id="newRemPlaceHint"></p></div>`,
   [{ label:t('cancel'), fn:closeInfo }, { label:t('save'), main:true, fn:() => {
     const text = $('newRemText').value.trim(), when = $('newRemTime').value;
     if (!text) return $('newRemText').focus();
+    if (mode === 'place') {
+      closeInfo(); uiSound('ok');
+      return safe(call('place_rem_add', { text, place }).then(j => { if (j?.state) toast('📍 ' + localLabel('Reminder set', 'Напоминание сохранено')); }));
+    }
     if (!when || !Number.isFinite(new Date(when).getTime())) return $('newRemTime').focus();
     closeInfo();
     return submitToDomo('say', { text: localLabel('Set a reminder', 'Поставь напоминание') + ' ' + when.replace('T',' ') + ': ' + text },
       result => { afterDomo(result); if (!result.note) toast(t('done')); });
   } }]);
+  const hint = () => {
+    const missing = (place === 'home' && !placeAt(pl.homeAt)) || (place === 'work' && !placeAt(pl.workAt)) ||
+      ((pl.extra || []).some(x => x.name.toLowerCase() === place && !placeAt(x.at)));
+    $('newRemPlaceHint').textContent = place === 'store' || place === 'pharmacy'
+      ? localLabel('Fires when you walk into any ' + (place === 'store' ? 'shop' : 'pharmacy') + ' (Android app, location “all the time”).', 'Сработает, когда зайдёте в ' + (place === 'store' ? 'любой магазин' : 'любую аптеку') + ' (приложение Android, геолокация «всегда»).')
+      : missing ? localLabel('⚠️ This place isn’t pinned yet — set it in ☰ → Places so DOMO knows where it is.', '⚠️ Это место ещё не отмечено — укажите его в ☰ → Места.')
+      : localLabel('Fires when you get there, even with DOMO closed (Android app).', 'Сработает, когда приедете, даже если Домо закрыт (приложение Android).');
+  };
+  $('newRemMode').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; mode = b.dataset.v; uiSound('light');
+    $('newRemMode').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    $('newRemTimeBox').hidden = mode !== 'time'; $('newRemPlaceBox').hidden = mode !== 'place'; hint(); });
+  $('newRemPlace').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; place = b.dataset.v; uiSound('light');
+    $('newRemPlace').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); hint(); });
 }
 function dateForm(d) {
   d = d || { kind: 'birthday', scope: 'family', leads: [0, 3] };
