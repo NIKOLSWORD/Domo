@@ -123,7 +123,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 /* recording pill */
 .rec{display:none;align-items:center;gap:10px;background:var(--plum);color:var(--cream);border-radius:999px;padding:6px 6px 6px 16px;
   box-shadow:0 10px 24px rgba(74,29,63,.35),inset 0 2px 0 rgba(255,255,255,.12);margin-bottom:18px}
-.rec.on{display:flex}
+.rec.on{display:flex;min-height:56px;box-sizing:border-box}   /* same height whether held (no ✕/✓) or hands-free */
 .rec .hint{display:none;font-size:12.5px;font-weight:800;opacity:.85;white-space:nowrap;padding-right:12px}
 .rec.hold{transform:translateX(var(--slide,0px));transition:transform .05s}
 .rec.hold .hint{display:block}.rec.hold .cx,.rec.hold .ok{display:none}
@@ -382,7 +382,7 @@ button.dbox:not(.sel){opacity:.86;filter:saturate(.75)}button.dbox.sel{border-co
 .dhero p{margin:0 0 10px;font-size:14px;line-height:1.4;font-weight:700;opacity:.95}
 .dhero .meta{font-size:13px;font-weight:800;opacity:.92;margin-bottom:14px}
 .dhero .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.dhero .acts span{border-radius:16px;padding:12px;font-weight:900;font-size:15px;text-align:center;background:#fff;color:var(--orange-d);box-shadow:0 3px 8px rgba(120,50,0,.18)}
+.dhero .acts span{display:flex;align-items:center;justify-content:center;gap:6px;min-height:50px;white-space:nowrap;border-radius:16px;padding:10px 8px;font-weight:900;font-size:15px;line-height:1.1;text-align:center;background:#fff;color:var(--orange-d);box-shadow:0 3px 8px rgba(120,50,0,.18)}
 .dhero .acts span.ghost{background:rgba(255,255,255,.18);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
 .dhero.alldone{background:linear-gradient(160deg,#FFFAF2,var(--cream-2));color:var(--plum);box-shadow:var(--clay);cursor:default}
 .dhero.alldone .k{background:var(--cream-3)}
@@ -1453,7 +1453,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.05-acw';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.05-acx';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -3245,6 +3245,7 @@ function bpAdvice(level) {
     low: localLabel('If you feel dizzy or faint, sit or lie down and tell your doctor — as you lose weight, blood pressure medicine may need lowering.', 'Если кружится голова или слабость — сядьте или лягте и скажите врачу: при похудении дозу лекарств от давления иногда снижают.')
   }[level];
 }
+const KC = () => LANG === 'ru' ? 'ккал' : 'kcal';
 function dietSwitchCard(on) {
   const D = DIET.data, T = D?.targets, days = D?.profile?.since ? Math.floor((Date.now() - D.profile.since) / 864e5) + 1 : 0;
   const sub = !on ? localLabel('Tasty home food that helps you lose weight and brings blood pressure and sugar down', 'Вкусная домашняя еда, чтобы похудеть и снизить давление и сахар')
@@ -3269,14 +3270,14 @@ function viewDiet() {
     if (next) h += `<button class="dhero" data-diet-meal="${esc(next.slot)}"><span class="plate" aria-hidden="true">${esc(next.emoji)}</span>
         <span class="k">${dietMins(next.time) <= mins ? localLabel('Now', 'Сейчас') : localLabel('Next', 'Далее')} · ${names[next.slot]} · ${esc(next.time)}</span>
         <h3>${esc(next.title)}</h3>${next.tagline ? `<p>${esc(next.tagline)}</p>` : ''}
-        <div class="meta">⏱ ${next.minutes} ${min} · ${num(next.kcal)} kcal${next.portion ? ' · ' + esc(next.portion) : ''}${DIET.busy === 'swap:' + next.slot ? ' · ↻ …' : ''}</div>
+        <div class="meta">⏱ ${next.minutes} ${min} · ${num(next.kcal)} ${KC()}${next.portion ? ' · ' + esc(next.portion) : ''}${DIET.busy === 'swap:' + next.slot ? ' · ↻ …' : ''}</div>
         <div class="acts"><span>${localLabel('📖 Recipe', '📖 Рецепт')}</span><span class="ghost" data-diet-swap="${esc(next.slot)}">${localLabel('↻ Something else', '↻ Другое')}</span></div></button>`;
     else if (P.meals.every(m => done.has(m.slot))) h += `<div class="dhero alldone"><span class="plate" aria-hidden="true">🎉</span><span class="k">${localLabel('Today', 'Сегодня')}</span>
         <h3>${localLabel('All meals done!', 'Всё по плану!')}</h3><p>${localLabel('Great day. A short evening walk makes it even better.', 'Отличный день. Короткая вечерняя прогулка сделает его ещё лучше.')}</p></div>`;
     const rest = P.meals.filter(m => m !== next);
     h += `<div class="card"><h2>🍽 ${localLabel('Today’s menu', 'Меню на сегодня')}</h2>
       ${rest.map(m => `<button class="dmeal${done.has(m.slot) ? ' done' : ''}" data-diet-meal="${esc(m.slot)}"><span class="e" aria-hidden="true">${esc(m.emoji)}</span>
-        <span class="dx"><b>${esc(m.title)}</b><small>${esc(m.tagline || names[m.slot] + ' · ' + m.kcal + ' kcal')}${DIET.busy === 'swap:' + m.slot ? ' · ↻ …' : ''}</small></span>
+        <span class="dx"><b>${esc(m.title)}</b><small>${esc(m.tagline || names[m.slot] + ' · ' + m.kcal + ' ' + KC())}${DIET.busy === 'swap:' + m.slot ? ' · ↻ …' : ''}</small></span>
         <span class="t">${esc(m.time)}</span></button>`).join('')}
       ${P.tip ? `<div class="dtip">💡 ${esc(P.tip)}</div>` : ''}
       <button class="logbtn" style="margin:12px 0 0" data-diet-shop>🛒 ${localLabel('Add what’s missing to the list', 'Недостающее — в список')}</button></div>`;
@@ -3285,7 +3286,7 @@ function viewDiet() {
   const E = D.eaten || {}, pct = Math.round((E.kcal || 0) / T.kcal * 100), left = T.kcal - (E.kcal || 0);
   const chip = (ic, val, max, unit) => `<span class="chip ${val > max ? 'bad' : 'ok'}">${ic} ${num(Math.round(val))}/${num(max)} ${unit}</span>`;
   h += `<div class="card"><div class="dprog"><div class="dring${pct > 100 ? ' over' : ''}" style="--p:${Math.min(100, pct)}"><div><b>${num(Math.abs(left))}</b><small>${left >= 0 ? localLabel('kcal left', 'ккал осталось') : localLabel('kcal over', 'ккал сверху')}</small></div></div>
-    <div class="side"><b>${localLabel('Today', 'Сегодня')}: ${num(E.kcal || 0)} / ${num(T.kcal)} kcal</b>
+    <div class="side"><b>${localLabel('Today', 'Сегодня')}: ${num(E.kcal || 0)} / ${num(T.kcal)} ${KC()}</b>
       ${E.measured > 0 ? chip('🧂', E.sodium || 0, T.sodium, ru ? 'мг соли' : 'mg salt') + chip('🍬', E.sugar || 0, T.sugar, ru ? 'г сахара' : 'g sugar') : ''}
       ${T.perWeek < 0 ? `<div class="dgoal">🎯 ${localLabel(`First goal ${num(T.milestone)} kg`, `Первая цель ${num(T.milestone)} кг`)}${T.weeks ? ' · ' + localLabel(`${num(T.goal || T.milestone)} kg in ~${T.weeks} weeks`, `${num(T.goal || T.milestone)} кг через ~${T.weeks} нед.`) : ''}</div>` : ''}</div></div></div>`;
   // 3. blood pressure: one row, the alert only when it matters
@@ -3371,7 +3372,7 @@ function dietRecipe(slot) {
   openInfo(`<div class="drecipe"><div class="hd"><div class="big-ic">${esc(m.emoji)}</div><h3>${esc(m.title)}</h3></div>
     ${m.tagline ? `<p class="tag">${esc(m.tagline)}</p>` : ''}
     <p style="margin:0;color:var(--mute)">${SLOT_NAME()[m.slot]} · ${esc(m.time)} · ⏱ ${m.minutes} ${ru ? 'мин' : 'min'}${m.portion ? ' · ' + localLabel('your portion', 'ваша порция') + ': ' + esc(m.portion) : ''}</p>
-    <div class="dnut"><div><b>${m.kcal}</b><small>kcal</small></div><div><b>${m.protein}</b><small>${localLabel('protein g', 'белок г')}</small></div>
+    <div class="dnut"><div><b>${m.kcal}</b><small>${KC()}</small></div><div><b>${m.protein}</b><small>${localLabel('protein g', 'белок г')}</small></div>
       <div><b>${m.fiber}</b><small>${localLabel('fiber g', 'клетч. г')}</small></div><div><b>${m.sodium}</b><small>${localLabel('sodium mg', 'натрий мг')}</small></div></div>
     ${m.why ? `<div class="dtip">💪 ${esc(m.why)}</div>` : ''}
     <h4>${localLabel('Ingredients', 'Продукты')}${m.serves > 1 ? ' · ' + localLabel(`for ${m.serves}`, `на ${m.serves}`) : ''}</h4>${m.ingredients.map(i => `<div class="kv"><span>${esc(i.name)}</span><b>${esc(i.amount)}</b></div>`).join('')}
