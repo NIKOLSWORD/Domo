@@ -367,32 +367,55 @@ button.dbox:not(.sel){opacity:.86;filter:saturate(.75)}button.dbox.sel{border-co
 .prow{display:flex;align-items:center;gap:12px;padding:10px 2px;border-top:2px dashed rgba(74,29,63,.07)}
 .card h2+.prow{border-top:0}
 .track.mini{height:8px;margin-top:6px}
-/* 🥗 Diet mode */
-.diet-switch{display:flex;align-items:center;gap:12px}.diet-switch .ic{font-size:30px;flex:none}.diet-switch .txt{flex:1;min-width:0}
-.diet-switch b{display:block;font-size:16px}.diet-switch i{display:block;font-style:normal;font-size:12.5px;opacity:.7;margin-top:2px;line-height:1.35}
-.diet-on .diet-switch{background:linear-gradient(135deg,#E3F6E8,#CDEFD8)}
-.diet-on .card{box-shadow:0 8px 20px rgba(47,140,90,.12),inset 0 -3px 0 rgba(47,140,90,.06),inset 0 2px 0 #fff}
-.diet-on .dset{flex:none;border:0;border-radius:12px;background:#fff;width:38px;height:38px;font-size:17px;box-shadow:0 2px 6px rgba(47,140,90,.2)}
-.dbar{margin:10px 0 0}.dbar .l{display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-bottom:5px}.dbar .l span{opacity:.75}
-.dbar .fill.diet{background:linear-gradient(90deg,#8FD6A5,#2FA36B)}.dbar.over .fill.diet{background:linear-gradient(90deg,#F5A06E,#D9443A)}.dbar.over .l b{color:#C2372D}
-.dmeal{opacity:1;animation:none;display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none;font:inherit;color:inherit;padding:11px 0;border-top:1px solid rgba(47,140,90,.12);cursor:pointer}
-.dmeal:first-of-type{border-top:0}.dmeal .t{flex:none;width:48px;font-weight:900;font-size:13px;color:#2F8C5A}.dmeal .e{font-size:28px;flex:none}
-.dmeal .dx{flex:1;min-width:0;text-align:left}.dmeal .dx b{display:block;white-space:normal;line-height:1.25}.dmeal .dx i{display:block;font-style:normal;font-size:12.5px;opacity:.7;margin-top:2px}
-.dmeal.done{opacity:.55}.dmeal.done .dx b{text-decoration:line-through}.dmeal .ok{flex:none;font-size:18px}
-.dmeal.now{background:linear-gradient(90deg,rgba(143,214,165,.25),transparent);border-radius:14px;padding-left:8px;margin-left:-8px}
-.dtip{background:#E3F6E8;border-radius:14px;padding:10px 12px;font-size:13.5px;font-weight:700;margin-top:10px}
-.dgen{display:block;width:100%;border:0;border-radius:18px;padding:16px;font:inherit;font-weight:900;font-size:16px;color:#fff;background:linear-gradient(180deg,#5CC98A,#2F8C5A);box-shadow:0 6px 16px rgba(47,140,90,.35);cursor:pointer}
-.dgen:disabled{opacity:.6}.dgen i{display:block;font-style:normal;font-weight:700;font-size:12.5px;opacity:.85;margin-top:3px}
-.bplast{display:flex;align-items:center;gap:12px}.bplast .v{font-size:28px;font-weight:900;font-variant-numeric:tabular-nums}.bplast .v small{font-size:13px;opacity:.6}
-.bplvl{display:inline-block;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:900}
+/* 🥗 Diet mode: same cream cards, orange accents and food tiles as the rest of Meals */
+.diet-switch{display:flex;align-items:center;gap:12px}
+.diet-switch .ic{width:48px;height:48px;flex:none;border-radius:16px;background:linear-gradient(160deg,#FFE9D2,#FFD9B3);display:grid;place-items:center;font-size:26px;box-shadow:var(--clay-s)}
+.diet-switch .txt{flex:1;min-width:0}.diet-switch .txt b{display:block;font-size:16px;font-weight:900}
+.diet-switch .txt small{display:block;font-size:12.5px;color:var(--mute);margin-top:2px;line-height:1.35}
+.dset{flex:none;border:0;border-radius:14px;background:var(--cream-2);width:40px;height:40px;font-size:17px;box-shadow:var(--clay-s);cursor:pointer}
+.dhero{position:relative;overflow:hidden;width:100%;text-align:left;border:0;font:inherit;border-radius:28px;padding:18px;margin-bottom:14px;color:#fff;cursor:pointer;
+  background:linear-gradient(160deg,var(--orange-l),var(--orange) 60%,var(--orange-d));box-shadow:0 12px 26px rgba(217,111,23,.33),inset 0 -4px 0 rgba(0,0,0,.08),inset 0 2px 0 rgba(255,255,255,.35)}
+.dhero .k{display:inline-block;font-size:12px;font-weight:900;letter-spacing:.3px;background:rgba(255,255,255,.22);border-radius:999px;padding:4px 10px}
+.dhero .plate{position:absolute;right:-14px;top:-14px;width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:60px;pointer-events:none}
+.dhero h3{font-size:22px;font-weight:900;line-height:1.15;margin:10px 96px 6px 0}
+.dhero p{margin:0 0 10px;font-size:14px;line-height:1.4;font-weight:700;opacity:.95}
+.dhero .meta{font-size:13px;font-weight:800;opacity:.92;margin-bottom:14px}
+.dhero .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dhero .acts span{border-radius:16px;padding:12px;font-weight:900;font-size:15px;text-align:center;background:#fff;color:var(--orange-d);box-shadow:0 3px 8px rgba(120,50,0,.18)}
+.dhero .acts span.ghost{background:rgba(255,255,255,.18);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+.dhero.alldone{background:linear-gradient(160deg,#FFFAF2,var(--cream-2));color:var(--plum);box-shadow:var(--clay);cursor:default}
+.dhero.alldone .k{background:var(--cream-3)}
+.dmeal{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none;font:inherit;color:inherit;padding:10px 0;border-top:2px dashed rgba(74,29,63,.07);cursor:pointer}
+.card h2+.dmeal{border-top:0}
+.dmeal .e{position:relative;width:52px;height:52px;flex:none;border-radius:17px;background:linear-gradient(160deg,#FFE9D2,#FFD9B3);display:grid;place-items:center;font-size:28px;box-shadow:var(--clay-s)}
+.dmeal .dx{flex:1;min-width:0}.dmeal .dx b{display:block;font-size:15px;font-weight:900;line-height:1.25}
+.dmeal .dx small{display:block;font-size:12.5px;color:var(--mute);margin-top:2px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dmeal .t{flex:none;font-size:12px;font-weight:900;color:var(--plum-2);background:var(--cream-2);border-radius:999px;padding:4px 9px}
+.dmeal.done .e::after{content:'✓';position:absolute;right:-5px;bottom:-5px;width:22px;height:22px;border-radius:50%;background:#3FAE6E;color:#fff;font-size:13px;font-weight:900;display:grid;place-items:center;box-shadow:0 2px 5px rgba(0,0,0,.2)}
+.dmeal.done .dx b{color:var(--mute)}
+.dprog{display:flex;align-items:center;gap:14px}
+.dring{width:86px;height:86px;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--orange) calc(var(--p) * 1%),var(--cream-2) 0)}
+.dring.over{background:conic-gradient(#D9443A calc(var(--p) * 1%),var(--cream-2) 0)}
+.dring>div{width:66px;height:66px;border-radius:50%;background:var(--cream);display:grid;place-items:center;align-content:center;text-align:center;line-height:1.05}
+.dring b{font-size:17px;font-weight:900;font-variant-numeric:tabular-nums}.dring small{font-size:10.5px;color:var(--mute);display:block;margin-top:2px}
+.dprog .side{flex:1;min-width:0}.dprog .side>b{display:block;font-size:15px;font-weight:900}
+.chip.ok{background:#DDF5E6;color:#1E7A48}.chip.bad{background:#FFD6D1;color:#B0281C}
+.dgoal{font-size:13px;color:var(--plum-2);margin-top:8px;line-height:1.35}
+.dbp{display:flex;align-items:center;gap:12px}.dbp .ic{font-size:24px;flex:none}.dbp .grow{flex:1;min-width:0}
+.dbp .v{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}.dbp .v small{font-size:12px;color:var(--mute)}
+.dbp .when{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.dbtn{flex:none;border:0;border-radius:14px;background:var(--cream-2);color:var(--plum-2);font:inherit;font-weight:900;font-size:14px;padding:10px 12px;box-shadow:var(--clay-s);cursor:pointer}
+.dtip{background:var(--cream-2);border-radius:14px;padding:10px 12px;font-size:13.5px;font-weight:700;margin-top:10px;line-height:1.4}
+.bplvl{display:inline-block;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:900;vertical-align:middle}
 .bplvl.normal{background:#DDF5E6;color:#1E7A48}.bplvl.elevated{background:#FFF3C9;color:#8A6A00}.bplvl.high1{background:#FFE4C9;color:#9A4A00}
 .bplvl.high2{background:#FFD6D1;color:#B0281C}.bplvl.crisis{background:#D9271C;color:#fff}.bplvl.low{background:#DCEBFF;color:#1F4F9A}
-.bpalert{border-radius:16px;padding:12px 14px;font-weight:800;font-size:14px;line-height:1.4;margin:10px 0}.bpalert.crisis{background:#D9271C;color:#fff}.bpalert.high2{background:#FFD6D1;color:#8A1C12}
-.drules li{margin:6px 0;line-height:1.4}.drules{padding-left:20px;margin:6px 0 0;font-size:14px}
-.dcheck{display:flex;align-items:center;gap:10px;font-weight:800;margin:8px 0}.dcheck input{width:22px;height:22px;flex:none;accent-color:#2F8C5A}
-.drecipe h4{margin:14px 0 6px}.drecipe ol{padding-left:20px;margin:0}.drecipe ol li{margin:6px 0;line-height:1.4}
-.dnut{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}.dnut div{background:#E3F6E8;border-radius:12px;padding:8px 4px;text-align:center}
-.dnut b{display:block;font-size:15px}.dnut small{font-size:11px;opacity:.7}
+.bpalert{border-radius:16px;padding:12px 14px;font-weight:800;font-size:14px;line-height:1.4;margin:10px 0 0}.bpalert.crisis{background:#D9271C;color:#fff}.bpalert.high2{background:#FFD6D1;color:#8A1C12}.bpalert.calm{background:var(--cream-2)}
+.drules li{margin:7px 0;line-height:1.4}.drules{padding-left:20px;margin:0;font-size:14px}
+.dcheck{display:flex;align-items:center;gap:10px;font-weight:800;margin:8px 0}.dcheck input{width:22px;height:22px;flex:none;accent-color:var(--orange)}
+.drecipe .tag{margin:0 0 4px;font-size:15px;line-height:1.4;color:var(--plum-2)}
+.drecipe h4{margin:16px 0 6px}.drecipe ol{padding-left:20px;margin:0}.drecipe ol li{margin:7px 0;line-height:1.45}
+.dnut{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}.dnut div{background:var(--cream-2);border-radius:12px;padding:8px 4px;text-align:center}
+.dnut b{display:block;font-size:15px}.dnut small{font-size:11px;color:var(--mute)}
 .kc{flex:none;text-align:right;min-width:64px}.kc b{display:block;font-size:20px;font-weight:900}.kc small{font-size:11px;color:var(--mute)}
 .wcard{cursor:pointer}
 .wtop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
@@ -1430,7 +1453,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Domo/'; // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'android 2026.12.05-acv';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'android 2026.12.05-acw';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -3232,62 +3255,72 @@ function bpAdvice(level) {
   }[level];
 }
 function dietSwitchCard(on) {
-  return `<div class="card diet-switch"><span class="ic">🥗</span><div class="txt"><b>${localLabel('Diet mode', 'Режим диеты')}</b>
-    <i>${on ? localLabel('Domo plans what, when and how much you eat', 'Домо планирует, что, когда и сколько есть') : localLabel('A daily meal plan to lose weight and bring blood pressure and sugar down', 'План питания на каждый день: похудеть, снизить давление и сахар')}</i></div>
+  const D = DIET.data, T = D?.targets, days = D?.profile?.since ? Math.floor((Date.now() - D.profile.since) / 864e5) + 1 : 0;
+  const sub = !on ? localLabel('Tasty home food that helps you lose weight and brings blood pressure and sugar down', 'Вкусная домашняя еда, чтобы похудеть и снизить давление и сахар')
+    : [days ? localLabel('Day ' + days, 'День ' + days) : '', T?.perWeek < 0 ? localLabel('≈ −' + num(-T.perWeek) + ' kg a week', '≈ −' + num(-T.perWeek) + ' кг в неделю') : ''].filter(Boolean).join(' · ') || localLabel('On', 'Включён');
+  return `<div class="card diet-switch"><span class="ic" aria-hidden="true">🥗</span><div class="txt"><b>${localLabel('Diet mode', 'Режим диеты')}</b><small>${sub}</small></div>
     ${on ? `<button class="dset" data-diet-setup aria-label="${localLabel('Diet settings', 'Настройки диеты')}">⚙️</button>` : ''}
-    <button class="switch${on ? ' on' : ''}" data-diet-toggle aria-label="${localLabel('Diet mode', 'Режим диеты')}"><i></i></button></div>`;
+    <button class="switch${on ? ' on' : ''}" data-diet-toggle aria-pressed="${on}" aria-label="${localLabel('Diet mode', 'Режим диеты')}"><i></i></button></div>`;
 }
+const dietMins = time => { const [a, b] = String(time).split(':').map(Number); return a * 60 + b; };
 function viewDiet() {
-  const D = DIET.data, T = D.targets, ru = LANG === 'ru', names = SLOT_NAME();
-  let h = dietSwitchCard(true);
-  if (!T) return h + `<div class="card"><b>${localLabel('Domo needs a few details', 'Домо нужно несколько данных')}</b><p style="margin:6px 0 12px;opacity:.75">${localLabel('Height, birth year, sex and weight — to work out how much you should eat.', 'Рост, год рождения, пол и вес — чтобы рассчитать, сколько вам есть.')}</p>
-    <button class="dgen" data-diet-setup>${localLabel('Fill in', 'Заполнить')}</button></div>`;
-  const E = D.eaten || {}, bar = (label, val, max, unit, measured = true) => {
-    if (!measured) return '';
-    const over = val > max;
-    return `<div class="dbar${over ? ' over' : ''}"><div class="l"><span>${label}</span><b>${num(Math.round(val))} / ${num(max)} ${unit}</b></div>
-      <div class="track"><div class="fill diet" data-w="${Math.max(2, Math.min(100, val / max * 100))}"></div></div></div>`;
-  };
-  // today
-  const lose = T.perWeek < 0;
-  h += `<div class="card"><h2>📊 ${localLabel('Today', 'Сегодня')}<small style="font-size:12px;opacity:.7;margin-left:6px">${lose ? localLabel('≈ −' + num(-T.perWeek) + ' kg a week', '≈ −' + num(-T.perWeek) + ' кг в неделю') : ''}</small></h2>
-    ${bar(localLabel('Calories', 'Калории'), E.kcal || 0, T.kcal, 'kcal')}
-    ${bar(localLabel('Salt (sodium)', 'Соль (натрий)'), E.sodium || 0, T.sodium, 'mg', E.measured > 0)}
-    ${bar(localLabel('Sugar', 'Сахар'), E.sugar || 0, T.sugar, 'g', E.measured > 0)}
-    ${lose ? `<div class="dtip">🎯 ${localLabel(`First goal: ${num(T.milestone)} kg (−7%). That alone more than halves the risk of diabetes.`, `Первая цель: ${num(T.milestone)} кг (−7%). Уже это вдвое снижает риск диабета.`)}${T.weeks ? ' ' + localLabel(`Goal ${num(T.goal || T.milestone)} kg in about ${T.weeks} weeks.`, `Цель ${num(T.goal || T.milestone)} кг — примерно через ${T.weeks} нед.`) : ''}</div>` : ''}</div>`;
-  // blood pressure
-  const last = D.bp?.[0];
-  h += `<div class="card"><h2>❤️ ${localLabel('Blood pressure', 'Давление')}</h2>
-    ${last ? `<div class="bplast"><div class="v">${last.sys}/${last.dia}${last.pulse ? ` <small>♥ ${last.pulse}</small>` : ''}</div><div><span class="bplvl ${last.level}">${bpWord(last.level)}</span><br><small style="opacity:.65">${esc(when(last.ts))}</small></div></div>
-      ${['crisis', 'high2'].includes(last.level) && Date.now() - last.ts < 6 * 3600000 ? `<div class="bpalert ${last.level}">${bpAdvice(last.level)}</div>` : ''}` :
-      `<p style="margin:4px 0 0;opacity:.75">${localLabel('Measure sitting, after 5 minutes of rest — morning and evening.', 'Измеряйте сидя, после 5 минут отдыха — утром и вечером.')}</p>`}
-    <div class="logrow" style="margin-top:10px"><button class="logbtn" data-bp-add>➕ ${localLabel('Add reading', 'Записать давление')}</button>${D.bp?.length > 1 ? `<button class="logbtn" data-bp-list>📈 ${localLabel('History', 'История')}</button>` : ''}</div></div>`;
-  // the plan
+  const D = DIET.data, T = D.targets, ru = LANG === 'ru', names = SLOT_NAME(), min = ru ? 'мин' : 'min';
+  let h = dietSwitchCard(true) + dietTabs();
+  if (!T) return h + `<div class="card"><b>${localLabel('Domo needs a few details', 'Домо нужно несколько данных')}</b><p style="margin:6px 0 12px;color:var(--mute)">${localLabel('Height, birth year, sex and weight — to work out how much you should eat.', 'Рост, год рождения, пол и вес — чтобы рассчитать, сколько вам есть.')}</p>
+    <button class="gen" data-diet-setup><b>${localLabel('Fill in', 'Заполнить')}</b></button></div>`;
   const P = D.today;
-  if (!P) h += `<button class="dgen" data-diet-plan${DIET.busy ? ' disabled' : ''}>${DIET.busy === 'plan' ? localLabel('Planning your day…', 'Составляю план…') : localLabel('🍽 Plan my meals for today', '🍽 Составить меню на сегодня')}
+  // 1. the food first
+  if (!P) h += `<button class="gen${DIET.busy === 'plan' ? ' busy' : ''}" data-diet-plan${DIET.busy ? ' disabled' : ''}><b>${DIET.busy === 'plan' ? localLabel('Cooking up your day…', 'Придумываю меню…') : localLabel('🍲 What do we eat today?', '🍲 Что едим сегодня?')}</b>
       <i>${T.slots.map(s => s.time + ' ' + names[s.slot]).join(' · ')}</i></button>`;
   else {
     const now = new Date(), mins = now.getHours() * 60 + now.getMinutes(), done = new Set(P.done || []);
-    const next = P.meals.find(m => !done.has(m.slot) && (() => { const [a, b] = m.time.split(':').map(Number); return a * 60 + b + 90 > mins; })());
-    h += `<div class="card"><h2>🍽 ${localLabel('Today’s menu', 'Меню на сегодня')}<span class="count">${num(P.meals.reduce((a, m) => a + m.kcal, 0))} kcal</span></h2>
-      ${P.meals.map(m => `<button class="dmeal${done.has(m.slot) ? ' done' : ''}${m === next ? ' now' : ''}" data-diet-meal="${esc(m.slot)}">
-        <span class="t">${esc(m.time)}</span><span class="e">${esc(m.emoji)}</span><span class="dx"><b>${esc(m.title)}</b><i>${names[m.slot]} · ${m.kcal} kcal · ⏱ ${m.minutes} ${ru ? 'мин' : 'min'}${DIET.busy === 'swap:' + m.slot ? ' · ↻ …' : ''}</i></span>
-        ${done.has(m.slot) ? '<span class="ok">✅</span>' : ''}</button>`).join('')}
+    const next = P.meals.find(m => !done.has(m.slot) && dietMins(m.time) + 90 > mins);
+    if (next) h += `<button class="dhero" data-diet-meal="${esc(next.slot)}"><span class="plate" aria-hidden="true">${esc(next.emoji)}</span>
+        <span class="k">${dietMins(next.time) <= mins ? localLabel('Now', 'Сейчас') : localLabel('Next', 'Далее')} · ${names[next.slot]} · ${esc(next.time)}</span>
+        <h3>${esc(next.title)}</h3>${next.tagline ? `<p>${esc(next.tagline)}</p>` : ''}
+        <div class="meta">⏱ ${next.minutes} ${min} · ${num(next.kcal)} kcal${next.portion ? ' · ' + esc(next.portion) : ''}${DIET.busy === 'swap:' + next.slot ? ' · ↻ …' : ''}</div>
+        <div class="acts"><span>${localLabel('📖 Recipe', '📖 Рецепт')}</span><span class="ghost" data-diet-swap="${esc(next.slot)}">${localLabel('↻ Something else', '↻ Другое')}</span></div></button>`;
+    else if (P.meals.every(m => done.has(m.slot))) h += `<div class="dhero alldone"><span class="plate" aria-hidden="true">🎉</span><span class="k">${localLabel('Today', 'Сегодня')}</span>
+        <h3>${localLabel('All meals done!', 'Всё по плану!')}</h3><p>${localLabel('Great day. A short evening walk makes it even better.', 'Отличный день. Короткая вечерняя прогулка сделает его ещё лучше.')}</p></div>`;
+    const rest = P.meals.filter(m => m !== next);
+    h += `<div class="card"><h2>🍽 ${localLabel('Today’s menu', 'Меню на сегодня')}</h2>
+      ${rest.map(m => `<button class="dmeal${done.has(m.slot) ? ' done' : ''}" data-diet-meal="${esc(m.slot)}"><span class="e" aria-hidden="true">${esc(m.emoji)}</span>
+        <span class="dx"><b>${esc(m.title)}</b><small>${esc(m.tagline || names[m.slot] + ' · ' + m.kcal + ' kcal')}${DIET.busy === 'swap:' + m.slot ? ' · ↻ …' : ''}</small></span>
+        <span class="t">${esc(m.time)}</span></button>`).join('')}
       ${P.tip ? `<div class="dtip">💡 ${esc(P.tip)}</div>` : ''}
-      <div class="logrow" style="margin-top:12px"><button class="logbtn" data-diet-shop>🛒 ${localLabel('Add ingredients to the list', 'Продукты в список')}</button></div></div>`;
+      <button class="logbtn" style="margin:12px 0 0" data-diet-shop>🛒 ${localLabel('Add what’s missing to the list', 'Недостающее — в список')}</button></div>`;
   }
-  // rules
-  h += `<div class="card"><h2>📋 ${localLabel('Your rules', 'Ваши правила')}</h2><ul class="drules">
-    <li>🧂 ${localLabel(`Salt: no more than ${num(T.sodium)} mg sodium a day — about ${T.sodium <= 1500 ? '⅔' : '1'} teaspoon of salt, including what is already in bread and cheese. No added salt at the table.`, `Соль: не больше ${num(T.sodium)} мг натрия в день — около ${T.sodium <= 1500 ? '⅔' : '1'} чайной ложки соли, включая хлеб и сыр. Не досаливать.`)}</li>
-    <li>🥬 ${localLabel('Half of lunch and dinner is vegetables.', 'Половина обеда и ужина — овощи.')}</li>
-    <li>🌾 ${localLabel('Buckwheat, oats, bulgur, beans and whole-grain bread instead of white bread, puri and pastries.', 'Гречка, овсянка, булгур, фасоль и цельнозерновой хлеб вместо белого хлеба, пури и выпечки.')}</li>
-    <li>🥤 ${localLabel(`No sugary drinks or juice. Sugar ≤ ${T.sugar} g a day. Water, tea, coffee without sugar.`, `Никаких сладких напитков и соков. Сахар ≤ ${T.sugar} г в день. Вода, чай, кофе без сахара.`)}</li>
-    <li>🚶 ${localLabel('Walk 30 minutes, 5 days a week (150 min).', 'Ходите 30 минут 5 дней в неделю (150 мин).')}</li>
-    <li>🍷 ${localLabel('Alcohol raises blood pressure: best none.', 'Алкоголь повышает давление: лучше совсем без него.')}</li>
-    <li>⚖️ ${localLabel('Weigh in once a week, same morning, before breakfast.', 'Взвешивайтесь раз в неделю, в одно утро, до завтрака.')}</li></ul>
-    <p class="fine" style="text-align:left;margin:12px 0 0">${localLabel('Domo isn’t a doctor. Show this plan to yours.', 'Домо не врач. Покажите этот план своему врачу.')}
-    ${D.profile.bpMeds || D.profile.sugarMeds ? localLabel(' You take medicine: as you eat less salt and lose weight, the dose may need to go down — don’t change it yourself, ask your doctor.', ' Вы принимаете лекарства: при меньшем количестве соли и снижении веса дозу иногда снижают — не меняйте её сами, спросите врача.') : ''}</p></div>`;
+  // 2. how the day is going: one ring, two chips
+  const E = D.eaten || {}, pct = Math.round((E.kcal || 0) / T.kcal * 100), left = T.kcal - (E.kcal || 0);
+  const chip = (ic, val, max, unit) => `<span class="chip ${val > max ? 'bad' : 'ok'}">${ic} ${num(Math.round(val))}/${num(max)} ${unit}</span>`;
+  h += `<div class="card"><div class="dprog"><div class="dring${pct > 100 ? ' over' : ''}" style="--p:${Math.min(100, pct)}"><div><b>${num(Math.abs(left))}</b><small>${left >= 0 ? localLabel('kcal left', 'ккал осталось') : localLabel('kcal over', 'ккал сверху')}</small></div></div>
+    <div class="side"><b>${localLabel('Today', 'Сегодня')}: ${num(E.kcal || 0)} / ${num(T.kcal)} kcal</b>
+      ${E.measured > 0 ? chip('🧂', E.sodium || 0, T.sodium, ru ? 'мг соли' : 'mg salt') + chip('🍬', E.sugar || 0, T.sugar, ru ? 'г сахара' : 'g sugar') : ''}
+      ${T.perWeek < 0 ? `<div class="dgoal">🎯 ${localLabel(`First goal ${num(T.milestone)} kg`, `Первая цель ${num(T.milestone)} кг`)}${T.weeks ? ' · ' + localLabel(`${num(T.goal || T.milestone)} kg in ~${T.weeks} weeks`, `${num(T.goal || T.milestone)} кг через ~${T.weeks} нед.`) : ''}</div>` : ''}</div></div></div>`;
+  // 3. blood pressure: one row, the alert only when it matters
+  const last = D.bp?.[0], fresh = last && Date.now() - last.ts < 6 * 3600000;
+  h += `<div class="card"><div class="dbp"><span class="ic" aria-hidden="true">❤️</span><div class="grow">
+    ${last ? `<span class="v">${last.sys}/${last.dia}${last.pulse ? ` <small>♥ ${last.pulse}</small>` : ''}</span> <span class="bplvl ${last.level}">${bpWord(last.level)}</span><span class="when">${esc(when(last.ts))}${D.bp.length > 1 ? ` · <a href="#" data-bp-list>${localLabel('history', 'история')}</a>` : ''}</span>`
+      : `<b>${localLabel('Blood pressure', 'Давление')}</b><span class="when">${localLabel('Sitting, after 5 minutes of rest', 'Сидя, после 5 минут отдыха')}</span>`}</div>
+    <button class="dbtn" data-bp-add>＋ ${localLabel('Add', 'Записать')}</button></div>
+    ${fresh && ['crisis', 'high2'].includes(last.level) ? `<div class="bpalert ${last.level}">${bpAdvice(last.level)}</div>` : ''}</div>`;
+  // 4. the rules, folded away
+  h += `<details class="card meal-fold"${DIET.rulesOpen ? ' open' : ''} data-diet-rules><summary><span>📋 ${localLabel('How this plan works', 'Как работает план')}</span>${DISCLOSURE_TRIANGLE}</summary><div style="margin-top:10px"><ul class="drules">
+    <li>🧂 ${localLabel(`Salt: up to ${num(T.sodium)} mg sodium a day — about ${T.sodium <= 1500 ? '⅔' : '1'} teaspoon, bread and cheese included. Herbs, garlic, lemon and tkemali carry the flavour.`, `Соль: до ${num(T.sodium)} мг натрия в день — около ${T.sodium <= 1500 ? '⅔' : '1'} ч. ложки, включая хлеб и сыр. Вкус дают травы, чеснок, лимон и ткемали.`)}</li>
+    <li>🥬 ${localLabel('Half of lunch and dinner is vegetables and greens.', 'Половина обеда и ужина — овощи и зелень.')}</li>
+    <li>🌾 ${localLabel('Buckwheat, beans, mchadi and whole-grain bread instead of white bread, puri and pastries.', 'Гречка, фасоль, мчади и цельнозерновой хлеб вместо белого хлеба, пури и выпечки.')}</li>
+    <li>🥤 ${localLabel(`No sugary drinks or juice; sugar up to ${T.sugar} g a day.`, `Без сладких напитков и соков; сахар до ${T.sugar} г в день.`)}</li>
+    <li>🚶 ${localLabel('Walk 30 minutes, 5 days a week.', 'Ходите 30 минут 5 дней в неделю.')}</li>
+    <li>🍷 ${localLabel('Alcohol raises blood pressure — best none.', 'Алкоголь повышает давление — лучше без него.')}</li>
+    <li>⚖️ ${localLabel('Weigh in once a week, same morning, before breakfast.', 'Взвешивайтесь раз в неделю, утром до завтрака.')}</li></ul>
+    <p class="fine" style="text-align:left;margin:12px 0 0">${localLabel('Domo isn’t a doctor — show this plan to yours.', 'Домо не врач — покажите этот план своему врачу.')}${D.profile.bpMeds || D.profile.sugarMeds ? localLabel(' As you eat less salt and lose weight, your medicine dose may need to go down: don’t change it yourself, ask your doctor.', ' При меньшем количестве соли и снижении веса дозу лекарств иногда снижают: не меняйте её сами, спросите врача.') : ''}</p></div></details>`;
   return h;
+}
+/** With Diet mode on, the family's meals, fridge and weekly plan are one tap away. */
+function dietTabs() {
+  const v = DIET.view || 'diet';
+  return `<div class="seg"><button data-diet-view="diet" class="${v === 'diet' ? 'on' : ''}">🥗 ${localLabel('My diet', 'Моя диета')}</button>
+    <button data-diet-view="meals" class="${v === 'meals' ? 'on' : ''}">🍲 ${localLabel('Meals & fridge', 'Еда и холодильник')}</button></div>`;
 }
 function dietSetup(turnOn) {
   const D = DIET.data || {}, p = D.profile || {}, b = D.body || {}, ru = LANG === 'ru';
@@ -3309,26 +3342,30 @@ function dietSetup(turnOn) {
     <div class="frow"><label class="fld"><span>${localLabel('I wake up', 'Встаю')}</span><input type="time" id="dWake" value="${esc(p.wake || '07:30')}"></label>
       <label class="fld"><span>${localLabel('I go to bed', 'Ложусь')}</span><input type="time" id="dSleep" value="${esc(p.sleep || '23:00')}"></label></div>
     <div class="pick" id="dMeals">${[3, 4, 5].map(n => `<button data-v="${n}" class="${(p.meals || 4) === n ? 'on' : ''}">${n} ${localLabel('meals', 'приёма пищи')}</button>`).join('')}</div>
+    <h4>${localLabel('Your food', 'Ваша еда')}</h4>
+    ${field('dLikes', localLabel('Dishes we love', 'Любимые блюда'), p.likes || '', localLabel('e.g. lobio, chakhokhbili, borscht, spicy', 'например, лобио, чахохбили, борщ, остренькое'))}
     ${field('dAvoid', localLabel('Foods I don’t eat', 'Что я не ем'), p.avoid || '', localLabel('e.g. fish, mushrooms', 'например, рыба, грибы'))}
+    <p class="fine" style="text-align:left;margin:2px 0 6px">${localLabel('Lunch and dinner are cooked for:', 'Обед и ужин готовим на:')}</p>
+    <div class="pick" id="dFam">${[['1', localLabel('The whole family', 'Всю семью')], ['0', localLabel('Just me', 'Только меня')]].map(([v, l]) => `<button data-v="${v}" class="${(p.family !== false) === (v === '1') ? 'on' : ''}">${l}</button>`).join('')}</div>
     ${chk('dNotify', p.notify !== false, localLabel('Notify me at meal times', 'Напоминать о еде'))}
     <p class="fine" style="text-align:left">${localLabel('Domo isn’t a doctor: this plan follows the DASH diet and diabetes-prevention guidelines. Show it to your doctor.', 'Домо не врач: план основан на диете DASH и рекомендациях по профилактике диабета. Покажите его врачу.')}</p>`,
     [{ label: t('cancel'), fn: closeInfo }, { label: turnOn ? localLabel('Start', 'Начать') : t('save'), main: true, fn: () => {
       const pick = id => document.querySelector('#' + id + ' .on')?.dataset.v || '';
       const data = { bp: $('dBp').checked, sugar: $('dSugar').checked, chol: $('dChol').checked, bpMeds: $('dBpMeds').checked, sugarMeds: $('dSugarMeds').checked,
-        avoid: $('dAvoid').value.trim(), meals: +pick('dMeals') || 4, wake: $('dWake').value, sleep: $('dSleep').value, notify: $('dNotify').checked };
+        avoid: $('dAvoid').value.trim(), likes: $('dLikes').value.trim(), family: pick('dFam') !== '0', meals: +pick('dMeals') || 4, wake: $('dWake').value, sleep: $('dSleep').value, notify: $('dNotify').checked };
       if (turnOn) data.on = true;
       const body = { height: $('dH').value, birth: $('dBirth').value, goal: $('dGoal').value.replace(',', '.'), sex: pick('dSex'), activity: pick('dAct') };
       const w = parseFloat($('dW').value.replace(',', '.'));
       if (w && w !== D.targets?.kg) body.weight = w;
       if (!body.height || !body.birth || !body.sex || !(w || D.targets?.kg)) return toast(localLabel('Fill in height, birth year, sex and weight', 'Заполните рост, год рождения, пол и вес'));
       closeInfo(); uiSound('ok');
-      safe(call('diet_save', { data, body }, { quiet: true }).then(j => {
+      safe(call('diet_mode_save', { data, body }, { quiet: true }).then(j => {
         if (!j?.diet) return;
         dietSet(j.diet); BODY.data = null;
         if (j.diet.on && j.diet.targets && !j.diet.today) dietMakePlan();
       }));
     } }]);
-  ['dSex', 'dAct', 'dMeals'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return;
+  ['dSex', 'dAct', 'dMeals', 'dFam'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return;
     document.querySelectorAll('#' + id + ' button').forEach(x => x.classList.toggle('on', x === b)); }));
 }
 function dietMakePlan(swap) {
@@ -3341,11 +3378,12 @@ function dietRecipe(slot) {
   const m = DIET.data?.today?.meals.find(x => x.slot === slot); if (!m) return;
   const done = (DIET.data.today.done || []).includes(slot), ru = LANG === 'ru';
   openInfo(`<div class="drecipe"><div class="hd"><div class="big-ic">${esc(m.emoji)}</div><h3>${esc(m.title)}</h3></div>
-    <p style="margin:0;opacity:.75">${SLOT_NAME()[m.slot]} · ${esc(m.time)} · ⏱ ${m.minutes} ${ru ? 'мин' : 'min'}</p>
+    ${m.tagline ? `<p class="tag">${esc(m.tagline)}</p>` : ''}
+    <p style="margin:0;color:var(--mute)">${SLOT_NAME()[m.slot]} · ${esc(m.time)} · ⏱ ${m.minutes} ${ru ? 'мин' : 'min'}${m.portion ? ' · ' + localLabel('your portion', 'ваша порция') + ': ' + esc(m.portion) : ''}</p>
     <div class="dnut"><div><b>${m.kcal}</b><small>kcal</small></div><div><b>${m.protein}</b><small>${localLabel('protein g', 'белок г')}</small></div>
       <div><b>${m.fiber}</b><small>${localLabel('fiber g', 'клетч. г')}</small></div><div><b>${m.sodium}</b><small>${localLabel('sodium mg', 'натрий мг')}</small></div></div>
-    ${m.why ? `<div class="dtip">💚 ${esc(m.why)}</div>` : ''}
-    <h4>${localLabel('Ingredients', 'Продукты')}</h4>${m.ingredients.map(i => `<div class="kv"><span>${esc(i.name)}</span><b>${esc(i.amount)}</b></div>`).join('')}
+    ${m.why ? `<div class="dtip">💪 ${esc(m.why)}</div>` : ''}
+    <h4>${localLabel('Ingredients', 'Продукты')}${m.serves > 1 ? ' · ' + localLabel(`for ${m.serves}`, `на ${m.serves}`) : ''}</h4>${m.ingredients.map(i => `<div class="kv"><span>${esc(i.name)}</span><b>${esc(i.amount)}</b></div>`).join('')}
     <h4>${localLabel('How to make it', 'Как приготовить')}</h4><ol>${m.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></div>`,
     [{ label: '↻ ' + localLabel('Something else', 'Другое блюдо'), fn: () => { closeInfo(); dietMakePlan(slot); } },
      ...(done ? [] : [{ label: '✓ ' + localLabel('I ate this', 'Я это съел(а)'), main: true, fn: () => {
@@ -3380,28 +3418,35 @@ function bpHistory() {
     safe(call('bp_del', { ts: +b.dataset.bpdel }, { quiet: true }).then(j => { if (j?.diet) { dietSet(j.diet); bpHistory(); } })); });
 }
 $('view').addEventListener('click', e => {
-  const el = e.target.closest('[data-diet-toggle],[data-diet-setup],[data-diet-plan],[data-diet-meal],[data-diet-shop],[data-bp-add],[data-bp-list]');
+  const el = e.target.closest('[data-diet-toggle],[data-diet-setup],[data-diet-plan],[data-diet-swap],[data-diet-meal],[data-diet-shop],[data-diet-view],[data-bp-add],[data-bp-list]');
   if (!el) return;
   e.stopPropagation();
   const D = DIET.data;
   if (el.matches('[data-diet-toggle]')) {
     if (!D?.on) return dietSetup(true);
-    if (!confirm(localLabel('Turn Diet mode off?', 'Выключить режим диеты?'))) return;
-    uiSound('light'); dietSet({ ...D, on: false });
-    return safe(call('diet_save', { data: { on: false } }, { quiet: true }).then(j => j?.diet && dietSet(j.diet)));
+    e.preventDefault();
+    return openInfo(`<div class="hd"><div class="big-ic">🥗</div><h3>${localLabel('Turn Diet mode off?', 'Выключить режим диеты?')}</h3></div>
+      <p style="margin:0;color:var(--mute)">${localLabel('Your settings and blood pressure log stay saved — switch it back on any time.', 'Настройки и записи давления сохранятся — включите снова в любой момент.')}</p>`,
+      [{ label: localLabel('Keep it on', 'Оставить'), fn: closeInfo }, { label: localLabel('Turn off', 'Выключить'), main: true, fn: () => {
+        closeInfo(); uiSound('light'); DIET.view = 'diet'; dietSet({ ...D, on: false });
+        safe(call('diet_mode_save', { data: { on: false } }, { quiet: true }).then(j => j?.diet && dietSet(j.diet)));
+      } }]);
   }
+  if (el.matches('[data-diet-view]')) { uiSound('light'); DIET.view = el.dataset.dietView; if (DIET.view === 'meals' && !MEALS.data) loadMeals(); return render(); }
+  if (el.matches('[data-diet-swap]')) { e.preventDefault(); return dietMakePlan(el.dataset.dietSwap); }
   if (el.matches('[data-diet-setup]')) return dietSetup(!D?.on);
   if (el.matches('[data-diet-plan]')) return dietMakePlan();
   if (el.matches('[data-diet-meal]')) return dietRecipe(el.dataset.dietMeal);
   if (el.matches('[data-bp-add]')) return bpForm();
-  if (el.matches('[data-bp-list]')) return bpHistory();
+  if (el.matches('[data-bp-list]')) { e.preventDefault(); return bpHistory(); }
   if (el.matches('[data-diet-shop]')) {
     el.disabled = true;
     safe(call('diet_shop', {}, { quiet: true }).then(j => { if (j) { if (j.state) { S = j.state; } toast(j.added ? '🛒 +' + j.added : localLabel('You already have everything', 'Всё уже есть')); } })).finally(() => { el.disabled = false; });
   }
 }, true);
+$('view').addEventListener('toggle', e => { if (e.target.matches?.('[data-diet-rules]')) DIET.rulesOpen = e.target.open; }, true);
 function viewMeals() {
-  if (DIET.data?.on) return `<div class="diet-on">${viewDiet()}</div>`;
+  if (DIET.data?.on) return DIET.view === 'meals' ? dietSwitchCard(true) + dietTabs() + viewMealsNormal() : `<div class="diet-on">${viewDiet()}</div>`;
   return dietSwitchCard(false) + viewMealsNormal();
 }
 function viewMealsNormal() {
@@ -5348,6 +5393,12 @@ function editListItem(id) {
       finally { button.disabled = false; }
     } }]);
 }
+/** Domo's own yes/no sheet instead of the browser's confirm(). Resolves true on yes. */
+function askSheet(title, text, okLabel, danger = true) {
+  return new Promise(res => openInfo(`<h3>${esc(title)}</h3>${text ? `<p>${esc(text)}</p>` : ''}`, [
+    { label: t('cancel'), fn: () => { closeInfo(); res(false); } },
+    { label: okLabel, danger, main: !danger, fn: () => { closeInfo(); res(true); } }]));
+}
 function confirmListDelete(id) {
   const item = S.items.find(row => row.id === id);
   if (!item || !canDo('list')) return;
@@ -6012,7 +6063,7 @@ $('view').addEventListener('click', e => {
   if (!el) return;
   const d = el.dataset;
   if (d.del) { e.stopPropagation(); confirmListDelete(+d.del); }
-  else if (d.forget) { if (confirm(t('delDebt'))) safe(call('forget', { key: d.forget })); }
+  else if (d.forget) { const key = d.forget; askSheet(t('delDebt'), '', t('del')).then(ok => ok && safe(call('forget', { key }))); }
   else if (d.open) { openSheet(+d.open); }
   else if (d.item) { openItem(+d.item); }
   else if (d.person) { openPerson(d.person); }
@@ -7609,7 +7660,7 @@ $('fcBtn').addEventListener('click', () => { store.set('nest_forecast', fcOn() ?
 $('mSignOut').addEventListener('click', async () => {
   const button = $('mSignOut');
   if (button.getAttribute('aria-busy') === 'true') return;
-  if (!confirm(localLabel('Sign out of Domo on this device?', 'Выйти из Домо на этом устройстве?'))) return;
+  if (!await askSheet(localLabel('Sign out of Domo on this device?', 'Выйти из Домо на этом устройстве?'), '', localLabel('Sign out', 'Выйти'))) return;
   button.setAttribute('aria-busy', 'true');
   resetWakeOnOpen();
   clearAndroidReminders();
@@ -7680,11 +7731,12 @@ $('adminBox').addEventListener('click', e => {
   const sheetOpen = () => !!document.querySelector('.sheet.on');
   document.addEventListener('touchcancel',()=>{if(y0===null)return; y0=null;dy=0;app.classList.remove('pulling');app.style.transform='';ptr.style.opacity=0;ptr.style.transform='';},{passive:true});
   document.addEventListener('touchstart', e => {
-    if (sheetOpen() || WXP.open || voiceInProgress() || window.scrollY > 0 || !S || e.target.closest('.tabs,textarea,input,select,[contenteditable]')) { y0 = null; return; }
+    if (sheetOpen() || WXP.open || voiceInProgress() || window.scrollY > 0 || !S || e.target.closest('.tabs,.mic,#micBtn,#rec,textarea,input,select,[contenteditable]')) { y0 = null; return; }
     y0 = e.touches[0].clientY; dy = 0;
   }, { passive: true });
   document.addEventListener('touchmove', e => {
     if (y0 === null) return;
+    if (voiceInProgress()) { y0 = null; dy = 0; app.classList.remove('pulling'); app.style.transform = ''; ptr.style.opacity = 0; return; }   // the mic owns this gesture
     dy = e.touches[0].clientY - y0;
     if (dy <= 0 || window.scrollY > 0) { app.style.transform = ''; ptr.style.opacity = 0; return; }
     e.preventDefault();
