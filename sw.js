@@ -1,5 +1,5 @@
 // Nest service worker: the app opens instantly from the phone, and updates itself in the background.
-const CACHE = 'domo-v136';
+const CACHE = 'domo-v137';
 const WAKE_CACHE = 'wake-model-1'; // the 17 MB wake-word model: kept across app versions
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'domo.png', 'nest.png', 'domo-poster.jpg',
   'domo-192.mp4', 'domo-192.webm', 'domo-360.mp4', 'domo-360.webm', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'skylab-logo.png', 'wake-local.js', 'wake-microphone.js', 'wake-detector.js', 'voice-start.wav', 'voice-end.wav', 'voice-wake.wav', 'qr.js'];

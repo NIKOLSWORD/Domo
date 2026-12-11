@@ -123,6 +123,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .rec{display:none;align-items:center;gap:10px;background:var(--plum);color:var(--cream);border-radius:999px;padding:6px 6px 6px 16px;
   box-shadow:0 10px 24px rgba(74,29,63,.35),inset 0 2px 0 rgba(255,255,255,.12);margin-bottom:18px}
 .rec.on{display:flex;min-height:56px;box-sizing:border-box}   /* same height whether held (no ✕/✓) or hands-free */
+/* the recording bar grows out of the mic circle; mic ⇄ send arrow twist into each other while you type */
+@keyframes recgrow{from{-webkit-clip-path:inset(0 0 0 calc(100% - 56px) round 999px);clip-path:inset(0 0 0 calc(100% - 56px) round 999px)}to{-webkit-clip-path:inset(0 0 0 0 round 999px);clip-path:inset(0 0 0 0 round 999px)}}
+@keyframes icnin{from{-webkit-transform:rotate(-90deg) scale(.5);transform:rotate(-90deg) scale(.5);opacity:0}to{-webkit-transform:none;transform:none;opacity:1}}
+.rec.on{-webkit-animation:recgrow .34s cubic-bezier(.2,.8,.25,1);animation:recgrow .34s cubic-bezier(.2,.8,.25,1)}
+.ask.typing .send svg,.ask:not(.typing) .mic svg{-webkit-animation:icnin .26s cubic-bezier(.2,1.4,.4,1);animation:icnin .26s cubic-bezier(.2,1.4,.4,1)}
+@media(prefers-reduced-motion:reduce){.rec.on,.ask.typing .send svg,.ask:not(.typing) .mic svg{-webkit-animation:none;animation:none}}
 .rec .hint{display:none;font-size:12.5px;font-weight:800;opacity:.85;white-space:nowrap;padding-right:12px}
 .rec.hold{transform:translateX(var(--slide,0px));transition:transform .05s}
 .rec.hold .hint{display:block}.rec.hold .cx,.rec.hold .ok{display:none}
@@ -147,6 +153,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,calc(-100% - 40px - env(safe-area-inset-top)));opacity:0;visibility:hidden;transition:transform .3s cubic-bezier(.2,1.4,.4,1),opacity .25s,visibility 0s .3s;background:var(--plum);color:var(--cream);padding:10px 18px;border-radius:999px;
   font-size:14px;box-shadow:0 8px 20px rgba(74,29,63,.35);z-index:50;max-width:90%;text-align:center}
 #payPick :disabled{opacity:.45;cursor:wait}
+#undoBar{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:14px;max-width:calc(100% - 32px);padding:8px 8px 8px 18px;border-radius:999px;
+  background:var(--plum);color:var(--cream);font-size:14px;font-weight:700;box-shadow:0 8px 24px rgba(74,29,63,.3);
+  -webkit-transform:translate(-50%,24px);transform:translate(-50%,24px);opacity:0;visibility:hidden;transition:transform .32s cubic-bezier(.2,1.4,.4,1),opacity .2s,visibility 0s .32s}
+#undoBar.show{-webkit-transform:translate(-50%,0);transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .32s cubic-bezier(.2,1.4,.4,1),opacity .2s,visibility 0s}
+#undoBar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#undoBar button{flex:none;border:0;border-radius:999px;padding:8px 14px;font:inherit;font-weight:900;color:var(--plum);background:linear-gradient(180deg,var(--orange-l),var(--orange));color:#fff}
+#undoBar button:active{-webkit-transform:scale(.94);transform:scale(.94)}
 .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .3s cubic-bezier(.2,1.4,.4,1),opacity .2s,visibility 0s}
 
 /* cards */
@@ -177,7 +190,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .card h2{font-size:15px;font-weight:900;display:flex;align-items:center;gap:8px;margin:0 2px 10px;letter-spacing:.2px;min-height:26px}
 .card h2 .count{margin-left:auto;background:var(--cream-2);border-radius:999px;padding:2px 10px;font-size:12px;color:var(--plum-2)}
 .hero{background:linear-gradient(160deg,#fff7ec,var(--cream-2));padding:18px 20px}
-.hero .big{font-size:34px;font-weight:900;letter-spacing:-.5px}
+.hero .big{font-size:34px;font-weight:900;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.mo-left b,.mo-grid b,.bar .l b,.row .amt{font-variant-numeric:tabular-nums}
 .hero .sub{color:var(--mute);font-size:14px}
 .chip{display:inline-flex;align-items:center;gap:4px;background:var(--cream-2);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--plum-2);margin:4px 4px 0 0}
 .chip.o{background:#FFE3C6;color:var(--orange-d)}
@@ -263,6 +277,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
 /* spending bars */
 .bar{margin:0 -6px;padding:10px 8px;border-radius:14px;cursor:pointer}.bar:active{background:var(--cream-2)}
+.bar-btn{display:block;width:calc(100% + 12px);border:0;background:none;font:inherit;color:inherit;text-align:start}
 .bar .l{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px}
 .track{height:12px;border-radius:999px;background:var(--cream-2);box-shadow:inset 0 2px 3px rgba(74,29,63,.1);overflow:hidden}
 .fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--orange-l),var(--orange));transition:width .6s cubic-bezier(.2,.8,.2,1)}
@@ -1472,7 +1487,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Domo/'; // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'android 2026.12.05-ade';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'android 2026.12.11-adf';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -2300,10 +2315,13 @@ async function submitToDomo(action, data, onResult, processingSound = true, onOf
   onResult(result);
 }
 function syncPill(on, ok) {
+  // Only slow refreshes show the pill (it covers the greeting); quick ones finish before it appears and stay silent.
   const el = $('sync'); syncPill.n = (syncPill.n || 0) + (on ? 1 : -1); clearTimeout(syncPill.h);
   const arrow = '<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/>', tick = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
-  if (syncPill.n > 0) { el.classList.remove('done'); el.querySelector('svg').innerHTML = arrow; $('syncTx').textContent = t('syncing'); el.classList.add('on'); return; }
+  if (syncPill.n > 0) { el.classList.remove('done'); el.querySelector('svg').innerHTML = arrow; $('syncTx').textContent = t('syncing');
+    if (!el.classList.contains('on')) syncPill.h = setTimeout(() => el.classList.add('on'), 700); return; }
   syncPill.n = 0;
+  if (!el.classList.contains('on')) return;
   if (ok) { el.classList.add('done'); el.querySelector('svg').innerHTML = tick; $('syncTx').textContent = t('synced'); }
   syncPill.h = setTimeout(() => el.classList.remove('on'), ok ? 900 : 0);
 }
@@ -2371,7 +2389,23 @@ function queueDomoRow(action, id) {
   domoRowWrites.set(key, op);
   optimisticDomoRow(S, op);
   render();
-  domoRowQueue = domoRowQueue.then(async () => {
+  const restore = () => {
+    const rows = S[group].slice(), found = rows.findIndex(row => row.id === id);
+    if (found < 0) rows.splice(Math.min(op.index, rows.length), 0, op.original);
+    else rows[found] = op.original;
+    S[group] = rows;
+    render();
+  };
+  // Deletes wait 5 s with "Deleted · Undo" before the server hears about them; undo puts the row back where it was.
+  const undoable = action === 'del_item' || action === 'cancel_reminder';
+  (undoable ? undoBar(op.original.n || op.original.text || '') : Promise.resolve(true)).then(go => {
+    if (go) return send();
+    if (domoRowWrites.get(key) !== op) return;
+    domoRowWrites.delete(key);
+    if (S?.household?.id === household && S?.me === op.actor) { restore(); uiSound('light'); }
+  });
+  return true;
+  function send() { domoRowQueue = domoRowQueue.then(async () => {
     if (domoRowWrites.get(key) !== op || S?.household?.id !== household || S?.me !== op.actor) {
       if (domoRowWrites.get(key) === op) domoRowWrites.delete(key);
       return;
@@ -2382,19 +2416,37 @@ function queueDomoRow(action, id) {
       if (domoRowWrites.get(key) !== op) return;
       domoRowWrites.delete(key);
       if (S?.household?.id === household && S?.me === op.actor) {
-        const rows = S[group].slice(), found = rows.findIndex(row => row.id === id);
-        if (found < 0) rows.splice(Math.min(op.index, rows.length), 0, op.original);
-        else rows[found] = op.original;
-        S[group] = rows;
-        render();
+        restore();
         toast('⚠️ ' + error.message);
         uiSound('heavy');
         safe(call('state', null, { background: true, silent: true }));
       }
     }
-  });
-  return true;
+  }); }
 }
+// One undo bar at a time: a newer delete commits the older one right away. Resolves true = go ahead, false = undone.
+let undoCurrent = null;
+function undoBar(label) {
+  if (undoCurrent) undoCurrent(true);
+  let bar = $('undoBar');
+  if (!bar) {
+    bar = document.createElement('div'); bar.id = 'undoBar'; bar.setAttribute('role', 'status');
+    bar.innerHTML = '<span></span><button type="button"></button>'; document.body.appendChild(bar);
+  }
+  const text = bar.querySelector('span'), btn = bar.querySelector('button');
+  text.textContent = (LANG === 'ru' ? 'Удалено' : 'Deleted') + (label ? ' · ' + String(label).slice(0, 40) : '');
+  btn.textContent = LANG === 'ru' ? 'Вернуть' : 'Undo';
+  bar.classList.remove('show'); void bar.offsetWidth; bar.classList.add('show');
+  return new Promise(resolve => {
+    const done = go => { if (undoCurrent !== done) return; undoCurrent = null; clearTimeout(timer); btn.onclick = null; bar.classList.remove('show'); resolve(go); };
+    const timer = setTimeout(() => done(true), 5000);
+    btn.onclick = e => { e.stopPropagation(); done(false); };
+    undoCurrent = done;
+  });
+}
+// Leaving the app mid-countdown still deletes (the row is already gone from the screen).
+addEventListener('pagehide', () => { if (undoCurrent) undoCurrent(true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && undoCurrent) undoCurrent(true); });
 // The server tags each full state; a refresh sends the tag back and gets {same:true} when nothing changed (no 2–4 s rebuild).
 const STATE_TAG = { tag: '', at: 0 };
 async function call(action, extra, opt) {
@@ -2477,16 +2529,51 @@ function prefetch() {
 const safe = p => p.catch(e => { toast('⚠️ ' + e.message); uiSound('heavy'); });
 
 // ---------- motion helpers ----------
-function countUp(el) {
+// Rolls a hero number to its value: from 0 when a tab opens, or from the old value when it changes (from = old value).
+function countUp(el, from = 0) {
   const m = el.textContent.match(/[\d.,]+/); if (!m) return;
   const target = parseFloat(m[0].replace(/,/g, '')), pre = el.textContent.slice(0, m.index), post = el.textContent.slice(m.index + m[0].length);
-  if (!(target > 0)) return;
-  const dec = (m[0].split('.')[1] || '').length, t0 = performance.now(), dur = 700;
+  if (!(target > 0) || from === target) return;
+  const dec = (m[0].split('.')[1] || '').length, t0 = performance.now(), dur = from ? 500 : 700;
   (function step(now) {
     const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
-    el.textContent = pre + (target * e).toLocaleString('en-US', { minimumFractionDigits: p < 1 ? 0 : dec, maximumFractionDigits: dec }) + post;
+    el.textContent = pre + (from + (target - from) * e).toLocaleString('en-US', { minimumFractionDigits: p < 1 && !from ? 0 : dec, maximumFractionDigits: dec }) + post;
     if (p < 1) requestAnimationFrame(step);
   })(t0);
+}
+// Fold-out sections (<details>) open and close smoothly. Done in script, not CSS, because iPhone Safari can't animate them in CSS.
+document.addEventListener('click', e => {
+  const sum = e.target.closest('details>summary');
+  if (!sum || e.defaultPrevented || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const d = sum.parentElement;
+  if (!d.animate || d.dataset.folding) return;
+  e.preventDefault();
+  const from = d.offsetHeight, closing = d.open;
+  if (!closing) d.open = true;
+  const to = closing ? sum.offsetHeight + (d.offsetHeight - d.clientHeight) + parseFloat(getComputedStyle(d).paddingTop) + parseFloat(getComputedStyle(d).paddingBottom) : d.offsetHeight;
+  d.dataset.folding = '1'; d.style.overflow = 'hidden';
+  const anim = d.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: closing ? 220 : 280, easing: 'cubic-bezier(.2,.8,.25,1)' });
+  const end = () => { if (closing) d.open = false; d.style.overflow = ''; delete d.dataset.folding; };
+  anim.onfinish = end; anim.oncancel = end;
+});
+function heroNumbers(root) {
+  return [...root.querySelectorAll('.hero .big,.mo-left b')].map(el => { const m = el.textContent.match(/[\d.,]+/);
+    return { el, text: el.textContent, value: m ? parseFloat(m[0].replace(/,/g, '')) || 0 : 0 }; });
+}
+function rowLayout(root) {
+  const map = new Map();
+  root.querySelectorAll('[data-sw]').forEach(el => { const r = el.getBoundingClientRect(); if (r.height && r.bottom > -50 && r.top < innerHeight + 50) map.set(el.dataset.sw, r.top); });
+  return map;
+}
+function animateRows(before, root) {
+  if (!before.size) return;
+  root.querySelectorAll('[data-sw]').forEach(el => {
+    if (!el.animate) return;
+    const was = before.get(el.dataset.sw), r = el.getBoundingClientRect();
+    if (was === undefined) { if (r.bottom > 0 && r.top < innerHeight) el.animate([{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' }); return; }
+    const dy = was - r.top;
+    if (Math.abs(dy) > 1) el.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.25,1)' });
+  });
 }
 function burst(el) {
   const r = el.getBoundingClientRect();
@@ -2507,7 +2594,7 @@ function viewList() {
   const todo = S.items.filter(i => !i.done), done = S.items.filter(i => i.done);
   const byStore = store.get('nest_list_by_store') === '1', canBuyAgain = lvOf('list') === 'full';
   const actions = `<div class="logrow list-actions">
-    <button type="button" class="logbtn" data-list-store aria-pressed="${byStore}">🏪 ${byStore ? localLabel('Group by category','По категории') : localLabel('Group by store','По магазинам')}</button>
+    ${todo.length ? `<button type="button" class="logbtn" data-list-store aria-pressed="${byStore}">🏪 ${byStore ? localLabel('Group by category','По категории') : localLabel('Group by store','По магазинам')}</button>` : ''}
     ${canBuyAgain ? `<button type="button" class="logbtn" data-buy-again>🔁 ${localLabel('Buy again', 'Купить снова')}</button>` : ''}
     ${todo.some(i => i.g === 'groceries') ? `<button type="button" class="logbtn" data-best-store>💰 ${localLabel('Best store', 'Где дешевле')}</button>
     <button type="button" class="logbtn" data-aisle aria-pressed="${aisleOn()}">🧭 ${aisleOn() ? localLabel('Normal order', 'Обычный порядок') : localLabel('Store order', 'Порядок в магазине')}</button>` : ''}
@@ -2730,7 +2817,7 @@ function openUnexpected(cur, month) {
     kv(localLabel('Total adjustment', 'Общая поправка'), walletMoney(entry.delta,cur)) +
     kv(title, walletMoney(Math.abs(entry.remaining),cur)) +
     entry.items.map(item => '<div class="kv wallet-item"><span>' + esc(item.name) + '</span><b>' + walletMoney(item.cents,cur) + '</b>' +
-      (editable ? '<button type="button" class="small-btn ghost" data-wallet-item="' + esc(item.id) + '">' + t('edit') + '</button>' : '') + '</div>').join(''),
+      (editable ? '<button type="button" class="small-btn ghost" data-wallet-item="' + esc(item.id) + '">' + t('swEdit') + '</button>' : '') + '</div>').join(''),
     editable && entry.remaining > 0 ? [{label:localLabel('Add expense detail','Уточнить расход'),main:true,fn:() => walletItemForm(cur,month)}] : []);
   $('infoBody').querySelectorAll('[data-wallet-item]').forEach(button => button.onclick = () => walletItemForm(cur,month,entry.items.find(x => x.id === button.dataset.walletItem)));
 }
@@ -2783,8 +2870,9 @@ function moneyDetail(kind, x, inc, cur) {
   if (kind === 'income') return line('Received','Получено',x.received) +
     line('Still expected','Ещё ожидается',inc - x.received) + line('Other income','Другие доходы',x.otherIncome || 0);
   if (kind === 'bills') return line('Paid','Оплачено',x.billsPaid) + line('Unpaid bills','Неоплаченные счета',x.bills - x.billsPaid);
+  if (kind === 'repaid') return line('Debt repayments','Возврат долгов',x.repayments || 0) +
+    (x.friendCardSpent ? line('Already in Spent (friend’s card)','Уже в расходах (карта друга)',-x.friendCardSpent) : '');
   return line('Paid from your money','Оплачено своими деньгами',(x.cashSpent ?? x.spent) - (x.repayments || 0)) +
-    line('Debt repayments','Возврат долгов',x.repayments || 0) +
     line('Purchases on a friend’s card','Покупки по карте друга',x.friendCardSpent || 0);
 }
 // Summary tiles are narrow: drop the cents from big amounts so all three tiles keep one tidy line.
@@ -2800,15 +2888,19 @@ function moneyOverview() {
     const base = x.leftBeforeWallet ?? (inc - (x.cashSpent ?? x.spent) - (x.bills - x.billsPaid));
     const adjustment = M.unexpected?.[c]?.delta ?? 0;
     const left = Math.round(base * 100) - adjustment, selected = moneyBreakdowns.get(moneyBreakdownKey(c));
+    // Tiles must add up to "Left": income − bills − spent − repaid. Repayments leave your money but aren't spending,
+    // so they get their own tile; empty bills/repaid tiles are hidden.
+    const repaid = Math.round(((x.cashSpent ?? x.spent) - x.spent) * 100) / 100;
     const stats = [['income','💰',t('income'),x.received,t('of',num(inc))],
-      ['bills','🧾',t('bills'),x.billsPaid,t('of',num(x.bills))], ['spent','💸',t('spentShort'),x.spent + adjustment / 100,esc(c)]];
+      x.bills > 0 && ['bills','🧾',t('bills'),x.billsPaid,t('of',num(x.bills))], ['spent','💸',t('spentShort'),x.spent + adjustment / 100,esc(c)],
+      repaid > 0 && ['repaid','🤝',localLabel('Repaid','Вернули'),repaid,localLabel('debts','долги')]].filter(Boolean);
     const buttons = stats.map(([kind,icon,label,value,sub]) => '<button type="button" data-money-detail="' + kind +
       '" data-money-cur="' + esc(c) + '" aria-expanded="' + (selected === kind) + '" aria-controls="money-detail-' + index + '-' + kind +
       '"><i>' + icon + ' ' + label + '</i><b class="' + (moneyTile(value).length>8?'long-amount':'') + '" title="' + num(value) + '">' + moneyTile(value) + '</b><small>' + sub + '</small></button>').join('');
     const details = stats.map(([kind]) => '<div class="cash-details" id="money-detail-' + index + '-' + kind + '"' + (selected === kind ? '' : ' hidden') + '>' +
       moneyDetail(kind,x,inc,c) + (kind === 'spent' && adjustment ? kv(localLabel('Wallet adjustment','Поправка по остаткам'),walletMoney(adjustment,c)) : '') + '</div>').join('');
     return '<div class="mo-left"><span>' + localLabel('Left this month','Остаток за месяц') + '</span><b class="' + (left < 0 ? 'neg' : '') + '">' + walletMoney(left,c) +
-      '</b></div>' + walletDetails(M,c) + '<div class="mo-grid">' + buttons + '</div>' + details;
+      '</b></div>' + walletDetails(M,c) + '<div class="mo-grid" style="grid-template-columns:repeat(' + stats.length + ',minmax(0,1fr))">' + buttons + '</div>' + details;
   }).join('') + '</div>';
 }
 function viewMoney() {
@@ -3296,9 +3388,15 @@ function viewSpent() {
   if (SPENT_MONTH.failed) return head + `<div class="card"><p>${ru ? 'Не удалось загрузить расходы.' : 'Couldn’t load spending.'}</p>
     <button type="button" class="small-btn" data-spent-retry>${ru ? 'Повторить' : 'Try again'}</button></div>`;
   if (!sp) return head + (SPENT_MONTH.pending ? `<div class="card" role="status">${ru ? 'Загрузка расходов…' : 'Loading spending…'}</div>` : empty(t('warming'), t('warmingHint')));
-  const walletExpenses = Object.entries(sp.unexpected || {}).map(([cur,entry]) => unexpectedButton(cur,sp.ym,entry)).join('');
+  // Explained wallet gaps ("Debts and loans" etc.) count in the total, so they get their own rows; otherwise the list doesn't add up.
+  const explained = Object.entries(sp.unexpected || {}).flatMap(([cur,entry]) => (entry.items || []).filter(i => i.cents > 0)
+    .map(i => ({ cur, amount: i.cents / 100, name: i.name })));
+  const max = Math.max(...sp.cats.map(c => c.amount), ...explained.map(x => x.amount));
+  const explainedRows = explained.map(x => `<button type="button" class="bar bar-btn" data-wallet-unexpected="${esc(x.cur)}" data-wallet-month="${esc(sp.ym)}">
+      <div class="l"><span>💸 ${esc(x.name)}</span><b>${cash(x.amount)} ${esc(x.cur)}</b></div>
+      <div class="track"><div class="fill" data-w="${max > 0 ? Math.max(6, x.amount / max * 100) : 0}"></div></div></button>`).join('');
+  const walletExpenses = explainedRows + Object.entries(sp.unexpected || {}).map(([cur,entry]) => entry.remaining ? unexpectedButton(cur,sp.ym,entry) : '').join('');
   if (!sp.cats.length && !walletExpenses) return head + budgetCard(sp) + empty(t('nothingSpent', esc(sp.month)), t('nothingSpentHint'));
-  const max = Math.max(...sp.cats.map(c => c.amount));
   return head + `<div class="card hero"><div class="sub">${t('monthTotal', esc(sp.month))}</div>
       <div class="big">${sp.totals.map(t => num(t.amount) + ' ' + esc(t.cur)).join(' + ')}</div></div>${budgetCard(sp)}
     <div class="card"><h2>${t('byCat')}</h2>${walletExpenses}${sp.cats.map(c => `
@@ -3824,6 +3922,8 @@ function hideBalloon() {
   el.classList.add('pop'); setTimeout(() => el.classList.remove('on', 'pop'), 320);
 }
 addEventListener('scroll', () => { if ($('balloon').classList.contains('on')) hideBalloon(); }, {passive:true});
+// It floats over the Diary buttons, so any tap elsewhere pops it and goes through to what was tapped.
+addEventListener('pointerdown', e => { if ($('balloon').classList.contains('on') && !e.target.closest('#balloon')) hideBalloon(); }, {capture:true, passive:true});
 function popBalloon(quiet) {
   const el = $('balloon'); if (!el.classList.contains('on')) { store.set('nest_balloon', '1'); return; }
   store.set('nest_balloon', '1'); const r = el.getBoundingClientRect();
@@ -4444,9 +4544,15 @@ async function weatherIntro(force) {
 }
 function playWeather(kind) {
   if (WX.busy || matchMedia('(prefers-reduced-motion: reduce)').matches) return; WX.busy = true;
-  const L = $('wxLayer'); L.className = 'wx on ' + kind; L.innerHTML = ''; const W = innerWidth, top = Math.min(300, $('ask').getBoundingClientRect().bottom + 30);
+  // Calm weather stays above the "Tell Domo" bar; rain/snow reach just past it (snow settles on it). Scrolling ends the show
+  // early, because the layer is fixed and would otherwise sit on top of the content scrolling under it.
+  const askBox = $('ask').getBoundingClientRect(), falls = /^(rain|storm|snow|wind)$/.test(kind);
+  const L = $('wxLayer'); L.className = 'wx on ' + kind; L.innerHTML = ''; const W = innerWidth, top = Math.min(300, falls ? askBox.bottom + 30 : askBox.top + 40);
   L.style.height = top + 'px';
-  const end = ms => setTimeout(() => { L.classList.add('out'); setTimeout(() => { L.className = 'wx'; L.innerHTML = ''; WX.busy = false; }, 1200); }, ms);
+  let ended = false;
+  const finish = () => { if (ended) return; ended = true; removeEventListener('scroll', finish); L.classList.add('out'); setTimeout(() => { L.className = 'wx'; L.innerHTML = ''; WX.busy = false; }, 1200); };
+  addEventListener('scroll', finish, { passive: true });
+  const end = ms => setTimeout(finish, ms);
   const cloud = (x, y, s, dark, dl, dur) => `<svg class="cl" style="left:${x}px;top:${y}px;width:${170 * s}px;animation-delay:${dl}s;animation-duration:${dur}s;--dx:${x < W / 2 ? -1 : 1}" viewBox="0 0 170 80">
       <path d="M30 70 Q5 70 8 52 Q10 36 30 36 Q34 12 62 14 Q80 0 102 16 Q130 8 140 34 Q166 36 164 56 Q162 72 140 70 Z" fill="${dark ? '#8d87a6' : '#fff'}" opacity="${dark ? .95 : .92}"/></svg>`;
   if (kind === 'sun' || kind === 'partly') {
@@ -5591,10 +5697,8 @@ function askSheet(title, text, okLabel, danger = true) {
 function confirmListDelete(id) {
   const item = S.items.find(row => row.id === id);
   if (!item || !canDo('list')) return;
-  openInfo(`<h3>${localLabel('Delete item?', 'Удалить товар?')}</h3><p>${esc(item.n)}</p>`, [
-    { label: t('cancel'), fn: () => openItem(id) },
-    { label: t('del'), danger: true, fn: () => { if (queueDomoRow('del_item', id)) { closeInfo(); uiSound('medium'); } } }
-  ]);
+  // No "are you sure?" step: it goes at once and the Undo bar brings it back.
+  if (queueDomoRow('del_item', id)) { closeInfo(); uiSound('medium'); }
 }
 function markListItemBought(item) {
   const mark = (scan = false) => {
@@ -5941,7 +6045,11 @@ function render() {
   if (typing && tab === 'meals') return; // don't wipe what you're typing
   const network = render.network, host = $('view');
   render.network = false;
-  const before = network && !fresh && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? domoLayout(host.firstElementChild) : null;
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const before = network && !fresh && !calm ? domoLayout(host.firstElementChild) : null;
+  // Your own changes (tick, delete, undo): the remaining rows slide to their new places instead of jumping.
+  const rowsBefore = !network && !fresh && !calm ? rowLayout(host) : null;
+  const numsBefore = !fresh ? heroNumbers(host) : null;
   if (network && !fresh && !render.swap && render.html === v) { renderNotes(); showBalloon(); return; }
   host.innerHTML = `<div class="view ${render.swap ? 'swap' : fresh ? dir : ''}">${v}</div>`;
   paintFastingView();
@@ -5959,7 +6067,9 @@ function render() {
     f.style.transition = fresh ? '' : 'none'; f.style.width = f.dataset.w + '%';
   })));
   if (fresh) view.querySelectorAll('.hero .big').forEach(countUp);
+  else if (numsBefore && !calm) heroNumbers(view).forEach((now, i) => { const was = numsBefore[i]; if (was && was.text !== now.text) countUp(now.el, was.value); });
   if (before) animateDomoRefresh(before, view);
+  if (rowsBefore) animateRows(rowsBefore, view);
   const todo = S.items.filter(i => !i.done).length;
   const lt = document.querySelector('[data-t="list"]'), lh = `<span>🛒</span>${t('tabs')[0]}${todo ? `<b class="badge">${todo}</b>` : ''}`;
   if (lt.dataset.h !== lh) { lt.innerHTML = lh; lt.dataset.h = lh; } // only when it changed, so its pop animation isn't restarted
