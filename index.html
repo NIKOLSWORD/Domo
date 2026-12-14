@@ -66,7 +66,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .install img{width:44px;height:44px;border-radius:12px;box-shadow:var(--clay-s)}
 .install .txt b{white-space:normal}
 .install .go{border-radius:14px;padding:10px 14px;font-weight:900;color:#fff;background:linear-gradient(180deg,var(--orange-l),var(--orange));box-shadow:0 4px 10px rgba(217,111,23,.35),inset 0 -3px 0 rgba(0,0,0,.1);flex:none}
-.install .no{color:var(--mute);font-size:18px;padding:4px;flex:none}
+.install .no{color:var(--mute);font-size:18px;padding:4px;flex:none;min-width:40px;min-height:40px}
 .steps{margin:6px 0 18px}
 .step{display:flex;align-items:center;gap:14px;padding:11px 4px;border-top:2px dashed rgba(74,29,63,.07)}
 .step:first-child{border-top:0}
@@ -111,6 +111,20 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .ask{display:flex;align-items:center;gap:8px;background:var(--cream);border-radius:999px;padding:6px 6px 6px 18px;box-shadow:var(--clay);margin-bottom:18px}
 .ask input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:16px;color:var(--plum);outline:none}
 .ask input::placeholder{color:var(--mute);opacity:.75}
+/* ＋ = add by hand (no AI). Orange while "Domo rests" is on, when typing goes straight in. */
+.ask .hand{width:36px;height:36px;margin-left:-10px;border-radius:13px;flex:none;display:grid;place-items:center;background:var(--cream-2);color:var(--plum-2);transition:background .2s,color .2s,transform .15s}
+.ask .hand:active{-webkit-transform:scale(.92);transform:scale(.92)}
+.ask .hand svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round}
+body.resting .ask .hand{background:linear-gradient(180deg,var(--orange-l),var(--orange));color:#fff}
+.rest-row{display:flex;align-items:center;gap:12px;width:100%;margin:2px 0 12px;padding:12px 14px;border:0;border-radius:18px;background:var(--cream-2);color:var(--ink);font:inherit;text-align:start}
+.rest-row b{display:block;font-size:15px}.rest-row small{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
+.rest-row .sw{flex:none;margin-inline-start:auto;width:46px;height:28px;border-radius:999px;background:rgba(74,29,63,.18);position:relative;transition:background .2s}
+.rest-row .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .22s cubic-bezier(.2,1.4,.4,1)}
+.rest-row[aria-checked="true"] .sw{background:var(--orange)}.rest-row[aria-checked="true"] .sw::after{-webkit-transform:translateX(18px);transform:translateX(18px)}
+.hand-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hand-grid button{display:flex;align-items:center;gap:9px;min-height:52px;padding:10px 12px;border:0;border-radius:16px;background:rgba(255,255,255,.6);box-shadow:inset 0 -2px 0 rgba(74,29,63,.05);color:var(--ink);font:inherit;font-size:14px;font-weight:800;text-align:start}
+.hand-grid button:active{-webkit-transform:scale(.97);transform:scale(.97)}.hand-grid button span{font-size:20px;flex:none}
+.hand-grid button.here{box-shadow:inset 0 0 0 2px var(--orange)}
 .send{width:44px;height:44px;border-radius:50%;background:linear-gradient(180deg,var(--orange-l),var(--orange));color:#fff;font-size:20px;
   box-shadow:0 4px 10px rgba(217,111,23,.4),inset 0 -3px 0 rgba(0,0,0,.12),inset 0 2px 0 rgba(255,255,255,.45);display:grid;place-items:center;flex:none}
 .send:active{transform:scale(.92)}
@@ -256,7 +270,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 @keyframes pop{40%{transform:scale(1.3)}}
 .x{width:36px;height:36px;border-radius:50%;color:var(--mute);font-size:15px;flex:none;opacity:.55;display:grid;place-items:center}
 .x:active{background:var(--cream-2)}
-.link{font-size:13px;color:var(--orange-d);font-weight:900;margin-left:auto;padding:4px 8px}
+.link{font-size:13px;color:var(--orange-d);font-weight:900;margin:-8px 0 -8px auto;padding:12px 10px}
+[data-bp-list]{display:inline-block;padding:13px 8px;margin:-13px -8px}
 
 /* debts */
 .dpair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
@@ -829,7 +844,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .spent-actions .scan{margin:0}
 .mo-breakdown{width:100%;background:none;border:0;color:inherit;font:inherit;text-align:start;cursor:pointer}
 .mo-breakdown .mo-detail-label{display:inline-flex;align-items:center;gap:7px}
-.meal-fold>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;list-style:none;cursor:pointer;font-weight:900}
+.meal-fold>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;list-style:none;cursor:pointer;font-weight:900;min-height:44px;margin:-11px 0}
 .meal-fold>summary::-webkit-details-marker{display:none}
 .meal-fold>summary .mo-detail-caret{color:var(--plum-2)}
 .meal-fold[open]>summary .mo-detail-caret{transform:rotate(180deg)}
@@ -1341,6 +1356,8 @@ html.wxp-lock,html.wxp-lock body{overflow:hidden}
 
   <div class="notes" id="notes"></div>
   <form class="ask" id="ask">
+    <button type="button" class="hand" id="handBtn" aria-haspopup="dialog" aria-label="Add by hand">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
     <input id="say" autocomplete="off" placeholder="">
     <button type="button" class="rem-transcript-button" id="voiceHistoryButton" aria-haspopup="dialog" hidden></button>
     <button type="button" class="mic" id="micBtn" aria-label="Record voice">
@@ -1487,7 +1504,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.11-adf';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.14-adg';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -4214,7 +4231,7 @@ function viewLow() {
   const L = (S.shop && S.shop.low) || []; if (!L.length) return '';
   return `<div class="card lowcard"><h2>🔁 ${t('lowT')}<small>${t('lowSub')}</small></h2><div class="lowrow">${L.map(x => `
     <div class="lowchip"><div class="txt"><b>${esc(x.n)}</b><i>${t('lowEvery', x.every)} · ${t('lowAgo', x.ago)}</i></div>
-      <button class="add" data-lowadd="${esc(x.k)}" aria-label="Add">＋</button><button class="no" data-lowno="${esc(x.k)}" aria-label="Not now">✕</button></div>`).join('')}</div>
+      <button class="add" data-lowadd="${esc(x.k)}" aria-label="${localLabel('Add', 'Добавить')}">＋</button><button class="no" data-lowno="${esc(x.k)}" aria-label="${localLabel('Not now', 'Не сейчас')}">✕</button></div>`).join('')}</div>
     <div class="low-auto" role="switch" aria-checked="${!!S.autoLow}" data-low-auto><span>${localLabel('Add these automatically', 'Добавлять автоматически')}<small>${localLabel('Every morning, when something is about to run out', 'Каждое утро, когда что-то заканчивается')}</small></span>
       <input type="checkbox" tabindex="-1" style="pointer-events:none"${S.autoLow ? ' checked' : ''}></div></div>`;
 }
@@ -4976,7 +4993,7 @@ function viewPending() {
   let h = '';
   if (P.forMe && P.forMe.length) h += `<div class="card pend"><h2>🙋 ${t('pendT')}<span class="count">${P.forMe.length}</span></h2>${P.forMe.map(x => `
     <div class="prow2" data-pid="${esc(x.id)}"><div class="txt"><b>${esc(x.text)}</b><i>${esc(withBadge(x.who))} · ${esc(fmtParts(x.ts).time)}</i></div>
-      <button class="no" data-pno="${esc(x.id)}" aria-label="No">✕</button><button class="yes" data-pok="${esc(x.id)}" aria-label="Yes">✓</button></div>`).join('')}
+      <button class="no" data-pno="${esc(x.id)}" aria-label="${localLabel('No', 'Нет')}">✕</button><button class="yes" data-pok="${esc(x.id)}" aria-label="${localLabel('Yes', 'Да')}">✓</button></div>`).join('')}
     ${P.forMe.length > 1 ? `<button class="small-btn wide" data-pall>${t('pendAll')}</button>` : ''}</div>`;
   if (P.mine && P.mine.length) h += `<div class="card pend mine"><h2>⏳ ${t('pendMine')}</h2>${P.mine.map(x => `<div class="kv"><span>${esc(x.text)}</span><b>⏳</b></div>`).join('')}</div>`;
   return h;
@@ -6043,7 +6060,7 @@ function render() {
   host.innerHTML = `<div class="view ${render.swap ? 'swap' : fresh ? dir : ''}">${v}</div>`;
   paintFastingView();
   render.html = v; render.swap = 0;
-  renderNotes(); showBalloon(); swPrune($('view')); celebrate(); segPills();
+  renderNotes(); showBalloon(); swPrune($('view')); celebrate(); segPills(); paintRest();
   if (!WX.started && S && !S.needsSetup) { WX.started = 1; setTimeout(() => weatherIntro(), 1400); }
   if (!render.booted && S && !S.needsSetup) { render.booted = 1; if (tab === 'meals') { loadMeals(); loadDiet(); } if (tab === 'diary') loadDiary(); } // app reopened on Meals/Diary: load them like a tab switch would
   const view = $('view').firstChild;
@@ -6069,7 +6086,7 @@ function applyLang() {
   document.documentElement.lang = LANG;
   $('menuBtn').setAttribute('aria-label', LANG === 'ru' ? 'Меню. Удерживайте 2,5 секунды для переключения микрофона' : 'Menu. Hold 2.5 seconds to switch wake listening');
   $('langEn').classList.toggle('on', LANG === 'en'); $('langRu').classList.toggle('on', LANG === 'ru');
-  $('say').placeholder = t('say');
+  $('say').placeholder = askPlaceholder();
   document.querySelectorAll('[data-i]').forEach(el => { el.innerHTML = t(el.dataset.i); });
   const names = t('tabs');
   document.querySelectorAll('.tab').forEach((b, i) => { b.innerHTML = b.querySelector('span').outerHTML + names[i]; });
@@ -6445,10 +6462,109 @@ async function flushSayQueue() {
 }
 window.addEventListener('online', () => setTimeout(flushSayQueue, 800));
 
+// ---------- add by hand: Domo rests, nothing goes through the AI ----------
+// (function declarations: applyLang() runs earlier in the file and needs these)
+function resting() { try { return store.get('nest_rest') === '1'; } catch (e) { return false; } }
+function askPlaceholder() {
+  const REST_HINT = { list: ['Add items: milk, bread…', 'Добавить: молоко, хлеб…'], debts: ['Name for a debt…', 'Имя для долга…'], rem: ['Reminder text…', 'Текст напоминания…'],
+  spent: ['What you bought…', 'Что купили…'], meals: ['Food at home…', 'Продукты дома…'], diary: ['What you ate…', 'Что вы съели…'] };
+  return resting() ? '✍️ ' + (REST_HINT[tab] || REST_HINT.list)[LANG === 'ru' ? 1 : 0] : t('say'); // not localLabel: it is defined further down
+}
+function paintRest() {
+  document.body.classList.toggle('resting', resting());
+  $('handBtn').setAttribute('aria-label', LANG === 'ru' ? 'Добавить вручную' : 'Add by hand');
+  if (!$('ask').classList.contains('typing')) $('say').placeholder = askPlaceholder();
+}
+function setRest(on) { store.set('nest_rest', on ? '1' : null); paintRest(); uiSound('light'); toast(on ? localLabel('😴 Domo rests — typing goes straight in', '😴 Домо отдыхает — ввод без ИИ') : localLabel('🏠 Domo is listening again', '🏠 Домо снова слушает')); }
+const handFill = (id, text) => { const el = id && $(id); if (el && text) { el.value = text; el.dispatchEvent(new Event('input', { bubbles: true })); } };
+// New debt or loan, typed in.
+function debtForm(person = '') {
+  let direction = 'we_owe';
+  const people = [...new Set((S.debts || []).map(d => d.person).filter(Boolean))].slice(0, 8);
+  openInfo(`<h3>🤝 ${localLabel('Add debt', 'Добавить долг')}</h3>
+    <div class="seg" id="debtDir"><button type="button" data-v="we_owe" class="on">🔻 ${localLabel('We owe', 'Мы должны')}</button><button type="button" data-v="owes_us">🔺 ${localLabel('Owed to us', 'Нам должны')}</button></div>
+    ${field('debtPerson', localLabel('Who', 'Кто'), person)}
+    ${people.length ? `<div class="pick" id="debtPeople">${people.map(n => `<button type="button" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}
+    <div class="frow">${field('debtAmount', t('amountL'), '', '50', 'decimal')}${field('debtCur', t('fCur'), 'GEL')}</div>`,
+    [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
+      const who = $('debtPerson').value.trim(), amount = parseFloat($('debtAmount').value.replace(/\s/g, '').replace(',', '.'));
+      if (!who) return $('debtPerson').focus();
+      if (!(amount > 0)) return $('debtAmount').focus();
+      saveQuickList('debt_manual', { person: who, amount, cur: ($('debtCur').value.trim() || 'GEL').toUpperCase(), direction });
+    } }]);
+  $('debtDir').onclick = e => { const b = e.target.closest('button'); if (!b) return; direction = b.dataset.v; [...$('debtDir').children].forEach(x => x.classList.toggle('on', x === b)); uiSound('light'); };
+  if ($('debtPeople')) $('debtPeople').onclick = e => { const b = e.target.closest('button'); if (b) { $('debtPerson').value = b.dataset.v; $('debtAmount').focus(); } };
+}
+// Several items at once: commas or new lines. Goes onto the chosen list without the AI.
+function handListForm(text = '') {
+  let list = 'groceries';
+  const lists = (S.lists || []).filter(g => g.key && g.key !== 'aisle');
+  openInfo(`<h3>🛒 ${localLabel('Add to the list', 'Добавить в список')}</h3>
+    <label class="fld"><span>${localLabel('Items — commas or new lines', 'Товары — через запятую или с новой строки')}</span><textarea id="handItems" rows="3" maxlength="600" style="width:100%;border:0;background:none;font:inherit;font-size:16px;color:var(--plum);outline:none;resize:none">${esc(text)}</textarea></label>
+    ${lists.length > 1 ? `<div class="pick" id="handList">${lists.map(g => `<button type="button" data-v="${esc(g.key)}" class="${g.key === list ? 'on' : ''}">${g.e || ''} ${esc(g.name || g.key)}</button>`).join('')}</div>` : ''}`,
+    [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
+      const names = handNames($('handItems').value);
+      if (!names.length) return $('handItems').focus();
+      saveQuickList('list_manual_add', { names, list });
+    } }]);
+  if ($('handList')) $('handList').onclick = e => { const b = e.target.closest('button'); if (!b) return; list = b.dataset.v; [...$('handList').children].forEach(x => x.classList.toggle('on', x === b)); };
+  setTimeout(() => $('handItems')?.focus(), 250);
+}
+const handNames = text => [...new Set(String(text).split(/[,;\n]+/).map(x => x.trim().slice(0, 100)).filter(Boolean))].slice(0, 30);
+async function handFood(text) {
+  if (tab !== 'diary') goTab('diary');
+  for (let i = 0; i < 40 && !FOOD.data; i++) await new Promise(r => setTimeout(r, 150));
+  if (!FOOD.data) return toast(localLabel('Could not open the diary', 'Не удалось открыть дневник'));
+  openManualFood();
+  const first = $('infoBody').querySelector('.card input'); if (first && text) first.value = text;
+}
+// Every manual form in one place. Rows for the tab you're on come first.
+function handActions() {
+  const can = area => canDo(area);
+  return [
+    can('list') && ['list', '🛒', 'Shopping items', 'Покупки', txt => handListForm(txt)],
+    can('reminders') && ['rem', '⏰', 'Reminder', 'Напоминание', txt => { newReminderForm(); handFill('newRemText', txt); }],
+    can('spent') && ['spent', '🧾', 'Expense', 'Расход', txt => { manualExpenseForm(); handFill('manualNote', txt); }],
+    can('money') && ['debts', '🤝', 'Debt or loan', 'Долг', txt => debtForm(txt)],
+    can('money') && ['debts', '💵', 'Income', 'Доход', () => chooseIncome()],
+    can('money') && ['debts', '📄', 'Bill', 'Счёт', () => billForm()],
+    can('diary') && ['diary', '🍽', 'Meal eaten', 'Что съели', txt => handFood(txt)],
+    can('meals') && ['meals', '🥕', 'Food at home', 'Продукты дома', txt => { stockAddForm(); handFill('stN', txt); }],
+    can('diary') && ['diary', '⚖️', 'Weight', 'Вес', () => weighForm()],
+    ['', '🎂', 'Important date', 'Важная дата', () => dateForm()],
+    ['', '📝', 'Note for family', 'Записка семье', () => newNote()]
+  ].filter(Boolean).sort((a, b) => (b[0] === tab) - (a[0] === tab));
+}
+function openHandMenu() {
+  if (!S || S.needsSetup) return;
+  const acts = handActions();
+  openInfo(`<h3>✍️ ${localLabel('Add by hand', 'Добавить вручную')}</h3>
+    <button type="button" class="rest-row" id="restSwitch" role="switch" aria-checked="${resting()}"><span><b>😴 ${localLabel('Let Domo rest', 'Домо отдыхает')}</b>
+      <small>${localLabel('What you type goes straight in — no AI, no waiting. Voice still works.', 'Всё, что вы печатаете, сохраняется сразу — без ИИ и ожидания. Голос работает как раньше.')}</small></span><i class="sw" aria-hidden="true"></i></button>
+    <div class="hand-grid">${acts.map(([area, icon, en, ru], i) => `<button type="button" data-hand="${i}" class="${area === tab ? 'here' : ''}"><span aria-hidden="true">${icon}</span>${localLabel(en, ru)}</button>`).join('')}</div>`,
+    [{ label: t('close'), fn: closeInfo }], false);
+  uiSound('light');
+  $('restSwitch').onclick = () => { setRest(!resting()); $('restSwitch').setAttribute('aria-checked', resting()); };
+  $('infoBody').querySelectorAll('[data-hand]').forEach(b => b.onclick = () => { uiSound('light'); acts[+b.dataset.hand][4](''); });
+}
+$('handBtn').addEventListener('click', openHandMenu);
+// Resting + send: List adds the items at once; other tabs open that tab's form with your text already in it.
+function restSubmit(text) {
+  $('say').value = ''; $('say').blur(); $('ask').classList.remove('typing'); $('say').placeholder = askPlaceholder();
+  const act = handActions().find(a => a[0] === tab) || handActions()[0];
+  if (!act) return toast(t('connectFirst'));
+  if (act[0] !== 'list' || tab !== 'list') return act[4](text);
+  const names = handNames(text);
+  if (!names.length) return;
+  uiSound('ok');
+  safe(call('list_manual_add', { names, list: 'groceries' }).then(() => toast('🛒 ' + localLabel('Added', 'Добавлено') + ' · ' + names.length)));
+}
+
 $('ask').addEventListener('submit', e => {
   e.preventDefault();
   const text = $('say').value.trim(); if (!text) return;
-  $('say').value = ''; $('say').blur(); $('ask').classList.remove('typing'); $('say').placeholder = t('say'); uiSound('light');
+  if (resting()) return restSubmit(text);
+  $('say').value = ''; $('say').blur(); $('ask').classList.remove('typing'); $('say').placeholder = askPlaceholder(); uiSound('light');
   $('sendBtn').classList.remove('fly'); void $('sendBtn').offsetWidth; $('sendBtn').classList.add('fly');
   // Show the command straight away; the server takes several seconds, and the next command can be typed meanwhile.
   const item = { cid: Date.now().toString(36) + Math.random().toString(36).slice(2, 10), text, at: Date.now(), acct: S?.deviceAccountKey || '' };
@@ -7234,7 +7350,7 @@ function canInstall() { return !inTG && !standalone && (installEvt || isIOS); }
 function installBanner() {
   if (!canInstall() || store.get('nest_nobanner')) return '';
   return `<div class="install"><img src="icon-192.png" alt=""><div class="txt"><b>${t('installNest')}</b><i>${t('installHint')}</i></div>
-    <button class="go" data-install>${t('install')}</button><button class="no" data-nobanner aria-label="Hide">✕</button></div>`;
+    <button class="go" data-install>${t('install')}</button><button class="no" data-nobanner aria-label="${localLabel('Hide', 'Скрыть')}">✕</button></div>`;
 }
 async function doInstall() {
   uiSound('light');

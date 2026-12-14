@@ -1,0 +1,129 @@
+// Domo release check: opens every tab, form and menu in Chrome and in WebKit (Safari's engine) at phone size,
+// in English and Russian, against recorded server answers (tools/fixture.local.json — never committed, it holds real family data).
+// Nothing reaches the real server. Usage, from a folder where `playwright` is installed:
+//   python -m http.server 5180 --bind 127.0.0.1 -d <repo>      (in another terminal)
+//   node <repo>/tools/check.mjs [--engine=webkit|chromium] [--android]
+// Exit code 1 when any problem is found.
+import { createRequire } from 'module';
+import { readFileSync, existsSync } from 'fs';
+import { fileURLToPath } from 'url';
+import path from 'path';
+
+const require = createRequire(path.join(process.cwd(), 'x.js'));
+const { webkit, chromium, devices } = require('playwright');
+const here = path.dirname(fileURLToPath(import.meta.url));
+const fxPath = path.join(here, 'fixture.local.json');
+if (!existsSync(fxPath)) { console.error('Missing tools/fixture.local.json — record it first (see tools/README.md).'); process.exit(2); }
+const fixture = JSON.parse(readFileSync(fxPath, 'utf8'));
+const arg = n => (process.argv.find(a => a.startsWith('--' + n + '=')) || '').split('=')[1];
+const engines = arg('engine') ? [arg('engine')] : ['chromium', 'webkit'];
+const base = 'http://localhost:5180/' + (process.argv.includes('--android') ? 'android/' : '');
+const TABS = ['list', 'debts', 'rem', 'spent', 'meals', 'diary'];
+const problems = [];
+const note = (where, what) => { const line = where + ' — ' + what; if (!problems.includes(line)) problems.push(line); };
+
+// Looks at what is on screen right now and returns anything that looks broken.
+const AUDIT = () => {
+  const out = [], vw = innerWidth, seen = el => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+    if (el.checkVisibility && !el.checkVisibility({ checkVisibilityCSS: true, checkOpacity: true })) return false; // folded <details>, content-visibility
+    return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity > .05 && r.bottom > 0 && r.top < innerHeight * 6; };
+  const label = el => (el.getAttribute('aria-label') || (el.getAttribute('aria-labelledby') || '').split(' ').map(id => document.getElementById(id)?.textContent || '').join(' ') || el.textContent || el.title || el.value || '').replace(/\s+/g, ' ').trim();
+  const sheet = [...document.querySelectorAll('.sheet.on,#infoSheet.on,#menuSheet.on')].pop();
+  const root = sheet || document.body, name = el => (el.id ? '#' + el.id : el.className ? '.' + String(el.className).split(' ')[0] : el.tagName.toLowerCase());
+  // 1. broken text
+  const text = root.innerText || '';
+  for (const bad of ['undefined', 'NaN', '[object Object]', 'null GEL', 'Invalid Date']) {
+    const at = text.indexOf(bad); if (at >= 0) out.push('text "' + bad + '" on screen: …' + text.slice(Math.max(0, at - 30), at + bad.length + 20).replace(/\s+/g, ' ') + '…');
+  }
+  // 2. sideways overflow of the page
+  if (document.documentElement.scrollWidth > vw + 1) out.push('page scrolls sideways (' + document.documentElement.scrollWidth + ' > ' + vw + ')');
+  // 3. things sticking out of the screen or clipped text, buttons without a name, tiny tap targets
+  for (const el of root.querySelectorAll('button,a[href],[role="button"],summary,input,select,textarea,label.mrow')) {
+    if (!seen(el) || el.closest('[hidden],[aria-hidden="true"]')) continue;
+    if (!sheet && el.closest('.sheet,#infoSheet,#menuSheet')) continue;
+    const r = el.getBoundingClientRect();
+    if (r.right > vw + 2 || r.left < -2) { if (!el.closest('.pick,.seg,.wxp-hours,[data-scroll-x],.chips,.fxstyles')) out.push(name(el) + ' "' + label(el).slice(0, 30) + '" sticks out sideways (' + Math.round(r.left) + '…' + Math.round(r.right) + ')'); }
+    if (/^(BUTTON|A|SUMMARY)$/.test(el.tagName) && !label(el) && !el.querySelector('svg,img,video')) out.push(name(el) + ' has no label');
+    if (/^(BUTTON|A)$/.test(el.tagName) && !label(el) && !el.getAttribute('aria-label') && el.querySelector('svg,img')) out.push(name(el) + ' icon button has no accessible name');
+    if (/^(BUTTON|A|SUMMARY)$/.test(el.tagName) && (r.width < 30 || r.height < 30) && !el.closest('.chips,.mini,[data-tiny]')) out.push(name(el) + ' "' + label(el).slice(0, 24) + '" tap target is small (' + Math.round(r.width) + '×' + Math.round(r.height) + ')');
+  }
+  // 4. text cut off inside single-line boxes
+  for (const el of root.querySelectorAll('b,span,i,small,h2,h3,button')) {
+    if (!seen(el) || el.children.length) continue;
+    const cs = getComputedStyle(el);
+    if (cs.overflow === 'hidden' && cs.textOverflow !== 'ellipsis' && el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 0) out.push(name(el) + ' text is cut off without "…": "' + el.textContent.trim().slice(0, 40) + '"');
+  }
+  // 5. broken images
+  for (const img of root.querySelectorAll('img')) if (seen(img) && img.complete && !img.naturalWidth) out.push('image failed to load: ' + (img.getAttribute('src') || '').slice(0, 60));
+  return [...new Set(out)];
+};
+
+for (const engineName of engines) {
+  const browser = await (engineName === 'webkit' ? webkit : chromium).launch();
+  for (const lang of ['en', 'ru']) {
+    const ctx = await browser.newContext({ ...devices[engineName === 'webkit' ? 'iPhone 14' : 'Pixel 7'], locale: lang === 'ru' ? 'ru-RU' : 'en-GB' });
+    await ctx.addInitScript(l => { try { localStorage.setItem('nest_token', 'offline-check'); localStorage.setItem('nest_lang', l); localStorage.setItem('nest_wx_seen', String(Date.now())); localStorage.setItem('nest_balloon', '1'); } catch (e) {} }, lang);
+    const writes = [];
+    await ctx.route(/script\.google\.com/, async route => {
+      let body = {}; try { body = JSON.parse(route.request().postData() || '{}'); } catch (e) {}
+      const hit = fixture[body.action];
+      if (!hit) writes.push(body.action);
+      await route.fulfill({ contentType: 'application/json', body: JSON.stringify(hit || (body.action === 'state' ? { ok: true, state: fixture.state?.state } : { ok: true, state: fixture.state?.state })) });
+    });
+    await ctx.route(/telegram\.org|accounts\.google\.com|photon\.komoot|open-meteo|googleapis|gstatic|unpkg|tile\.|nominatim/, r => r.abort());
+    const page = await ctx.newPage();
+    const tag = engineName + '/' + lang;
+    page.on('pageerror', e => note(tag, 'script error: ' + e.message));
+    page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR|blocked|access control|due to access control checks/i.test(m.text())) note(tag, 'console error: ' + m.text().slice(0, 200)); });
+    await page.goto(base + '?check=1', { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => typeof S !== 'undefined' && S && document.querySelector('#view .view'), null, { timeout: 15000 }).catch(() => note(tag, 'app did not start within 15 s'));
+    const audit = async where => { for (const p of await page.evaluate(AUDIT).catch(e => ['audit failed: ' + e.message])) note(tag + ' ' + where, p); };
+    const closeSheets = () => page.evaluate(() => { try { closeInfo(); } catch (e) {} try { closeMenu && closeMenu(); } catch (e) {} document.querySelectorAll('.sheet.on').forEach(s => s.classList.remove('on')); });
+
+    for (const t of TABS) {
+      await page.evaluate(t => goTab(t), t); await page.waitForTimeout(900);
+      await audit('tab ' + t);
+      // every fold-out on the tab
+      const folds = await page.evaluate(() => document.querySelectorAll('#view details:not([open])>summary').length);
+      for (let i = 0; i < folds; i++) { await page.evaluate(i => document.querySelectorAll('#view details:not([open])>summary')[0]?.click(), i); await page.waitForTimeout(380); }
+      if (folds) await audit('tab ' + t + ' (fold-outs open)');
+      // sub-tabs
+      const subs = await page.evaluate(() => [...document.querySelectorAll('#view .seg button:not(.on)')].length);
+      for (let i = 0; i < Math.min(subs, 4); i++) {
+        const name = await page.evaluate(i => { const b = [...document.querySelectorAll('#view .seg button:not(.on)')][i]; if (!b) return ''; const n = b.innerText.trim(); b.click(); return n; }, 0);
+        await page.waitForTimeout(700); await audit('tab ' + t + ' › ' + name);
+      }
+    }
+    // the hand menu and every manual form
+    await page.evaluate(() => goTab('list')); await page.waitForTimeout(500);
+    const hand = await page.evaluate(() => { openHandMenu(); return document.querySelectorAll('[data-hand]').length; });
+    await page.waitForTimeout(400); await audit('Add by hand menu');
+    if (!hand) note(tag, 'Add by hand menu is empty');
+    for (let i = 0; i < hand; i++) {
+      const name = await page.evaluate(i => { openHandMenu(); const b = document.querySelectorAll('[data-hand]')[i]; const n = b.innerText.trim(); b.click(); return n; }, i);
+      await page.waitForTimeout(1300);
+      const open = await page.evaluate(() => document.querySelector('#infoSheet')?.classList.contains('on') || !!document.querySelector('.sheet.on'));
+      if (!open) note(tag + ' hand › ' + name, 'no form opened');
+      await audit('form: ' + name); await closeSheets(); await page.waitForTimeout(250);
+    }
+    // rest mode: typed text must skip the AI
+    await page.evaluate(() => { goTab('list'); setRest(true); }); await page.waitForTimeout(300);
+    const sentBefore = writes.length;
+    await page.fill('#say', 'milk, bread'); await page.keyboard.press('Enter'); await page.waitForTimeout(700);
+    const sent = writes.slice(sentBefore);
+    if (!sent.includes('list_manual_add') || sent.includes('say')) note(tag + ' rest mode', 'typing on List sent ' + JSON.stringify(sent) + ' instead of list_manual_add');
+    await page.evaluate(() => goTab('rem')); await page.waitForTimeout(500);
+    await page.fill('#say', 'dentist'); await page.keyboard.press('Enter'); await page.waitForTimeout(700);
+    const pre = await page.evaluate(() => document.getElementById('newRemText')?.value);
+    if (pre !== 'dentist') note(tag + ' rest mode', 'typing on Remind did not open the reminder form with the text (got ' + JSON.stringify(pre) + ')');
+    await closeSheets(); await page.evaluate(() => setRest(false));
+    // menu, note sheet, map button
+    for (const [id, name] of [['menuBtn', 'menu'], ['noteBtn', 'note']]) {
+      await page.evaluate(id => document.getElementById(id).click(), id); await page.waitForTimeout(700); await audit(name + ' sheet'); await closeSheets(); await page.waitForTimeout(250);
+    }
+    await ctx.close();
+  }
+  await browser.close();
+}
+console.log(problems.length ? problems.length + ' problem(s):\n' + problems.map(p => ' • ' + p).join('\n') : 'All clear: no problems found.');
+process.exit(problems.length ? 1 : 0);
