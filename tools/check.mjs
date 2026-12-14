@@ -106,17 +106,26 @@ for (const engineName of engines) {
       if (!open) note(tag + ' hand › ' + name, 'no form opened');
       await audit('form: ' + name); await closeSheets(); await page.waitForTimeout(250);
     }
-    // rest mode: typed text must skip the AI
-    await page.evaluate(() => { goTab('list'); setRest(true); }); await page.waitForTimeout(300);
-    const sentBefore = writes.length;
-    await page.fill('#say', 'milk, bread'); await page.keyboard.press('Enter'); await page.waitForTimeout(700);
-    const sent = writes.slice(sentBefore);
-    if (!sent.includes('list_manual_add') || sent.includes('say')) note(tag + ' rest mode', 'typing on List sent ' + JSON.stringify(sent) + ' instead of list_manual_add');
-    await page.evaluate(() => goTab('rem')); await page.waitForTimeout(500);
-    await page.fill('#say', 'dentist'); await page.keyboard.press('Enter'); await page.waitForTimeout(700);
-    const pre = await page.evaluate(() => document.getElementById('newRemText')?.value);
-    if (pre !== 'dentist') note(tag + ' rest mode', 'typing on Remind did not open the reminder form with the text (got ' + JSON.stringify(pre) + ')');
-    await closeSheets(); await page.evaluate(() => setRest(false));
+    // Back from a form opened from the hand menu returns to the menu; Back again closes it
+    await page.evaluate(() => { goTab('list'); openHandMenu(); document.querySelector('[data-hand]').click(); }); await page.waitForTimeout(500);
+    const step1 = await page.evaluate(() => ({ form: !!document.getElementById('handItems'), back: !document.getElementById('infoBack').hidden }));
+    await page.evaluate(() => navBack()); await page.waitForTimeout(400);
+    const step2 = await page.evaluate(() => ({ menu: document.querySelectorAll('[data-hand]').length > 0 && document.getElementById('infoSheet').classList.contains('on'), back: !document.getElementById('infoBack').hidden }));
+    await page.evaluate(() => navBack()); await page.waitForTimeout(400);
+    const step3 = await page.evaluate(() => document.getElementById('infoSheet').classList.contains('on'));
+    if (!step1.form || !step1.back || !step2.menu || step2.back || step3) note(tag + ' back', 'form→menu→closed went wrong: ' + JSON.stringify({ step1, step2, step3 }));
+    // Cancel inside a form is also one step back; the page buttons open their form with no Back
+    await page.evaluate(() => { openHandMenu(); document.querySelector('[data-hand]').click(); }); await page.waitForTimeout(400);
+    await page.evaluate(() => [...document.querySelectorAll('#infoActs button')].find(b => !b.classList.contains('main')).click()); await page.waitForTimeout(400);
+    if (!await page.evaluate(() => document.querySelectorAll('[data-hand]').length > 0)) note(tag + ' back', 'Cancel in a form did not return to the hand menu');
+    await closeSheets();
+    for (const [t, sel, field] of [['list', '[data-hand-list]', 'handItems'], ['debts', '[data-debtadd]', 'debtPerson']]) {
+      await page.evaluate(t => goTab(t), t); await page.waitForTimeout(700);
+      await page.evaluate(() => document.querySelector('#view [data-msub="debts"]:not(.on)')?.click()); await page.waitForTimeout(500);
+      const r = await page.evaluate(([sel, field]) => { const b = document.querySelector('#view ' + sel); if (!b) return 'button missing'; b.click(); return document.getElementById(field) ? (document.getElementById('infoBack').hidden ? 'ok' : 'unexpected Back') : 'form did not open'; }, [sel, field]);
+      if (r !== 'ok') note(tag + ' page button ' + sel, r);
+      await audit('page button ' + sel); await closeSheets(); await page.waitForTimeout(250);
+    }
     // menu, note sheet, map button
     for (const [id, name] of [['menuBtn', 'menu'], ['noteBtn', 'note']]) {
       await page.evaluate(id => document.getElementById(id).click(), id); await page.waitForTimeout(700); await audit(name + ' sheet'); await closeSheets(); await page.waitForTimeout(250);

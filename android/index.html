@@ -110,16 +110,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .ask{display:flex;align-items:center;gap:8px;background:var(--cream);border-radius:999px;padding:6px 6px 6px 18px;box-shadow:var(--clay);margin-bottom:18px}
 .ask input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:16px;color:var(--plum);outline:none}
 .ask input::placeholder{color:var(--mute);opacity:.75}
-/* ＋ = add by hand (no AI). Orange while "Domo rests" is on, when typing goes straight in. */
+/* ＋ = add by hand (no AI) */
 .ask .hand{width:36px;height:36px;margin-left:-10px;border-radius:13px;flex:none;display:grid;place-items:center;background:var(--cream-2);color:var(--plum-2);transition:background .2s,color .2s,transform .15s}
 .ask .hand:active{-webkit-transform:scale(.92);transform:scale(.92)}
 .ask .hand svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round}
-body.resting .ask .hand{background:linear-gradient(180deg,var(--orange-l),var(--orange));color:#fff}
-.rest-row{display:flex;align-items:center;gap:12px;width:100%;margin:2px 0 12px;padding:12px 14px;border:0;border-radius:18px;background:var(--cream-2);color:var(--ink);font:inherit;text-align:start}
-.rest-row b{display:block;font-size:15px}.rest-row small{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
-.rest-row .sw{flex:none;margin-inline-start:auto;width:46px;height:28px;border-radius:999px;background:rgba(74,29,63,.18);position:relative;transition:background .2s}
-.rest-row .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .22s cubic-bezier(.2,1.4,.4,1)}
-.rest-row[aria-checked="true"] .sw{background:var(--orange)}.rest-row[aria-checked="true"] .sw::after{-webkit-transform:translateX(18px);transform:translateX(18px)}
 .hand-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .hand-grid button{display:flex;align-items:center;gap:9px;min-height:52px;padding:10px 12px;border:0;border-radius:16px;background:rgba(255,255,255,.6);box-shadow:inset 0 -2px 0 rgba(74,29,63,.05);color:var(--ink);font:inherit;font-size:14px;font-weight:800;text-align:start}
 .hand-grid button:active{-webkit-transform:scale(.97);transform:scale(.97)}.hand-grid button span{font-size:20px;flex:none}
@@ -836,7 +830,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.94);transition-du
 .rolechip{font-size:11px;font-weight:900;border-radius:999px;padding:2px 7px;margin-left:5px;background:#EFE3F7;color:#7A4FA6;vertical-align:1px}
 /* read-only pages: hide the controls that would change things */
 .ro-list .check,.ro-list [data-clear],.ro-list .lowchip button{display:none!important}
-.ro-money [data-incadd],.ro-money [data-billadd],.ro-money .pill-btn,.ro-money [data-repay]{display:none!important}
+.ro-money [data-incadd],.ro-money [data-billadd],.ro-money [data-debtadd],.ro-money .pill-btn,.ro-money [data-repay]{display:none!important}
 .ro-reminders .rem .x,.ro-reminders [data-dateadd]{display:none!important}
 .ro-spent .spent-actions{display:none!important}
 .spent-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:14px;align-items:stretch}
@@ -1504,7 +1498,7 @@ const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47E
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Domo/'; // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'android 2026.12.14-adg';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'android 2026.12.15-adh';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -2612,6 +2606,7 @@ function viewList() {
   const byStore = store.get('nest_list_by_store') === '1', canBuyAgain = lvOf('list') === 'full';
   const actions = `<div class="logrow list-actions">
     ${todo.length ? `<button type="button" class="logbtn" data-list-store aria-pressed="${byStore}">🏪 ${byStore ? localLabel('Group by category','По категории') : localLabel('Group by store','По магазинам')}</button>` : ''}
+    ${canBuyAgain ? `<button type="button" class="logbtn" data-hand-list>✍️ ${localLabel('Add by hand', 'Добавить вручную')}</button>` : ''}
     ${canBuyAgain ? `<button type="button" class="logbtn" data-buy-again>🔁 ${localLabel('Buy again', 'Купить снова')}</button>` : ''}
     ${todo.some(i => i.g === 'groceries') ? `<button type="button" class="logbtn" data-best-store>💰 ${localLabel('Best store', 'Где дешевле')}</button>
     <button type="button" class="logbtn" data-aisle aria-pressed="${aisleOn()}">🧭 ${aisleOn() ? localLabel('Normal order', 'Обычный порядок') : localLabel('Store order', 'Порядок в магазине')}</button>` : ''}
@@ -2938,14 +2933,15 @@ function viewDebts() {
   let h = `<div class="dpair">
     <button class="dbox owe${side === 'owe' ? ' sel' : ''}" data-side="owe"><small>🔻 ${t('weOwe')} · ${owe.length}</small>${curs.filter(c => sum(owe, c)).map(c => `<div>${cash(sum(owe, c))} ${c}</div>`).join('') || '<div>0</div>'}</button>
     <button class="dbox owed${side === 'owed' ? ' sel' : ''}" data-side="owed"><small>🔺 ${t('owedUs')} · ${owed.length}</small>${curs.filter(c => sum(owed, c)).map(c => `<div>${cash(sum(owed, c))} ${c}</div>`).join('') || '<div>0</div>'}</button></div>`;
-  if (!list.length) return h + empty(side === 'owe' ? t('noOwe') : t('noOwed'), t('noDebtsHint'));
+  const addDebt = `<button class="logbtn" data-debtadd>🤝 ${localLabel('Add debt', 'Добавить долг')}</button>`;
+  if (!list.length) return h + empty(side === 'owe' ? t('noOwe') : t('noOwed'), t('noDebtsHint')) + `<div class="logrow">${addDebt}</div>`;
   return h + `<div class="card"><h2>${side === 'owe' ? '🔻 ' + t('weOwe') : '🔺 ' + t('owedUs')}<span class="count">${list.length}</span></h2>` + list.map(d => `
     <div class="row info" data-person="${esc(d.key)}" data-sw="person:${esc(d.key)}">
       <div class="ini" style="background:${colorFor(d.person)}">${esc(d.person.charAt(0).toUpperCase())}</div>
       <div class="txt"><b>${esc(d.person)}</b><i>${cls === 'neg' ? t('weOweThem') : t('owesUs')}</i></div>
       <div class="amt ${cls}">${cash(Math.abs(d.amount))} ${esc(d.cur)}</div>
       <span class="chev">›</span>
-    </div>`).join('') + `</div><button class="logbtn" data-repay>${t('payBack')}</button>`;
+    </div>`).join('') + `</div><div class="logrow">${addDebt}${S.debts.length ? `<button class="logbtn" data-repay>${t('payBack')}</button>` : ''}</div>`;
 }
 const oneIncomeTypes = {
   gift: { label: 'gift', emoji: '🎁' }, bonus: { label: 'bonus', emoji: '✨' },
@@ -3061,10 +3057,10 @@ function openBill(id) {
   ]);
 }
 function chooseIncome() {
-  const ru = LANG === 'ru';
+  const ru = LANG === 'ru', up = sheetParent, again = () => { sheetParent = up; chooseIncome(); }; // Back from a form returns here, and from here to where we came from
   openInfo(`<h3>${t('addIncome').replace(/^\S+\s/, '')}</h3>`, [
-    { label: ru ? 'Регулярный доход' : 'Recurring income', fn: () => incomeForm() },
-    { label: t('oneIncome'), main: true, fn: () => otherIncomeForm() }
+    { label: ru ? 'Регулярный доход' : 'Recurring income', fn: () => openFromSheet(again, () => incomeForm()) },
+    { label: t('oneIncome'), main: true, fn: () => openFromSheet(again, () => otherIncomeForm()) }
   ]);
 }
 function otherIncomeForm(entry = null) {
@@ -5604,25 +5600,30 @@ function backToMenu() {
   closeTop();
   openMenu();
 }
-$('infoBack').onclick = $('accountBack').onclick = backToMenu;
+// A form opened from a chooser (Add by hand, quick actions, income type) goes back to that chooser, not to nothing.
+let sheetParent = null;
+function openFromSheet(reopen, open) { sheetParent = reopen; open(); if (!$('infoSheet').classList.contains('on')) sheetParent = null; }
+function backToParent() { const reopen = sheetParent; sheetParent = null; uiSound('light'); reopen(); }
+$('accountBack').onclick = backToMenu;
+$('infoBack').onclick = () => sheetParent ? backToParent() : backToMenu();
 function openInfo(html, acts, feedback = true) {
   stopTrain();
-  $('infoBack').hidden = !menuParent;
-  $('infoBack').textContent = localLabel('‹ Back to menu', '‹ Назад в меню');
+  $('infoBack').hidden = !menuParent && !sheetParent;
+  $('infoBack').textContent = sheetParent ? localLabel('‹ Back', '‹ Назад') : localLabel('‹ Back to menu', '‹ Назад в меню');
   $('infoBody').innerHTML = html;
   $('infoActs').innerHTML = '';
   acts = (acts || []).filter(a => a.label !== t('close')); // no Close buttons: swipe down or tap outside
   $('infoActs').style.display = acts.length ? '' : 'none';
   acts.forEach(a => {
     const b = document.createElement('button'); b.className = 'btn' + (a.main ? ' main' : '') + (a.danger ? ' item-delete-confirm' : ''); b.innerHTML = a.label;
-    b.addEventListener('click', a.fn); $('infoActs').appendChild(b);
+    b.addEventListener('click', sheetParent && a.fn === closeInfo ? backToParent : a.fn); $('infoActs').appendChild(b); // Cancel = one step back
   });
   $('infoSheet').scrollTop = 0; $('shade').classList.add('on'); $('infoSheet').classList.add('on'); if (feedback) uiSound('light');
 }
 function closeInfo() {
   if (!$('infoSheet').classList.contains('on')) return;
   stopTrain();
-  menuParent = false;
+  menuParent = false; sheetParent = null;
   $('infoSheet').classList.remove('on'); $('shade').classList.remove('on');
 }
 $('shade').addEventListener('click', closeInfo);
@@ -6071,7 +6072,7 @@ function render() {
   host.innerHTML = `<div class="view ${render.swap ? 'swap' : fresh ? dir : ''}">${v}</div>`;
   paintFastingView();
   render.html = v; render.swap = 0;
-  renderNotes(); showBalloon(); swPrune($('view')); celebrate(); segPills(); paintRest();
+  renderNotes(); showBalloon(); swPrune($('view')); celebrate(); segPills();
   if (!WX.started && S && !S.needsSetup) { WX.started = 1; setTimeout(() => weatherIntro(), 1400); }
   if (!render.booted && S && !S.needsSetup) { render.booted = 1; if (tab === 'meals') { loadMeals(); loadDiet(); } if (tab === 'diary') loadDiary(); } // app reopened on Meals/Diary: load them like a tab switch would
   const view = $('view').firstChild;
@@ -6097,7 +6098,7 @@ function applyLang() {
   document.documentElement.lang = LANG;
   $('menuBtn').setAttribute('aria-label', LANG === 'ru' ? 'Меню. Удерживайте 2,5 секунды для переключения микрофона' : 'Menu. Hold 2.5 seconds to switch wake listening');
   $('langEn').classList.toggle('on', LANG === 'en'); $('langRu').classList.toggle('on', LANG === 'ru');
-  $('say').placeholder = askPlaceholder();
+  $('say').placeholder = t('say'); $('handBtn').setAttribute('aria-label', LANG === 'ru' ? 'Добавить вручную' : 'Add by hand');
   document.querySelectorAll('[data-i]').forEach(el => { el.innerHTML = t(el.dataset.i); });
   const names = t('tabs');
   document.querySelectorAll('.tab').forEach((b, i) => { b.innerHTML = b.querySelector('span').outerHTML + names[i]; });
@@ -6310,6 +6311,8 @@ $('view').addEventListener('click', e => {
   const bp = e.target.closest('[data-billpay]'); if (bp) { e.stopPropagation(); uiSound('ok'); return safe(call('fin', { op: 'bill_paid', data: { id: +bp.dataset.billpay } })); }
   if (e.target.closest('[data-billadd]')) return billForm();
   if (e.target.closest('[data-buy-again]')) return openBuyAgain();
+  if (e.target.closest('[data-hand-list]')) return handListForm();
+  if (e.target.closest('[data-debtadd]')) return debtForm();
   if (e.target.closest('[data-list-store]')) {
     store.set('nest_list_by_store', store.get('nest_list_by_store') === '1' ? null : '1');
     return render();
@@ -6473,20 +6476,7 @@ async function flushSayQueue() {
 }
 window.addEventListener('online', () => setTimeout(flushSayQueue, 800));
 
-// ---------- add by hand: Domo rests, nothing goes through the AI ----------
-// (function declarations: applyLang() runs earlier in the file and needs these)
-function resting() { try { return store.get('nest_rest') === '1'; } catch (e) { return false; } }
-function askPlaceholder() {
-  const REST_HINT = { list: ['Add items: milk, bread…', 'Добавить: молоко, хлеб…'], debts: ['Name for a debt…', 'Имя для долга…'], rem: ['Reminder text…', 'Текст напоминания…'],
-  spent: ['What you bought…', 'Что купили…'], meals: ['Food at home…', 'Продукты дома…'], diary: ['What you ate…', 'Что вы съели…'] };
-  return resting() ? '✍️ ' + (REST_HINT[tab] || REST_HINT.list)[LANG === 'ru' ? 1 : 0] : t('say'); // not localLabel: it is defined further down
-}
-function paintRest() {
-  document.body.classList.toggle('resting', resting());
-  $('handBtn').setAttribute('aria-label', LANG === 'ru' ? 'Добавить вручную' : 'Add by hand');
-  if (!$('ask').classList.contains('typing')) $('say').placeholder = askPlaceholder();
-}
-function setRest(on) { store.set('nest_rest', on ? '1' : null); paintRest(); uiSound('light'); toast(on ? localLabel('😴 Domo rests — typing goes straight in', '😴 Домо отдыхает — ввод без ИИ') : localLabel('🏠 Domo is listening again', '🏠 Домо снова слушает')); }
+// ---------- add by hand: forms that save straight away, without the AI ----------
 const handFill = (id, text) => { const el = id && $(id); if (el && text) { el.value = text; el.dispatchEvent(new Event('input', { bubbles: true })); } };
 // New debt or loan, typed in.
 function debtForm(person = '') {
@@ -6548,34 +6538,19 @@ function handActions() {
 }
 function openHandMenu() {
   if (!S || S.needsSetup) return;
+  sheetParent = null;
   const acts = handActions();
   openInfo(`<h3>✍️ ${localLabel('Add by hand', 'Добавить вручную')}</h3>
-    <button type="button" class="rest-row" id="restSwitch" role="switch" aria-checked="${resting()}"><span><b>😴 ${localLabel('Let Domo rest', 'Домо отдыхает')}</b>
-      <small>${localLabel('What you type goes straight in — no AI, no waiting. Voice still works.', 'Всё, что вы печатаете, сохраняется сразу — без ИИ и ожидания. Голос работает как раньше.')}</small></span><i class="sw" aria-hidden="true"></i></button>
     <div class="hand-grid">${acts.map(([area, icon, en, ru], i) => `<button type="button" data-hand="${i}" class="${area === tab ? 'here' : ''}"><span aria-hidden="true">${icon}</span>${localLabel(en, ru)}</button>`).join('')}</div>`,
     [{ label: t('close'), fn: closeInfo }], false);
   uiSound('light');
-  $('restSwitch').onclick = () => { setRest(!resting()); $('restSwitch').setAttribute('aria-checked', resting()); };
-  $('infoBody').querySelectorAll('[data-hand]').forEach(b => b.onclick = () => { uiSound('light'); acts[+b.dataset.hand][4](''); });
+  $('infoBody').querySelectorAll('[data-hand]').forEach(b => b.onclick = () => { uiSound('light'); openFromSheet(openHandMenu, () => acts[+b.dataset.hand][4]('')); });
 }
 $('handBtn').addEventListener('click', openHandMenu);
-// Resting + send: List adds the items at once; other tabs open that tab's form with your text already in it.
-function restSubmit(text) {
-  $('say').value = ''; $('say').blur(); $('ask').classList.remove('typing'); $('say').placeholder = askPlaceholder();
-  const act = handActions().find(a => a[0] === tab) || handActions()[0];
-  if (!act) return toast(t('connectFirst'));
-  if (act[0] !== 'list' || tab !== 'list') return act[4](text);
-  const names = handNames(text);
-  if (!names.length) return;
-  uiSound('ok');
-  safe(call('list_manual_add', { names, list: 'groceries' }).then(() => toast('🛒 ' + localLabel('Added', 'Добавлено') + ' · ' + names.length)));
-}
-
 $('ask').addEventListener('submit', e => {
   e.preventDefault();
   const text = $('say').value.trim(); if (!text) return;
-  if (resting()) return restSubmit(text);
-  $('say').value = ''; $('say').blur(); $('ask').classList.remove('typing'); $('say').placeholder = askPlaceholder(); uiSound('light');
+  $('say').value = ''; $('say').blur(); $('ask').classList.remove('typing'); $('say').placeholder = t('say'); uiSound('light');
   $('sendBtn').classList.remove('fly'); void $('sendBtn').offsetWidth; $('sendBtn').classList.add('fly');
   // Show the command straight away; the server takes several seconds, and the next command can be typed meanwhile.
   const item = { cid: Date.now().toString(36) + Math.random().toString(36).slice(2, 10), text, at: Date.now(), acct: S?.deviceAccountKey || '' };
@@ -8197,6 +8172,7 @@ function canGoBack() { return !!(localWake.mode === 'recording' || REC.ctx || RE
 function navBack() {
   if ($('remTranscriptDialog').open) { $('remTranscriptDialog').close(); return true; }
   if (localWake.mode === 'recording' || REC.ctx || REC.starting) { finishRec(false); return true; }
+  if (sheetParent && $('infoSheet').classList.contains('on')) { backToParent(); return true; }
   if (menuParent && ($('infoSheet').classList.contains('on') || $('acctSheet').classList.contains('on'))) { backToMenu(); return true; }
   if (closeTop()) { uiSound('light'); return true; }
   while (NAV.tabs.length) { const prev = NAV.tabs.pop(); if (lvOf(TAB_AREA[prev]) !== 'off') { goTab(prev, false, true); navSync(); return true; } }
