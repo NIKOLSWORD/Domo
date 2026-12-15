@@ -201,11 +201,23 @@ async function androidCheckApk() {
   try {
     const info = await (await fetch('https://nikolsword.github.io/Domo/android/manifest.json', {cache:'no-store'})).json();
     const installed = Number(AndroidDevice.nativeVersion?.() || 0), seen = Number(store.get('nest_apk_offer_v') || 0);
+    // Apps before 17 were signed with a key that is lost, so 17 can't install over them. reinstallNative is a separate
+    // field so that pages that only know the old "tap Update" text never offer it.
+    const reinstall = installed < 17 && info.reinstallNative > installed;
+    if (reinstall) info.latestNative = info.reinstallNative;
     // a version not offered yet → ask now; one already offered → ask again at most once a day
     if (seen >= info.latestNative && Date.now() - Number(store.get('nest_apk_offer') || 0) < 864e5) return;
     if (!info.apkUrl || !(info.latestNative > installed) || document.hidden || document.querySelector('.sheet.on')) return;
     store.set('nest_apk_offer', String(Date.now())); store.set('nest_apk_offer_v', String(info.latestNative));
-    openInfo(`<h3>📲 ${localLabel('New DOMO app version', 'Новая версия приложения DOMO')}</h3>
+    openInfo(reinstall ? `<h3>📲 ${localLabel('New DOMO app: reinstall once', 'Новое приложение DOMO: переустановите один раз')}</h3>
+      <p>${localLabel('It can hear “Hello Domo” with the screen off. This one time Android can’t update over the old app, so:',
+        'Теперь слышит «Привет, Домо» и с выключенным экраном. В этот раз Android не сможет обновить старое приложение, поэтому:')}</p>
+      <ol style="margin:8px 0;padding-inline-start:22px;line-height:1.5"><li>${localLabel('Tap Download and wait until it finishes.', 'Нажмите «Скачать» и дождитесь загрузки.')}</li>
+      <li>${localLabel('Uninstall this DOMO app.', 'Удалите это приложение DOMO.')}</li>
+      <li>${localLabel('Open DOMO-Android.apk in Downloads and install it.', 'Откройте DOMO-Android.apk в «Загрузках» и установите.')}</li>
+      <li>${localLabel('Sign in again, best with Telegram.', 'Войдите снова, лучше через Telegram.')}</li></ol>
+      <p class="sub">${localLabel('Lists, money and reminders are kept. If Android asks, allow installing apps from your browser.',
+        'Списки, деньги и напоминания сохранятся. Если Android спросит, разрешите установку приложений из браузера.')}</p>` : `<h3>📲 ${localLabel('New DOMO app version', 'Новая версия приложения DOMO')}</h3>
       <p>${localLabel('An updated Android app is ready. Download it, open the file and tap Update — your data stays.',
         'Готово обновлённое приложение для Android. Скачайте, откройте файл и нажмите «Обновить» — данные сохранятся.')}</p>
       <p class="sub">${localLabel('If Android asks, allow installing apps from your browser.', 'Если Android спросит, разрешите установку приложений из браузера.')}</p>`, [
