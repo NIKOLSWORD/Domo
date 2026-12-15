@@ -76,7 +76,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .step span{font-size:15px}
 
 /* header */
-.top{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
+.top{display:flex;align-items:center;gap:12px;padding:2px 2px 10px}
 .avatar{width:60px;height:60px;border-radius:50%;padding:4px;flex:none;position:relative;cursor:pointer;
   background:linear-gradient(160deg,#FFFAF2,var(--cream-2));box-shadow:var(--clay)}
 .avatar video,.avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:#9C86C2}
@@ -108,7 +108,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #wakeMicState:not([hidden]){display:block;white-space:normal;font-size:10px;line-height:1.1}
 
 /* ask domo */
-.ask{display:flex;align-items:center;gap:8px;background:var(--cream);border-radius:999px;padding:6px 6px 6px 18px;box-shadow:var(--clay);margin-bottom:18px}
+.ask{display:flex;align-items:center;gap:8px;background:var(--cream);border-radius:999px;padding:6px 6px 6px 18px;box-shadow:var(--clay);margin-bottom:14px}
 .ask input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:16px;color:var(--plum);outline:none}
 .ask input::placeholder{color:var(--mute);opacity:.75}
 /* ＋ = add by hand (no AI) */
@@ -362,7 +362,15 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .btn.del{flex:0 0 56px;color:#B23A6A}
 .seg2{margin-bottom:10px}
 .seg3{grid-template-columns:repeat(3,1fr)!important}
-.seg3 button{font-size:13px}
+.seg3 button{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 2px;text-align:start;border-top:2px dashed rgba(74,29,63,.07)}
+.today-card h2+.trow{border-top:0}
+.trow .tic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:rgba(74,29,63,.06)}
+.trow .ttxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.trow .ttxt i{font-style:normal;font-size:12px;font-weight:800;color:var(--mute)}
+.trow .ttxt b{font-size:17px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trow .ttxt b.neg{color:#C2413B}
+.trow .ttxt small{font-size:13px;color:var(--plum-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mo .mo-left{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:2px 0 12px}
 .mo .mo-left span{font-size:14px;color:var(--plum-2)}.mo .mo-left b{font-size:28px;font-weight:900;letter-spacing:-.4px}.mo .mo-left b.neg{color:#B23A6A}
 .mo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -1375,7 +1383,8 @@ html.wxp-lock,html.wxp-lock body{overflow:hidden}
 </div>
 
 <nav class="tabs" id="tabs"><i class="tpill"></i>
-  <button class="tab on" data-t="list"><span>🛒</span>List</button>
+  <button class="tab on" data-t="today"><span>🏠</span>Today</button>
+  <button class="tab" data-t="list"><span>🛒</span>List</button>
   <button class="tab" data-t="debts"><span>💰</span>Money</button>
   <button class="tab" data-t="rem"><span>⏰</span>Reminders</button>
   <button class="tab" data-t="spent"><span>💸</span>Spent</button>
@@ -1959,9 +1968,10 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   setInterval(()=>{if(!document.hidden) swCheck()},15*60*1000);
 }
 let S = null, busy = 0, holdUntil = 0;
-let tab = (() => { try { const v = localStorage.getItem('nest_tab'); return ['list', 'debts', 'rem', 'spent', 'meals', 'diary'].indexOf(v) !== -1 ? v : 'list'; } catch (e) { return 'list'; } })();
+const barTab = () => tab === 'spent' ? 'debts' : tab; // Spent is a section of Money: the Money tab stays lit
+let tab = 'today' /* the app always opens on Today */;
 function tabPill(still) { // slide the orange pill under the chosen tab (counting only the tabs this person can see)
-  const vis = [...document.querySelectorAll('#tabs .tab')].filter(b => b.style.display !== 'none'), i = vis.findIndex(b => b.dataset.t === tab), T = $('tabs');
+  const vis = [...document.querySelectorAll('#tabs .tab')].filter(b => b.style.display !== 'none'), i = vis.findIndex(b => b.dataset.t === barTab()), T = $('tabs');
   if (still) T.classList.add('still');
   T.style.setProperty('--tn', vis.length || 1); T.style.setProperty('--ti', Math.max(0, i));
   if (still) { T.offsetWidth; requestAnimationFrame(() => T.classList.remove('still')); }
@@ -1970,7 +1980,8 @@ function goTab(name, quiet, fromBack) {
   if (!name || name === tab) return;
   if (!fromBack && NAV) { NAV.tabs = NAV.tabs.filter(x => x !== tab).concat(tab).slice(-10); navSync(); }
   tab = name; try { localStorage.setItem('nest_tab', tab); } catch (e) {}
-  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.t === tab)); tabPill();
+  if (name === 'spent' || name === 'debts') { if ((MONEY.sub === 'spent') !== (name === 'spent')) MONEY.sub = name === 'spent' ? 'spent' : 'debts'; try { localStorage.setItem('nest_money', MONEY.sub); } catch (e) {} }
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.t === barTab())); tabPill();
   if (!quiet) uiSound('light');
   window.scrollTo(0, 0); render(); // jump to the top BEFORE the shorter page is drawn: Android otherwise 'stretches' the screen (tab bar included) as the page shrinks under you
   if (tab === 'meals') { loadMeals(); loadDiet(); }
@@ -2906,12 +2917,52 @@ function moneyOverview() {
       '</b></div>' + walletDetails(M,c) + '<div class="mo-grid" style="grid-template-columns:repeat(' + stats.length + ',minmax(0,1fr))">' + buttons + '</div>' + details;
   }).join('') + '</div>';
 }
+function moneySeg(on) {
+  const money = lvOf('money') !== 'off', rows = [money && ['debts', t('debtsTab')], money && ['income', t('incomeTab')], money && ['bills', t('billsTab')],
+    lvOf('spent') !== 'off' && ['spent', '💸 ' + t('tabs')[3]]].filter(Boolean);
+  if (rows.length < 2) return '';
+  return `<div class="seg seg3" style="grid-template-columns:repeat(${rows.length},1fr)!important">${rows.map(([k, label]) =>
+    `<button data-msub="${k}" class="${on === k ? 'on' : ''}">${label}</button>`).join('')}</div>`;
+}
+// Money left this month, per currency (the same sum the Money page shows).
+function moneyLeft() {
+  const M = S.money; if (!M) return [];
+  return Object.keys(M.totals || {}).sort((a, b) => (b === 'GEL') - (a === 'GEL')).map(c => {
+    const x = M.totals[c], inc = x.expectedRemaining === undefined ? Math.max(x.received, x.expected) : x.received + x.expectedRemaining;
+    const base = x.leftBeforeWallet ?? (inc - (x.cashSpent ?? x.spent) - (x.bills - x.billsPaid));
+    return { cur: c, cents: Math.round(base * 100) - (M.unexpected?.[c]?.delta ?? 0) };
+  });
+}
+// Home screen: what matters today, each line opens its page.
+function viewToday() {
+  const ru = LANG === 'ru', now = fmtParts(Date.now()), rows = [];
+  const row = (go, icon, label, main, sub, cls) => rows.push(`<button type="button" class="trow tap" data-go="${go}"><span class="tic">${icon}</span>
+    <span class="ttxt"><i>${label}</i><b class="${cls || ''}">${main}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="chev">›</span></button>`);
+  if (lvOf('list') !== 'off') {
+    const todo = (S.items || []).filter(i => !i.done);
+    row('list', '🛒', ru ? 'Купить' : 'To buy', todo.length ? (ru ? todo.length + ' в списке' : todo.length + (todo.length === 1 ? ' item' : ' items')) : (ru ? 'Всё куплено' : 'Nothing to buy'),
+      todo.slice(0, 4).map(i => esc(i.n)).join(' · ') + (todo.length > 4 ? ' …' : ''));
+  }
+  if (lvOf('reminders') !== 'off') {
+    const R = S.reminders || [], day = d => { const x = new Date(d); return x.getFullYear() * 400 + x.getMonth() * 32 + x.getDate(); }, today = R.filter(r => r.ts && day(r.ts) === day(Date.now()));
+    const line = r => esc(fmtParts(r.ts).time + ' ' + r.text), next = R.find(r => r.ts > Date.now());
+    if (today.length) row('rem', '⏰', ru ? 'Напоминания сегодня' : 'Reminders today', line(today[0]), today.slice(1, 3).map(line).join(' · ') + (today.length > 3 ? ' …' : ''));
+    else row('rem', '⏰', ru ? 'Напоминания' : 'Reminders', ru ? 'Сегодня ничего' : 'Nothing today', next ? (ru ? 'Дальше: ' : 'Next: ') + esc(when(next.ts) + ' — ' + next.text) : '');
+    const soon = (S.dates || []).filter(d => d.inDays <= 7)[0];
+    if (soon) row('rem', soon.e || '🎂', ru ? 'Важная дата' : 'Important date', esc(soon.name), soon.inDays === 0 ? t('todayL') : soon.inDays === 1 ? t('tomorrowL') : soon.inDays + ' ' + t('daysL'));
+  }
+  if (lvOf('meals') !== 'off') {
+    const d = new Date(), key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const data = MEALS.data || cacheGet(mealsKey()), id = data?.plan?.[key], meal = id && [].concat(data.favorites || [], data.list || [], data.savedMeals || []).find(m => m && m.id === id);
+    row('meals', meal?.emoji ? esc(meal.emoji) : '🍽', ru ? 'Еда сегодня' : 'Meal today', meal ? esc(meal.title) : (ru ? 'Ничего не запланировано' : 'Nothing planned'), meal?.minutes ? meal.minutes + (ru ? ' мин' : ' min') : '');
+  }
+  if (lvOf('money') !== 'off') moneyLeft().forEach(m => row('debts', '💰', ru ? 'Остаток за месяц' : 'Left this month', walletMoney(m.cents, m.cur), '', m.cents < 0 ? 'neg' : ''));
+  else if (lvOf('spent') !== 'off') row('spent', '💸', t('tabs')[3], ru ? 'Открыть расходы' : 'Open spending', '');
+  return `<div class="card today-card"><h2>${esc(now.wd + ', ' + now.day + ' ' + now.mon)}</h2>${rows.join('')}</div>`;
+}
 function viewMoney() {
-  const sub = MONEY.sub;
-  let h = moneyOverview() + `<div class="seg seg3">
-    <button data-msub="debts" class="${sub === 'debts' ? 'on' : ''}">${t('debtsTab')}</button>
-    <button data-msub="income" class="${sub === 'income' ? 'on' : ''}">${t('incomeTab')}</button>
-    <button data-msub="bills" class="${sub === 'bills' ? 'on' : ''}">${t('billsTab')}</button></div>`;
+  const sub = MONEY.sub === 'spent' ? 'debts' : MONEY.sub;
+  let h = moneySeg(sub) + moneyOverview();
   if (sub === 'income') return h + viewIncome();
   if (sub === 'bills') return h + viewBills();
   return h + viewDebts();
@@ -4970,6 +5021,13 @@ $('view').addEventListener('click', e => {
 const BADGE_IC = { mom: '👩', dad: '👨', daughter: '👧', son: '👦', grandma: '👵', grandpa: '👴', partner: '💑', aunt: '👩‍🦱', uncle: '🧔', nanny: '🧑‍🍼', '': '' };
 const ROLE_IC = { adult: '🧑', kid: '🧒' };
 const TAB_AREA = { list: 'list', debts: 'money', rem: 'reminders', spent: 'spent', meals: 'meals', diary: 'diary' };
+// Is this page closed to this person? In the tab bar, Spent has no button of its own and Money stands for both.
+function tabOff(name, bar) {
+  if (name === 'today') return false;
+  if (bar && name === 'spent') return true;
+  if (bar && name === 'debts') return lvOf('money') === 'off' && lvOf('spent') === 'off';
+  return lvOf(TAB_AREA[name]) === 'off';
+}
 const SW_AREA = { item: 'list', person: 'money', dent: 'money', bill: 'money', inc: 'money', exp: 'spent', rem: 'reminders', date: 'reminders', food: 'diary' };
 const lvOf = area => (S && S.perm && S.perm.lv && S.perm.lv[area]) || 'full';
 const canDo = area => lvOf(area) === 'full';
@@ -4979,9 +5037,9 @@ function applyAccess() {
   if (!S || !S.perm) return;
   ['list', 'money', 'reminders', 'spent', 'meals', 'diary', 'notes'].forEach(a => document.body.classList.toggle('ro-' + a, !canDo(a)));
   let shown = 0;
-  document.querySelectorAll('.tab').forEach(b => { const off = lvOf(TAB_AREA[b.dataset.t]) === 'off'; b.style.display = off ? 'none' : ''; if (!off) shown++; });
+  document.querySelectorAll('.tab').forEach(b => { const off = tabOff(b.dataset.t, true); b.style.display = off ? 'none' : ''; if (!off) shown++; });
   $('tabs').style.gridTemplateColumns = `repeat(${shown || 1},1fr)`;
-  if (lvOf(TAB_AREA[tab]) === 'off') { const first = [...document.querySelectorAll('.tab')].find(b => b.style.display !== 'none'); if (first) { tab = first.dataset.t; try { localStorage.setItem('nest_tab', tab); } catch (e) {} document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.t === tab)); } }
+  if (tabOff(tab)) { const first = [...document.querySelectorAll('.tab')].find(b => b.style.display !== 'none'); if (first) { tab = first.dataset.t; try { localStorage.setItem('nest_tab', tab); } catch (e) {} document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.t === tab)); } }
   tabPill(!applyAccess.done); applyAccess.done = 1;
 }
 function viewPending() {
@@ -6062,8 +6120,8 @@ function render() {
     const key = details.dataset.walletDetails;
     if (details.open) openWalletDetails.add(key); else openWalletDetails.delete(key);
   });
-  const v = viewPending() + { list: viewList, debts: viewMoney, rem: viewRem, spent: viewSpent, meals: viewMeals, diary: viewDiary }[tab]();
-  const order = ['list', 'debts', 'rem', 'spent', 'meals', 'diary'], dir = render.last && render.last !== tab
+  const v = viewPending() + { today: viewToday, list: viewList, debts: viewMoney, rem: viewRem, spent: () => moneySeg('spent') + viewSpent(), meals: viewMeals, diary: viewDiary }[tab]();
+  const order = ['today', 'list', 'debts', 'spent', 'rem', 'meals', 'diary'], dir = render.last && render.last !== tab
     ? (order.indexOf(tab) > order.indexOf(render.last) ? 'r' : 'l') : '';
   const fresh = render.last !== tab || !render.drawn;
   render.last = tab; render.drawn = true;
@@ -6108,8 +6166,8 @@ function applyLang() {
   $('langEn').classList.toggle('on', LANG === 'en'); $('langRu').classList.toggle('on', LANG === 'ru');
   $('say').placeholder = t('say'); $('handBtn').setAttribute('aria-label', LANG === 'ru' ? 'Добавить вручную' : 'Add by hand');
   document.querySelectorAll('[data-i]').forEach(el => { el.innerHTML = t(el.dataset.i); });
-  const names = t('tabs');
-  document.querySelectorAll('.tab').forEach((b, i) => { b.innerHTML = b.querySelector('span').outerHTML + names[i]; });
+  const names = t('tabs'), at = { list: 0, debts: 1, rem: 2, spent: 3, meals: 4, diary: 5 };
+  document.querySelectorAll('.tab').forEach(b => { b.innerHTML = b.querySelector('span').outerHTML + (b.dataset.t === 'today' ? (LANG === 'ru' ? 'Сегодня' : 'Today') : names[at[b.dataset.t]]); });
   document.querySelector('[data-t="list"]').dataset.h = '';
   diaryTab(); remTab(); renderNotes.last = ''; if (S) renderNotes(); $('balloon').classList.remove('on');
 }
@@ -6279,9 +6337,10 @@ function openTabQuickActions(name) {
 
 $('tabs').addEventListener('click', e => {
   const b = e.target.closest('.tab'); if (!b) return;
-  goTab(b.dataset.t);
+  const name = b.dataset.t; // Money reopens on the section you left it on, or on Spent when that is all you may see
+  goTab(name === 'debts' && tab !== 'spent' && (lvOf('money') === 'off' || MONEY.sub === 'spent') ? 'spent' : name);
 });
-document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.t === tab)); tabPill(true);
+document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.t === barTab())); tabPill(true);
 
 $('view').addEventListener('toggle', e => {
   const key = e.target.dataset?.mealFold;
@@ -6314,7 +6373,12 @@ $('view').addEventListener('click', e => {
     }
     return;
   }
-  const ms = e.target.closest('[data-msub]'); if (ms) { MONEY.sub = ms.dataset.msub; try { localStorage.setItem('nest_money', MONEY.sub); } catch (x) {} uiSound('light'); render.drawn = false; return render(); }
+  const ms = e.target.closest('[data-msub]'); if (ms) {
+    const was = tab; MONEY.sub = ms.dataset.msub; try { localStorage.setItem('nest_money', MONEY.sub); } catch (x) {}
+    if ((MONEY.sub === 'spent') !== (was === 'spent')) return goTab(MONEY.sub === 'spent' ? 'spent' : 'debts');
+    uiSound('light'); render.drawn = false; return render();
+  }
+  const go = e.target.closest('[data-go]'); if (go) return goTab(go.dataset.go);
   const sd = e.target.closest('[data-side]'); if (sd) { MONEY.side = sd.dataset.side; uiSound('light'); return render(); }
   const ig = e.target.closest('[data-incgot]'); if (ig) { e.stopPropagation(); uiSound('ok'); return incomeReceived(+ig.dataset.incgot); }
   const bp = e.target.closest('[data-billpay]'); if (bp) { e.stopPropagation(); uiSound('ok'); return safe(call('fin', { op: 'bill_paid', data: { id: +bp.dataset.billpay } })); }

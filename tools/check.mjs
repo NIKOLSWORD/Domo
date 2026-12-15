@@ -18,7 +18,7 @@ const fixture = JSON.parse(readFileSync(fxPath, 'utf8'));
 const arg = n => (process.argv.find(a => a.startsWith('--' + n + '=')) || '').split('=')[1];
 const engines = arg('engine') ? [arg('engine')] : ['chromium', 'webkit'];
 const base = 'http://localhost:5180/' + (process.argv.includes('--android') ? 'android/' : '');
-const TABS = ['list', 'debts', 'rem', 'spent', 'meals', 'diary'];
+const TABS = ['today', 'list', 'debts', 'rem', 'spent', 'meals', 'diary'];
 const problems = [];
 const note = (where, what) => { const line = where + ' — ' + what; if (!problems.includes(line)) problems.push(line); };
 
