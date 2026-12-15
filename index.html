@@ -3048,10 +3048,10 @@ function openBill(id) {
   ]);
 }
 function chooseIncome() {
-  const ru = LANG === 'ru', up = sheetParent, again = () => { sheetParent = up; chooseIncome(); }; // Back from a form returns here, and from here to where we came from
+  const ru = LANG === 'ru';
   openInfo(`<h3>${t('addIncome').replace(/^\S+\s/, '')}</h3>`, [
-    { label: ru ? 'Регулярный доход' : 'Recurring income', fn: () => openFromSheet(again, () => incomeForm()) },
-    { label: t('oneIncome'), main: true, fn: () => openFromSheet(again, () => otherIncomeForm()) }
+    { label: ru ? 'Регулярный доход' : 'Recurring income', fn: () => incomeForm() },
+    { label: t('oneIncome'), main: true, fn: () => otherIncomeForm() }
   ]);
 }
 function otherIncomeForm(entry = null) {
@@ -5591,30 +5591,49 @@ function backToMenu() {
   closeTop();
   openMenu();
 }
-// A form opened from a chooser (Add by hand, quick actions, income type) goes back to that chooser, not to nothing.
-let sheetParent = null;
-function openFromSheet(reopen, open) { sheetParent = reopen; open(); if (!$('infoSheet').classList.contains('on')) sheetParent = null; }
-function backToParent() { const reopen = sheetParent; sheetParent = null; uiSound('light'); reopen(); }
+// Any pop-up opened from another pop-up goes back to it, not to nothing. The earlier pop-up's own
+// elements are kept (with their handlers) and put back; a pop-up with the same title replaces instead of stacking.
+const sheetStack = [];
+const sheetTitle = () => ($('infoBody').querySelector('h3')?.textContent || '').trim();
+function paintInfoBack() {
+  $('infoBack').hidden = !menuParent && !sheetStack.length;
+  $('infoBack').textContent = sheetStack.length ? localLabel('‹ Back', '‹ Назад') : localLabel('‹ Back to menu', '‹ Назад в меню');
+}
+function sheetBack() {
+  const prev = sheetStack.pop(); if (!prev) return false;
+  stopTrain(); uiSound('light');
+  $('infoBody').replaceChildren(...prev.body); $('infoActs').replaceChildren(...prev.acts);
+  $('infoActs').style.display = prev.acts.length ? '' : 'none';
+  paintInfoBack(); $('infoSheet').scrollTop = prev.top;
+  return true;
+}
 $('accountBack').onclick = backToMenu;
-$('infoBack').onclick = () => sheetParent ? backToParent() : backToMenu();
+$('infoBack').onclick = () => sheetStack.length ? sheetBack() : backToMenu();
 function openInfo(html, acts, feedback = true) {
   stopTrain();
-  $('infoBack').hidden = !menuParent && !sheetParent;
-  $('infoBack').textContent = sheetParent ? localLabel('‹ Back', '‹ Назад') : localLabel('‹ Back to menu', '‹ Назад в меню');
+  const nested = $('infoSheet').classList.contains('on');
+  const old = nested && { title: sheetTitle(), body: [...$('infoBody').childNodes], acts: [...$('infoActs').childNodes], top: $('infoSheet').scrollTop };
+  $('infoBody').replaceChildren(); $('infoActs').replaceChildren();
   $('infoBody').innerHTML = html;
-  $('infoActs').innerHTML = '';
+  if (!nested) sheetStack.length = 0;
+  else {
+    const title = sheetTitle(), at = sheetStack.findIndex(x => x.title === title);
+    if (at >= 0) sheetStack.length = at; // returning to an earlier pop-up
+    else if (title && old.title && title !== old.title) sheetStack.push(old);
+  }
+  paintInfoBack();
   acts = (acts || []).filter(a => a.label !== t('close')); // no Close buttons: swipe down or tap outside
   $('infoActs').style.display = acts.length ? '' : 'none';
   acts.forEach(a => {
     const b = document.createElement('button'); b.className = 'btn' + (a.main ? ' main' : '') + (a.danger ? ' item-delete-confirm' : ''); b.innerHTML = a.label;
-    b.addEventListener('click', sheetParent && a.fn === closeInfo ? backToParent : a.fn); $('infoActs').appendChild(b); // Cancel = one step back
+    b.addEventListener('click', a.fn === closeInfo ? () => { sheetStack.length ? sheetBack() : closeInfo(); } : a.fn); $('infoActs').appendChild(b); // Cancel = one step back
   });
   $('infoSheet').scrollTop = 0; $('shade').classList.add('on'); $('infoSheet').classList.add('on'); if (feedback) uiSound('light');
 }
 function closeInfo() {
   if (!$('infoSheet').classList.contains('on')) return;
   stopTrain();
-  menuParent = false; sheetParent = null;
+  menuParent = false; sheetStack.length = 0;
   $('infoSheet').classList.remove('on'); $('shade').classList.remove('on');
 }
 $('shade').addEventListener('click', closeInfo);
@@ -6175,24 +6194,24 @@ function openTabQuickActions(name) {
   };
   const groups = {
     list: [
-      full && ['🛒','Add item','Добавить покупку',quickListAdd],
-      full && ['🔁','Buy again','Купить снова',openBuyAgain],
+      full && ['🛒','Add item','Добавить покупку',quickListAdd,true],
+      full && ['🔁','Buy again','Купить снова',openBuyAgain,true],
       ['🧺','Open basket','Открыть корзину',() => jump('[data-list-basket]',localLabel('Basket is empty','Корзина пуста'))]
     ],
     debts: [
-      full && ['💵','Add income','Добавить доход',chooseIncome],
-      full && ['🧾','Add bill','Добавить счёт',billForm],
-      full && S.debts?.length && ['💸','Record repayment','Записать возврат',repayForm]
+      full && ['💵','Add income','Добавить доход',chooseIncome,true],
+      full && ['🧾','Add bill','Добавить счёт',billForm,true],
+      full && S.debts?.length && ['💸','Record repayment','Записать возврат',repayForm,true]
     ],
     spent: [
       full && ['📷','Scan receipt','Сканировать чек',() => $('receiptIn').click()],
-      full && ['📝','Add entry','Добавить запись',manualExpenseForm],
+      full && ['📝','Add entry','Добавить запись',manualExpenseForm,true],
       ['🗓','Choose month','Выбрать месяц',() => jump('[data-spent-picker]',localLabel('No receipt history yet','Истории чеков пока нет'),true)]
     ],
     meals: [
       full && ['✨','Suggest meals','Предложить блюда',() => $('view').querySelector('[data-gen]')?.click()],
       ['📅','Open weekly plan','Открыть план на неделю',openPlan],
-      full && ['🥕','Add food at home','Добавить продукты дома',stockAddForm]
+      full && ['🥕','Add food at home','Добавить продукты дома',stockAddForm,true]
     ]
   };
   const actions = groups[name]?.filter(Boolean);
@@ -6204,7 +6223,8 @@ function openTabQuickActions(name) {
   const from = tab, sheet = $('infoSheet');
   for (const button of $('infoBody').querySelectorAll('[data-quick-action]')) {
     button.onclick = async () => {
-      const action = actions[+button.dataset.quickAction][3];
+      const [,,, action, form] = actions[+button.dataset.quickAction];
+      if (form && tab === name) return action(); // a form: stays on top of this menu, Back returns here
       closeInfo();
       if (!reduced) {
         await Promise.all([wait(175), Promise.race([
@@ -6527,13 +6547,12 @@ function handActions() {
 }
 function openHandMenu() {
   if (!S || S.needsSetup) return;
-  sheetParent = null;
   const acts = handActions();
   openInfo(`<h3>✍️ ${localLabel('Add by hand', 'Добавить вручную')}</h3>
     <div class="hand-grid">${acts.map(([area, icon, en, ru], i) => `<button type="button" data-hand="${i}" class="${area === tab ? 'here' : ''}"><span aria-hidden="true">${icon}</span>${localLabel(en, ru)}</button>`).join('')}</div>`,
     [{ label: t('close'), fn: closeInfo }], false);
   uiSound('light');
-  $('infoBody').querySelectorAll('[data-hand]').forEach(b => b.onclick = () => { uiSound('light'); openFromSheet(openHandMenu, () => acts[+b.dataset.hand][4]('')); });
+  $('infoBody').querySelectorAll('[data-hand]').forEach(b => b.onclick = () => { uiSound('light'); acts[+b.dataset.hand][4](''); });
 }
 $('handBtn').addEventListener('click', openHandMenu);
 $('ask').addEventListener('submit', e => {
@@ -8142,7 +8161,7 @@ function canGoBack() { return !!(localWake.mode === 'recording' || REC.ctx || RE
 function navBack() {
   if ($('remTranscriptDialog').open) { $('remTranscriptDialog').close(); return true; }
   if (localWake.mode === 'recording' || REC.ctx || REC.starting) { finishRec(false); return true; }
-  if (sheetParent && $('infoSheet').classList.contains('on')) { backToParent(); return true; }
+  if (sheetStack.length && $('infoSheet').classList.contains('on')) { sheetBack(); return true; }
   if (menuParent && ($('infoSheet').classList.contains('on') || $('acctSheet').classList.contains('on'))) { backToMenu(); return true; }
   if (closeTop()) { uiSound('light'); return true; }
   while (NAV.tabs.length) { const prev = NAV.tabs.pop(); if (lvOf(TAB_AREA[prev]) !== 'off') { goTab(prev, false, true); navSync(); return true; } }

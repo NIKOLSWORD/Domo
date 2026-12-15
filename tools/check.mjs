@@ -114,6 +114,25 @@ for (const engineName of engines) {
     await page.evaluate(() => navBack()); await page.waitForTimeout(400);
     const step3 = await page.evaluate(() => document.getElementById('infoSheet').classList.contains('on'));
     if (!step1.form || !step1.back || !step2.menu || step2.back || step3) note(tag + ' back', 'form→menu→closed went wrong: ' + JSON.stringify({ step1, step2, step3 }));
+    // Hold-a-tab quick menus: a form opens on top of the menu, Back returns to the menu, Back again closes it
+    for (const name of ['list', 'debts', 'spent', 'meals']) {
+      const r = await page.evaluate(async name => {
+        const sheet = document.getElementById('infoSheet'), title = () => (document.querySelector('#infoBody h3')?.textContent || '').trim();
+        goTab(name); await new Promise(r => setTimeout(r, 300));
+        if (!openTabQuickActions(name)) return 'no menu';
+        const menu = title(), rows = [...document.querySelectorAll('[data-quick-action]')], out = [];
+        for (let i = 0; i < rows.length; i++) {
+          document.querySelectorAll('[data-quick-action]')[i].click(); await new Promise(r => setTimeout(r, 250));
+          if (!sheet.classList.contains('on') || title() === menu) { if (!sheet.classList.contains('on')) openTabQuickActions(name); continue; } // not a form
+          const form = title(), back = !document.getElementById('infoBack').hidden; navBack(); await new Promise(r => setTimeout(r, 250));
+          if (!back || title() !== menu || !sheet.classList.contains('on') || document.querySelectorAll('[data-quick-action]').length !== rows.length) out.push(form + ' did not go back to the menu');
+        }
+        navBack(); await new Promise(r => setTimeout(r, 300));
+        if (sheet.classList.contains('on')) out.push('menu did not close');
+        return out.join('; ') || 'ok';
+      }, name);
+      if (r !== 'ok') note(tag + ' quick menu ' + name, r);
+    }
     // Cancel inside a form is also one step back; the page buttons open their form with no Back
     await page.evaluate(() => { openHandMenu(); document.querySelector('[data-hand]').click(); }); await page.waitForTimeout(400);
     await page.evaluate(() => [...document.querySelectorAll('#infoActs button')].find(b => !b.classList.contains('main')).click()); await page.waitForTimeout(400);
