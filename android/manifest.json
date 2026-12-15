@@ -1,5 +1,5 @@
 {
- "version": "2026.12.15-adh",
+ "version": "2026.12.15-adi",
  "minNative": 9,
  "latestNative": 16,
  "apkUrl": "https://github.com/NIKOLSWORD/Domo/releases/latest/download/DOMO-Android.apk",
@@ -115,8 +115,8 @@
    "url": "icon-maskable.png"
   },
   "index.html": {
-   "sha256": "1d522bcf06f2b69094f705a8e364c7042d9043c12dd1b32f9c614b8da81227d0",
-   "size": 684087,
+   "sha256": "79c8e02612c8743f4988f3aa3edf06ead46de52f24971c8942214708d178f595",
+   "size": 690733,
    "url": "android/index.html"
   },
   "manifest.webmanifest": {
