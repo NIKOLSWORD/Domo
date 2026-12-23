@@ -12,7 +12,8 @@ import { fileURLToPath } from 'url';
 const repo = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), at = p => path.join(repo, p), git = (...a) => execFileSync('git', ['-C', repo, ...a], { encoding: 'utf8', maxBuffer: 1 << 27 });
 const last = git('log', '-1', '--format=%H', '--', 'android/index.html').trim(), dir = mkdtempSync(path.join(tmpdir(), 'domo-')), tmp = (name, text) => { const f = path.join(dir, name); writeFileSync(f, text); return f; };
 const web = readFileSync(at('index.html'), 'utf8'), version = process.argv.slice(2).find(a => !a.startsWith('--')) || web.match(/const APP_VERSION = 'app ([^']+)'/)[1];
-const run = spawnSync('git', ['merge-file', '-p', '-L', 'web page', '-L', 'last build', '-L', 'android', tmp('new', web), tmp('base', git('show', last + ':index.html')), tmp('android', git('show', last + ':android/index.html'))], { encoding: 'utf8', maxBuffer: 1 << 27 });
+const base = git('show', last + ':index.html'); // the version line differs in every release, so it is left out of the merge and written below
+const run = spawnSync('git', ['merge-file', '-p', '-L', 'web page', '-L', 'last build', '-L', 'android', tmp('new', web.replace(/const APP_VERSION = 'app [^']+'/, base.match(/const APP_VERSION = 'app [^']+'/)[0])), tmp('base', base), tmp('android', git('show', last + ':android/index.html'))], { encoding: 'utf8', maxBuffer: 1 << 27 });
 if (process.argv.includes('--manifest')) { /* the merged page was saved by hand */ }
 else if (run.status !== 0) { writeFileSync(at('android/index.merge.html'), run.stdout); console.error(`${run.status} place(s) need a decision: see <<<<<<< in android/index.merge.html, then save the result as android/index.html and run with --manifest.`); process.exit(1); }
 else writeFileSync(at('android/index.html'), run.stdout.replace(/const APP_VERSION = 'android [^']+'/, `const APP_VERSION = 'android ${version}'`));
