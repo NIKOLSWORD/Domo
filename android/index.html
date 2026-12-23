@@ -1186,7 +1186,7 @@ html.ios-layout{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .fast-plans::-webkit-scrollbar{display:none}
 .fast-plans button{flex:none;min-width:58px;padding:7px 11px;border-radius:14px;background:var(--cream-2);color:var(--plum-2);box-shadow:var(--clay-s);line-height:1.15;transition:transform .2s}
 .fast-plans button b{display:block;font-size:14px;font-weight:800}
-.fast-plans button small{display:block;font-size:12px;font-weight:700;opacity:.7}
+.fast-plans button small{display:block;font-size:12px;font-weight:700;opacity:.92}
 .fast-plans button.on{background:var(--orange);color:var(--on-orange)}
 .fasting-window{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 12px}
 .fasting-window button{padding:9px 10px;border-radius:14px;background:var(--cream-2);text-align:start;min-width:0}
@@ -4576,7 +4576,7 @@ function pileOf(s) {
 }
 function driftDraw(s, p) {
   const n = p.h.length, deep = Math.ceil(DRIFT + s.rad) + 2, dpr = Math.min(3, devicePixelRatio || 1);
-  if (!p.cv) { p.cv = document.createElement('canvas'); p.cv.className = 'drift'; (s.fixed ? $('tabs') : $('fxDrifts')).appendChild(p.cv); p.size = ''; }
+  if (!p.cv) { p.cv = document.createElement('canvas'); p.cv.className = 'drift'; (s.fixed ? $('tabs') : $('fxDrifts')).appendChild(p.cv); p.size = p.place = ''; }
   const size = s.w + 'x' + deep + '@' + dpr, place = s.fixed ? '' : `translate(${s.x}px,${s.y - DRIFT}px)`;
   if (p.size !== size) { p.size = size; p.cv.width = Math.round(s.w * dpr); p.cv.height = Math.round(deep * dpr); p.cv.style.width = s.w + 'px'; p.cv.style.height = deep + 'px'; }
   if (p.place !== place) { p.place = place; p.cv.style.transform = place; }

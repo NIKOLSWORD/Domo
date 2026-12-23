@@ -15,7 +15,7 @@ async function app({ fx, ...options } = {}) {
     const out = structuredClone(answer(q)), res = fx ? await fx(q, out) : out; if (res === 'offline') return r.abort(); await r.fulfill({ contentType: 'application/json', body: JSON.stringify(res || out) }).catch(() => {}); });
   await ctx.route(/telegram\.org|accounts\.google\.com|photon\.komoot|open-meteo|googleapis|gstatic|unpkg|tile\.|nominatim/, r => r.abort());
   const page = await ctx.newPage(); page.on('pageerror', e => errors.push(e.message));
-  await page.goto('http://localhost:5180/?check=1'); await page.waitForFunction(() => typeof S !== 'undefined' && S && document.querySelector('#view .view')); await page.waitForTimeout(500);
+  await page.goto((process.env.DOMO_URL || 'http://localhost:5180/') + '?check=1'); await page.waitForFunction(() => typeof S !== 'undefined' && S && document.querySelector('#view .view')); await page.waitForTimeout(500);
   return { ctx, page, calls, errors, tab: t => page.click(`.tab[data-t="${t}"]`).then(() => page.waitForTimeout(450)) };
 }
 const tests = {
@@ -50,6 +50,18 @@ const tests = {
     await tab('debts'); await page.evaluate(() => scrollTo(0, 400)); await page.waitForTimeout(100); await tab('debts'); await page.waitForTimeout(500); is('tapping the open tab goes back to its top', await page.evaluate(() => scrollY) < 5, await page.evaluate(() => scrollY));
     await tab('rem'); await page.click('[data-plan-sec="dates"]'); await page.waitForTimeout(450); is('Plan › Dates opens', await page.evaluate(() => REMSUB.v === 'dates'));
     is('one tab is lit', await page.evaluate(() => [...document.querySelectorAll('.tab.on')].map(b => b.dataset.t).join()) === 'rem'); is('no script errors', !errors.length, errors);
+  },
+  async 'snow stays on its cards'() {
+    const { page, errors, tab } = await app({ fx: (q, o) => { if (o.state) o.state.festive = { ...(o.state.festive || {}), on: true, from: '01-01', to: '12-31' }; return o; } });
+    const off = () => page.evaluate(() => { SNOW.surf.forEach(s => { const p = pileOf(s); p.h.fill(5); p.at = performance.now(); driftDraw(s, p); });
+      const drifts = [...document.querySelectorAll('.fxdrifts .drift')].map(e => e.getBoundingClientRect()), cards = [...document.querySelectorAll('#view .card')].map(e => e.getBoundingClientRect()).filter(r => r.width);
+      return Math.max(...cards.map(r => Math.min(...drifts.filter(q => Math.abs(q.left - r.left) < 1.5 && Math.abs(q.width - r.width) < 1.5).map(q => Math.abs(q.top + DRIFT - r.top)), 999))); });
+    await tab('list'); is('after opening a page', await off() < 1.5, await off());
+    await tab('today'); await tab('list'); is('after leaving it and coming back', await off() < 1.5, await off());
+    await page.mouse.wheel(0, 300); await page.waitForTimeout(80); is('while scrolling', await off() < 1.5, await off());
+    const deep = () => page.evaluate(() => [...SNOW.piles.values()].reduce((a, p) => a + p.h.reduce((x, y) => x + y, 0), 0)), was = await deep(), v = page.viewportSize();
+    await page.setViewportSize({ width: v.width, height: v.height - 60 }); await page.waitForTimeout(250); is('the address bar sliding keeps the snow', await deep() > was * .95 && await off() < 1.5, [was, await deep()]);
+    await page.setViewportSize({ width: 740, height: 400 }); await page.waitForTimeout(400); is('turning the phone keeps the snow', await deep() > was * .8 && await off() < 1.5, [was, await deep(), await off()]); is('no script errors', !errors.length, errors);
   },
   async 'replacing a planned meal'() {
     const { page, errors, tab } = await app(); await tab('meals'); await page.waitForTimeout(500); await page.locator('[data-meal]').nth(1).click(); await page.waitForTimeout(600);
