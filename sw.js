@@ -15,9 +15,25 @@ async function tell(msg) {
   (await self.clients.matchAll({ includeUncontrolled: true })).forEach(c => c.postMessage(msg));
 }
 
+// Ask only for the version number (a few KB, past GitHub's 10-minute cache). true: this phone has the newest page.
+// Anything unclear answers undefined, and the whole page is compared as before.
+async function sameVersion(saved) {
+  try {
+    const r = await fetch(new URL('android/manifest.json?fresh=' + Date.now(), self.registration.scope), { cache: 'no-store' });
+    const live = r.ok && (await r.json()).version, mine = (await saved.text()).match(/const APP_VERSION = 'app ([^']+)'/)?.[1];
+    return live && mine ? live === mine : undefined;
+  } catch (e) { return undefined; }
+}
+
 // fetch the newest page past GitHub's 10-minute cache; tell the app when it changed
 async function checkFresh(cache, saved) {
   cache = cache || await caches.open(CACHE); if (saved === undefined) saved = await cache.match('index.html');
+  if (saved) {
+    saved = saved.clone(); // copied before the page starts reading it: a response can only be copied while it is unread
+    const same = await sameVersion(saved.clone());
+    if (same) return null;
+    if (same === false) { await self.registration.update().catch(()=>{}); return null; }
+  }
   try {
     const r = await fetch(new URL('index.html?fresh=' + Date.now(), self.registration.scope), { cache: 'no-store' });
     if (!r.ok) return r;
