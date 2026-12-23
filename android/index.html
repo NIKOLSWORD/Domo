@@ -131,6 +131,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .hello{flex:1;min-width:0}
 .hello h1{color:var(--on-page);font-size:21px;font-weight:900;letter-spacing:-.2px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hello small{display:block;color:var(--on-page-2);font-size:13px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hello h1.tight .tree{display:none}
 #wakeMicState[hidden]{display:none}
 .hello:has(#wakeMicState:not([hidden])) #brand{display:none} /* one quiet second line: the household name, or what the wake mic is doing */
 .icon-btn{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;color:var(--plum);background:var(--cream);box-shadow:var(--clay-s);border:0}
@@ -145,6 +146,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .ask{display:flex;align-items:center;gap:6px;background:var(--cream);border-radius:999px;padding:4px;box-shadow:var(--clay);margin-bottom:12px;transition:box-shadow .2s}
 .ask:focus-within{box-shadow:0 0 0 2px var(--orange)}
 .ask input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:16px;color:var(--plum);outline:none}
+.ask .probe{position:absolute;visibility:hidden;white-space:nowrap;font-size:16px}
 .ask input::placeholder{color:var(--mute);opacity:1}
 /* ＋ = add by hand (no AI) */
 .ask .hand{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--cream-2);color:var(--plum);transition:background .2s,transform .15s}
@@ -341,7 +343,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(528px,calc(100% - 24px));display:grid;grid-template-columns:repeat(5,1fr);
   padding:6px;z-index:20;background:var(--cream);border-radius:30px;box-shadow:0 14px 30px rgb(var(--sh)/.28),var(--clay)}
 .ios-layout .tabs{bottom:max(8px,env(safe-area-inset-bottom))}
-.tab{position:relative;z-index:1;min-height:52px;padding:4px 0 3px;border-radius:24px;font-size:12px;font-weight:800;white-space:nowrap;color:var(--mute);
+.tab{position:relative;z-index:1;min-height:52px;padding:4px 0 3px;border-radius:24px;font-size:var(--tf,12px);font-weight:800;white-space:nowrap;color:var(--mute);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;transition:color .2s}
 .tab .ti{position:relative;display:grid;place-items:center;width:44px;height:27px;font-size:21px;line-height:1}
 .tab .em{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}.tab.on .em{transform:scale(1.08)}
@@ -846,10 +848,10 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.97);transition-du
 .rvrow .rx{font-size:12px;font-weight:900;color:var(--bad);background:var(--bad-bg);box-shadow:none}
 .addrow{width:100%;margin-top:8px;border-radius:14px;padding:11px;font-weight:900;color:var(--plum-2);border:2px dashed var(--cream-3);background:transparent}
 .seg{position:relative}.seg.pill{position:relative}
-.seg.pill::before{content:'';position:absolute;top:var(--pt,5px);bottom:var(--pt,5px);left:0;width:var(--w,0);transform:translateX(var(--x,0));border-radius:var(--pr,14px);
+.seg.pill::before{content:'';position:absolute;top:var(--pt,5px);bottom:var(--pt,5px);left:0;width:var(--w,0);transform:translateX(var(--x,0));transition-delay:var(--segd,0s)!important;border-radius:var(--pr,14px);
   background:var(--seg);box-shadow:var(--puff);transition:transform .38s cubic-bezier(.3,1.25,.5,1),width .32s var(--spring)}
 .seg.pill.still::before{transition:none}
-.seg.pill.grid::before{left:var(--sp,5px);width:calc((100% - 2 * var(--sp,5px) - (var(--segn,2) - 1) * 5px) / var(--segn,2));transform:translateX(calc(var(--segi,0) * (100% + 5px)));transition-delay:var(--segd,0s)}
+.seg.pill.grid::before{left:var(--sp,5px);width:calc((100% - 2 * var(--sp,5px) - (var(--segn,2) - 1) * 5px) / var(--segn,2));transform:translateX(calc(var(--segi,0) * (100% + 5px)))}
 .drow .seg.pill.grid{--sp:4px}
 .seg.pill button{position:relative;z-index:1;transition:color .25s}.seg.pill button.on{background:none!important;box-shadow:none!important}
 .drow .seg{--pt:4px;--pr:11px}
@@ -1044,6 +1046,13 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.97);transition-du
 .sticky small{display:block;margin-top:4px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800;opacity:.6}
 .sticky.add{width:66px;display:grid;place-items:center;text-align:center;background:rgba(255,255,255,.5);border:2px dashed var(--cream-3);box-shadow:none;--rot:1.5deg;color:var(--plum-2)}
 .sticky.add b{font-size:20px;display:block;line-height:1}.sticky.add span{font-size:12px;font-weight:900;line-height:1.1;display:block}
+/* Leave a note: a small piece of the same paper, taped to the corner of the card */
+.note-btn{position:relative;flex:none;margin:-2px 0 2px auto;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:8px 13px 7px 10px;border-radius:5px 5px 15px 5px;white-space:nowrap;
+  background:linear-gradient(170deg,#FFF0B8,#FFDD8A);color:#4A1D3F;font-size:13px;font-weight:900;box-shadow:0 5px 10px rgb(var(--sh)/.17),inset 0 -2px 0 rgb(160 95 0/.1);transform:rotate(-1.6deg);transition:transform .25s cubic-bezier(.3,1.6,.5,1),box-shadow .2s}
+.note-btn::before{content:'';position:absolute;top:-5px;left:50%;width:30px;height:10px;margin-left:-15px;border-radius:2px;background:rgb(233 214 246/.9);transform:rotate(2.5deg);box-shadow:0 1px 2px rgb(0 0 0/.08)}
+.note-btn::after{content:'';position:absolute;inset:-6px} /* a full 44 px to tap */
+.note-btn span{font-size:15px;line-height:1}
+.note-btn:active{transform:rotate(0) scale(.96);box-shadow:0 2px 4px rgb(var(--sh)/.17)}
 .sticky.new{animation:wiggle 1.2s ease-in-out 3}
 .sticky.new::after{content:'';position:absolute;top:6px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 2px var(--nc,#FFE59A)}
 @keyframes wiggle{0%,100%{transform:rotate(var(--rot))}25%{transform:rotate(calc(var(--rot) + 5deg))}75%{transform:rotate(calc(var(--rot) - 4deg))}}
@@ -1325,10 +1334,11 @@ html.wxp-lock,html.wxp-lock body{overflow:hidden}
 .ans-offers a:first-child{background:rgba(63,167,114,.14)}
 .ans-src{display:block;margin:8px 0 0 50px;color:var(--mute);font-size:12px}
 /* ====== sections, list, plan, food ====== */
-.seg.nav{grid-template-columns:repeat(var(--cols),minmax(0,1fr))!important;margin-bottom:12px}
-.seg.nav button{min-height:40px;padding:4px 1px;font-size:13.5px;letter-spacing:-.15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg.nav{display:flex;gap:2px;margin-bottom:12px} /* each button is as wide as its word needs; the spare room is shared out */
+.seg.nav.over{overflow-x:auto;scrollbar-width:none}.seg.nav.over::-webkit-scrollbar{display:none} /* very large phone text: the bar slides sideways, words are never cut */
+.seg.nav button{flex:1 0 auto;min-height:40px;padding:4px 7px;font-size:var(--nf,14px);white-space:nowrap}.seg.nav button.on{font-weight:800} /* same weight chosen or not, so nothing shifts on a tap */
+.seg.nav button:first-child:nth-last-child(2),.seg.nav button:first-child:nth-last-child(2)~button{flex-basis:0} /* two sections: equal halves */
 .seg button::after{content:'';position:absolute;inset:-4px 0} /* the whole height of the bar answers a tap */
-@media(max-width:380px){.seg.nav button{font-size:13px;letter-spacing:-.2px}}
 .scope{display:flex;gap:8px;margin:0 2px 10px}
 .scope button{position:relative;min-height:36px;padding:6px 16px;border-radius:999px;font-size:14px;font-weight:800;color:var(--plum-2);background:var(--cream);box-shadow:var(--clay-s)}
 .scope button::after{content:'';position:absolute;inset:-4px 0}
@@ -1360,7 +1370,7 @@ html.wxp-lock,html.wxp-lock body{overflow:hidden}
 .rem .txt b,.prow2 .txt b{white-space:normal}
 b.two{white-space:normal!important;overflow:visible!important;font-size:14px;line-height:1.2}
 .st{white-space:nowrap}
-@media (max-width:379px){.seg.nav button{font-size:12.5px;padding:4px 0;letter-spacing:-.2px}.logbtn{font-size:13.5px;padding-inline:8px}}
+@media (max-width:379px){.logbtn{font-size:13.5px;padding-inline:8px}}
 .li .tip.offer{display:block;margin:1px 0 0;padding:0;background:none;font-size:12.5px;font-weight:700;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .li .tip.offer strong{color:var(--ok);font-weight:800}
 .budget-head .small-btn{box-shadow:none;min-height:44px;background:none;color:var(--orange-t);padding:8px 4px}
@@ -1571,7 +1581,7 @@ try {
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Domo/'; // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'android 2026.12.23-adl';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'android 2026.12.23-adm';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -2041,7 +2051,7 @@ function tabTarget(name) {
 }
 const plain = s => String(s).replace(/^[^\p{L}\d]+/u, ''); // a label without its leading emoji
 // The row of sections at the top of a page.
-const sections = (attr, rows, on) => rows.length < 2 ? '' : `<div class="seg nav" style="--cols:${rows.length}">${rows.map(([k, label]) =>
+const sections = (attr, rows, on) => rows.length < 2 ? '' : `<div class="seg nav">${rows.map(([k, label]) =>
   `<button type="button" ${attr}="${k}" class="${on === k ? 'on' : ''}" aria-pressed="${on === k}">${esc(label)}</button>`).join('')}</div>`;
 let tab = 'today' /* the app always opens on Today */;
 function tabPill(still) { // slide the orange pill under the chosen tab (counting only the tabs this person can see)
@@ -2049,6 +2059,11 @@ function tabPill(still) { // slide the orange pill under the chosen tab (countin
   if (still) T.classList.add('still');
   T.style.setProperty('--tn', vis.length || 1); T.style.setProperty('--ti', Math.max(0, i));
   if (still) { T.offsetWidth; requestAnimationFrame(() => T.classList.remove('still')); }
+}
+function tabFit() { // the same for the bottom bar: words keep clear of the edge of the orange button
+  const T = $('tabs'), words = [...T.querySelectorAll('.tl')], key = T.clientWidth + words.map(w => w.textContent).join(), set = f => T.style.setProperty('--tf', f + 'px');
+  if (!T.clientWidth || tabFit.key === key) return; tabFit.key = key;
+  let f = 12; for (set(f); f > 9.5 && words.some(w => w.offsetWidth > w.parentNode.offsetWidth - 10 && w.offsetWidth); set(f -= .5));
 }
 function tabLit() { document.querySelectorAll('.tab').forEach(x => { const on = x.dataset.t === barTab(); x.classList.toggle('on', on); on ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'); }); }
 function moneySection(sub) {
@@ -3095,7 +3110,7 @@ function viewToday() {
   }
   if (lvOf('money') !== 'off') moneyLeft().forEach(m => row('debts', '💰', ru ? 'Остаток за месяц' : 'Left this month', walletMoney(m.cents, m.cur), '', m.cents < 0 ? 'neg' : ''));
   else if (lvOf('spent') !== 'off') row('spent', '💸', t('tabs')[3], ru ? 'Открыть расходы' : 'Open spending', '');
-  return viewPending() + `<div class="card today-card"><h2>${esc(now.wd + ', ' + now.day + ' ' + now.mon)}<button type="button" class="link" data-note-add>${ru ? 'Оставить записку' : 'Leave a note'}</button></h2>${rows.join('')}</div>` + installBanner();
+  return viewPending() + `<div class="card today-card"><h2>${esc(now.wd + ', ' + now.day + ' ' + now.mon)}<button type="button" class="note-btn" data-note-add><span aria-hidden="true">✏️</span>${ru ? 'Оставить записку' : 'Leave a note'}</button></h2>${rows.join('')}</div>` + installBanner();
 }
 // Overview: what is left, what still has to be paid, how the budgets are doing, who owes whom.
 function viewMoney() {
@@ -4264,32 +4279,30 @@ function swAct(what, kind, id, row, providedExpense) {
 const SEGPOS = {};
 const SEGTAP = { at: 0 }, SEGANIM = {};
 document.addEventListener('pointerdown', e => { if (e.target.closest('.seg button')) SEGTAP.at = Date.now(); }, true);
+// Section bars: the largest letters that let every word fit whole (measured once per bar and width).
+const NAVFIT = {};
+function navFit(seg) {
+  const key = seg.clientWidth + '|' + seg.textContent, set = f => seg.style.setProperty('--nf', f + 'px'), over = () => seg.scrollWidth > seg.clientWidth;
+  if (!NAVFIT[key]) { let f = 14; for (set(f); f > 11 && over(); set(f -= .5)); NAVFIT[key] = { f, over: over() }; }
+  set(NAVFIT[key].f); seg.classList.toggle('over', NAVFIT[key].over);
+}
 function segPills() {
   document.querySelectorAll('#view .seg').forEach((seg, i) => {
     const on = seg.querySelector('button.on'); if (!on) return;
-    seg.classList.add('pill'); // the bar is the reference point, so measure only after this
-    { // equal-width bars: position by index in CSS — nothing to measure, so a refresh can't move it
-      const bs = [...seg.querySelectorAll(':scope>button')], idx = bs.indexOf(on), k = 'g' + tab + i + ':' + bs.length, was = SEGPOS[k], an = SEGANIM[k];
-      seg.classList.add('grid'); seg.style.setProperty('--segn', bs.length);
-      const slide = (from, done) => { seg.classList.add('still'); seg.style.setProperty('--segi', from); seg.style.setProperty('--segd', -done + 'ms'); getComputedStyle(seg, '::before').transform; seg.classList.remove('still');
-        seg.style.setProperty('--segi', idx); }; // style was flushed at the start position, so this change animates right away
-      if (was != null && was !== idx && Date.now() - SEGTAP.at < 1500) { slide(was, 0); SEGANIM[k] = { from: was, to: idx, t0: Date.now() }; }
-      else if (an && an.to === idx && Date.now() - an.t0 < 380) slide(an.from, Date.now() - an.t0); // the page redrew mid-slide: carry on from where it was
-      else { seg.classList.add('still'); seg.style.setProperty('--segi', idx); requestAnimationFrame(() => seg.classList.remove('still')); }
-      SEGPOS[k] = idx; return;
-    }
-    const key = tab + i + ':' + seg.children.length, prev = SEGPOS[key];
-    let x = 0, el = on; while (el && el !== seg) { x += el.offsetLeft; el = el.offsetParent; } // offsets ignore the slide-in animation
-    if (el !== seg) x = on.getBoundingClientRect().left - seg.getBoundingClientRect().left - seg.clientLeft;
-    const w = on.offsetWidth; if (!w) return; // not on screen yet: measure next time instead of remembering a 0
-    const put = (xx, ww) => { seg.style.setProperty('--x', xx + 'px'); seg.style.setProperty('--w', ww + 'px'); };
-    if (prev && prev.x !== x && Date.now() - SEGTAP.at < 1500) { seg.classList.add('still'); put(prev.x, prev.w); void seg.offsetWidth; seg.classList.remove('still');
-      requestAnimationFrame(() => put(x, w)); }
-    else { seg.classList.add('still'); put(x, w); requestAnimationFrame(() => seg.classList.remove('still')); }
-    SEGPOS[key] = { x, w };
+    const nav = seg.classList.contains('nav'), bs = [...seg.querySelectorAll(':scope>button')], idx = bs.indexOf(on), k = 'g' + tab + i + ':' + bs.length, was = SEGPOS[k], an = SEGANIM[k];
+    seg.classList.add('pill');
+    if (nav) { if (!seg.clientWidth) return; navFit(seg); if (seg.classList.contains('over')) seg.scrollLeft = on.offsetLeft - (seg.clientWidth - on.offsetWidth) / 2; } // not on screen yet: measured next time
+    else { seg.classList.add('grid'); seg.style.setProperty('--segn', bs.length); } // equal-width bars: placed by index in CSS, nothing to measure
+    const put = n => { if (nav) { seg.style.setProperty('--x', bs[n].offsetLeft + 'px'); seg.style.setProperty('--w', bs[n].offsetWidth + 'px'); } else seg.style.setProperty('--segi', n); };
+    const slide = (from, done) => { seg.classList.add('still'); put(from); seg.style.setProperty('--segd', -done + 'ms'); getComputedStyle(seg, '::before').transform; seg.classList.remove('still');
+      put(idx); }; // style was flushed at the start position, so this change animates right away
+    if (was != null && was !== idx && bs[was] && Date.now() - SEGTAP.at < 1500) { slide(was, 0); SEGANIM[k] = { from: was, to: idx, t0: Date.now() }; }
+    else if (an && an.to === idx && bs[an.from] && Date.now() - an.t0 < 380) slide(an.from, Date.now() - an.t0); // the page redrew mid-slide: carry on from where it was
+    else { seg.classList.add('still'); put(idx); requestAnimationFrame(() => seg.classList.remove('still')); }
+    SEGPOS[k] = idx;
   });
 }
-const segReset = () => { for (const k in SEGPOS) delete SEGPOS[k]; segPills(); };
+const segReset = () => { for (const o of [SEGPOS, NAVFIT]) for (const k in o) delete o[k]; segPills(); tabFit.key = ''; tabFit(); if (S) { sayHint.key = ''; $('say').placeholder = sayHint(); } };
 addEventListener('resize', segReset);
 if (document.fonts) { document.fonts.ready.then(segReset); document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', segReset); } // text width changes when the font arrives
 
@@ -6218,13 +6231,18 @@ function animateDomoRefresh(before, root) {
     } else el.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],timing);
   });
 }
-const sayHint = () => innerWidth < (LANG === 'ru' ? 480 : 370) ? t('say').split(' ').slice(0, 2).join(' ') : t('say'); // the example only where it fits
+function sayHint() { // the example only where it fits whole: measured, because phones have their own text size
+  const say = $('say'), full = t('say'), key = say.clientWidth + full;
+  if (say.clientWidth && sayHint.key !== key) { const p = document.createElement('span'); p.className = 'probe'; p.textContent = full; say.parentNode.append(p); sayHint.fits = p.offsetWidth < say.clientWidth; sayHint.key = key; p.remove(); }
+  return sayHint.fits ? full : full.split(' ').slice(0, 2).join(' ');
+}
 function paintHello() {
   const h = new Date().getHours(), part = h >= 5 && h < 12 ? localLabel('Good morning', 'Доброе утро') : h >= 12 && h < 18 ? localLabel('Good afternoon', 'Добрый день') : localLabel('Good evening', 'Добрый вечер');
   const home = S.household || {}, hi = part + (S.me ? ', ' + S.me : ''), name = home.title && !/^(Personal|Family|Личный|Семья)$/i.test(home.title) ? home.title : 'Domo'; // the app is Domo; the title is your household
   const put = text => { if ($('hi').textContent !== text) $('hi').textContent = text; }, h1 = $('hi').parentNode;
   put(paintHello.short === innerWidth ? localLabel('Hi', 'Привет') + (S.me ? ', ' + S.me : '') : hi);
   if (h1.scrollWidth > h1.clientWidth + 1 && paintHello.short !== innerWidth) { paintHello.short = innerWidth; put(localLabel('Hi', 'Привет') + (S.me ? ', ' + S.me : '')); } // a narrow phone or a long name
+  h1.classList.remove('tight'); if (h1.scrollWidth > h1.clientWidth + 1) h1.classList.add('tight'); // still too long: the name matters more than the Christmas tree
   if ($('brand').textContent !== name) $('brand').textContent = name;
 }
 // Numbers on the tab buttons: things to buy, and what waits for you on Today (approvals, new notes).
@@ -6306,7 +6324,7 @@ function applyLang() {
   $('langEn').classList.toggle('on', LANG === 'en'); $('langRu').classList.toggle('on', LANG === 'ru');
   $('say').placeholder = sayHint(); $('handBtn').setAttribute('aria-label', LANG === 'ru' ? 'Добавить вручную' : 'Add by hand');
   document.querySelectorAll('[data-i]').forEach(el => { el.innerHTML = t(el.dataset.i); });
-  document.querySelectorAll('.tab').forEach(b => { b.querySelector('.tl').textContent = t('bar')[b.dataset.t]; });
+  document.querySelectorAll('.tab').forEach(b => { b.querySelector('.tl').textContent = t('bar')[b.dataset.t]; }); tabFit();
   renderNotes.last = ''; if (S) renderNotes();
 }
 applyLang();

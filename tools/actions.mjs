@@ -70,6 +70,18 @@ const tests = {
     for (const d of days) { await pin.selectOption(d).catch(() => {}); await page.waitForTimeout(350); if (await page.evaluate(() => [...document.querySelectorAll('.sheet.on,.ask-sheet,[role=alertdialog]')].some(e => /Replace|Заменить/.test(e.innerText)))) { asked = 1; break; } }
     is('asks before replacing', asked, days); is('no script errors', !errors.length, errors);
   },
+  async 'words fit their buttons'() { // small and usual phones, normal and larger phone text (Android multiplies every font size)
+    const bad = []; for (const [width, zoom] of [[360, 1], [393, 1], [393, 1.15]]) {
+      const { ctx, page, tab } = await app({ viewport: { width, height: 760 } });
+      if (zoom > 1) await page.evaluate(z => { for (const sheet of document.styleSheets) for (const r of sheet.cssRules) if (/seg\.nav button|^\.tab$/.test(r.selectorText) && r.style.fontSize) r.style.fontSize = `calc(${r.style.fontSize} * ${z})`; segReset(); }, zoom);
+      for (const t of ['debts', 'rem', 'meals']) { await tab(t);
+        const n = await page.evaluate(() => document.querySelectorAll('.seg.nav button').length);
+        for (let i = 0; i < n; i++) { await page.locator('.seg.nav button').nth(i).click(); await page.waitForTimeout(520); bad.push(...await page.evaluate(where => { const out = [], bar = document.querySelector('.seg.nav'), B = bar.getBoundingClientRect();
+          for (const e of [...bar.children, ...document.querySelectorAll('#tabs .tab')]) { const w = e.querySelector('.tl') || e, q = document.createRange(); q.selectNodeContents(w); const x = q.getBoundingClientRect(), r = e.getBoundingClientRect(); if (r.width && Math.min(x.left - r.left, r.right - x.right) < 3) out.push(where + w.textContent); }
+          const on = bar.querySelector('.on').getBoundingClientRect(), p = getComputedStyle(bar, '::before'), left = B.left - bar.scrollLeft + new DOMMatrix(p.transform).e; if (Math.abs(left - on.left) > 2 || Math.abs(parseFloat(p.width) - on.width) > 2) out.push(where + 'orange button is not under ' + bar.querySelector('.on').textContent); return out; }, width + ' x' + zoom + ' ')); } }
+      await ctx.close(); }
+    is('section and tab words fit whole, the orange button sits under the chosen one', !bad.length, bad.slice(0, 6));
+  },
   async 'child account, empty home, no motion'() {
     const kid = await app({ fx: (q, o) => { if (o.state) o.state.perm = { role: 'kid', voice: true, lv: { list: 'ask', money: 'off', reminders: 'view', spent: 'off', meals: 'view', diary: 'off', notes: 'full' } }; return o; } });
     is('a child without money access sees no Money tab', await kid.page.evaluate(() => !document.querySelector('.tab[data-t="debts"]').offsetWidth)); for (const t of ['list', 'rem', 'meals', 'today']) await kid.tab(t);
