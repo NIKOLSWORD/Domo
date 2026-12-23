@@ -17,6 +17,24 @@
 <script>// Telegram's helper is only needed inside Telegram — the installed app skips that download and opens faster
 if (/tgWebApp/.test(location.hash + location.search) || window.TelegramWebviewProxy || /Telegram/i.test(navigator.userAgent) || sessionStorage.getItem('nest_tg')) { sessionStorage.setItem('nest_tg', '1');
   document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>'); }</script>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47EYvYroBAsh1lufenwIYIxcgaJny_0mYmrWieAb6cFVA/exec?api=1';
+let LANG = (() => { try { const v = localStorage.getItem('nest_lang'); if (v === 'en' || v === 'ru') return v; } catch (e) {}
+  return /^ru/i.test(navigator.language || '') ? 'ru' : 'en'; })();
+// Ask the server for the family's data right away, while the rest of the page is still loading. call('state') picks the answer up.
+let EARLY = null;
+try {
+  const token = localStorage.getItem('nest_token');
+  if (token && !localStorage.getItem('nest_join') && !location.hash && !/tgWebApp/.test(location.search) && !window.Telegram) {
+    EARLY = { token, lang: LANG, answer: fetch(API, { method: 'POST', body: JSON.stringify({ token, action: 'state', lang: LANG }) }) };
+    EARLY.answer.catch(() => {});
+  }
+} catch (e) {}
+function takeEarly(auth, action, extra, since) {
+  const e = EARLY; EARLY = null;
+  return e && action === 'state' && !extra && !since && auth.token === e.token && LANG === e.lang ? e.answer : null;
+}
+</script>
 <link rel="preload" href="nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* Nunito (SIL Open Font License, see nunito-LICENSE.txt) travels with the app: no request to Google on start. */
@@ -543,8 +561,8 @@ button.dbox.sel{border-color:var(--orange)}
 .fam .ini{width:36px;height:36px;font-size:15px}
 .fam .txt i{white-space:normal}
 .gen{width:100%;border-radius:22px;padding:16px;margin-bottom:14px;color:#fff;text-align:center;
-  background:var(--violet);box-shadow:0 10px 22px rgb(var(--sh)/.3)}
-.gen b{display:block;font-size:18px;font-weight:800}.gen i{font-style:normal;font-size:13px;opacity:.85}
+  background:var(--violet)}
+.gen b{display:block;font-size:18px;font-weight:800}.gen i{font-style:normal;font-size:13px}
 .gen.busy{pointer-events:none}
 #workBar{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0);height:3px;z-index:9999;overflow:hidden;opacity:0;transition:opacity .25s;pointer-events:none}
 body.working #workBar{opacity:1}#workBar::before{content:'';position:absolute;top:0;bottom:0;left:-40%;width:40%;border-radius:3px;background:linear-gradient(90deg,transparent,var(--orange),transparent);animation:workbar 1s ease-in-out infinite}
@@ -580,7 +598,7 @@ body.working #workBar{opacity:1}#workBar::before{content:'';position:absolute;to
 .meal b{font-size:15px;font-weight:800;line-height:1.2}
 .meal i{font-style:normal;font-size:12px;color:var(--mute)}
 .meal .chip{font-size:12px;padding:2px 8px;margin:0 3px 0 0}
-.fine{font-size:12px;color:rgb(var(--ink-rgb)/.6);text-align:center;margin:2px 10px 16px}
+.fine{font-size:12px;color:var(--mute);text-align:center;margin:2px 10px 16px}
 #mealSheet{max-height:88vh;overflow-y:auto;overscroll-behavior:contain}
 #mealSheet .hd{display:flex;gap:14px;align-items:center;margin-bottom:8px}
 #mealSheet .hd .me{width:62px;height:62px;flex:none;border-radius:20px;background:var(--tile);display:grid;place-items:center;font-size:34px;box-shadow:var(--clay-s)}
@@ -618,6 +636,7 @@ body.working #workBar{opacity:1}#workBar::before{content:'';position:absolute;to
 #menuSheet .hh{margin-top:6px;gap:4px}
 #menuSheet .hh .chip{font-size:12px;padding:3px 7px}
 .menu-groups{display:grid;gap:8px}
+.btn.menu-sign-out{background:var(--bad-bg);color:var(--bad);box-shadow:none}
 .menu-sign-out{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:12px 0 0;background:#A52F42;color:#fff;box-shadow:0 3px 0 #802436}
 .menu-sign-out[aria-busy="true"]{opacity:.65}
 .menu-group.card{padding:0 11px}
@@ -672,8 +691,7 @@ body.working #workBar{opacity:1}#workBar::before{content:'';position:absolute;to
 .or{font-size:12px;color:var(--mute);margin:14px 0 2px}
 #acctSheet{max-height:92vh;overflow-y:auto;overscroll-behavior:contain}
 .bigact{display:grid;grid-template-columns:48px 1fr;grid-template-rows:auto auto;column-gap:14px;align-items:center;width:100%;text-align:left;
-  border-radius:22px;padding:14px 16px;margin-bottom:14px;color:#fff;background:var(--violet);
-  box-shadow:0 10px 22px rgb(var(--sh)/.3)}
+  border-radius:20px;padding:12px 16px;margin-bottom:12px;color:#fff;background:var(--violet)}
 .bigact span{grid-row:1/3;width:48px;height:48px;border-radius:16px;display:grid;place-items:center;font-size:24px;background:rgba(255,255,255,.18)}
 .bigact b{font-size:16px;font-weight:800}.bigact i{font-style:normal;font-size:12.5px;opacity:.85}
 .hh-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
@@ -798,7 +816,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.97);transition-du
 .sticky.bday{--nc:linear-gradient(160deg,#FFE0A3,#FFB0C8);width:150px}
 .tree{display:none;width:30px;height:36px;margin-left:4px;vertical-align:-4px}
 .festive .tree{display:inline-block}
-.festive .tree{animation:sway 5s ease-in-out infinite;transform-origin:50% 90%}@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.festive .tree{animation:sway 5s ease-in-out 3;transform-origin:50% 90%}@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 .stock .grp{margin-top:8px}.stock .grp>small{display:block;font-size:12px;font-weight:800;color:var(--plum-2);margin:0 2px 6px}
 .schip{display:inline-flex;align-items:center;gap:5px;background:var(--cream-2);border-radius:999px;padding:5px 5px 5px 10px;margin:0 6px 6px 0;font-weight:700;font-size:13px;box-shadow:var(--clay-s)}
 .schip i{font-style:normal;font-size:12px;color:var(--mute);font-weight:700}
@@ -1018,11 +1036,11 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.97);transition-du
 .notes{display:flex;gap:10px;overflow-x:auto;margin:-8px -16px 10px;padding:8px 16px 8px;scrollbar-width:none}
 .notes::-webkit-scrollbar{display:none}
 .notes:empty{display:none}
-.sticky{flex:none;width:112px;min-height:64px;position:relative;text-align:left;padding:12px 10px 7px;border-radius:4px 4px 16px 4px;
+.sticky{flex:none;width:136px;min-height:64px;position:relative;text-align:left;padding:12px 10px 7px;border-radius:4px 4px 16px 4px;
   background:var(--nc,#FFE59A);color:#4A1D3F;box-shadow:0 6px 12px rgb(var(--sh)/.16);transform:rotate(var(--rot,-2deg));transition:transform .2s}
 .sticky:active{transform:rotate(0) scale(.96)}
 .sticky::before{content:'';position:absolute;top:-6px;left:50%;width:44px;height:14px;margin-left:-22px;background:rgba(255,255,255,.55);border-radius:2px;transform:rotate(-3deg);box-shadow:0 1px 2px rgba(0,0,0,.06)}
-.sticky p{font-weight:700;font-size:12.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.sticky p{font-weight:700;font-size:12.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 .sticky small{display:block;margin-top:4px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;opacity:.6}
 .sticky.add{width:66px;display:grid;place-items:center;text-align:center;background:rgba(255,255,255,.5);border:2px dashed var(--cream-3);box-shadow:none;--rot:1.5deg;color:var(--plum-2)}
 .sticky.add b{font-size:20px;display:block;line-height:1}.sticky.add span{font-size:12px;font-weight:800;line-height:1.1;display:block}
@@ -1187,7 +1205,7 @@ html.ios-layout{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .fst>em{font-style:normal;font-size:12px;font-weight:800;color:var(--mute)}
 .fst.done{opacity:.62}
 .fst.done>em{color:var(--green);font-size:15px}
-.fst.later{opacity:.72}
+.fst.later>i{opacity:.72}
 .fst.now{background:var(--orange-soft);box-shadow:var(--clay-s)}
 .fst.now>i{background:var(--orange);box-shadow:none}
 .fst .fst-bar{grid-column:2/4;height:6px;border-radius:4px;background:rgb(var(--ink-rgb)/.08);overflow:hidden}
@@ -1313,6 +1331,8 @@ html.wxp-lock,html.wxp-lock body{overflow:hidden}
 .scope{display:flex;gap:8px;margin:0 2px 10px}
 .scope button{position:relative;min-height:36px;padding:6px 16px;border-radius:999px;font-size:14px;font-weight:700;color:var(--mute);border:1px solid var(--line)}
 .scope button::after{content:'';position:absolute;inset:-4px 0}
+.pill-btn,.pdone,.lowrow button,.link{position:relative}
+.pill-btn::after,.pdone::after,.lowrow button::after,.link::after{content:'';position:absolute;inset:-6px -4px} /* small buttons answer a tap a little outside their edge */
 .scope button.on{color:var(--orange-t);background:var(--orange-soft);border-color:transparent;font-weight:800}
 .ladd{display:flex;align-items:center;gap:2px;background:var(--cream);border-radius:16px;box-shadow:var(--clay);padding:2px 4px 2px 14px;margin-bottom:12px}
 .ladd[hidden]{display:none}.ladd:focus-within{box-shadow:0 0 0 2px var(--orange)}
@@ -1337,6 +1357,9 @@ html.wxp-lock,html.wxp-lock body{overflow:hidden}
 .low-auto .switch{flex:none}
 .date .tm{font-size:15px;line-height:1.3;padding:8px 0;font-variant-numeric:tabular-nums}
 .rem .txt b,.prow2 .txt b{white-space:normal}
+b.two{white-space:normal!important;overflow:visible!important;font-size:14px;line-height:1.2}
+.st{white-space:nowrap}
+@media (max-width:379px){.seg.nav button{font-size:12.5px;padding:4px 0;letter-spacing:-.2px}.logbtn{font-size:13.5px;padding-inline:8px}}
 .li .tip.offer{display:block;margin:1px 0 0;padding:0;background:none;font-size:12.5px;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .li .tip.offer strong{color:var(--ok);font-weight:700}
 .budget-head .small-btn{min-height:44px;background:none;color:var(--orange-t);padding:8px 4px}
@@ -1349,9 +1372,7 @@ html.wxp-lock,html.wxp-lock body{overflow:hidden}
   <div class="fxdrifts" id="fxDrifts" aria-hidden="true"></div>
   <div class="top">
     <div class="avatar" id="av" role="img" aria-label="Domo">
-      <video id="domoVid" autoplay muted loop playsinline disablepictureinpicture preload="auto" poster="domo-poster.jpg">
-        <source src="domo-192.webm" type="video/webm"><source src="domo-192.mp4" type="video/mp4">
-      </video>
+      <video id="domoVid" autoplay muted loop playsinline disablepictureinpicture preload="none" poster="domo-poster.jpg"></video>
     </div>
     <div class="hello"><h1><span id="hi">Domo</span><svg class="tree" aria-hidden="true" viewBox="0 0 30 36"><path d="M15 2 L26 16 H20 L28 27 H2 L10 16 H4 Z" fill="#3FA772"/>
       <rect x="12.5" y="27" width="5" height="6" rx="1" fill="#8B5A2B"/><path d="M15 0 l1.4 2.8 3 .4-2.2 2.1.5 3-2.7-1.4-2.7 1.4.5-3-2.2-2.1 3-.4z" fill="#FFD24A"/>
@@ -1421,6 +1442,20 @@ html.wxp-lock,html.wxp-lock body{overflow:hidden}
   <button class="tab" data-t="rem"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10.5h16"/><path d="M9 15.2l2.1 2.1 4-4"/></svg><b class="badge" hidden></b></span><span class="tl"></span></button>
   <button class="tab" data-t="meals"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5v7M4.5 3.5V8A2.5 2.5 0 0 0 7 10.5 2.5 2.5 0 0 0 9.5 8V3.5M7 10.5v10"/><path d="M17.5 13.5v7M17.5 13.5h-2.3c-.6 0-1-.5-.9-1.1.3-3.4 1.2-7.4 3.2-8.9z"/></svg><b class="badge" hidden></b></span><span class="tl"></span></button>
 </nav>
+<script>
+// Opens like a native app: the last Today page is on screen at once, and the live one takes its place as soon as the app has started.
+let SNAP = null;
+try {
+  SNAP = JSON.parse(localStorage.getItem('nc_snap') || 'null');
+  if (SNAP && (SNAP.lang !== LANG || !localStorage.getItem('nest_token') || location.hash || Date.now() - SNAP.t > 7 * 864e5)) SNAP = null;
+  if (SNAP) {
+    const put = (id, html) => { document.getElementById(id).innerHTML = html; };
+    put('view', SNAP.view); put('notes', SNAP.notes);
+    document.getElementById('brand').textContent = SNAP.brand; document.getElementById('say').placeholder = SNAP.say; document.getElementById('todayChip').hidden = false; if (Date.now() - SNAP.t < 2 * 36e5) document.getElementById('hi').textContent = SNAP.hi;
+    document.querySelectorAll('.tab .tl').forEach((el, i) => { el.textContent = SNAP.bar[i]; });
+  }
+} catch (e) { SNAP = null; }
+</script>
 <div class="toast" id="toast" role="status"></div>
 <div class="toast" id="domoProgress" role="status"></div>
 <div class="fxtop" id="fxTop" aria-hidden="true"></div><canvas class="fxsnow" id="fxSnow"></canvas><div class="wx" id="wxLayer"></div>
@@ -1531,11 +1566,10 @@ html.wxp-lock,html.wxp-lock body{overflow:hidden}
 <script src="wake-local.js"></script>
 <script>
 // ====== CONFIG: your Apps Script web app URL (same as WEBAPP_URL in Code.gs) ======
-const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47EYvYroBAsh1lufenwIYIxcgaJny_0mYmrWieAb6cFVA/exec?api=1';
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.15-adi';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.23-adk';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1573,7 +1607,7 @@ const T = {
     addMissing: '🛒 Add {n} to the list', addedMissing: '🛒 Added to the list', close: 'Close', serves: 'serves {n}',
     disclaimer: 'Meal ideas, not medical advice — check with your doctor for medical diets.',
     tapCheck: 'Tap ○ when it’s in the basket · tap an item for details', list: 'List', added: 'Added', boughtBy: 'Bought',
-    markBought: '✅ Mark bought', putBack: '↩️ Back to the list', del: '🗑 Delete', balance: 'Balance', history: '🕑 History',
+    markBought: '✅ Mark bought', putBack: '↩️ Back to the list', del: '🗑 Delete', balance: 'Balance', history: 'History',
     noHistory: 'No history yet', settle: '🤝 Settle up', settled: '🤝 Settled', settleQ: 'Mark everything with {n} as paid?',
     receipt: '🧾 Receipt', items: '🛍 Items', total: 'Total', ticked: '✅ Ticked off the list', paidCard: '💳 Friend’s card',
     whoseCard: 'Whose card was it?', namePh: 'Name, e.g. Giorgi', add: 'Add', paidWith: '💳 Paid with {n}’s card',
@@ -1704,7 +1738,7 @@ const T = {
     addMissing: '🛒 Добавить в список: {n}', addedMissing: '🛒 Добавлено в список', close: 'Закрыть', serves: 'порций: {n}',
     disclaimer: 'Это идеи блюд, а не медицинский совет — при лечебной диете уточните у врача.',
     tapCheck: 'Нажмите ○, когда товар в корзине · нажмите на товар для деталей', list: 'Список', added: 'Добавлено', boughtBy: 'Куплено',
-    markBought: '✅ Куплено', putBack: '↩️ Вернуть в список', del: '🗑 Удалить', balance: 'Баланс', history: '🕑 История',
+    markBought: '✅ Куплено', putBack: '↩️ Вернуть в список', del: '🗑 Удалить', balance: 'Баланс', history: 'История',
     noHistory: 'Истории пока нет', settle: '🤝 Рассчитаться', settled: '🤝 Рассчитались', settleQ: 'Отметить всё с {n} как оплаченное?',
     receipt: '🧾 Чек', items: '🛍 Товары', total: 'Итого', ticked: '✅ Отмечено в списке', paidCard: '💳 Чужая карта',
     whoseCard: 'Чья это была карта?', namePh: 'Имя, например Гиорги', add: 'Добавить', paidWith: '💳 Оплачено картой: {n}',
@@ -1803,8 +1837,6 @@ const T = {
     gift: 'Подарок', bonus: 'Премия', freelance: 'Подработка', otherIncome: 'Другое', otherReceived: 'Получено разовых доходов',
     k_bill: 'Счёт', k_utility: 'Коммуналка', k_tax: 'Налог', k_loan: 'Кредит', k_rent: 'Аренда', k_subscription: 'Подписка', k_insurance: 'Страховка', k_other: 'Другое' },
 };
-let LANG = (() => { try { const v = localStorage.getItem('nest_lang'); if (v === 'en' || v === 'ru') return v; } catch (e) {}
-  return /^ru/i.test(navigator.language || '') ? 'ru' : 'en'; })();
 const t = (k, n) => { const v = (T[LANG] && T[LANG][k] !== undefined) ? T[LANG][k] : T.en[k]; return typeof v === 'string' && n !== undefined ? v.replace('{n}', n) : v; };
 const LOCALE = () => LANG === 'ru' ? 'ru-RU' : 'en-GB';
 const fmtParts = ts => {
@@ -2212,10 +2244,12 @@ function uiSound(style = 'light') {
 }
 const voiceClips = ['voice-end.wav', 'voice-start.wav', 'voice-wake.wav'].map(url => {
   const clip = new Audio();
-  clip.preload = 'auto';
+  clip.preload = 'none';
   clip.src = url;
   return clip;
 });
+const loadClips = () => voiceClips.forEach(clip => { if (clip.preload === 'none') { clip.preload = 'auto'; clip.load(); } });
+setTimeout(loadClips, 4000); addEventListener('pointerdown', loadClips, { once: true, passive: true });
 function voiceCue(listening, valid = () => true, wake = false) {
   if (!valid() || document.hidden) return;
   uiSoundSequence++;
@@ -2337,7 +2371,7 @@ const colorFor = s => COLORS[[...String(s)].reduce((a, c) => a + c.charCodeAt(0)
 
 if (inTG) {
   tg.ready(); tg.expand();
-  try { tg.setHeaderColor('#C9AEE6'); tg.setBackgroundColor('#B99BDA'); tg.setBottomBarColor && tg.setBottomBarColor('#9C80C4'); } catch (e) {}
+  try { const dark = matchMedia('(prefers-color-scheme: dark)').matches; tg.setHeaderColor(dark ? '#211A2A' : '#F3EAF8'); tg.setBackgroundColor(dark ? '#16111C' : '#FBF6EE'); tg.setBottomBarColor && tg.setBottomBarColor(dark ? '#221B2A' : '#FFFFFF'); } catch (e) {}
   try { tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {}
 }
 
@@ -2523,7 +2557,7 @@ async function call(action, extra, opt) {
   const tapped = action !== 'state' && !opt?.background && !opt?.silent && Date.now() - TAP.t < 800, tapEl = tapped ? workStart() : null;
   try {
     const since = action === 'state' && S && STATE_TAG.tag && Date.now() - STATE_TAG.at < 4 * 60000 ? STATE_TAG.tag : undefined;
-    const r = await fetch(API, { method: 'POST', body: JSON.stringify(Object.assign(auth, { action, lang: LANG, since }, extra || {})) });
+    const r = await (takeEarly(auth, action, extra, since) || fetch(API, { method: 'POST', body: JSON.stringify(Object.assign(auth, { action, lang: LANG, since }, extra || {})) }));
     const j = await r.json();
     if (!j.ok) {
       if (/connect (Nest|Domo) again/i.test(j.error || '') && !inTG) { store.set('nest_token', null); showConnect(); }
@@ -2576,14 +2610,14 @@ async function call(action, extra, opt) {
 /** After the app opens: quietly fetch the things you're likely to tap next. */
 let prefetched = 0;
 function prefetch() {
-  if (!S || Date.now() - prefetched < 5 * 60000) return;
+  if (!S || Date.now() - prefetched < 5 * 60000 || navigator.connection?.saveData) return;
   prefetched = Date.now();
   const idle = fn => (window.requestIdleCallback || (f => setTimeout(f, 800)))(fn);
   idle(async () => {
     try {
       if (cacheAge(mealsKey()) > 10 * 60000) { await call('meals_get', { scope: MEALS.scope }, { quiet: true }); if (tab === 'today') render(); }
-      for (const d of S.debts.slice(0, 12)) if (cacheAge('p_' + d.key + '_' + LANG) > 10 * 60000) await call('person', { key: d.key }, { quiet: true });
-      for (const c of ((S.spending && S.spending.cats) || []).slice(0, 8)) if (c.key && cacheAge(categoryCacheKey(c.key, S.spending?.ym)) > 10 * 60000) await call('expenses', { cat: c.key }, { quiet: true });
+      for (const d of S.debts.slice(0, 4)) if (cacheAge('p_' + d.key + '_' + LANG) > 10 * 60000) await call('person', { key: d.key }, { quiet: true });
+      for (const c of ((S.spending && S.spending.cats) || []).slice(0, 4)) if (c.key && cacheAge(categoryCacheKey(c.key, S.spending?.ym)) > 10 * 60000) await call('expenses', { cat: c.key }, { quiet: true });
     } catch (e) {}
   });
 }
@@ -2865,7 +2899,7 @@ $('view').addEventListener('click', e => {
 
 // ---------- Money: overview · debts · income · bills ----------
 const MONEY = { sub: (() => { try { return localStorage.getItem('nest_money') || 'over'; } catch (e) { return 'over'; } })(), side: 'owe' };
-const ord = d => LANG === 'ru' ? d + '-го' : d + (d % 10 === 1 && d !== 11 ? 'st' : d % 10 === 2 && d !== 12 ? 'nd' : d % 10 === 3 && d !== 13 ? 'rd' : 'th');
+const ord = d => LANG === 'ru' ? d + '\u2011го' : d + (d % 10 === 1 && d !== 11 ? 'st' : d % 10 === 2 && d !== 12 ? 'nd' : d % 10 === 3 && d !== 13 ? 'rd' : 'th');
 const DISCLOSURE_TRIANGLE = '<svg class="mo-detail-caret" viewBox="0 0 24 20" aria-hidden="true" focusable="false"><path d="M3.7 2h16.6a2.5 2.5 0 0 1 2 4l-8.3 11.7a2.4 2.4 0 0 1-4 0L1.7 6a2.5 2.5 0 0 1 2-4Z"/></svg>';
 const moneyBreakdowns = new Map();
 const openWalletDetails = new Set();
@@ -2999,7 +3033,7 @@ function moneyOverview() {
       repaid > 0 && ['repaid','🤝',localLabel('Repaid','Вернули'),repaid,localLabel('debts','долги')]].filter(Boolean);
     const buttons = stats.map(([kind,icon,label,value,sub]) => '<button type="button" data-money-detail="' + kind +
       '" data-money-cur="' + esc(c) + '" aria-expanded="' + (selected === kind) + '" aria-controls="money-detail-' + index + '-' + kind +
-      '"><i>' + icon + ' ' + label + '</i><b class="' + (moneyTile(value).length>8?'long-amount':'') + '" title="' + num(value) + '">' + moneyTile(value) + '</b><small>' + sub + '</small></button>').join('');
+      '"><i>' + label + '</i><b class="' + (moneyTile(value).length>8?'long-amount':'') + '" title="' + num(value) + '">' + moneyTile(value) + '</b><small>' + sub + '</small></button>').join('');
     const details = stats.map(([kind]) => '<div class="cash-details" id="money-detail-' + index + '-' + kind + '"' + (selected === kind ? '' : ' hidden') + '>' +
       moneyDetail(kind,x,inc,c) + (kind === 'spent' && adjustment ? kv(localLabel('Wallet adjustment','Поправка по остаткам'),walletMoney(adjustment,c)) : '') + '</div>').join('');
     return '<div class="mo-left"><span>' + localLabel('Left this month','Остаток за месяц') + ' · ' + esc(M.month) + '</span><b class="' + (left < 0 ? 'neg' : '') + '">' + walletMoney(left,c) +
@@ -3168,7 +3202,7 @@ function viewBills() {
   let h = '';
   if (!M.bills.length) h += empty(t('noBills'), t('noBillsHint'));
   else h += `<div class="card"><h2>${t('billsTitle')}<span class="count">${M.bills.filter(b => !b.paid).length}/${M.bills.length}</span></h2>${M.bills.map(billRow).join('')}</div>`;
-  return h + `<div class="logrow"><button class="logbtn" data-billadd>${t('addBill')}</button>${S.debts.length ? `<button class="logbtn photo" data-repay>${t('payBack')}</button>` : ''}</div>`;
+  return h + `<div class="logrow"><button class="logbtn" data-billadd>${t('addBill')}</button>${S.debts.length ? `<button class="logbtn" data-repay>${t('payBack')}</button>` : ''}</div>`;
 }
 
 // forms (in the details sheet)
@@ -4006,7 +4040,7 @@ function viewWeight() {
   let h = diaryScopeBar() + viewBody();
   h += `<div class="card"><div class="share-row"><span style="font-size:26px">💜</span><div class="txt"><b>${t('shareProg')}</b><i>${t('shareProgHint')}</i></div>
     <button class="switch${B.share ? ' on' : ''}" data-share aria-label="${t('shareProg')}"><i></i></button></div></div>`;
-  if (P.length) h += `<div class="card"><h2>👨‍👩‍👧 ${t('famProg')}</h2>` + P.map(p => `<div class="pgrow">
+  if (P.length) h += `<div class="card"><h2>${t('famProg')}</h2>` + P.map(p => `<div class="pgrow">
       <div class="ini" style="background:${colorFor(p.name)}">${esc(p.name.charAt(0).toUpperCase())}</div>
       <div class="txt"><b>${esc(p.name)}</b><i>${p.week ? sgn(p.week) + ' kg ' + t('thisWeek') + ' · ' : ''}${p.pct != null ? t('toGoalPct', p.pct) : esc(when(p.last))}</i>
         ${p.pct != null ? `<div class="track mini"><div class="fill fiber" data-w="${Math.max(3, p.pct)}"></div></div>` : ''}</div>
@@ -4046,7 +4080,7 @@ function renderNotes() {
 function openNote(id) {
   const n = (S.notes || []).find(x => x.id === id); if (!n) return;
   store.set('nest_nseen', String(Math.max(seenNotes(), n.ts))); renderNotes(); paintBadges();
-  openInfo(`<div class="sticky" style="width:auto;transform:rotate(-1deg);--nc:#FFE59A;margin:8px 4px 14px;padding:22px 18px 14px"><p style="-webkit-line-clamp:unset;font-size:18px">${esc(n.text)}</p>
+  openInfo(`<div class="sticky" style="width:auto;transform:rotate(-1deg);--nc:${NOTE_COLORS[[...n.id].reduce((a, c) => a + c.charCodeAt(0), 0) % NOTE_COLORS.length]};margin:8px 4px 14px;padding:22px 18px 14px"><p style="-webkit-line-clamp:unset;font-size:18px">${esc(n.text)}</p>
       <small style="font-size:12px">— ${esc(n.by || '?')}${n.to ? ' → ' + esc(n.to) : ''} · ${esc(when(n.ts))}</small></div>`, [
     { label: t('noteDel'), fn: () => { closeInfo(); uiSound('medium'); S.notes = S.notes.filter(x => x.id !== id); renderNotes();
         safe(call('note_del', { id }, { quiet: true }).then(j => { if (j && j.notes) { S.notes = j.notes; renderNotes(); } })); } },
@@ -4381,7 +4415,7 @@ function newReminderForm() {
     ['store', '🛒 ' + localLabel('Any shop', 'Любой магазин')], ['pharmacy', '💊 ' + localLabel('Pharmacy', 'Аптека')]]
     .concat((pl.extra || []).filter(x => x.name).map(x => [x.name.toLowerCase(), '📍 ' + x.name]));
   let mode = 'time', place = 'home';
-  openInfo(`<h3>⏰ ${localLabel('Add reminder','Добавить напоминание')}</h3>
+  openInfo(`<h3>${localLabel('Add reminder','Добавить напоминание')}</h3>
     <label class="fld"><span>${localLabel('What to remember','О чём напомнить')}</span><input id="newRemText" maxlength="200"></label>
     <div class="seg" id="newRemMode"><button type="button" data-v="time" class="on">⏰ ${localLabel('At a time', 'Ко времени')}</button><button type="button" data-v="place">📍 ${localLabel('When I arrive', 'Когда приду')}</button></div>
     <label class="fld" id="newRemTimeBox"><span>${localLabel('Date and time','Дата и время')}</span><input id="newRemTime" type="datetime-local"></label>
@@ -4480,7 +4514,7 @@ function fxDecor() { // the hanging lights along the top (style chosen in ☰ Se
     const n = Math.max(16, Math.round(W / 14)); let ice = `<path d="M0 1 L${W} 1" stroke="currentColor" stroke-opacity=".5" stroke-width="1.4"/>`, drops = '';
     for (let i = 0; i < n; i++) { const x = (i + .5) * W / n, len = R(9, 32);
       ice += `<line x1="${x}" y1="1" x2="${x}" y2="${1 + len}" stroke="currentColor" stroke-opacity=".6" stroke-width="1.2" stroke-linecap="round"/>`;
-      if (i % 4 === 1) drops += `<i class="icd" style="left:${x - 2}px;top:${len}px;animation-duration:${R(2.6, 5)}s;animation-delay:${-R(0, 5)}s"></i>`; }
+      if (i % 9 === 4) drops += `<i class="icd" style="left:${x - 2}px;top:${len}px;animation-duration:${R(2.6, 5)}s;animation-delay:${-R(0, 5)}s"></i>`; }
     el.innerHTML = svg(ice) + drops; return;
   }
   // garlands: the wire is still, the bulbs blink in three groups
@@ -4552,7 +4586,7 @@ function snowFlake(spread) { const big = Math.random() < .15;
     sway: R(.4, 1.4), ph: R(0, 6.3), o: R(.6, .95), t: Math.floor(Math.random() * 99) }; }
 // The canvas is as tall as the screen without the address bar, so nothing has to change when the bar slides away.
 function snowSize() {
-  const cv = $('fxSnow'), W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(1.5, devicePixelRatio || 1);
+  const cv = $('fxSnow'), W = cv.clientWidth, H = cv.clientHeight, dpr = 1;
   if (!W || (W === SNOW.W && H === SNOW.H && cv.width)) return;
   SNOW.W = W; SNOW.H = H; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -4611,8 +4645,10 @@ function setAvatar(kind) {
   const v = $('domoVid'); if (!v || v.dataset.kind === (kind || 'base')) return;
   const base = kind === 'bday' ? 'domo-bday' : kind === 'ny' ? 'domo-ny' : 'domo';
   v.dataset.kind = kind || 'base'; v.poster = kind ? base + '-poster.jpg' : 'domo-poster.jpg';
-  v.innerHTML = `<source src="${base}-192.webm" type="video/webm"><source src="${base}-192.mp4" type="video/mp4">`;
-  try { v.load(); v.play().catch(() => {}); } catch (e) {}
+  clearTimeout(setAvatar.wait); setAvatar.wait = setTimeout(() => { // the picture shows at once, the film joins when the page is ready
+    v.innerHTML = `<source src="${base}-192.webm" type="video/webm"><source src="${base}-192.mp4" type="video/mp4">`;
+    try { v.load(); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) v.play().catch(() => {}); } catch (e) {}
+  }, 900);
 }
 const myBirthdayToday = () => partyToday().some(d => d.kind === 'birthday' && (d.me || (!d.member && isMe(d.name))));
 
@@ -5345,7 +5381,7 @@ function viewFasting() {
     <div class="fasting-window">
       <button type="button" data-fast-edit><small>${m.mode === 'fast' ? localLabel('Started', 'Начало') : localLabel('Start', 'Старт')}</small><b>${esc(startLabel)}</b></button>
       <button type="button" data-fast-edit><small>${localLabel('Goal', 'Цель')}</small><b>${m.goal}${localLabel(' h', ' ч')}</b></button>
-      <button type="button" data-fast-edit><small>${localLabel('Ends', 'Конец')}</small><b>${esc(endLabel)}</b></button></div>
+      <button type="button" data-fast-edit><small>${localLabel('Ends', 'Конец')}</small><b class="two">${esc(endLabel)}</b></button></div>
     <button type="button" class="logbtn photo fasting-main${m.mode === 'fast' ? ' end' : ''}" ${m.mode === 'fast' ? 'data-fast-end' : 'data-fast-start'}>${m.mode === 'fast' ? localLabel('End fast', 'Завершить') : m.mode === 'eat' ? localLabel('Start fast now', 'Начать сейчас') : localLabel('Start fast', 'Начать голодание')}</button>
     </section>
     <section class="card fasting-guide">
@@ -5501,7 +5537,7 @@ function viewDiary() {
   } else {
     const names = F.family.slice();
     Object.keys(D.people).forEach(n => { if (!names.some(x => x.toLowerCase() === n.toLowerCase())) names.push(n); });
-    h += `<div class="card"><h2>👨‍👩‍👧 ${esc(dayLabel(D.day, FOOD.day))}</h2>` + names.map(n => {
+    h += `<div class="card"><h2>${esc(dayLabel(D.day, FOOD.day))}</h2>` + names.map(n => {
       const key = Object.keys(D.people).find(k => k.toLowerCase() === n.toLowerCase()), P = (key && D.people[key]) || { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 };
       return `<div class="prow"><div class="ini" style="background:${colorFor(n)}">${esc(n.charAt(0).toUpperCase())}</div>
         <div class="txt"><b>${esc(n)}${isMe(n) ? ` <span class="badge2">${t('you')}</span>` : ''}</b>
@@ -6171,10 +6207,13 @@ function animateDomoRefresh(before, root) {
     } else el.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],timing);
   });
 }
+const sayHint = () => innerWidth < (LANG === 'ru' ? 400 : 350) ? t('say').split(' ').slice(0, 2).join(' ') : t('say'); // the example only where it fits
 function paintHello() {
   const h = new Date().getHours(), part = h >= 5 && h < 12 ? localLabel('Good morning', 'Доброе утро') : h >= 12 && h < 18 ? localLabel('Good afternoon', 'Добрый день') : localLabel('Good evening', 'Добрый вечер');
   const home = S.household || {}, hi = part + (S.me ? ', ' + S.me : ''), name = home.title && !/^(Personal|Family|Личный|Семья)$/i.test(home.title) ? home.title : 'Domo'; // the app is Domo; the title is your household
-  if ($('hi').textContent !== hi) $('hi').textContent = hi;
+  const put = text => { if ($('hi').textContent !== text) $('hi').textContent = text; }, h1 = $('hi').parentNode;
+  put(paintHello.short === innerWidth ? localLabel('Hi', 'Привет') + (S.me ? ', ' + S.me : '') : hi);
+  if (h1.scrollWidth > h1.clientWidth + 1 && paintHello.short !== innerWidth) { paintHello.short = innerWidth; put(localLabel('Hi', 'Привет') + (S.me ? ', ' + S.me : '')); } // a narrow phone or a long name
   if ($('brand').textContent !== name) $('brand').textContent = name;
 }
 // Numbers on the tab buttons: things to buy, and what waits for you on Today (approvals, new notes).
@@ -6232,19 +6271,27 @@ function render() {
   requestAnimationFrame(() => requestAnimationFrame(() => view.querySelectorAll('.fill').forEach(f => {
     f.style.transition = fresh ? '' : 'none'; f.style.width = f.dataset.w + '%';
   })));
-  if (fresh) view.querySelectorAll('.hero .big').forEach(countUp);
+  if (tab === 'today') snapLater();
+  if (fresh && !SNAP) view.querySelectorAll('.hero .big').forEach(countUp);
   else if (numsBefore && !calm) heroNumbers(view).forEach((now, i) => { const was = numsBefore[i]; if (was && was.text !== now.text) countUp(now.el, was.value); });
   if (before) animateDomoRefresh(before, view);
   if (rowsBefore) animateRows(rowsBefore, view);
-  paintBadges(); paintListBar(); snowLater();
+  paintBadges(); paintListBar(); snowLater(); SNAP = null;
 }
+// Keep a picture of the finished Today page for the next opening (cleared on sign-out with the rest of the saved data).
+function snapSave() {
+  const view = $('view').firstElementChild; if (tab !== 'today' || !S || S.needsSetup || !view || !store.get('nest_token') || inTG) return;
+  const html = `<div class="view">${view.innerHTML}</div>`; if (html.length > 90000) return;
+  store.set('nc_snap', JSON.stringify({ t: Date.now(), lang: LANG, view: html, notes: $('notes').innerHTML, hi: $('hi').textContent, brand: $('brand').textContent, say: $('say').placeholder, bar: [...document.querySelectorAll('.tab .tl')].map(el => el.textContent) }));
+}
+function snapLater() { clearTimeout(snapLater.t); snapLater.t = setTimeout(() => (window.requestIdleCallback || (f => f()))(snapSave), 1800); }
 
 // ---------- interactions ----------
 function applyLang() {
   document.documentElement.lang = LANG;
   $('menuBtn').setAttribute('aria-label', LANG === 'ru' ? 'Меню. Удерживайте 2,5 секунды для переключения микрофона' : 'Menu. Hold 2.5 seconds to switch wake listening');
   $('langEn').classList.toggle('on', LANG === 'en'); $('langRu').classList.toggle('on', LANG === 'ru');
-  $('say').placeholder = t('say'); $('handBtn').setAttribute('aria-label', LANG === 'ru' ? 'Добавить вручную' : 'Add by hand');
+  $('say').placeholder = sayHint(); $('handBtn').setAttribute('aria-label', LANG === 'ru' ? 'Добавить вручную' : 'Add by hand');
   document.querySelectorAll('[data-i]').forEach(el => { el.innerHTML = t(el.dataset.i); });
   document.querySelectorAll('.tab').forEach(b => { b.querySelector('.tl').textContent = t('bar')[b.dataset.t]; });
   renderNotes.last = ''; if (S) renderNotes();
@@ -6271,7 +6318,7 @@ async function saveQuickList(action, data) {
 async function openBuyAgain() {
   const token = document.createElement('div');
   token.className = 'buy-again-loading';
-  openInfo(`<h3>🛒 ${localLabel('Buy again', 'Купить снова')}</h3><div id="buyAgainLoading" class="skel"></div>`,
+  openInfo(`<h3>${localLabel('Buy again', 'Купить снова')}</h3><div id="buyAgainLoading" class="skel"></div>`,
     [{ label: t('close'), fn: closeInfo }]);
   $('buyAgainLoading').appendChild(token);
   const j = await safe(call('repeat_buys_get', {}, { quiet: true }));
@@ -6279,7 +6326,7 @@ async function openBuyAgain() {
   const items = j?.buys || [];
   const emptyMessage = j ? localLabel('Products bought on more than one day will appear here.', 'Здесь появятся продукты, купленные в разные дни.') :
     localLabel('Could not load past purchases.', 'Не удалось загрузить покупки.');
-  openInfo(`<h3>🛒 ${localLabel('Buy again', 'Купить снова')}</h3>${items.length ?
+  openInfo(`<h3>${localLabel('Buy again', 'Купить снова')}</h3>${items.length ?
     `<div id="buyAgainItems">${items.map(x => `<label class="mrow"><span><b>${esc(x.name)}</b><i>${localLabel('Purchase days', 'Дней покупок')} · ${x.count}</i></span><input type="checkbox" value="${esc(x.key)}"></label>`).join('')}</div>`
     : `<p>${emptyMessage}</p>`}`,
     [{ label: t('close'), fn: closeInfo }, ...(items.length ? [{ label: localLabel('Add to list', 'Добавить в список'), main: true, fn: () => {
@@ -6626,7 +6673,7 @@ const handFill = (id, text) => { const el = id && $(id); if (el && text) { el.va
 function debtForm(person = '') {
   let direction = 'we_owe';
   const people = [...new Set((S.debts || []).map(d => d.person).filter(Boolean))].slice(0, 8);
-  openInfo(`<h3>🤝 ${localLabel('Add debt', 'Добавить долг')}</h3>
+  openInfo(`<h3>${localLabel('Add debt', 'Добавить долг')}</h3>
     <div class="seg" id="debtDir"><button type="button" data-v="we_owe" class="on">🔻 ${localLabel('We owe', 'Мы должны')}</button><button type="button" data-v="owes_us">🔺 ${localLabel('Owed to us', 'Нам должны')}</button></div>
     ${field('debtPerson', localLabel('Who', 'Кто'), person)}
     ${people.length ? `<div class="pick" id="debtPeople">${people.map(n => `<button type="button" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}
@@ -6644,7 +6691,7 @@ function debtForm(person = '') {
 function handListForm(text = '') {
   let list = 'groceries';
   const lists = (S.lists || []).filter(g => g.key && g.key !== 'aisle');
-  openInfo(`<h3>🛒 ${localLabel('Add to the list', 'Добавить в список')}</h3>
+  openInfo(`<h3>${localLabel('Add to the list', 'Добавить в список')}</h3>
     <label class="fld"><span>${localLabel('Items — commas or new lines', 'Товары — через запятую или с новой строки')}</span><textarea id="handItems" rows="3" maxlength="600" style="width:100%;border:0;background:none;font:inherit;font-size:16px;color:var(--plum);outline:none;resize:none">${esc(text)}</textarea></label>
     ${lists.length > 1 ? `<div class="pick" id="handList">${lists.map(g => `<button type="button" data-v="${esc(g.key)}" class="${g.key === list ? 'on' : ''}">${g.e || ''} ${esc(g.name || g.key)}</button>`).join('')}</div>` : ''}`,
     [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
@@ -6683,7 +6730,7 @@ function handActions() {
 function openHandMenu() {
   if (!S || S.needsSetup) return;
   const acts = handActions();
-  openInfo(`<h3>✍️ ${localLabel('Add by hand', 'Добавить вручную')}</h3>
+  openInfo(`<h3>${localLabel('Add by hand', 'Добавить вручную')}</h3>
     <div class="hand-grid">${acts.map(([area, icon, en, ru], i) => `<button type="button" data-hand="${i}" class="${area === tab ? 'here' : ''}"><span aria-hidden="true">${icon}</span>${localLabel(en, ru)}</button>`).join('')}</div>`,
     [{ label: t('close'), fn: closeInfo }], false);
   uiSound('light');
@@ -6693,7 +6740,7 @@ $('handBtn').addEventListener('click', openHandMenu);
 $('ask').addEventListener('submit', e => {
   e.preventDefault();
   const text = $('say').value.trim(); if (!text) return;
-  $('say').value = ''; $('say').blur(); $('ask').classList.remove('typing'); $('say').placeholder = t('say'); uiSound('light');
+  $('say').value = ''; $('say').blur(); $('ask').classList.remove('typing'); $('say').placeholder = sayHint(); uiSound('light');
   $('sendBtn').classList.remove('fly'); void $('sendBtn').offsetWidth; $('sendBtn').classList.add('fly');
   // Show the command straight away; the server takes several seconds, and the next command can be typed meanwhile.
   const item = { cid: Date.now().toString(36) + Math.random().toString(36).slice(2, 10), text, at: Date.now(), acct: S?.deviceAccountKey || '' };
@@ -7650,7 +7697,7 @@ function placesSettings(feedback = true) {
     const [name,address] = [...row.querySelectorAll('input')].map(input=>input.value.trim());
     return { id:row.dataset.placeId, name:name.slice(0,60), address:address.slice(0,240), at: inputAt(row.querySelectorAll('input')[1]) };
   };
-  openInfo(`<h3>📍 ${heading}</h3>
+  openInfo(`<h3>${heading}</h3>
     <p>${localLabel('Places are saved on this device.', 'Места сохраняются на этом устройстве.')}</p>
     <div class="place-grid">${field('placeHome', home, saved.home)}${field('placeWork', work, saved.work)}</div>
     <div id="placeExtra">${saved.extra.map(extraRow).join('')}</div>
@@ -8510,7 +8557,7 @@ $('mLinkAccounts').addEventListener('click', () => openMenuChild(openAccountLink
 let accountLinkCode = '';
 function openAccountLink() {
   const title = localLabel('Link accounts', 'Связать аккаунты');
-  const heading = `<h3>🔗 ${title}</h3>`;
+  const heading = `<h3>${title}</h3>`;
   if (S.linkedSignIns) return openInfo(heading + `<p>${localLabel('Google and Telegram are linked to this profile.', 'Google и Telegram связаны с этим профилем.')}</p>`, []);
   if (S.account !== 'telegram') return openInfo(heading +
     `<p>${localLabel('Open DOMO in Telegram and choose Link accounts there. Sign in with the Google account you use here, then confirm in Telegram.', 'Откройте Домо в Telegram и выберите «Связать аккаунты». Войдите в тот же аккаунт Google и подтвердите связь в Telegram.')}</p>

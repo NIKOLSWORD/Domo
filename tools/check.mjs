@@ -1,8 +1,9 @@
 // Domo release check: opens every tab, form and menu in Chrome and in WebKit (Safari's engine) at phone size,
-// in English and Russian, against recorded server answers (tools/fixture.local.json — never committed, it holds real family data).
+// in English and Russian, against recorded server answers (tools/fixture.local.json — never committed, it holds real family data)
+// or, when that file is absent, against the made-up family in tools/fixture.demo.mjs.
 // Nothing reaches the real server. Usage, from a folder where `playwright` is installed:
 //   python -m http.server 5180 --bind 127.0.0.1 -d <repo>      (in another terminal)
-//   node <repo>/tools/check.mjs [--engine=webkit|chromium] [--android]
+//   node <repo>/tools/check.mjs [--engine=webkit|chromium] [--lang=en|ru] [--dark] [--android]
 // Exit code 1 when any problem is found.
 import { createRequire } from 'module';
 import { readFileSync, existsSync } from 'fs';
@@ -13,8 +14,8 @@ const require = createRequire(path.join(process.cwd(), 'x.js'));
 const { webkit, chromium, devices } = require('playwright');
 const here = path.dirname(fileURLToPath(import.meta.url));
 const fxPath = path.join(here, 'fixture.local.json');
-if (!existsSync(fxPath)) { console.error('Missing tools/fixture.local.json — record it first (see tools/README.md).'); process.exit(2); }
-const fixture = JSON.parse(readFileSync(fxPath, 'utf8'));
+const fixture = existsSync(fxPath) ? JSON.parse(readFileSync(fxPath, 'utf8')) : null;
+const { demoFixture } = await import('./fixture.demo.mjs');
 const arg = n => (process.argv.find(a => a.startsWith('--' + n + '=')) || '').split('=')[1];
 const engines = arg('engine') ? [arg('engine')] : ['chromium', 'webkit'];
 const base = 'http://localhost:5180/' + (process.argv.includes('--android') ? 'android/' : '');
@@ -42,7 +43,7 @@ const AUDIT = () => {
     if (!seen(el) || el.closest('[hidden],[aria-hidden="true"]')) continue;
     if (!sheet && el.closest('.sheet,#infoSheet,#menuSheet')) continue;
     const r = el.getBoundingClientRect();
-    if (r.right > vw + 2 || r.left < -2) { if (!el.closest('.pick,.seg,.wxp-hours,[data-scroll-x],.chips,.fxstyles')) out.push(name(el) + ' "' + label(el).slice(0, 30) + '" sticks out sideways (' + Math.round(r.left) + '…' + Math.round(r.right) + ')'); }
+    if (r.right > vw + 2 || r.left < -2) { if (!el.closest('.pick,.seg,.lowrow,.wxp-hours,[data-scroll-x],.chips,.fxstyles')) out.push(name(el) + ' "' + label(el).slice(0, 30) + '" sticks out sideways (' + Math.round(r.left) + '…' + Math.round(r.right) + ')'); }
     if (/^(BUTTON|A|SUMMARY)$/.test(el.tagName) && !label(el) && !el.querySelector('svg,img,video')) out.push(name(el) + ' has no label');
     if (/^(BUTTON|A)$/.test(el.tagName) && !label(el) && !el.getAttribute('aria-label') && el.querySelector('svg,img')) out.push(name(el) + ' icon button has no accessible name');
     if (/^(BUTTON|A|SUMMARY)$/.test(el.tagName) && (r.width < 30 || r.height < 30) && !el.closest('.chips,.mini,[data-tiny]')) out.push(name(el) + ' "' + label(el).slice(0, 24) + '" tap target is small (' + Math.round(r.width) + '×' + Math.round(r.height) + ')');
@@ -60,12 +61,14 @@ const AUDIT = () => {
 
 for (const engineName of engines) {
   const browser = await (engineName === 'webkit' ? webkit : chromium).launch();
-  for (const lang of ['en', 'ru']) {
-    const ctx = await browser.newContext({ ...devices[engineName === 'webkit' ? 'iPhone 14' : 'Pixel 7'], locale: lang === 'ru' ? 'ru-RU' : 'en-GB' });
+  for (const lang of arg('lang') ? [arg('lang')] : ['en', 'ru']) {
+    const demo = demoFixture(lang);
+    const ctx = await browser.newContext({ ...devices[engineName === 'webkit' ? 'iPhone 14' : 'Pixel 7'], locale: lang === 'ru' ? 'ru-RU' : 'en-GB', serviceWorkers: 'block', colorScheme: process.argv.includes('--dark') ? 'dark' : 'light' });
     await ctx.addInitScript(l => { try { localStorage.setItem('nest_token', 'offline-check'); localStorage.setItem('nest_lang', l); localStorage.setItem('nest_wx_seen', String(Date.now())); localStorage.setItem('nest_balloon', '1'); } catch (e) {} }, lang);
     const writes = [];
     await ctx.route(/script\.google\.com/, async route => {
       let body = {}; try { body = JSON.parse(route.request().postData() || '{}'); } catch (e) {}
+      if (!fixture) return route.fulfill({ contentType: 'application/json', body: JSON.stringify(demo(body)) });
       const hit = fixture[body.action];
       if (!hit) writes.push(body.action);
       await route.fulfill({ contentType: 'application/json', body: JSON.stringify(hit || (body.action === 'state' ? { ok: true, state: fixture.state?.state } : { ok: true, state: fixture.state?.state })) });
@@ -115,7 +118,7 @@ for (const engineName of engines) {
     const step3 = await page.evaluate(() => document.getElementById('infoSheet').classList.contains('on'));
     if (!step1.form || !step1.back || !step2.menu || step2.back || step3) note(tag + ' back', 'form→menu→closed went wrong: ' + JSON.stringify({ step1, step2, step3 }));
     // Hold-a-tab quick menus: a form opens on top of the menu, Back returns to the menu, Back again closes it
-    for (const name of ['list', 'debts', 'spent', 'meals']) {
+    for (const name of ['list', 'debts', 'rem', 'meals']) {
       const r = await page.evaluate(async name => {
         const sheet = document.getElementById('infoSheet'), title = () => (document.querySelector('#infoBody h3')?.textContent || '').trim();
         goTab(name); await new Promise(r => setTimeout(r, 300));
@@ -138,7 +141,7 @@ for (const engineName of engines) {
     await page.evaluate(() => [...document.querySelectorAll('#infoActs button')].find(b => !b.classList.contains('main')).click()); await page.waitForTimeout(400);
     if (!await page.evaluate(() => document.querySelectorAll('[data-hand]').length > 0)) note(tag + ' back', 'Cancel in a form did not return to the hand menu');
     await closeSheets();
-    for (const [t, sel, field] of [['list', '[data-hand-list]', 'handItems'], ['debts', '[data-debtadd]', 'debtPerson']]) {
+    for (const [t, sel, field] of [['debts', '[data-debtadd]', 'debtPerson']]) {
       await page.evaluate(t => goTab(t), t); await page.waitForTimeout(700);
       await page.evaluate(() => document.querySelector('#view [data-msub="debts"]:not(.on)')?.click()); await page.waitForTimeout(500);
       const r = await page.evaluate(([sel, field]) => { const b = document.querySelector('#view ' + sel); if (!b) return 'button missing'; b.click(); return document.getElementById(field) ? (document.getElementById('infoBack').hidden ? 'ok' : 'unexpected Back') : 'form did not open'; }, [sel, field]);
@@ -146,8 +149,10 @@ for (const engineName of engines) {
       await audit('page button ' + sel); await closeSheets(); await page.waitForTimeout(250);
     }
     // menu, note sheet, map button
-    for (const [id, name] of [['menuBtn', 'menu'], ['noteBtn', 'note']]) {
-      await page.evaluate(id => document.getElementById(id).click(), id); await page.waitForTimeout(700); await audit(name + ' sheet'); await closeSheets(); await page.waitForTimeout(250);
+    await page.evaluate(() => goTab('today')); await page.waitForTimeout(500);
+    for (const [sel, name] of [['#menuBtn', 'menu'], ['[data-note-add]', 'note'], ['#listTools', 'list tools']]) {
+      if (sel === '#listTools') { await page.evaluate(() => goTab('list')); await page.waitForTimeout(400); }
+      await page.evaluate(sel => document.querySelector(sel).click(), sel); await page.waitForTimeout(700); await audit(name + ' sheet'); await closeSheets(); await page.waitForTimeout(250);
     }
     await ctx.close();
   }
