@@ -1030,7 +1030,7 @@ body.peek:not(.live) #sky{-webkit-mask-image:linear-gradient(#000 80%,transparen
 .shelf i{display:block;width:58px;height:58px;margin:0 auto 3px;background:url(world/v1/snacks.webp) calc(var(--n)*-58px) 0/464px 58px no-repeat}.shelf .worn i{background-image:url(world/v1/wear.webp)}.shelf svg{display:block;width:30px;height:58px;margin:0 auto 3px;color:var(--orange-d)}
 .shelf button[aria-pressed=true]{background:var(--cream-2);box-shadow:inset 0 0 0 2px var(--orange-d)}.shelf em{position:absolute;right:6px;top:4px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--orange-d);color:var(--on-orange);font:600 12.5px/22px Onest,sans-serif}.shelf p{color:var(--mute);padding:12px 14px;max-width:34em;font-size:16px;line-height:1.4}
 .vacts{display:grid;grid-template-columns:repeat(4,1fr);margin:10px -8px 0;border-top:1px solid var(--line)}.vacts button{height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13.5px;font-weight:550;color:var(--mute)}.vacts svg{width:26px;height:26px}.vacts [aria-pressed=true]{color:var(--orange-d)}
-.vback{position:fixed;z-index:23;right:14px;top:calc(12px + env(safe-area-inset-top,0px));padding:0 18px;display:none}.visiting .vback{display:inline-flex}
+.vback{position:fixed;z-index:23;right:14px;top:calc(12px + env(safe-area-inset-top,0px));padding:0 18px;display:none}.visiting .vback{display:inline-flex}.vmute{top:calc(66px + env(safe-area-inset-top,0px));width:44px;padding:0;align-items:center;justify-content:center}.vmute svg{width:23px;height:23px}
 .lampTx{position:fixed;z-index:23;left:20px;top:calc(18px + env(safe-area-inset-top,0px));color:var(--sky);right:112px;display:none;text-shadow:var(--halo);font-size:15px;line-height:1.35;transition:opacity .2s}.lampTx b{display:block;font-size:24px;font-weight:640;letter-spacing:-.02em;line-height:1.15;margin-bottom:4px}.lampTx.hush{opacity:0}.visiting .lampTx{display:block}
 @media(max-width:359px){.vis{padding:0!important;width:44px}.vis span{display:none}.vis svg{display:block!important;width:22px;height:22px}}.vis svg{display:none}
 @media(max-height:500px) and (min-width:600px){/* a phone held sideways: a lower view, and one row at the bottom */
@@ -1290,6 +1290,7 @@ try {
       <summary><span data-menu-group="prefs"></span></summary>
       <div class="menu-group-items">
         <div class="mrow"><span><b id="uiSoundLabel"></b></span><button type="button" class="switch" id="uiSoundToggle" aria-labelledby="uiSoundLabel" aria-pressed="true"><i></i></button></div>
+        <div class="mrow"><span><b id="domoSoundLabel"></b></span><button type="button" class="switch" id="domoSoundToggle" aria-labelledby="domoSoundLabel" aria-pressed="true"><i></i></button></div>
         <div class="mrow"><span data-i="language"></span><div class="mini-seg"><button id="langEn">EN</button><button id="langRu">RU</button></div></div>
         <button type="button" class="mrow tap" id="mFx"><span><b data-i="fxSet"></b><i id="fxSub"></i></span><span class="chev">›</span></button>
         <div class="mrow" id="mLive" hidden><span><b id="liveName"></b><i id="liveSub"></i></span><button type="button" class="switch" id="liveBtn" aria-labelledby="liveName"><i></i></button></div>
@@ -1382,7 +1383,7 @@ try {
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.24-adp';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.25-adq';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1887,7 +1888,7 @@ function goTab(name, quiet, fromBack) {
   tab = name; try { localStorage.setItem('nest_tab', tab); } catch (e) {}
   if ((name === 'spent' || name === 'debts') && (MONEY.sub === 'spent') !== (name === 'spent')) MONEY.sub = name === 'spent' ? 'spent' : 'over';
   tabLit(); pageView();
-  if (!quiet) uiSound('light');
+  if (!quiet) uiSound('tab');
   window.scrollTo(0, 0); render(); // jump to the top BEFORE the shorter page is drawn: Android otherwise 'stretches' the screen (tab bar included) as the page shrinks under you
   if (tab === 'meals') { loadMeals(); loadDiet(); }
   if (tab === 'diary') loadDiary();
@@ -1995,7 +1996,8 @@ for (const event of ['contextmenu','selectstart']) {
   }, true);
 }
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const uiSoundsOn = () => store.get('nest_sounds_off') !== '1';
+// ---------- sounds: a small kalimba, soft wood, real recordings and Domo's own voice. They come in packs; tools/sounds/ says how they were made. ----------
+const uiSoundsOn = () => store.get('nest_sounds_off') !== '1', domoSoundsOn = () => (store.get('nest_domo_sounds') || (uiSoundsOn() ? '1' : '0')) === '1';
 let uiAudio, uiAudioOutput, uiAudioResume, lastUiSound = -Infinity, uiSoundSequence = 0;
 function unlockUiAudio(event) {
   if (event && !event.isTrusted) return;
@@ -2021,50 +2023,72 @@ function unlockUiAudio(event) {
 for (const event of ['pointerdown','pointerup','touchend','keydown','click']) {
   document.addEventListener(event, unlockUiAudio, { capture: true, passive: true });
 }
-function uiVoice(start, duration, frequency, peak, type = 'sine', output = uiAudioOutput) {
-  const oscillator = uiAudio.createOscillator(), envelope = uiAudio.createGain();
-  oscillator.type = type;
-  oscillator.frequency.setValueAtTime(frequency, start);
-  oscillator.frequency.exponentialRampToValueAtTime(frequency * .55, start + duration);
-  envelope.gain.setValueAtTime(.0001, start);
-  envelope.gain.exponentialRampToValueAtTime(peak, start + .003);
-  envelope.gain.exponentialRampToValueAtTime(.0001, start + duration);
-  oscillator.connect(envelope).connect(output);
-  oscillator.start(start);
-  oscillator.stop(start + duration);
-}
-// "warm wood" chimes: a soft mallet (FM sine that settles into a pure tone) with a quiet octave on top
+/** The loudspeaker. A pack is one file with many sounds; `at` says where each begins and how long it is, in seconds. */
+const SND = {
+  at: { ui: {tap1:[0.2,0.186],tap2:[0.476,0.182],tap3:[0.749,0.187],soft:[1.025,0.184],tab:[1.3,0.554],on:[1.944,0.875],off:[2.909,0.823],ok:[3.822,0.959],tick:[4.871,0.899],tick2:[5.86,0.671],untick:[6.621,0.717],add:[7.428,0.818],del:[8.336,0.388],no:[8.814,0.994],pay:[9.898,1.097],open:[11.084,0.42],close:[11.595,0.376],note:[12.06,0.371],listen:[12.521,0.9],heard:[13.511,0.955],wake:[14.556,0.999],k:[15.646,0.903]} }, bag: {}, live: new Set(), loops: {}, room: null, lost: 0,
+  /** Fetches and unpacks a pack once. Every file begins with a click: it shows where this phone's decoder really starts. */
+  load(name) {
+    if (this.bag[name]) return this.bag[name].wait; if (Date.now() - this.lost < 20000) return Promise.resolve(null); const B = this.bag[name] = {};
+    return B.wait = (async () => {
+      const r = await fetch('world/s1/' + name + '.mp3'); if (!r.ok) throw Error(r.status); const data = await r.arrayBuffer(), Off = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      let c; try { c = new Off(1, 1, name === 'ui' ? 44100 : 24000); } catch (_) { c = new Off(1, 1, 44100); } // half the memory where it is allowed
+      const buf = await new Promise((ok, no) => { c.decodeAudioData(data, ok, no)?.catch?.(no); }), s = buf.getChannelData(0), n = buf.sampleRate * .4; let i = 0; while (i < n && Math.abs(s[i]) < .3) i++;
+      B.off = i < n ? i / buf.sampleRate - .05 : 0; B.buf = buf; return B;
+    })().catch(e => { delete this.bag[name]; this.lost = Date.now(); console.warn('No sounds:', name, e?.message || e); return null; });
+  },
+  awake: () => !!uiAudio && uiAudio.state === 'running' && !document.hidden, now: () => uiAudio?.currentTime || 0,
+  /** The page's own sounds go straight out; everything around Domo first passes a soft limiter, so that many at once never get loud. */
+  out(pack) {
+    if (pack === 'ui') return uiAudioOutput; if (this.room) return this.room; const c = uiAudio.createDynamicsCompressor(), g = this.room = uiAudio.createGain();
+    for (const [k, v] of Object.entries({ threshold: -11, knee: 9, ratio: 7, attack: .003, release: .18 })) c[k].value = v; g.connect(c).connect(uiAudio.destination); return g;
+  },
+  /** Plays one sound; the answer can stop it. Nothing happens while the phone is silent, the page is hidden or the pack is still on its way. */
+  play(pack, name, { v = .3, rate = 1, pan = 0, wait = 0, loop = false, rise = 0, long = 0 } = {}) {
+    const B = this.bag[pack], q = this.at[pack]?.[name]; if (!q || !this.awake()) return null; if (!B?.buf) { this.load(pack); return null; }
+    const t = uiAudio.currentTime + wait, s = uiAudio.createBufferSource(), g = uiAudio.createGain(), side = pan && uiAudio.createStereoPanner ? uiAudio.createStereoPanner() : null, a = B.off + q[0], d = Math.min(long || q[1], q[1]);
+    s.buffer = B.buf; s.playbackRate.value = rate; g.gain.setValueAtTime(rise ? .0001 : v, t); if (rise) g.gain.linearRampToValueAtTime(v, t + rise);
+    if (!loop && d < q[1] - .02) { g.gain.setValueAtTime(v, Math.max(t + rise, t + d / rate - .14)); g.gain.linearRampToValueAtTime(.0001, t + d / rate); } // only a part of it: fade, no click
+    s.connect(g); if (side) { side.pan.value = Math.max(-1, Math.min(1, pan)); g.connect(side); } (side || g).connect(this.out(pack));
+    if (loop) { s.loop = true; s.loopStart = a; s.loopEnd = a + q[1]; s.start(t, a); } else s.start(t, a, d);
+    const h = { pack, name, g, till: loop ? Infinity : t + d / rate, stop: (f = .06) => { try { const n = uiAudio.currentTime; g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(Math.max(.0001, g.gain.value), n); g.gain.linearRampToValueAtTime(.0001, n + f); s.stop(n + f + .01); } catch (_) {} this.live.delete(h); } };
+    this.live.add(h); s.onended = () => { this.live.delete(h); g.disconnect(); side?.disconnect(); }; return h;
+  },
+  /** Rain, wind, birds: what should be heard now, and how loud. Everything else fades out. */
+  air(want) {
+    if (!this.awake()) want = {}; for (const n in this.loops) if (!want[n]) { this.loops[n].stop(1.1); delete this.loops[n]; }
+    for (const n in want) { const h = this.loops[n]; if (h) { if (Math.abs(h.v - want[n]) > .01) { h.v = want[n]; h.g.gain.setTargetAtTime(h.v, uiAudio.currentTime, .5); } } else { const q = this.play(n, n, { v: want[n], loop: true, rise: 1.4 }); if (q) { q.v = want[n]; this.loops[n] = q; } } }
+  },
+  /** Silence around Domo: somebody speaks to him, or the page goes away. */
+  hush(f = .08) { this.loops = {}; for (const h of [...this.live]) if (h.pack !== 'ui') h.stop(f); }
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden) SND.hush(); });
 const woodHz = midi => 440 * Math.pow(2, (midi - 69) / 12);
-const WOOD_WAKE = [[0, 72, .45, .3], [.1, 79, .6, .3]], WOOD_DONE = [[0, 79, .4, .26], [.11, 72, .55, .26]];
+/** Stands in for the kalimba until its pack is here. */
 function woodNote(ctx, output, start, midi, duration, peak) {
-  const f = woodHz(midi), carrier = ctx.createOscillator(), mod = ctx.createOscillator(), depth = ctx.createGain(), amp = ctx.createGain();
-  const over = ctx.createOscillator(), overAmp = ctx.createGain();
-  carrier.frequency.value = f; mod.frequency.value = f * 4; over.frequency.value = f * 2;
-  depth.gain.setValueAtTime(f * 1.4, start); depth.gain.exponentialRampToValueAtTime(1, start + .09);
-  amp.gain.setValueAtTime(.0001, start); amp.gain.exponentialRampToValueAtTime(peak, start + .008); amp.gain.exponentialRampToValueAtTime(.0001, start + duration);
-  overAmp.gain.setValueAtTime(.0001, start); overAmp.gain.exponentialRampToValueAtTime(peak * .18, start + .006); overAmp.gain.exponentialRampToValueAtTime(.0001, start + duration * .5);
-  mod.connect(depth).connect(carrier.frequency);
-  carrier.connect(amp).connect(output); over.connect(overAmp).connect(output);
-  for (const osc of [carrier, mod, over]) { osc.start(start); osc.stop(start + duration + .03); }
-  carrier.onended = () => { for (const node of [carrier, mod, over, depth, amp, overAmp]) node.disconnect(); };
+  const osc = ctx.createOscillator(), amp = ctx.createGain(); osc.frequency.value = woodHz(midi);
+  amp.gain.setValueAtTime(.0001, start); amp.gain.exponentialRampToValueAtTime(peak, start + .006); amp.gain.exponentialRampToValueAtTime(.0001, start + duration);
+  osc.connect(amp).connect(output); osc.start(start); osc.stop(start + duration + .03); osc.onended = () => { osc.disconnect(); amp.disconnect(); };
 }
-const woodChime = (ctx, output, start, notes, scale = 1) => notes.forEach(([at, midi, duration, peak]) => woodNote(ctx, output, start + at, midi, duration, peak * scale));
+const UI_SOUND = { light: ['tap1', .28], soft: ['soft', .24], tab: ['tab', .36], on: ['on', .5], off: ['off', .5], ok: ['ok', .58], medium: ['del', .5], del: ['del', .5], heavy: ['no', .55], tick: ['tick', .72], untick: ['untick', .5], add: ['add', .62], pay: ['pay', .72], note: ['note', .7], open: ['open', .34], close: ['close', .32] };
+const UI_PLAIN = { ok: [[0, 72], [.09, 79]], tick: [[0, 79]], add: [[0, 76]], pay: [[0, 76], [.09, 84]], medium: [[0, 60]], heavy: [[0, 57], [.12, 52]] }; // the same in a few notes
+const TICKS = { n: 0, at: 0 }; // one thing done after the other: the notes climb
 function uiSound(style = 'light') {
-  if (!uiSoundsOn() || document.hidden || !uiAudio) return;
-  uiSoundSequence++;
+  if (document.hidden) return;
+  uiSoundSequence++; window.feel?.(style); // the Android app lets the finger feel it as well
+  if (!uiSoundsOn() || !uiAudio) return;
   const play = () => {
     if (!uiSoundsOn() || document.hidden || uiAudio.state !== 'running') return;
     const start = uiAudio.currentTime;
     if (start - lastUiSound < .035) return;
-    lastUiSound = start;
-    const [duration, frequency, peak] = style === 'heavy' ? [.064, 244, .12] :
-      style === 'medium' ? [.050, 285, .091] : [.033, 343, .065];
-    uiVoice(start, duration, frequency, peak, style === 'heavy' ? 'triangle' : 'sine');
-    if (style === 'ok') uiVoice(start + .055, .041, 438, .07);
+    lastUiSound = start; let [name, v] = UI_SOUND[style] || UI_SOUND.light, rate = 1;
+    if (name === 'tap1') name = 'tap' + (1 + Math.floor(Math.random() * 3));
+    if (style === 'tick') { TICKS.n = Date.now() - TICKS.at < 5000 ? Math.min(TICKS.n + 1, 7) : 0; TICKS.at = Date.now(); rate = 2 ** ([0, 2, 4, 7, 9, 12, 14, 16][TICKS.n] / 12); }
+    if (!SND.play('ui', name, { v, rate })) for (const [at, midi] of UI_PLAIN[style] || [[0, 67]]) woodNote(uiAudio, uiAudioOutput, start + at, midi, style === 'light' ? .07 : .3, style === 'light' ? .04 : .07);
   };
   if (uiAudio.state === 'running') play();
   else uiAudioResume?.then(play);
 }
+if (uiSoundsOn()) setTimeout(() => SND.load('ui'), 3000); addEventListener('pointerdown', () => { if (uiSoundsOn()) SND.load('ui'); }, { once: true, passive: true });
 const voiceClips = ['voice-end.wav', 'voice-start.wav', 'voice-wake.wav'].map(url => {
   const clip = new Audio();
   clip.preload = 'none';
@@ -2075,7 +2099,7 @@ const loadClips = () => voiceClips.forEach(clip => { if (clip.preload === 'none'
 setTimeout(loadClips, 4000); addEventListener('pointerdown', loadClips, { once: true, passive: true });
 function voiceCue(listening, valid = () => true, wake = false) {
   if (!valid() || document.hidden) return;
-  uiSoundSequence++;
+  uiSoundSequence++; SND.hush();
   const clip = voiceClips[wake ? 2 : Number(listening)];
   for (const other of voiceClips) if (other !== clip && !other.paused) other.pause();
   clip.currentTime = 0;
@@ -2085,94 +2109,31 @@ function voiceCue(listening, valid = () => true, wake = false) {
     const play = () => {
       if (!valid() || document.hidden || ctx.state !== 'running') return;
       const start = lastUiSound = ctx.currentTime;
-      woodChime(ctx, ctx.destination, start, wake || listening ? WOOD_WAKE : WOOD_DONE, 1.4);
+      [[0, 72], [.1, 79]].forEach(([at, midi], i) => woodNote(ctx, ctx.destination, start + at, wake || listening ? midi : [79, 72][i], .5, .2));
     };
     if (ctx.state === 'running') play();
     else uiAudioResume?.then(play);
   });
 }
-// "thinking": a soft two-note hum that breathes, instead of ticking
-function humUiSound(durationMs) {
-  let nodes = null, stopped = false;
-  const play = () => {
-    if (stopped || !uiSoundsOn() || document.hidden || uiAudio.state !== 'running') return;
-    const now = uiAudio.currentTime, low = uiAudio.createOscillator(), high = uiAudio.createOscillator(), amp = uiAudio.createGain();
-    const lfo = uiAudio.createOscillator(), lfoAmp = uiAudio.createGain();
-    low.frequency.value = woodHz(60); high.frequency.value = woodHz(67) * 1.003;
-    lfo.frequency.value = .9; lfoAmp.gain.value = .022;
-    amp.gain.setValueAtTime(.0001, now); amp.gain.setTargetAtTime(.04, now, .15);
-    lfo.connect(lfoAmp).connect(amp.gain);
-    low.connect(amp); high.connect(amp); amp.connect(uiAudioOutput);
-    nodes = [low, high, lfo, amp, lfoAmp];
-    for (const osc of [low, high, lfo]) osc.start(now);
-    low.onended = () => nodes.forEach(node => node.disconnect());
-    if (Number.isFinite(durationMs)) fadeOut(now + durationMs / 1000);
-  };
-  const fadeOut = at => {
-    const [low, high, lfo, amp] = nodes;
-    amp.gain.cancelScheduledValues(at); amp.gain.setTargetAtTime(.0001, at, .06);
-    for (const osc of [low, high, lfo]) osc.stop(at + .4);
-  };
-  if (uiAudio.state === 'running') play();
-  else uiAudioResume?.then(play);
-  return () => {
-    if (stopped) return;
-    stopped = true;
-    if (nodes) try { fadeOut(uiAudio.currentTime); } catch (_) {}
-  };
-}
-function rollUiSound(durationMs = Infinity, style = store.get('nest_roll_style') || 'hum') {
+/** While Domo thinks: a few quiet notes of the kalimba, unhurried, until the answer is there. While a button is held down: notes that climb. */
+function rollUiSound(durationMs = Infinity) {
+  const hold = Number.isFinite(durationMs), still = hold ? window.feelHold?.(durationMs) : null; // the Android app also hums in the hand
   // a voice command can start this with no tap since the app came back: wake the audio output first (Android allows it)
   if (!uiAudio || uiAudio.state !== 'running') unlockUiAudio({ isTrusted: true, type: 'roll' });
-  if (!uiSoundsOn() || document.hidden || !uiAudio) return () => {};
-  uiSoundSequence++;
-  if (style === 'hum') return humUiSound(durationMs);
-  let oscillator, envelope, scheduleTimer, stopped = false;
-  const play = () => {
-    if (stopped || !uiSoundsOn() || document.hidden || uiAudio.state !== 'running') return;
-    oscillator = uiAudio.createOscillator();
-    envelope = uiAudio.createGain();
-    const start = uiAudio.currentTime, end = start + durationMs / 1000;
-    const crisp = style === 'crisp', beatLength = crisp ? .051 : .041;
-    let beat = start, step = 0;
-    oscillator.type = 'triangle';
-    const schedule = () => {
-      const now = uiAudio.currentTime;
-      if (beat < now) beat = now;
-      while (beat < Math.min(end, now + .18)) {
-        oscillator.frequency.setValueAtTime((crisp ? 224 : 158) + step % 6 * 11, beat);
-        envelope.gain.setValueAtTime(.0001, beat);
-        envelope.gain.exponentialRampToValueAtTime(crisp ? .076 : .061, beat + .008);
-        envelope.gain.exponentialRampToValueAtTime(.0001, beat + beatLength - .004);
-        beat += beatLength; step++;
-      }
-    };
-    envelope.gain.value = .0001;
-    oscillator.connect(envelope).connect(uiAudioOutput);
-    oscillator.start(start);
-    schedule();
-    scheduleTimer = setInterval(schedule, 75);
-    oscillator.onended = () => { clearInterval(scheduleTimer); oscillator.disconnect(); envelope.disconnect(); oscillator = null; };
-    if (Number.isFinite(end)) oscillator.stop(end + .025);
+  if (!uiSoundsOn() || document.hidden || !uiAudio) return () => still?.();
+  uiSoundSequence++; const tune = hold ? [0, 2, 4, 7, 9, 12, 14, 16] : [0, 7, 4, 9, 7, 12, 4, 2], end = Date.now() + durationMs, first = hold ? 0 : Math.floor(Math.random() * 8), played = []; let n = 0, timer = 0;
+  const next = () => {
+    if (Date.now() > end || !uiSoundsOn()) return; timer = setTimeout(next, hold ? durationMs / 8 : n % 4 === 3 ? 560 : 300); if (!SND.awake()) return;
+    const step = tune[(first + n) % 8] - 5, h = SND.play('ui', 'k', { v: .24, rate: 2 ** (step / 12) }); n++; if (h) { played.push(h); if (played.length > 6) played.shift(); } else woodNote(uiAudio, uiAudioOutput, uiAudio.currentTime, 72 + step, .3, .03);
   };
-  if (uiAudio.state === 'running') play();
-  else uiAudioResume?.then(play);
-  return () => {
-    if (stopped) return;
-    stopped = true;
-    clearInterval(scheduleTimer);
-    if (!oscillator) return;
-    const now = uiAudio.currentTime;
-    envelope.gain.cancelScheduledValues(now);
-    envelope.gain.setTargetAtTime(.0001, now, .008);
-    oscillator.stop(now + .025);
-  };
+  if (uiAudio.state === 'running') next(); else uiAudioResume?.then(next);
+  return () => { still?.(); if (timer < 0) return; clearTimeout(timer); timer = -1; for (const h of played) h.stop(.25); };
 }
 const buttonSoundClicks = new WeakMap();
 document.addEventListener('click', event => {
   if (!event.isTrusted || !uiSoundsOn()) return;
   const control = event.target.closest?.('button,summary,[role="button"],a[href],.row.info,[data-sw],.mrow.tap,[data-date],select,input[type=checkbox],input[type=radio]');
-  if (!control || control.matches(':disabled,[aria-disabled="true"],#todayChip,#uiSoundToggle,#micBtn,#av,#recSend,#recCancel') ||
+  if (!control || control.matches(':disabled,[aria-disabled="true"],#todayChip,#uiSoundToggle,#domoSoundToggle,#micBtn,#av,#recSend,#recCancel') ||
       control.closest('[inert]')) return;
   const seq = uiSoundSequence;
   buttonSoundClicks.set(event, seq);
@@ -3200,7 +3161,7 @@ function aisleSorted(items) {
 
 function itemClaim(id, on) {
   const it = S.items.find(i => i.id === id); if (!it) return;
-  it.cl = on ? S.me : ''; render(); uiSound(on ? 'ok' : 'light');
+  it.cl = on ? S.me : ''; render(); uiSound(on ? 'on' : 'off');
   safe(call('item_claim', { id, on }, { background: true }));
 }
 async function openBestStore() {
@@ -3519,7 +3480,7 @@ function viewMoney() {
 }
 /** A paid bill leaves the list at once; the server hears about it in the background and it comes back if that fails. */
 function billPaid(id, row) {
-  const b = S.money?.bills.find(x => x.id === id); if (!b || b.paid) return; uiSound('ok'); b.paid = true;
+  const b = S.money?.bills.find(x => x.id === id); if (!b || b.paid) return; uiSound('pay'); b.paid = true;
   foldRow(row);
   render(); return safe(call('fin', { op: 'bill_paid', data: { id } }).catch(err => { const x = S.money?.bills.find(y => y.id === id); if (x) x.paid = false; render(); throw err; }));
 }
@@ -3851,7 +3812,7 @@ function viewArrive() {
 }
 function placeRemDone(ids) {
   S.placeReminders = (S.placeReminders || []).filter(r => !ids.includes(r.id));
-  render(); uiSound('ok');
+  render(); uiSound('tick');
   safe(call('place_rem_done', { ids }));
 }
 $('view').addEventListener('click', e => {
@@ -3861,7 +3822,7 @@ $('view').addEventListener('click', e => {
   if (e.target.closest('[data-basket-all]')) { e.stopPropagation(); BASKET.all = true; uiSound('light'); return render(); }
 }, true);
 function toggleAutoLow() {
-  S.autoLow = !S.autoLow; render(); uiSound('light');
+  S.autoLow = !S.autoLow; render(); uiSound(S.autoLow ? 'on' : 'off');
   toast(S.autoLow ? localLabel('Domo will add these to your list every morning', 'Домо будет добавлять их в список каждое утро') : localLabel('Auto-add is off', 'Автодобавление выключено'));
   safe(call('low_auto', { on: S.autoLow }));
 }
@@ -4418,7 +4379,7 @@ function newNote() {
     ${mates.length ? `<h4>${t('noteFor')}</h4><div class="pick" id="nTo"><button data-v="" class="on">${t('everyone')}</button>${mates.map(m => `<button data-v="${esc(m)}">${esc(m)}</button>`).join('')}</div>` : ''}`,
     [{ label: t('cancel'), fn: closeInfo }, { label: t('noteSend'), main: true, fn: () => {
       const text = $('nIn').value.trim(); if (!text) return $('nIn').focus();
-      closeInfo(); uiSound('ok');
+      closeInfo(); uiSound('note');
       const cid = LIVE.newId(); S.notes = (S.notes || []).concat({ id: 'tmp' + cid, by: S.me, to, text, ts: Date.now() }); renderNotes();
       if (tab === 'today') SCN.go?.note(true); else toast(localLabel('Your note is on the fridge', 'Записка на холодильнике'));
       safe(call('note_add', { text, to }, { quiet: true, cid }).then(j => { if (j && j.notes) { S.notes = j.notes; renderNotes(); } }));
@@ -4429,7 +4390,7 @@ function newNote() {
   setTimeout(() => $('nIn') && $('nIn').focus(), 350);
 }
 $('notes').addEventListener('click', e => {
-  if (e.target.closest('[data-party]')) { uiSound('ok'); confettiRain(60); fireworks(2000); return; }
+  if (e.target.closest('[data-party]')) { uiSound('ok'); SCN.go?.cheer(); confettiRain(60); fireworks(2000); return; }
   if (e.target.closest('[data-note-add]')) { uiSound('light'); return newNote(); }
   const n = e.target.closest('[data-note],[data-door]'); if (n) { uiSound('light'); return SCN.go ? SCN.go.door() : openNote(n.dataset.note || S.notes[S.notes.length - 1].id); }
   const p = e.target.closest('[data-prog]');
@@ -4485,7 +4446,7 @@ function swClose(el, now) {
     if (!el) return;
     if (mode === 'h') {
       SWX.swiped = Date.now(); el.classList.remove('swiping');
-      if (off < -W * .4) { el.classList.add('swback'); el.style.transform = `translateX(${-W}px)`; SWX.open = el; uiSound('light');
+      if (off < -W * .4) { el.classList.add('swback'); el.style.transform = `translateX(${-W}px)`; SWX.open = el; uiSound('soft');
         const r = el; setTimeout(() => r.classList.remove('swback'), 330); }
       else swClose(el);
     }
@@ -4592,7 +4553,7 @@ function repayForm(key) {
       <div class="quick" id="rpQuick"><button data-f="1">${t('repayAll')}, ${coin(full, sel.cur)}</button><button data-f=".5">${localLabel('Half', 'Половина')}, ${coin(Math.round(full * 50) / 100, sel.cur)}</button></div>`,
       [{ label: t('cancel'), fn: closeInfo }, { label: t('repayGo'), main: true, fn: () => {
         const a = parseFloat($('rpIn').value.replace(',', '.')); if (!(a > 0)) return $('rpIn').focus();
-        closeInfo(); uiSound('ok'); safe(call('repay', { key: sel.key, amount: Math.min(a, full) }));
+        closeInfo(); uiSound('pay'); safe(call('repay', { key: sel.key, amount: Math.min(a, full) }));
       } }]);
     $('rpList').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; sel = D.find(d => d.key === b.dataset.k); uiSound('light'); const k = $('infoSheet').scrollTop; draw(); $('infoSheet').scrollTop = k; });
     $('rpQuick').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; $('rpIn').value = Math.round(full * +b.dataset.f * 100) / 100; uiSound('light'); });
@@ -4631,8 +4592,8 @@ const tgSave = patch => safe(call('tg_prefs_save', { prefs: patch }, { quiet: tr
 $('infoBody').addEventListener('click', e => { // one handler for the Telegram page (attached once)
   if (!$('infoBody').querySelector('.tgcard') || !S || !S.tgPrefs) return;
   const sw = e.target.closest('[data-tgp]'), mu = e.target.closest('[data-mute]'), P = S.tgPrefs;
-  if (sw) { const k = sw.dataset.tgp, v = !P[k]; P[k] = v; sw.classList.toggle('on', v); uiSound('light'); tgSave({ [k]: v }); }
-  if (mu) { const [kind, h] = mu.dataset.mute.split(':'); uiSound(+h ? 'ok' : 'light'); tgSave(kind === 'all' ? { silentFor: +h } : { asksFor: +h });
+  if (sw) { const k = sw.dataset.tgp, v = !P[k]; P[k] = v; sw.classList.toggle('on', v); uiSound(v ? 'on' : 'off'); tgSave({ [k]: v }); }
+  if (mu) { const [kind, h] = mu.dataset.mute.split(':'); uiSound(+h ? 'off' : 'on'); tgSave(kind === 'all' ? { silentFor: +h } : { asksFor: +h });
     if (+h) toast(t(kind === 'all' ? 'muteAll' : 'muteAsks') + ', ' + h + ' ' + t('hShort')); }
 });
 $('mTg').addEventListener('click', () => openMenuChild(openTg));
@@ -4682,7 +4643,7 @@ $('view').addEventListener('click', event => {
 $('view').addEventListener('click', e => {
   const a = e.target.closest('[data-lowadd]'), n = e.target.closest('[data-lowno]'); if (!a && !n) return;
   e.stopPropagation(); const k = (a || n).dataset[a ? 'lowadd' : 'lowno'];
-  (a || n).closest('.low').classList.add('out'); uiSound(a ? 'ok' : 'light'); holdFor(190);
+  (a || n).closest('.low').classList.add('out'); uiSound(a ? 'add' : 'soft'); holdFor(190);
   setTimeout(() => { S.shop.low = S.shop.low.filter(x => x.k !== k); render(); }, 190);
   safe(call(a ? 'low_add' : 'low_snooze', { k }).then(() => a && toast(t('lowAdded'))));
 }, true);
@@ -4826,7 +4787,7 @@ function openFx() {
     adult ? [{ label: t('save'), main: true, fn: () => { const md = id => String($(id + 'M').value).padStart(2, '0') + '-' + String($(id + 'D').value).padStart(2, '0');
       const from = md('fxF'), to = md('fxT'); closeInfo(); uiSound('ok'); if (S) S.festive = Object.assign({}, S.festive, { from, to }); celebrate(); fxRowSub();
       safe(call('festive_save', { from, to }, { quiet: true }).then(j => { if (j && j.festive) { S.festive = j.festive; celebrate(); toast(t('saved')); } })); } }] : []);
-  $('fxOnSw').addEventListener('click', () => { if (!homeFxSave({ on: !fxOn() })) return; $('fxOnSw').classList.toggle('on', fxOn()); uiSound('light'); renderNotes.last = ''; render(); if (fxOn()) celebrate(true); fxRowSub(); });
+  $('fxOnSw').addEventListener('click', () => { if (!homeFxSave({ on: !fxOn() })) return; $('fxOnSw').classList.toggle('on', fxOn()); uiSound(fxOn() ? 'on' : 'off'); renderNotes.last = ''; render(); if (fxOn()) celebrate(true); fxRowSub(); });
   $('fxStyles').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return; store.set('nest_fxstyle', b.dataset.st); uiSound('light');
     document.querySelectorAll('#fxStyles button').forEach(x => x.classList.toggle('on', x === b)); fxDecor(); fxRowSub(); });
   $('fxPreview').addEventListener('click', () => { closeInfo(); uiSound('ok'); FXS.preview = Date.now() + 25000; goTab('today', true); window.scrollTo(0, 0); celebrate(); toast(t('fxPreviewing')); setTimeout(() => { FXS.preview = 0; celebrate(); }, 25000); });
@@ -4879,7 +4840,7 @@ function openWx() {
     <div class="mrow"><span><b>${t('wxOnL')}</b><i>${t('wxForAll')}</i></span><button class="switch${wxOn() ? ' on' : ''}" id="wxSw"><i></i></button></div>
     <h4>${t('wxCity')}</h4><div class="rpamt" style="padding:4px 12px"><input id="wxQ" placeholder="Tbilisi" value="${esc(loc.name)}" style="font-size:18px"></div><div id="wxRes" class="rplist"></div>
     <h4>${t('wxTry')}</h4><div class="quick" id="wxDemo">${Object.keys(WX_IC).map(k => `<button data-k="${k}">${t('wx_' + k)}</button>`).join('')}</div>`, []);
-  $('wxSw').addEventListener('click', () => { if (!homeFxSave({ wx: !wxOn() })) return; $('wxSw').classList.toggle('on', wxOn()); uiSound('light'); wxSub(); });
+  $('wxSw').addEventListener('click', () => { if (!homeFxSave({ wx: !wxOn() })) return; $('wxSw').classList.toggle('on', wxOn()); uiSound(wxOn() ? 'on' : 'off'); wxSub(); });
   let tm = 0;
   $('wxQ').addEventListener('input', () => { clearTimeout(tm); const q = $('wxQ').value.trim(); if (q.length < 2) return;
     tm = setTimeout(async () => { try { const r = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=5&language=' + LANG + '&name=' + encodeURIComponent(q))).json();
@@ -4894,6 +4855,7 @@ function wxSub() { $('wxSub').textContent = wxOn() ? wxLoc().name : t('off'); }
 $('mWx').addEventListener('click', () => openMenuChild(openWx));
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S) setTimeout(() => weatherIntro(), 900); });
 function fireworks(ms) { // canvas rockets that burst into sparks
+  const bang = r => domoSoundsOn() && !voiceInProgress() && SND.play('party', Math.random() < .5 ? 'boom1' : 'boom2', { v: .34 + Math.random() * .16, rate: .9 + Math.random() * .25, pan: r.x / innerWidth / Math.min(2, devicePixelRatio || 1) * 1.6 - .8 }); if (domoSoundsOn()) SND.load('party');
   const cv = document.createElement('canvas'); cv.className = 'fx'; document.body.appendChild(cv);
   const dpr = Math.min(2, devicePixelRatio || 1), W = cv.width = innerWidth * dpr, H = cv.height = innerHeight * dpr, c = cv.getContext('2d');
   const cols = ['#FF5A6E', '#FFD24A', '#4FD18B', '#5AA9FF', '#FF9A3D', '#C98BFF', '#ffffff'], parts = [], rockets = []; const t0 = performance.now(); let last = 0;
@@ -4902,7 +4864,7 @@ function fireworks(ms) { // canvas rockets that burst into sparks
     const el = now - t0; c.globalCompositeOperation = 'destination-out'; c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'lighter';
     if (el < ms && now - last > 380) { launch(); if (Math.random() < .5) launch(); last = now; }
     for (let i = rockets.length - 1; i >= 0; i--) { const r = rockets[i]; r.y += r.vy; r.vy *= .985; c.fillStyle = '#FFE9B0'; c.beginPath(); c.arc(r.x, r.y, 2.2 * dpr, 0, 7); c.fill();
-      if (r.y <= r.tx || r.vy > -1) { rockets.splice(i, 1); for (let k = 0; k < 46; k++) { const a = Math.random() * 7, v = (1.5 + Math.random() * 3.2) * dpr;
+      if (r.y <= r.tx || r.vy > -1) { rockets.splice(i, 1); bang(r); for (let k = 0; k < 46; k++) { const a = Math.random() * 7, v = (1.5 + Math.random() * 3.2) * dpr;
         parts.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, col: Math.random() < .2 ? '#fff' : r.col }); } } }
     for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.x += p.vx; p.y += p.vy; p.vy += .045 * dpr; p.vx *= .985; p.life -= .012;
       if (p.life <= 0) { parts.splice(i, 1); continue; } c.globalAlpha = Math.max(0, p.life); c.fillStyle = p.col; c.beginPath(); c.arc(p.x, p.y, 2 * dpr, 0, 7); c.fill(); }
@@ -4931,7 +4893,7 @@ function celebrate(force) {
   setTimeout(() => {
     const b = party.find(d => d.kind === 'birthday' && (d.me || (!d.member && isMe(d.name)))) || party.find(d => d.kind === 'birthday'), me = b && (b.me || (!b.member && isMe(b.name)));
     toast(b ? (me ? t('hbdMe', b.name) : t('hbd', b.name)) : party.length ? t('hAnniv') : t('hny'));
-    confettiRain(80); fireworks(why === 'ny' ? 6000 : 3500); uiSound('ok');
+    confettiRain(80); fireworks(why === 'ny' ? 6000 : 3500); uiSound('ok'); SCN.go?.cheer(why);
   }, 700);
 }
 // ---------- hold Domo for 1 s: he opens into a weather card (now, 24 hours, 7 days) and folds back when closed ----------
@@ -5279,7 +5241,7 @@ function memberForm(u) {
     if (!full) return;
     $('mRole').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; role = b.dataset.v; lv = Object.assign({}, PRESETS[role]); voice = true; uiSound('light'); draw(); });
     $('infoBody').querySelectorAll('[data-area]').forEach(s => s.addEventListener('change', () => { lv[s.dataset.area] = s.value; s.previousElementSibling.previousElementSibling.textContent = t('lv_' + s.value); uiSound('light'); }));
-    $('mVoice').addEventListener('click', () => { voice = !voice; $('mVoice').classList.toggle('on', voice); uiSound('light'); });
+    $('mVoice').addEventListener('click', () => { voice = !voice; $('mVoice').classList.toggle('on', voice); uiSound(voice ? 'on' : 'off'); });
   };
   const keep = $('infoSheet').scrollTop; draw(); $('infoSheet').scrollTop = keep;
 }
@@ -5752,7 +5714,7 @@ function openMeal(id) {
   $('mealClose').textContent = t('close');
   $('mealAdd').textContent = miss.length === 1 ? localLabel(`Add ${dishIn(miss[0].name)} to the list`, `В список: ${dishIn(miss[0].name)}`) : t('addMissing', miss.length); $('mealAdd').style.display = miss.length && (planned || MEALS.data.list.some(x => x.id === id)) ? '' : 'none';
   $('mealSheet').scrollTop = 0;
-  $('shade').classList.add('on'); $('mealSheet').classList.add('on'); uiSound('light');
+  $('shade').classList.add('on'); $('mealSheet').classList.add('on'); uiSound('open');
 }
 function closeMeal() { $('mealSheet').classList.remove('on'); $('shade').classList.remove('on'); MEALS.openId = null; }
 $('mealClose').addEventListener('click', closeMeal);
@@ -5812,7 +5774,7 @@ function openInfo(html, acts, feedback = true) {
     const b = document.createElement('button'); b.className = 'btn' + (a.main ? ' main' : '') + (a.danger ? ' item-delete-confirm' : '') + (a.quiet ? ' del' : ''); b.innerHTML = a.label;
     b.addEventListener('click', a.fn === closeInfo ? () => { sheetStack.length ? sheetBack() : closeInfo(); } : a.fn); $('infoActs').appendChild(b); // Cancel = one step back
   });
-  $('infoSheet').scrollTop = 0; $('shade').classList.add('on'); $('infoSheet').classList.add('on'); if (feedback) uiSound('light');
+  $('infoSheet').scrollTop = 0; $('shade').classList.add('on'); $('infoSheet').classList.add('on'); if (feedback) uiSound('open');
 }
 function closeInfo() {
   if (!$('infoSheet').classList.contains('on')) return;
@@ -6432,10 +6394,10 @@ $('tabs').addEventListener('click', e => {
   const b = e.target.closest('.tab'); if (!b) return;
   const name = b.dataset.t;
   if (name !== barTab()) { firstPage(name); return goTab(tabTarget(name)); }
-  if (scrollY > 40) { uiSound('light'); return window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
-  if (closePart()) uiSound('light');
+  if (scrollY > 40) { uiSound('soft'); return window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+  if (closePart()) uiSound('soft');
 });
-$('up').addEventListener('click', () => { if (closePart()) uiSound('light'); });
+$('up').addEventListener('click', () => { if (closePart()) uiSound('soft'); });
 document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.t === barTab()));
 
 $('view').addEventListener('toggle', e => {
@@ -6462,7 +6424,7 @@ $('view').addEventListener('click', e => {
   const pday = e.target.closest('[data-pday]'); if (pday) { uiSound('light'); PLAN.day = +pday.dataset.pday; return render(); }
   if (e.target.closest('[data-note-add]')) { uiSound('light'); return newNote(); }
   const go = e.target.closest('[data-go]'); if (go) { const to = go.dataset.go; uiSound('light'); if (go.dataset.owe) MONEY.side = go.dataset.owe; return to === 'rem' ? setRemMode(go.dataset.part || 'plan') : to === 'debts' ? moneySection(go.dataset.part || 'over') : to === 'meals' ? foodPart(go.dataset.part || 'over') : goTab(to, true); }
-  const ig = e.target.closest('[data-incgot]'); if (ig) { e.stopPropagation(); uiSound('ok'); return incomeReceived(+ig.dataset.incgot); }
+  const ig = e.target.closest('[data-incgot]'); if (ig) { e.stopPropagation(); uiSound('pay'); return incomeReceived(+ig.dataset.incgot); }
   const bp = e.target.closest('[data-billpay]'); if (bp) { e.stopPropagation(); return billPaid(+bp.dataset.billpay, bp.closest('.row')); }
   if (e.target.closest('[data-billadd]')) return billForm();
   if (e.target.closest('[data-debtadd]')) return debtForm();
@@ -6513,7 +6475,7 @@ $('view').addEventListener('click', e => {
   const mc = e.target.closest('[data-meal]'); if (mc) return openMeal(mc.dataset.meal);
   const fc = e.target.closest('[data-food]'); if (fc) return openFood(fc.dataset.food);
   const sh = e.target.closest('[data-share]');
-  if (sh) { const on = !sh.classList.contains('on'); sh.classList.toggle('on', on); uiSound('light'); if (BODY.data) BODY.data.share = on;
+  if (sh) { const on = !sh.classList.contains('on'); sh.classList.toggle('on', on); uiSound(on ? 'on' : 'off'); if (BODY.data) BODY.data.share = on;
     return safe(call('body_share', { on }, { quiet: true }).then(j => { if (j && j.body) { BODY.data = j.body; toast(on ? t('shareProg') : t('saved')); } })); }
   if (e.target.closest('[data-weigh]')) return weighForm();
   if (e.target.closest('[data-bodyinfo]')) return bodyForm();
@@ -6525,7 +6487,7 @@ $('view').addEventListener('click', e => {
   const rd = e.target.closest('[data-remdone]');
   if (rd) {
     const id = +rd.dataset.remdone, row = rd.closest('.row'); if (domoRowBusy('reminders', id) || !row) return; e.stopPropagation(); rd.disabled = true;
-    row.classList.add('done', 'pop'); uiSound('ok'); SCN.go?.act('tick'); row.style.height = row.offsetHeight + 'px'; requestAnimationFrame(() => row.classList.add('leave'));
+    row.classList.add('done', 'pop'); uiSound('tick'); SCN.go?.act('tick'); row.style.height = row.offsetHeight + 'px'; requestAnimationFrame(() => row.classList.add('leave'));
     holdFor(520); return setTimeout(() => reminderDone(id), 480);
   }
   let el = e.target.closest('[data-del],[data-forget],[data-cancel],[data-clear],[data-tick],[data-untick],[data-open],[data-item],[data-person],[data-exp],[data-cat]');
@@ -6544,11 +6506,11 @@ $('view').addEventListener('click', e => {
     const id = +d.tick, row = el.closest('.row');
     if (domoRowBusy('items', id) || !row) return;
     e.stopPropagation(); el.disabled = true;
-    row.classList.add('done', 'pop'); uiSound('ok');
+    row.classList.add('done', 'pop'); uiSound('tick');
     foldRow(row);
     aisleLearn(id); queueDomoRow('tick', id);
   } else if (d.untick) {
-    if (queueDomoRow('untick', +d.untick)) uiSound('light');
+    if (queueDomoRow('untick', +d.untick)) uiSound('untick');
   }
 });
 
@@ -6697,7 +6659,7 @@ $('handBtn').addEventListener('click', openHandMenu);
 $('ask').addEventListener('submit', e => {
   e.preventDefault();
   const text = $('say').value.trim(); if (!text) return;
-  if (listField() && !forDomo(text)) { const names = handNames(text); if (!names.length) return; $('say').value = ''; $('ask').classList.remove('typing'); uiSound('light'); addToList(names); return; } // the keyboard stays open for the next item
+  if (listField() && !forDomo(text)) { const names = handNames(text); if (!names.length) return; $('say').value = ''; $('ask').classList.remove('typing'); uiSound('add'); addToList(names); return; } // the keyboard stays open for the next item
   $('say').value = ''; $('say').blur(); $('ask').classList.remove('typing'); $('say').placeholder = sayHint(); uiSound('light');
   $('sendBtn').classList.remove('fly'); void $('sendBtn').offsetWidth; $('sendBtn').classList.add('fly');
   // Show the command straight away; the server takes several seconds, and the next command can be typed meanwhile.
@@ -6749,7 +6711,7 @@ function openSheet(id) {
   const p = fmtParts(r.ts);
   $('shSub').textContent = p.wd + ' ' + p.day + ' ' + p.mon + ', ' + p.time + (r.repeat ? ', ' + r.repeat : '');
   $('opts').innerHTML = LEAD_MINS.map(m => `<button class="opt${picked.has(m) ? ' on' : ''}" data-m="${m}">${leadText(m)}</button>`).join('');
-  $('shade').classList.add('on'); $('sheet').classList.add('on'); uiSound('light');
+  $('shade').classList.add('on'); $('sheet').classList.add('on'); uiSound('open');
 }
 function closeSheet() {
   if ($('remTranscriptDialog').open) $('remTranscriptDialog').close();
@@ -7193,7 +7155,7 @@ function paintLocalWake() {
 function playLocalWakeCue() {
   const ctx = localWake.session?.ctx;
   if (!uiSoundsOn() || ctx?.state !== 'running') return;
-  woodChime(ctx, ctx.destination, ctx.currentTime, WOOD_WAKE, .9);
+  [[0, 72], [.1, 79]].forEach(([at, midi]) => woodNote(ctx, ctx.destination, ctx.currentTime + at, midi, .5, .16)); // short: the listener skips its first 0.8 s
 }
 async function armLocalWake() {
   if (!wakeAllowed() || !wakeWanted() || localWake.session || wakeTraining || REC.starting || REC.ctx) return;
@@ -7491,11 +7453,11 @@ async function doInstall() {
     return;
   }
   if (installEvt) { installEvt.prompt(); const c = await installEvt.userChoice.catch(() => ({})); if (c.outcome === 'accepted') uiSound('ok'); installEvt = null; return; }
-  if (isIOS) { $('shade').classList.add('on'); $('iosSheet').classList.add('on'); }
+  if (isIOS) { $('shade').classList.add('on'); $('iosSheet').classList.add('on'); uiSound('open'); }
 }
 $('homeBtn').addEventListener('click', doInstall);
 $('iosOk').addEventListener('click', () => { $('iosSheet').classList.remove('on'); $('shade').classList.remove('on'); });
-$('shade').addEventListener('click', () => $('iosSheet').classList.remove('on'));
+$('shade').addEventListener('click', () => { $('iosSheet').classList.remove('on'); uiSound('close'); });
 if (inTG) $('homeBtn').classList.add('on'); // in the browser, the Install banner does this job
 
 // ---------- connect (installed app, first launch) ----------
@@ -8042,7 +8004,7 @@ function openMenu() {
   try { wakeSub(); } catch (e) {}
   if (!S) return;
   tgRow(); mealSeg(); fxRowSub(); wxSub();
-  $('uiSoundLabel').textContent = localLabel('Sound feedback', 'Звуки интерфейса');
+  $('uiSoundLabel').textContent = localLabel('Sounds', 'Звуки приложения'); $('domoSoundLabel').textContent = localLabel('Domo’s voice and sounds', 'Голос и звуки Домо');
   paintUiSounds();
   const groups = {
     alerts: ['Notifications', 'Уведомления'], voice: ['Voice & training', 'Голос и обучение'],
@@ -8065,7 +8027,7 @@ function openMenu() {
   $('mLive').hidden = !LIVE_URL || (!S.admin && !liveOn()) || (LIVE_ALL && liveOn()); paintLive();
   $('mSignOut').style.display = inTG ? 'none' : '';
   applyLang();
-  $('shade').classList.add('on'); $('menuSheet').classList.add('on'); uiSound('light');
+  $('shade').classList.add('on'); $('menuSheet').classList.add('on'); uiSound('open');
 }
 /** The live server on trial: only whoever looks after Domo sees this switch. */
 function paintLive() {
@@ -8075,18 +8037,23 @@ function paintLive() {
   $('liveBtn').classList.toggle('on', on); $('liveBtn').setAttribute('aria-pressed', String(on));
   if (on && $('menuSheet').classList.contains('on')) paintLive.t = setTimeout(paintLive, 1000);
 }
-$('liveBtn').addEventListener('click', () => { LIVE.turn(!liveOn()); uiSound('light'); paintLive(); });
+$('liveBtn').addEventListener('click', () => { LIVE.turn(!liveOn()); uiSound(liveOn() ? 'on' : 'off'); paintLive(); });
 function paintUiSounds() {
   const on = uiSoundsOn(), button = $('uiSoundToggle');
   button.classList.toggle('on', on);
   button.setAttribute('aria-pressed', String(on));
   if (uiAudioOutput) uiAudioOutput.gain.value = on ? 1 : 0;
+  $('domoSoundToggle').classList.toggle('on', domoSoundsOn()); $('domoSoundToggle').setAttribute('aria-pressed', String(domoSoundsOn()));
 }
+/** Domo's own switch: in the menu and, while you visit him, next to him. */
+function domoSounds(on) { store.set('nest_domo_sounds', on ? '1' : '0'); if (!on) SND.hush(.2); paintUiSounds(); }
+$('domoSoundToggle').addEventListener('click', event => { const on = !domoSoundsOn(); domoSounds(on); unlockUiAudio(event); uiSound(on ? 'on' : 'off'); });
 $('uiSoundToggle').addEventListener('click', event => {
-  const on = !uiSoundsOn();
+  const on = !uiSoundsOn(), domo = domoSoundsOn();
+  if (store.get('nest_domo_sounds') === null) store.set('nest_domo_sounds', domo ? '1' : '0'); // from now on each has its own switch
   store.set('nest_sounds_off', on ? null : '1');
   paintUiSounds();
-  if (on) { unlockUiAudio(event); uiSound('ok'); }
+  if (on) { SND.load('ui'); unlockUiAudio(event); uiSound('on'); }
 });
 function closeMenu() { $('menuSheet').classList.remove('on'); $('shade').classList.remove('on'); }
 bindHeaderHold($('menuBtn'), () => {
@@ -8101,7 +8068,7 @@ $('shade').addEventListener('click', closeMenu);
 $('mInstall').addEventListener('click', () => { closeMenu(); doInstall(); });
 $('fcBtn').classList.toggle('on', fcOn());
 fxRowSub(); wxSub();
-$('fcBtn').addEventListener('click', () => { store.set('nest_forecast', fcOn() ? null : '1'); $('fcBtn').classList.toggle('on', fcOn()); uiSound('light');
+$('fcBtn').addEventListener('click', () => { store.set('nest_forecast', fcOn() ? null : '1'); $('fcBtn').classList.toggle('on', fcOn()); uiSound(fcOn() ? 'on' : 'off');
   toast(fcOn() ? t('fcOnToast') : t('fcOffToast')); if (S) render(); });
 $('mSignOut').addEventListener('click', async () => {
   const button = $('mSignOut');
@@ -8145,7 +8112,7 @@ function adminRender() {
       <i style="font-style:normal;font-size:13px;color:var(--plum-2)">${t('accessHint')}</i></div>
     <div class="card">${kv(t('adminAccts'), esc((A.adminEmail || '—') + (A.adminTelegram ? ', Telegram' : '')))}${kv('Google', A.google ? t('googleOn') : t('googleOff'))}</div>`;
   v.innerHTML += `<div class="card"><div class="tap" id="forceUpd">${kv('App', esc(APP_VERSION))}</div>${kv('Code.gs', esc((S && S.serverVersion) || 'old — update Code.gs'))}</div>`;
-  { const f = $('forceUpd'); if (f) f.addEventListener('click', async () => { uiSound('medium'); toast(t('updGetting')); // wipe the saved copy and load the newest version
+  { const f = $('forceUpd'); if (f) f.addEventListener('click', async () => { uiSound('soft'); toast(t('updGetting')); // wipe the saved copy and load the newest version
     try { (await caches.keys()).filter(k => k.indexOf('domo-') === 0).forEach(k => caches.delete(k)); const r = await navigator.serviceWorker.getRegistration(); if (r) await r.unregister(); } catch (e) {}
     setTimeout(() => location.replace(location.pathname + '?v=' + Date.now() + location.hash), 600); }); }
   if (ADM.tab === 'usage') { const mx = Math.max(1, ...A.usage.map(u => u.n));
@@ -8195,7 +8162,7 @@ $('adminBox').addEventListener('click', e => {
     if (y0 === null) return;
     app.classList.remove('pulling'); app.style.transform = '';
     if (dy * 0.45 > 65) {
-      uiSound('medium'); ptr.classList.add('go'); ptr.style.transform = 'translateY(10px)';
+      uiSound('soft'); ptr.classList.add('go'); ptr.style.transform = 'translateY(10px)';
       if (window.swCheck && !busy) void swCheck(true);
       call('state', null, { fresh: true }).then(prefetch).catch(e => toast(e.message)).finally(() => {
         if (updateReady && window.swCheck) void swCheck(true);
@@ -8236,7 +8203,7 @@ function navBack() {
   if (localWake.mode === 'recording' || REC.ctx || REC.starting) { finishRec(false); return true; }
   if (sheetStack.length && $('infoSheet').classList.contains('on')) { sheetBack(); return true; }
   if (menuParent && ($('infoSheet').classList.contains('on') || $('acctSheet').classList.contains('on'))) { backToMenu(); return true; }
-  if (closeTop()) { uiSound('light'); return true; }
+  if (closeTop()) { uiSound('close'); return true; }
   while (NAV.tabs.length) { const prev = NAV.tabs.pop(); if (!tabOff(tabTarget(prev))) { goTab(tabTarget(prev), false, true); navSync(); return true; } }
   return false;
 }
@@ -8320,7 +8287,7 @@ document.querySelectorAll('.sheet').forEach(sh => {
     if (y0 === null) return;
     const fast = dy / Math.max(1, Date.now() - t0) > 0.55;
     sh.classList.remove('dragging'); $('shade').style.opacity = '';
-    if (drag && (dy > 110 || (fast && dy > 30))) { uiSound('light'); sh.style.transform = ''; closeSheetEl(sh); }
+    if (drag && (dy > 110 || (fast && dy > 30))) { uiSound('close'); sh.style.transform = ''; closeSheetEl(sh); }
     else sh.style.transform = '';                                   // spring back
     y0 = null; drag = false;
   };
@@ -8360,7 +8327,7 @@ function openAccounts() {
       ${['access', 'usage'].map(k => `<button data-at="${k}" class="${ADM.tab === k ? 'on' : ''}">${t(k)}</button>`).join('')}</div>
       <div id="adminView" class="shut"></div>` : '';
   if (S && S.admin) adminLoad();
-  $('shade').classList.add('on'); $('acctSheet').classList.add('on'); uiSound('light');
+  $('shade').classList.add('on'); $('acctSheet').classList.add('on'); uiSound('open');
   loadAccounts();
 }
 function loadAccounts(action, extra) {
@@ -8570,14 +8537,14 @@ function googleButton(el, link) {
 
 try { history.scrollRestoration = 'manual'; } catch (e) {} // Back closes a window; the page under it stays where it is
 // ---------- 🏠 the view with Domo: his files come once the page is usable, and nothing waits for them ----------
-const WORLD = {"three":"three-1cf3b209.js","domo-make":"domo-make-2035624a.js","domo-shape":"domo-shape-da7b8990.js","domo-skin":"domo-skin-fc7bf85a.js","domo":"domo-6cb1b0e7.js","domo-place":"domo-place-6cb1b0e7.js","domo-snow":"domo-snow-6cb1b0e7.js","scene":"scene-6cb1b0e7.js"}; // written by tools/build-world.mjs
+const WORLD = {"three":"three-1cf3b209.js","domo-make":"domo-make-2035624a.js","domo-shape":"domo-shape-da7b8990.js","domo-skin":"domo-skin-fc7bf85a.js","domo":"domo-5e4eb605.js","domo-place":"domo-place-5e4eb605.js","domo-snow":"domo-snow-5e4eb605.js","scene":"scene-5e4eb605.js"}; // written by tools/build-world.mjs
 function startWorld() {
   if (startWorld.on || !WORLD.scene) return; startWorld.on = 1;
   const go = () => {
     for (const k in WORLD) if (k !== 'scene') document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: 'world/' + WORLD[k] }));
     import('./world/' + WORLD.scene).then(m => m.start({ $, SCN, store, esc, say: localLabel, get tab() { return tab; }, get S() { return S; }, get ru() { return LANG === 'ru'; },
       busy: () => !!document.querySelector('.sheet.on') || WXP.open || $('remTranscriptDialog').open || !!voiceInProgress() || editableTextTarget(document.activeElement), can: canDo, isMe, when, seen: seenNotes, markSeen: notesSeen, takeDown: noteDown, newNote,
-      nav: navSync, party: () => fxOn() && partyToday().length > 0, festive: () => document.body.classList.contains('festive'), birthday: () => fxOn() && myBirthdayToday(), talk: () => $('av').click(), sound: uiSound }))
+      nav: navSync, party: () => fxOn() && partyToday().length > 0, festive: () => document.body.classList.contains('festive'), birthday: () => fxOn() && myBirthdayToday(), talk: () => $('av').click(), sound: uiSound, snd: SND, unlock: unlockUiAudio, hear: () => domoSoundsOn() && !document.hidden && !voiceInProgress(), waiting: () => wakeAllowed() && wakeWanted(), sounds: { get on() { return domoSoundsOn(); }, set: domoSounds } }))
       .catch(e => { console.warn('Domo is shown as a picture:', e.message); document.body.classList.add('still'); });
   }, soon = () => window.requestIdleCallback ? requestIdleCallback(go, { timeout: 900 }) : setTimeout(go, 150);
   document.readyState === 'complete' ? soon() : addEventListener('load', soon, { once: true });

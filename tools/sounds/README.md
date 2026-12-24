@@ -1,0 +1,53 @@
+# Domo's sounds
+
+Everything Domo plays is in `world/s1/`: nine packs, each one MP3 with many short sounds. `SND.at.ui` in `index.html` and `MAP` in
+`world/src/domo-sound.js` say where each sound begins and how long it is (seconds). Every pack starts with a click, so the app can
+measure where a phone's decoder really starts. The three `voice-*.wav` files are the short signals of the microphone.
+
+| Pack | What is in it | When it is loaded |
+|---|---|---|
+| `ui` | the small kalimba and soft wood for buttons, ticks, money, notes, "Domo thinks" | after the page is open |
+| `domo` | his voice, steps in grass and snow, his things, the cat | with the 3D Domo |
+| `party` | fireworks, Jingle Bells on the kalimba | when they are needed |
+| `storm`, `rain`, `wind`, `birds`, `night`, `fire` | nature around him | when they are needed |
+
+## Rules the app follows
+
+- Nothing sounds around Domo while somebody speaks to him or the page is hidden.
+- He never says his own name while the wake word is being listened for.
+- On Today he only answers a touch (6.5 seconds). In a visit everything has its sound. At night all of it is quieter.
+- Menu → Preferences: Sounds; Domo's voice and sounds. The Android app has Vibration as well.
+
+## Making them again
+
+The scripts need the recordings below, `flite` (voice `slt`) and the Python packages `numpy`, `scipy`, `soundfile`, `pyworld`:
+`SND=<folder with the recordings> python3 final.py` writes the packs and `map.json`.
+A changed sound after a release goes into a new folder (`world/s2/`): phones keep the files of a folder for good.
+
+## Where the sounds come from
+
+Domo's voice is shaped from the free `flite` voice `slt` (Carnegie Mellon University, Language Technologies Institute). The kalimba, wood,
+twinkles and most of his things are computed. "Jingle Bells" (James Pierpont, 1857) is in the public domain.
+
+Real recordings, all CC0 or public domain:
+
+- Birds: kvgarlic (CC0). Wind: felix.blume (CC0). Fireplace: ezwa (public domain). Summer night: Lisa Redfern (public domain).
+  All four as collected by the app Blanket, https://github.com/rafaelmardojai/blanket
+- `1-160563-A-48`: clip derived from Fireworks July 3, 2012 (http://www.freesound.org/people/daveincamas/sounds/160563/) by daveincamas [CC0]
+- `1-17808-A-12`: clip derived from Foc.WAV (http://www.freesound.org/people/Everard/sounds/17808/) by Everard [CC0]
+- `2-110011-A-5`: clip derived from cat meow (http://www.freesound.org/people/tuberatanka/sounds/110011/) by tuberatanka [CC0]
+- `2-117615-B-48`: clip derived from Fireworks - explode and fizz.wav (http://www.freesound.org/people/soundmary/sounds/117615/) by soundmary [CC0]
+- `2-117625-A-10`: clip derived from Tent - int - rain on canvas.wav (http://www.freesound.org/people/soundmary/sounds/117625/) by soundmary [CC0]
+- `2-76408-B-22`: clip derived from Clap.mp3 (http://www.freesound.org/people/therabidfrog/sounds/76408/) by therabidfrog [CC0]
+- `3-145387-A-29`: clip derived from SwallowingLiquid.aif (http://www.freesound.org/people/timgormly/sounds/145387/) by timgormly [CC0]
+- `3-169907-A-29`: clip derived from Eating Oatmeal (http://www.freesound.org/people/qubodup/sounds/169907/) by qubodup [CC0]
+- `3-249913-A-25`: clip derived from walking slow on the street (http://www.freesound.org/people/hintringer/sounds/249913/) by hintringer [CC0]
+- `3-94342-A-25`: clip derived from Fotsteg i på våta löv.wav (http://www.freesound.org/people/Ryding/sounds/94342/) by Ryding [CC0]
+- `3-94343-A-25`: clip derived from Fotsteg på asfalt.wav (http://www.freesound.org/people/Ryding/sounds/94343/) by Ryding [CC0]
+- `3-94344-A-25`: clip derived from Fotsteg på grus.wav (http://www.freesound.org/people/Ryding/sounds/94344/) by Ryding [CC0]
+- `4-117627-A-25`: clip derived from footsteps - gravel pavement.wav (http://www.freesound.org/people/soundmary/sounds/117627/) by soundmary [CC0]
+- `4-117630-A-25`: clip derived from footsteps woodland.wav (http://www.freesound.org/people/soundmary/sounds/117630/) by soundmary [CC0]
+- `4-161519-A-19`: clip derived from 20120720Thunder.wav (http://www.freesound.org/people/daveincamas/sounds/161519/) by daveincamas [CC0]
+- `4-183882-A-28`: clip derived from snoring 04.01.11.wav (http://www.freesound.org/people/toiletrolltube/sounds/183882/) by toiletrolltube [CC0]
+- `5-177614-A-5`: clip derived from 02 Cat Miauing (http://www.freesound.org/people/aminut/sounds/177614/) by aminut [CC0]
+- `5-214759-A-5`: clip derived from Cat meowing x5 (http://www.freesound.org/people/peridactyloptrix/sounds/214759/) by peridactyloptrix [CC0]

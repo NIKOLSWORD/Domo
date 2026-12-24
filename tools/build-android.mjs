@@ -21,8 +21,8 @@ else writeFileSync(at('android/index.html'), run.stdout.replace(/const APP_VERSI
 const manifest = JSON.parse(readFileSync(at('android/manifest.json'), 'utf8')), page = readFileSync(at('android/index.html'), 'utf8');
 if (!/http-equiv="Content-Security-Policy" content="[^"]*connect-src [^;"]*wss:/.test(page)) { console.error('The security rules at the top of android/index.html do not allow the live connection (connect-src … wss:): add it and run with --manifest.'); process.exit(1); }
 for (const [, font] of page.matchAll(/url\(([\w-]+\.woff2)\)/g)) manifest.files[font] ||= { url: font };
-// The 3D Domo: the scripts this page names, and every picture of his world. What no page uses any more leaves the list (the file itself may stay on the site for pages still open).
-const world = Object.values(JSON.parse(page.match(/^const WORLD = (\{.*?\});/m)[1])), own = new Set([...world.map(f => 'world/' + f), ...readdirSync(at('world/v1')).map(f => 'world/v1/' + f)]);
+// The 3D Domo: the scripts this page names, every picture of his world and every sound. What no page uses any more leaves the list (the file itself may stay on the site for pages still open).
+const world = Object.values(JSON.parse(page.match(/^const WORLD = (\{.*?\});/m)[1])), own = new Set([...world.map(f => 'world/' + f), ...['v1', 's1'].flatMap(d => readdirSync(at('world/' + d)).map(f => `world/${d}/${f}`))]);
 // A script knows its neighbours by their full names, so the ones loaded later are found inside the scripts themselves.
 for (const f of own) if (f.endsWith('.js')) for (const [, n] of readFileSync(at(f), 'utf8').matchAll(/['"]\.\/([\w-]+-[0-9a-f]{8}\.js)['"]/g)) own.add('world/' + n);
 for (const f of own) manifest.files[f] ||= { url: f };
