@@ -42,7 +42,7 @@ export function madeUpGoogle({ home = '-1001', speed = 1 } = {}) {
     const P = people[uid], base = structuredClone(L === 'ru' ? RU : EN), see = a => P.lv[a] !== 'off', fresh = D.expenses.reduce((a, e) => a + e.amount, 0);
     if (fresh) { const c = base.spending.cats.find(c => c.key === 'bills'); c ? c.amount = cents(c.amount + fresh) : base.spending.cats.push({ key: 'bills', e: '🧾', name: L === 'ru' ? 'Счета' : 'Bills', amount: cents(fresh), cur: 'GEL' }); base.spending.totals[0].amount = cents(base.spending.totals[0].amount + fresh); base.spending.cats.sort((a, b) => b.amount - a.amount); }
     return { ...base, me: tr(P.name, L), lang: L, admin: !!P.admin, deviceAccountKey: 'demo-' + uid, serverVersion: 'made-up',
-      household: { ...base.household, id: P.home || home, members: ['Anna', 'Mark', 'Lena'].map(n => tr(n, L)), kind: 'group', paused: D.paused },
+      household: { ...base.household, id: P.home || home, members: Object.values(people).filter(x => x.home === P.home && !x.removed).map(x => tr(x.name, L)), kind: 'group', paused: D.paused },
       lists: Object.keys(LISTS).map(k => ({ key: k, e: LISTS[k][0], name: LISTS[k][L === 'ru' ? 2 : 1] })),
       items: see('list') ? D.items.map(i => ({ id: i.id, n: tr(i.n, L), e: i.e, at: i.at || 0, doneAt: i.doneAt || 0, g: LISTS[i.g] ? i.g : 'other', by: tr(i.by || '', L), done: !!i.done, doneBy: i.doneBy || '', cl: i.cl && !i.done ? i.cl.n : '' })) : [],
       shop: see('list') ? { ...base.shop, low: D.low.filter(l => !(D.snooze[l.k] > Date.now())).map(l => ({ ...l, n: tr(l.n, L) })) } : null,
@@ -92,7 +92,7 @@ export function madeUpGoogle({ home = '-1001', speed = 1 } = {}) {
     const act = q.action || 'state', L = q.lang === 'ru' ? 'ru' : 'en', uid = /^v1\.(u\d)\./.exec(q.token || '')?.[1] || /^tg\.(u\d)$/.exec(q.initData || '')?.[1], P = people[uid]; log.push({ act, uid, at: Date.now(), q });
     try {
       if (!P) { await wait(700 * speed); throw Error('Please connect Domo again.'); } if (P.removed) { await wait(700 * speed); throw Error('Your access to Domo was removed.'); }
-      const tag = () => ['r' + rev, uid, L].join('|');
+      const tag = () => ['r' + rev, uid, L, tbilisi().toISOString().slice(0, 10)].join('|'); // as at the real server, a new day is a new tag
       if (act === 'state') { const now = tag(); if (q.since === now) { await wait(900 * speed); return { ok: true, same: true, tag: now }; } const s = state(uid, L); await wait(2600 * speed); return { ok: true, state: s, tag: now }; }
       if (AREA[act] && P.lv[AREA[act]] !== 'full') { await wait(800 * speed); throw Error(L === 'ru' ? '🔒 Попросите взрослого' : '🔒 Ask a grown-up to do that'); }
       if (!DO[act]) { const a = structuredClone(fx[L](q)); await wait(1500 * speed); if (!reads.has(act)) rev++; if (a.state) a.state = state(uid, L); return a; }
@@ -108,16 +108,17 @@ export function madeUpGoogle({ home = '-1001', speed = 1 } = {}) {
     if (url.pathname === '/echo') { const body = ready.get(url.searchParams.get('k')); ready.delete(url.searchParams.get('k')); res.writeHead(body ? 200 : 404, { ...cors, 'content-type': 'application/json' }); return res.end(body || ''); }
     let raw = ''; req.on('data', d => raw += d).on('end', async () => {
       let q = {}; try { q = JSON.parse(raw); } catch {}
-      const f = faults.findIndex(f => f.act === (q.action || 'state') || f.act === '*'), fault = f < 0 ? null : faults[f]; if (fault && --fault.times <= 0) faults.splice(f, 1);
-      if (fault?.how === 'down') { log.push({ act: q.action, down: true, at: Date.now() }); await wait(300 * speed); res.writeHead(500, { ...cors, 'content-type': 'text/html' }); return res.end('<html>Sorry, unable to open the file at this time.</html>'); }
-      if (fault?.how === 'refuse') { log.push({ act: q.action, refused: true, at: Date.now() }); await wait(700 * speed); }
+      const f = faults.findIndex(f => (f.act === (q.action || 'state') || f.act === '*') && (!f.via || f.via === url.searchParams.get('via')) && (!f.when || f.when(q))), fault = f < 0 ? null : faults[f]; if (fault && --fault.times <= 0) faults.splice(f, 1);
+      if (fault?.how === 'down') { log.push({ act: q.action, down: true, at: Date.now(), q }); await wait(300 * speed); res.writeHead(500, { ...cors, 'content-type': 'text/html' }); return res.end('<html>Sorry, unable to open the file at this time.</html>'); }
+      if (fault?.how === 'refuse') { log.push({ act: q.action, refused: true, at: Date.now(), q }); await wait(700 * speed); }
       const a = fault?.how === 'refuse' ? { ok: false, error: fault.error || 'Not allowed.' } : await answer(q);
       if (fault?.how === 'lost') { res.writeHead(502, cors); return res.end('<html>Bad gateway</html>'); } // done, but nobody hears about it
       if (fault?.how === 'slow') await wait(fault.ms || 8000);
       if (!server.listening) return; const k = String(++n); ready.set(k, JSON.stringify(a)); res.writeHead(302, { ...cors, location: `http://127.0.0.1:${server.address().port}/echo?k=${k}` }); res.end();
     });
   }).on('connection', s => { sockets.add(s); s.on('close', () => sockets.delete(s)); });
-  const G = { data: D, people, state, answer, log, words, bump: () => rev++, count: act => log.filter(l => l.act === act && !l.down && !l.refused).length, fail: (act, how, times = 1, x = {}) => faults.push({ act, how, times, ...x }), heal: () => faults.splice(0),
+  const G = { data: D, people, state, answer, log, words, bump: () => rev++, forgetRev: () => { rev = 0; }, // the real one forgets after six hours and starts from 0 again
+    count: act => log.filter(l => l.act === act && !l.down && !l.refused).length, fail: (act, how, times = 1, x = {}) => faults.push({ act, how, times, ...x }), heal: () => faults.splice(0),
     listen: (port = 0) => new Promise(r => server.listen(port, '127.0.0.1', () => { G.url = `http://127.0.0.1:${server.address().port}/exec?api=1`; r(G); })), close: () => new Promise(r => { sockets.forEach(s => s.destroy()); server.close(r); }) };
   return G;
 }

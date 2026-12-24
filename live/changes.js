@@ -77,7 +77,7 @@ const QUICK = (() => {
     else if (action === 'place_rem_add') { c.id = tempId(cid); c.had = (S.placeReminders || []).map(r => r.id); }
     else if (action === 'date_save') { const x = d.data, L = S.dates || [], old = L.find(e => e.id === x.id) || L.find(e => low(e.name) === low(x.name) && e.kind === dateKind(x)); c.id = old?.id || 'tmp' + cid; c.sameName = low(old?.name) === low(x.name); }
     else if (action === 'fin' && d.op === 'bill_save') { const x = d.data, L = S.money.bills, old = x.id ? L.find(b => b.id === x.id) : billNamed(L, x.name); c.id = old?.id || tempId(cid); c.sameName = low(old?.name) === low(x.name); }
-    return c;
+    c.was = seen(S, c); return c;
   }
 
   function trimBasket(items) { // the basket keeps the newest 15, as Google does
@@ -173,17 +173,53 @@ const QUICK = (() => {
     return S;
   }
 
+  // ---------- does a change still fit? It may have waited: on a phone without internet, or here while Google was away. ----------
+
+  /** What a change depends on: a few fields of its row, as its author saw them. null: there was no such row. undefined: it depends on nothing. */
+  function seen(S, c) {
+    const d = c.data, x = d.data || {}, of = (L, id, fields) => { const row = (L || []).find(r => r.id === id); return row ? fields(row) : null; };
+    switch (c.action) {
+      case 'tick': case 'untick': return of(S.items, d.id, i => [!!i.done]);
+      case 'item_claim': return of(S.items, d.id, i => [!!i.done, !!i.cl]);
+      case 'item_edit': case 'del_item': return of(S.items, d.id, i => [i.n]);
+      case 'clear_bought': return S.items.filter(i => i.done).map(i => i.id);
+      case 'cancel_reminder': return of(S.reminders, d.id, r => [r.originalText]);
+      case 'reminder_edit': return of(S.reminders, d.id, r => [r.originalText, r.repeatCode === 'none' ? r.ts : r.ts % 864e5, r.repeatCode]); // a repeated one moves on by itself, its time of day stays
+      case 'date_del': return of(S.dates, d.id, e => [e.name, e.m, e.d, e.y || 0]);
+      case 'date_save': return of(S.dates, (S.dates || []).find(e => e.id === c.id || (!x.id && low(e.name) === low(x.name) && e.kind === dateKind(x)))?.id, e => [e.name, e.m, e.d, e.y || 0]);
+      case 'fin': { const L = S.money?.bills; if (!L) return undefined;
+        if (d.op === 'bill_save') return of(L, (L.find(b => b.id === c.id) || (x.id ? null : billNamed(L, x.name)))?.id, b => [b.name, b.amount, b.cur, b.day]);
+        return of(L, x.id, b => d.op === 'bill_del' ? [b.name] : [S.money.monthKey, !!b.paid]); }
+    }
+  }
   /** Sending these twice would do them twice at Google: look first whenever it is not certain what happened. */
   const once = c => c.action === 'note_add' || c.action === 'place_rem_add' || isPaid(c);
-  /** Has Google already done it? S: what Google says now; had: what was there before the change was made. */
+  /** Has Google already done it? S: what Google says now. c.had: what was there before the change was made. */
   function there(S, c) {
     if (isPaid(c)) return !!S.money?.bills.find(b => b.id === bill(c).id)?.paid;
-    const text = cut(c.data.text, 200), added = L => (L || []).filter(x => !c.had.includes(x.id));
-    return c.action === 'note_add' ? added(S.notes).some(n => n.text === text || low(n.by) === low(S.me)) : c.action === 'place_rem_add' && added(S.placeReminders).some(r => r.text === text);
+    const d = c.data, text = cut(d.text, 200), added = L => (L || []).filter(x => !c.had?.includes(x.id) && x.text === text);
+    return c.action === 'note_add' ? added(S.notes).length > 0 : c.action === 'place_rem_add' && added(S.placeReminders).some(r => low(r.place) === low(cut(d.place, 40)));
   }
+  /** Compared with what Google says now: 'ok': send it. 'done': it is there already. 'clash': somebody has changed the same thing meanwhile, and theirs stays. */
+  function fits(S, c) {
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), was = c.was, now = seen(S, c);
+    if (isPaid(c) && was && now && was[0] !== now[0]) return 'clash'; // the payment was for another month
+    if (once(c) && there(S, c)) return 'done';
+    if (was === undefined || now === undefined || same(was, now)) return 'ok';
+    if (c.action === 'clear_bought') return !now.length ? 'done' : now.every(id => was?.includes(id)) ? 'ok' : 'clash';
+    if (!now) return isPaid(c) || /_edit$|_save$/.test(c.action) || c.data.op === 'bill_save' ? 'clash' : 'done'; // the row is gone
+    return same(seen(apply(S, { ...c, at: Date.now() }, { who: S.me, mine: true, name: x => x }), c), now) ? 'done' : 'clash';
+  }
+  /** Do two changes concern the same thing? Then they have to stay in order. */
+  function meets(a, b) {
+    const page = c => c.action === 'item_claim' ? 'list' : /^place_/.test(c.action) ? 'places' : /^date_/.test(c.action) ? 'dates' : AREA[c.action];
+    const about = c => { const d = c.data, x = d.data || {}; return [d.id, x.id, c.id, ...(d.ids || []), ...(c.rows || []).flatMap(r => [r.id, low(r.n)]), d.k, low(d.name), low(x.name), /_add$/.test(c.action) && low(d.text), c.action === 'low_auto' && '*auto'].filter(v => v || v === 0).map(String); };
+    if (page(a) !== page(b)) return false; if (a.action === 'clear_bought' || b.action === 'clear_bought') return true;
+    const A = about(a); return about(b).some(v => A.includes(v));
+  }
+  /** A change to something new that Google has not numbered yet: it cannot be sent before that. */
+  const unnumbered = c => [c.data.id, c.data.data?.id, ...(c.data.ids || [])].some(id => id !== undefined && isTemp(id));
 
-  /** Nothing to do any more: the bill is already paid. */
-  const done = (S, c) => isPaid(c) && there(S, c);
   /** Words somebody wrote: Google translates them for people who use Domo in another language. */
   const wrote = c => /_add$|_edit$|_save$/.test(c.action) || (c.action === 'fin' && c.data.op === 'bill_save');
 
@@ -192,10 +228,10 @@ const QUICK = (() => {
     const out = {}, fresh = (a, b) => (b || []).filter(x => !has(a, x.id)), take = (temp, x) => { if (x && isTemp(temp)) out[temp] = x.id; };
     if (c.rows) {
       const left = fresh(before.items, after.items), rest = [];
-      c.rows.forEach(r => { if (!isTemp(r.id)) return; const i = left.findIndex(x => low(x.n) === low(r.n)); if (i < 0) rest.push(r); else take(r.id, left.splice(i, 1)[0]); });
+      c.rows.forEach(r => { if (!isTemp(r.id)) return; const named = x => low(x.n) === low(r.n), i = left.findIndex(named), old = i < 0 && (after.items || []).find(named); if (i >= 0) take(r.id, left.splice(i, 1)[0]); else if (old) take(r.id, old); else rest.push(r); });
       rest.forEach(r => take(r.id, left.shift())); // shown in another language than it was typed in: by order
-    } else if (c.action === 'note_add') { const L = fresh(before.notes, after.notes), text = cut(c.data.text, 200); take(c.id, L.filter(n => n.text === text).pop() || L.pop()); }
-    else if (c.action === 'place_rem_add') take(c.id, fresh(before.placeReminders, after.placeReminders).pop());
+    } else if (c.action === 'note_add') { const text = cut(c.data.text, 200); take(c.id, (after.notes || []).filter(n => n.text === text && !c.had?.includes(n.id)).pop() || fresh(before.notes, after.notes).pop()); }
+    else if (c.action === 'place_rem_add') { const text = cut(c.data.text, 200); take(c.id, (after.placeReminders || []).filter(x => x.text === text && !c.had?.includes(x.id)).pop() || fresh(before.placeReminders, after.placeReminders).pop()); }
     else if (c.action === 'date_save') { const x = c.data.data; take(c.id, (after.dates || []).find(e => low(e.name) === low(x.name) && e.kind === dateKind(x)) || fresh(before.dates, after.dates)[0]); }
     else if (c.action === 'fin' && c.data.op === 'bill_save') take(c.id, billNamed(after.money?.bills || [], bill(c).name) || fresh(before.money?.bills, after.money?.bills)[0]);
     return out;
@@ -208,6 +244,7 @@ const QUICK = (() => {
     if (d.data?.id !== undefined) d.data = { ...d.data, id: real(d.data.id) };
     if (c.id !== undefined) out.id = real(c.id);
     if (c.had) out.had = c.had.map(real);
+    if (c.action === 'clear_bought' && Array.isArray(c.was)) out.was = c.was.map(real);
     if (c.rows) out.rows = c.rows.map(r => ({ ...r, id: real(r.id) }));
     return out;
   }
@@ -219,7 +256,12 @@ const QUICK = (() => {
   /** Names differ by language: the same person sits at the same place in everybody's member list. */
   const nameFor = (viewer, author) => name => { const i = (author.household?.members || []).findIndex(m => low(m) === low(name)); return viewer.household?.members?.[i] || name; };
 
-  return { takes, make, apply, once, there, done, wrote, numbers, renumber, about, nameFor, isTemp };
+  /** Google had a problem of its own: worth trying again. Anything else it says is a refusal. */
+  const passing = error => /lock|timed? ?out|too many|try again|попробуй|quota|rate limit|temporar|unavailable|internal error|server error|exception|service /i.test(error || '');
+  /** It will not work again today: as if there were no answer. */
+  const usedUp = error => /too many times|quota|for one day/i.test(error || '');
+
+  return { passing, usedUp, takes, make, apply, once, isPaid, there, fits, meets, unnumbered, wrote, numbers, renumber, about, nameFor, isTemp };
 })();
 /* quick:end */
 export { QUICK };
