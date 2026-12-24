@@ -56,8 +56,8 @@
    "url": "icon-maskable.png"
   },
   "index.html": {
-   "sha256": "1f2088c7c1bb7f4c7b306e6ebe8ed5d9698e054afdc2f48d6777c47233f3de00",
-   "size": 752165,
+   "sha256": "a8c1e7bd0cf9ed91f6fd05e2eb1efd9e403c295847073e80cb5d4ae83aac3cbd",
+   "size": 752164,
    "url": "android/index.html"
   },
   "manifest.webmanifest": {
