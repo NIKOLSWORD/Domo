@@ -1,8 +1,8 @@
 // Nest service worker: the app opens instantly from the phone, and updates itself in the background.
-const CACHE = 'domo-v145';
+const CACHE = 'domo-v146';
 const WAKE_CACHE = 'wake-model-1'; // the 17 MB wake-word model: kept across app versions
 const WORLD_CACHE = 'world-1'; // the 3D Domo and his views: each file has its own unchanging name, so it is downloaded once and kept
-const WORLD_FILES = ["three-1cf3b209.js","domo-make-2035624a.js","domo-shape-da7b8990.js","domo-skin-fc7bf85a.js","domo-62522900.js","domo-place-62522900.js","domo-snow-62522900.js","domo-food-62522900.js","domo-wear-62522900.js","domo-sky-62522900.js","domo-cat-62522900.js","domo-pal-62522900.js","domo-fridge-62522900.js","scene-62522900.js"]; // written by tools/build-world.mjs
+const WORLD_FILES = ["three-1cf3b209.js","domo-make-2035624a.js","domo-shape-da7b8990.js","domo-skin-fc7bf85a.js","domo-9e9bc24d.js","domo-place-9e9bc24d.js","domo-snow-9e9bc24d.js","domo-food-9e9bc24d.js","domo-wear-9e9bc24d.js","domo-sky-9e9bc24d.js","domo-cat-9e9bc24d.js","domo-pal-9e9bc24d.js","domo-fridge-9e9bc24d.js","scene-9e9bc24d.js"]; // written by tools/build-world.mjs
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'domo.png', 'nest.png', 'domo-face.webp',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'skylab-logo.png', 'onest-latin.woff2', 'onest-cyrillic.woff2', 'caveat-latin.woff2', 'caveat-cyrillic.woff2', 'wake-local.js', 'wake-microphone.js', 'wake-detector.js', 'voice-start.wav', 'voice-end.wav', 'voice-wake.wav', 'qr.js'];
 

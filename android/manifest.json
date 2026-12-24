@@ -1,5 +1,5 @@
 {
- "version": "2026.12.24-ado",
+ "version": "2026.12.24-adp",
  "minNative": 9,
  "latestNative": 16,
  "apkUrl": "https://github.com/NIKOLSWORD/Domo/releases/latest/download/DOMO-Android.apk",
@@ -56,7 +56,7 @@
    "url": "icon-maskable.png"
   },
   "index.html": {
-   "sha256": "8ffae0cb5aab0ba6b7428443eb03aaefee778a9b9bc7a240f526214cb74e49c1",
+   "sha256": "1f2088c7c1bb7f4c7b306e6ebe8ed5d9698e054afdc2f48d6777c47233f3de00",
    "size": 752165,
    "url": "android/index.html"
   },
@@ -160,40 +160,40 @@
    "size": 913,
    "url": "wake-microphone.js"
   },
-  "world/domo-62522900.js": {
-   "sha256": "0dc02c026be1b1d91183843abbbea1c0b3aa5fe9cd4ab258137dc874a15ba70d",
-   "size": 123800,
-   "url": "world/domo-62522900.js"
+  "world/domo-9e9bc24d.js": {
+   "sha256": "e1a2ecaf104e0ec1b470b9529b0b73bfdbdaf4cf5db5310f3f157d270d783a8f",
+   "size": 124245,
+   "url": "world/domo-9e9bc24d.js"
   },
-  "world/domo-cat-62522900.js": {
-   "sha256": "c88219fad2ea614987147a87120b6ec7d0108d7dff79949f90a1ded7997daadc",
+  "world/domo-cat-9e9bc24d.js": {
+   "sha256": "1100b0ce10b3fc68d4f45735ba7584f60d32a41f09e8a54b1aeb5265f399709d",
    "size": 18456,
-   "url": "world/domo-cat-62522900.js"
+   "url": "world/domo-cat-9e9bc24d.js"
   },
-  "world/domo-food-62522900.js": {
+  "world/domo-food-9e9bc24d.js": {
    "sha256": "16212888158e167b412f77822b506cbaf5554bd2ad263262885fd7423880786d",
    "size": 14268,
-   "url": "world/domo-food-62522900.js"
+   "url": "world/domo-food-9e9bc24d.js"
   },
-  "world/domo-fridge-62522900.js": {
-   "sha256": "b86880aa6dae3608b809c30b9618d759aacee1fb6ec628852bd2973246c94c87",
+  "world/domo-fridge-9e9bc24d.js": {
+   "sha256": "0ee554770cd1f621d42af996644be914953c8b32e43c81a6b6291a42593eb4dd",
    "size": 15322,
-   "url": "world/domo-fridge-62522900.js"
+   "url": "world/domo-fridge-9e9bc24d.js"
   },
   "world/domo-make-2035624a.js": {
    "sha256": "2035624a83b1618d0b8f971d4bd4faee4c15d491d3b430db358b4be7143a13df",
    "size": 5434,
    "url": "world/domo-make-2035624a.js"
   },
-  "world/domo-pal-62522900.js": {
-   "sha256": "4c3878df0d7040fb469478c5df44603a8fa4e0758430ffcb7b63a07bd802bf5d",
+  "world/domo-pal-9e9bc24d.js": {
+   "sha256": "cb95f313dc6701ddb435c5b808876a93387b5361b77591d7428c501703099be1",
    "size": 14915,
-   "url": "world/domo-pal-62522900.js"
+   "url": "world/domo-pal-9e9bc24d.js"
   },
-  "world/domo-place-62522900.js": {
+  "world/domo-place-9e9bc24d.js": {
    "sha256": "b289a0ab8efad1cec1f6fce0307790c82b0b07511a51fd8e03862f1096f2362f",
    "size": 22601,
-   "url": "world/domo-place-62522900.js"
+   "url": "world/domo-place-9e9bc24d.js"
   },
   "world/domo-shape-da7b8990.js": {
    "sha256": "da7b899068178510064f2d611bbf4a1ab45c96a6c79d620313dfd9b5b6a9f623",
@@ -205,25 +205,25 @@
    "size": 206286,
    "url": "world/domo-skin-fc7bf85a.js"
   },
-  "world/domo-sky-62522900.js": {
-   "sha256": "7e572fd7edda2e2ea3c3f660c99640fbb5beefd0504c7c18c300a1a5b8cd0fb6",
+  "world/domo-sky-9e9bc24d.js": {
+   "sha256": "1eb65323458d8918a8e9ffbc96851e4008dad97ab6f1926a4a338a689d7a801d",
    "size": 45004,
-   "url": "world/domo-sky-62522900.js"
+   "url": "world/domo-sky-9e9bc24d.js"
   },
-  "world/domo-snow-62522900.js": {
+  "world/domo-snow-9e9bc24d.js": {
    "sha256": "cec12b7470cb92b052256963fbda5d21a9d21d74c655f9373604d0ac6d5538ca",
    "size": 6713,
-   "url": "world/domo-snow-62522900.js"
+   "url": "world/domo-snow-9e9bc24d.js"
   },
-  "world/domo-wear-62522900.js": {
+  "world/domo-wear-9e9bc24d.js": {
    "sha256": "ab0e9c05254f72d9528f1cb1d6d7fc9498cb2a533c32808960a82dcdab6665aa",
    "size": 49511,
-   "url": "world/domo-wear-62522900.js"
+   "url": "world/domo-wear-9e9bc24d.js"
   },
-  "world/scene-62522900.js": {
-   "sha256": "a6954ec3a48056565d49ce23aa19b4d24a701a442df62d857191fb1d285533cc",
+  "world/scene-9e9bc24d.js": {
+   "sha256": "541e0565ca734f0fc151c4304472f3c8286c1732ae502f02514d4caf3e70e496",
    "size": 26821,
-   "url": "world/scene-62522900.js"
+   "url": "world/scene-9e9bc24d.js"
   },
   "world/three-1cf3b209.js": {
    "sha256": "1cf3b209c3397f50480f13a6360627927e338a91af983251daa4b7b1ebedcd9f",
