@@ -8,13 +8,15 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 const PIC = 'v1', src = 'world/src/', out = 'world/';
 const SOLO = ['three', 'domo-make', 'domo-shape', 'domo-skin'];              // big, change rarely: one hash each
-const GROUP = ['domo', 'domo-place', 'domo-snow', 'domo-food', 'domo-wear', 'domo-sky', 'domo-cat', 'domo-pal', 'domo-fridge', 'domo-sound', 'scene']; // import each other in circles: one hash together
+const GROUP = ['domo', 'domo-place', 'domo-snow', 'domo-food', 'domo-wear', 'domo-sky', 'domo-cat', 'domo-pal', 'domo-fridge', 'domo-sound', 'cooler', 'scene']; // import each other in circles: one hash together
 const hash = s => createHash('sha256').update(s).digest('hex').slice(0, 8), text = {}, name = {};
 for (const n of [...SOLO, ...GROUP]) text[n] = readFileSync(src + n + '.js', 'utf8').replace(/\r\n/g, '\n');
 // pictures are found next to the scripts, wherever the page itself is
 const once = (n, a, b) => { if (text[n].split(a).length !== 2) throw Error(`${n}: expected exactly one ${a}`); text[n] = text[n].replace(a, () => b); };
 once('domo-cat', "'coat.webp'", `new URL('${PIC}/coat.webp', import.meta.url).href`);
 once('domo-place', '`p-${kind}.webp`', '`${new URL(\'' + PIC + '/\', import.meta.url).href}p-${kind}.webp`');
+once('domo', "'food.webp'", `new URL('${PIC}/food.webp', import.meta.url).href`);
+once('cooler', "const AT = './';", `const AT = new URL('${PIC}/', import.meta.url).href;`);
 const link = s => s.replace(/(['"])\.\/([\w-]+)\.js\1/g, (m, q, n) => { if (!name[n]) throw Error('unknown file ' + n); return `${q}./${name[n]}${q}`; });
 for (const n of SOLO) { if (/['"]\.\//.test(text[n].slice(0, 2000)) && /^\s*import /m.test(text[n].slice(0, 2000))) throw Error(n + ' imports something: it cannot stand alone'); name[n] = `${n}-${hash(text[n])}.js`; }
 const together = hash(GROUP.map(n => text[n]).join('\0') + SOLO.map(n => name[n]).join());

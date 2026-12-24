@@ -1002,23 +1002,6 @@ body.peek:not(.live) #sky{-webkit-mask-image:linear-gradient(#000 80%,transparen
 .hline{position:relative;display:block;width:100%;text-align:start;font:650 27px/1.12 Caveat,Onest,cursive;letter-spacing:0;padding:7px 0 9px;color:var(--plum)}.hline small{font:450 14px/1.35 Onest,sans-serif;color:var(--mute);display:block;margin-top:3px}
 .hline.new{padding-inline-start:18px}.hline.new::before{content:"";position:absolute;left:0;top:18px;width:9px;height:9px;border-radius:50%;background:var(--fill)}
 .hline p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.door{position:fixed;inset:0;z-index:35;display:grid;place-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(10px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
-.dshade{position:absolute;inset:0;background:rgb(22 18 30/.5);opacity:0;transition:opacity .4s}.door.on .dshade{opacity:1}.door.off .dshade{opacity:0}
-.fdoor{position:relative;width:min(100%,470px);height:min(100%,900px);border-radius:46px;transform-origin:0 0;background:linear-gradient(96deg,#9DBFA3,#B5D4B8 9%,#C2DEC4 38%,#BAD8BD 78%,#A3C5A8);box-shadow:inset 0 3px 5px rgb(255 255 255/.55),inset 0 -6px 14px rgb(60 100 76/.3),0 22px 60px rgb(10 8 20/.4);display:flex;flex-direction:column;overflow:hidden}
-.dsplit{position:absolute;left:0;right:0;bottom:118px;height:7px;background:linear-gradient(180deg,rgb(38 66 50/.5),rgb(38 66 50/.28) 45%,rgb(255 255 255/.45))}
-.dgrip{position:absolute;left:30px;bottom:142px;width:112px;height:15px;border-radius:9px;background:linear-gradient(180deg,#FBF3E6,#DCCDB8);box-shadow:0 5px 8px rgb(40 66 50/.32)}.dgrip::before{content:"";position:absolute;left:-7px;top:-8px;width:32px;height:31px;border-radius:12px;background:inherit;box-shadow:0 3px 6px rgb(40 66 50/.3)}
-.dgrip.low{bottom:80px}
-.dnotes{flex:1;min-height:0;margin-bottom:190px;padding:34px 20px 14px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:1fr 1fr;gap:26px 16px;align-content:start;scrollbar-width:none}
-.dnotes:has(.dnote:only-child){grid-template-columns:minmax(0,280px);justify-content:center;padding-top:60px}
-.dnote{position:relative;min-height:104px;padding:20px 14px 12px;background:linear-gradient(172deg,color-mix(in srgb,var(--c) 88%,#fff),var(--c));color:#3A2533;border-radius:2px 2px 14px 2px;transform:rotate(var(--r));box-shadow:0 1px 1px rgb(40 60 46/.25),0 9px 14px rgb(40 66 50/.24)}
-.dnote::before{content:"";position:absolute;left:50%;top:-9px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:radial-gradient(circle at 36% 30%,rgb(255 255 255/.75),rgb(255 255 255/0) 42%),var(--m);box-shadow:0 4px 5px rgb(40 50 40/.35)}
-.dnote p{font:650 25px/1.1 Caveat,Onest,cursive;overflow-wrap:anywhere}.dnote:only-child p{font-size:32px}.dnote small{display:block;margin-top:8px;font-size:13px;line-height:1.3;color:#5C4452}
-.dnote button{position:absolute;right:-6px;top:-10px;width:44px;height:44px;font-size:13px;color:#5C4452;opacity:.75}
-.dnote.slap{animation:slap .5s .55s cubic-bezier(.3,1.5,.5,1) both}@keyframes slap{from{opacity:0;transform:rotate(14deg) scale(1.7)}}
-.dnote.fall{transition:transform .34s cubic-bezier(.5,0,.9,.5),opacity .3s .1s;transform:translateY(260px) rotate(24deg);opacity:0}
-.dnone{grid-column:1/-1;font:650 27px/1.15 Caveat,Onest,cursive;color:#33503D;text-align:center;padding:50px 20px}
-.dfoot{position:absolute;left:18px;right:18px;bottom:17px;display:flex;gap:10px;justify-content:flex-end}.fbtn{min-height:48px;padding:0 20px;border-radius:14px;background:#33503D;color:#fff;font-weight:600;font-size:16px}.fbtn.plain{background:rgb(255 255 255/.5);color:#26402F}
-@media(prefers-color-scheme:dark){.fdoor{filter:brightness(.9) saturate(.92)}}
 /* visiting Domo */
 .care{position:fixed;z-index:22;left:0;right:0;bottom:0;background:var(--cream);padding:24px 20px calc(12px + env(safe-area-inset-bottom,0px));transform:translateY(105%);visibility:hidden;transition:transform .45s cubic-bezier(.3,.9,.3,1),visibility 0s .45s;height:calc(276px + env(safe-area-inset-bottom,0px))}
 .visiting .care{transform:none;visibility:visible;transition-delay:0s}.visiting .paper,.visiting .dock,.visiting .top,.visiting .avatar{display:none}
@@ -1039,7 +1022,7 @@ body.peek:not(.live) #sky{-webkit-mask-image:linear-gradient(#000 80%,transparen
   #stage img{display:none}.hello #brand{display:block}.paper{min-height:100vh;border-radius:0!important;padding:56px 48px calc(var(--dock) + 40px)}.dock{left:max(46vw,400px)}.toast,#undoBar{left:calc(max(46vw,400px) + (100vw - max(46vw,400px))/2)}.hello,.peek .hello{left:36px;top:32px}.hello h1,.peek .hello h1{font-size:42px;max-width:9em}.top .btns{top:32px;right:22px}
   .visiting .app{display:block}.visiting #sky{width:100%}.visiting .scene{position:relative}
 }
-@media(prefers-reduced-motion:reduce){#sky,#sky img,.scene,.care,.bub,#crust{transition:none}.dnote.slap{animation:none}}
+@media(prefers-reduced-motion:reduce){#sky,#sky img,.scene,.care,.bub,#crust{transition:none}}
 .ini{box-shadow:inset 0 0 0 60px rgb(30 16 28/.3)!important}
 @media (max-height:500px) and (min-width:600px){body:not(.peek) .hello h1{font-size:20px}}
 /* ====== the pages: one sentence or one number first, then plain lines. Everything a page shows sits in .pg ====== */
@@ -1058,7 +1041,7 @@ body.peek:not(.live) #sky{-webkit-mask-image:linear-gradient(#000 80%,transparen
 .tk{flex:none;width:48px;height:48px;margin:0 -10px 0 -11px;display:grid;place-items:center}.tk:active{transform:scale(.9)}.tk svg{width:28px;height:28px;overflow:visible}
 .tk circle{fill:transparent;stroke:var(--mute);stroke:color-mix(in srgb,var(--mute) 72%,var(--cream));stroke-width:1.6;transition:fill .18s,stroke .18s}.tk path{fill:none;stroke:var(--on-orange);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:18;stroke-dashoffset:18;transition:stroke-dashoffset .22s .08s}
 .done .tk circle{fill:var(--fill);stroke:var(--fill)}.done .tk path{stroke-dashoffset:0}.row.pop .tk svg{animation:pop .34s cubic-bezier(.3,1.8,.5,1)}.pg .done .t b{color:var(--mute);text-decoration:line-through;text-decoration-thickness:1px}
-.pb{min-height:44px;padding:0 16px;border-radius:12px;font-weight:600;font-size:16px;line-height:1.2;color:var(--orange-t);background:var(--cream-2);flex:none}.pb.main{background:var(--btn);color:var(--on-orange)}.pb:disabled{opacity:.5}
+.pb{min-height:44px;padding:0 16px;border-radius:12px;font-weight:600;font-size:16px;line-height:1.2;color:var(--orange-t);background:var(--cream-2);flex:none}.pb.main{background:var(--btn);color:var(--on-orange)}.pb.wide{display:block;width:100%;margin-top:14px}.pb:disabled{opacity:.5}
 .xx{flex:none;width:44px;height:44px;margin-right:-13px;display:grid;place-items:center;color:var(--mute)}.xx svg{width:20px;height:20px}
 .pl{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:6px 0;text-align:start;color:var(--orange-t);font-weight:550;border-top:1px solid var(--line)}.pl span{color:var(--mute);font-weight:450;font-size:15px;text-align:end;font-variant-numeric:tabular-nums}.pg h2+.pl,.pg .pls>.pl:first-child{border-top-color:transparent}.pg .pls{margin-top:22px}
 .pg .sum{font-size:clamp(36px,11.8vw,46px);line-height:1.05;font-weight:640;letter-spacing:-.035em;font-variant-numeric:tabular-nums;display:block;text-align:start}.pg .sum small{font-size:.52em;font-weight:500;letter-spacing:0;color:var(--mute)}.pg .sum+.sum{font-size:26px;margin-top:8px}
@@ -1382,7 +1365,7 @@ try {
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Domo/'; // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'android 2026.12.25-adq';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'android 2026.12.25-adr';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -5055,8 +5038,27 @@ const STOCK = { open: false, photos: [] };
 function viewHome() {
   const M = MEALS.data || familyMeals(); if (!M) return '<div class="skel"></div><div class="skel"></div>'; const L = M.stock || [], can = canDo('meals');
   return (L.length ? `<p class="say">${localLabel('Checked ', 'Проверено ')}${dayIn(geoDay(Math.max(...L.map(x => x.ts))))}.</p>` : `<p class="say big">${localLabel('Take a photo of the fridge and the shelves. Domo writes down what you have and plans meals around it.', 'Сфотографируйте холодильник и полки. Домо запишет, что у вас есть, и подберёт блюда.')}</p>`)
+    + (SCN.go && L.length ? `<button type="button" class="pb main wide" data-fridge>${localLabel('Open the fridge', 'Открыть холодильник')}</button>` : '')
     + (can ? `<div class="two eq"><button type="button" class="pb${L.length ? '' : ' main'}" data-stockscan>${localLabel('Take photos', 'Снять фото')}</button><button type="button" class="pb" data-stockadd>${localLabel('Type it', 'Написать')}</button></div>` : '')
     + ['fridge', 'pantry', 'freezer'].map(w => { const its = L.filter(x => x.w === w); return its.length ? heads(plain(t('place_' + w)), its.length) + `<ul class="tight">${its.map(x => `<li class="row"><span class="t"><b>${esc(x.n)}</b></span>${x.q ? `<span class="e">${esc(x.q)}</span>` : ''}${can ? `<button type="button" class="xx" data-stdel="${esc(x.id)}" aria-label="${localLabel('Remove: ', 'Убрать: ')}${esc(x.n)}">${CROSS}</button>` : ''}</li>`).join('')}</ul>` : ''; }).join('');
+}
+/** The food at home, wherever it is shown: this page, the fridge with its doors, and the copy on the phone change together. */
+const stockList = () => (MEALS.data || familyMeals())?.stock || [];
+function stockIs(list) {
+  const key = 'meals_family_' + LANG, c = cacheGet(key); if (c) { c.stock = list; cacheSet(key, c); }
+  if (MEALS.data) { MEALS.data.stock = list; if (mealsKey() !== key) cacheSet(mealsKey(), MEALS.data); }
+  SCN.go?.food(); if (tab === 'meals') render();
+}
+const stockTell = (action, data) => safe(call(action, data, { quiet: true }).then(j => { if (j?.stock) stockIs(j.stock); }));
+function stockGone(id) { stockIs(stockList().filter(x => x.id !== id)); stockTell('stock_del', { id }); }
+function stockPut(names, where) {
+  const items = names.map(name => ({ name, emoji: guessEmoji(name), qty: '', where })), same = new Set(names.map(n => n.toLowerCase())), now = Date.now();
+  stockIs(stockList().filter(x => !same.has(x.n.toLowerCase())).concat(items.map((i, k) => ({ id: 'tmp' + now + k, n: i.name, e: i.emoji, q: '', w: where, ts: now })))); stockTell('stock_commit', { items, places: [] });
+}
+/** Somebody opens the fridge: what the others took out or put in should be there. */
+function stockFresh() {
+  if (Date.now() - (stockFresh.at || 0) < 60000 || !navigator.onLine) return; stockFresh.at = Date.now(); const key = 'meals_family_' + LANG;
+  safe(call('meals_get', { scope: 'family' }, { quiet: true }).then(j => { if (!j?.meals) return; cacheSet(key, j.meals); if (key === 'meals_family_' + LANG) { if (MEALS.scope === 'family') MEALS.data = j.meals; stockIs(j.meals.stock || []); } }));
 }
 function scanSheet() {
   const P = STOCK.photos;
@@ -5099,6 +5101,120 @@ const FOOD_EMOJI = [['orange|апельсин|мандарин|tangerine', '🍊
   ['cookie|печень', '🍪'], ['ice cream|морожен', '🍨'], ['pelmeni|пельмен|dumpling|khinkali|хинкал', '🥟'], ['pizza|пицц', '🍕'], ['ketchup|кетчуп|sauce|соус|tkemali|ткемали', '🥫'],
   ['nut|орех', '🥜'], ['herb|dill|укроп|parsley|петрушк|cilantro|кинз', '🌿']];
 const guessEmoji = n => { const s = String(n).toLowerCase(); const hit = FOOD_EMOJI.find(([k]) => new RegExp(k).test(s)); return hit ? hit[1] : '🍽'; };
+// ---------- little pictures of what people buy: one sheet (world/v1/food.webp), found by the name ----------
+const PICS = 'milk juice kefir yogurt sourcream curd cheese sulguni butter eggs sausages salami chicken meat fish shrimp tomato cucumber carrot potato onion garlic pepper eggplant cabbage greens beet corn mushroom pumpkin broccoli chili peas apple banana orange mandarin lemon grapes strawberry pear peach watermelon melon pomegranate persimmon kiwi avocado berries cherry plum pineapple bread shoti cake khachapuri khinkali pot salad box pizza rice grain flour pasta jam honey pickles ketchup mayo oil sauce water soda wine beer can chocolate cookies icecream icepop candy ice frozen tea coffee nuts bag paper soap shampoo detergent toothpaste medicine bulb battery trash napkins sponge flowers petfood gift'.split(' ');
+// "<" and ">" are the ends of a word. The first line that fits wins, so "sour cream" comes before "cream" and "виноград" before "вино".
+const LARDER = `icepop popsicle|ice pop|ice lolly|фруктовый лед|эскимо
+icecream ice ?cream|gelato|<мороже|пломбир
+toothpaste tooth|зубн
+paper toilet (paper|roll)|paper towel|kitchen (roll|towel)|туалетн|бумажн.* полотен|полотенц
+napkins napkin|tissue|<wipes|салфет|платочк
+trash (trash|garbage|bin|rubbish) ?(bag|liner)|мусор
+petfood (cat|dog|pet|kitten|puppy) (food|litter)|whiskas|<корм|наполнител|лоток
+detergent detergent|laundry|washing|dish ?soap|fabric soft|bleach|порошок|стирал|стирк|для посуд|отбеливат|fairy|domestos|моющ|чистящ
+shampoo shampoo|conditioner|shower gel|hand cream|шампун|бальзам|гель для душа|крем (для|от)|кондиционер
+soap <soap|hand wash|<мыл[оа]>|антисептик
+sponge sponge|губк|тряпк|<cloths?>
+medicine medicin|<pills?>|tablets|vitamin|aspirin|ibuprofen|nurofen|paracetamol|лекарств|таблет|витамин|аптек|аспирин|нурофен|ибупрофен|парацетамол|пластыр|капли
+bulb <bulbs?>|лампоч
+battery <batter(y|ies)>|батаре[йи]
+flowers <flower|bouquet|<roses>|tulip|<цветы?>|<цвет(ок|ов)>|букет|<розы>|тюльпан
+gift <gifts?>|<presents?>|подар
+soda lemonade|<cola|<coke|pepsi|fanta|sprite|<soda>|<tonic|red bull|лимонад|<кол[ауы]>|пепси|<фант|спрайт|газиров|<квас|тоник|энергетик
+juice juice|smoothie|<сок>|<сок[аи]>|<соков|нектар|<морс|компот|смузи
+nuts peanut|walnut|almond|cashew|pistachio|hazelnut|<nuts?>|coconut|орех|миндал|кешью|фисташ|фундук|арахис|кокос|семеч|<seeds>|семена
+chocolate chocolat|cocoa|шоколад|какао|nutella|нутелл|snickers|сникерс|twix|твикс|kit ?kat
+honey honey|<мед>|<меда>
+jam <jam>|marmalade|варень|<джем|повидл|confiture
+sourcream sour cream|cream cheese|hummus|сметан|(творожн|сливочн|плавлен).* сыр|<хумус|philadelphia|филадельфи
+cake cake|<pie>|pastry|pastries|donut|doughnut|muffin|waffle|<торт|пирожн|<кекс|маффин|пончик|эклер|медовик|наполеон|<блин|оладь|сырник|вафл|тесто|dough
+kefir kefir|matsoni|buttermilk|<cream>|кефир|мацони|ряженк|айран|<тан>|простокваш|сливк|сливок
+yogurt yogh?urt|йогурт|активиа|pudding|пудинг|десерт|dessert
+curd cottage|<curds?>|творо[гж]
+coffee coffee|espresso|<кофе
+can <cans?>|canned|condensed|<beans|lentil|chickpea|tuna|консерв|тушенк|сгущ|фасол|чечевиц|<нут>|тунец|тунца|шпрот
+milk milk|молок|молоч
+sulguni sulguni|suluguni|mozzarella|feta|<brie>|camembert|сулугуни|моцарел|<фета>|фетакс|брынз|имеретин|имерул|адыгейск|камамбер|<бри>
+cheese chees|parmesan|gouda|cheddar|<сыр(а|у|ы|ом|ок|ки|ная|ный|ное)?>|пармезан|<гауд|чеддер
+mayo mayo|mustard|майонез|горчиц
+ketchup ketchup|passata|tomato (paste|sauce)|кетчуп|томатн.* (паст|соус)
+oil <oils?>|(олив|подсолн|растит|кукурузн|льнян).* масл|масл.* (олив|подсолн|растит|кукурузн|льнян)
+butter butter|<масл[оа]>|маргарин|<ghee
+sauce sauce|vinegar|tkemali|adjika|ajika|pesto|syrup|<соус|<уксус|ткемали|аджик|<песто|сацебел|<сироп
+pickles pickle|olives|sauerkraut|capers|маслин|<оливк|солены[ей]|соленье|маринован|квашен|каперс|корнишон|жонжоли|джонджоли
+eggs <eggs?>|<яйц|<яиц|<яичк
+pot <soups?>|stew|borscht|broth|porridge|<curry>|kharcho|lobio|<суп[аы]?>|<борщ|<щи>|<харчо|бульон|<рагу|<каш[аиу]>|<плов|жарк|<лобио|чахохбил|чакапул|оджахур|гарнир|<пюре|солянк
+salad (greek|caesar|fruit) salad|<salads?>|coleslaw|винегрет|оливье|<салаты?>
+sausages sausage|hot ?dog|сосис|сардел|купат|kupati
+salami salami|<ham>|bacon|prosciutto|pepperoni|колбас|салями|ветчин|<бекон|сервелат|балык|бастурм|нарезк
+chicken chicken|turkey|<duck>|wings|nugget|куриц|<курин|<кур[аыу]?>|курочк|цыпл|индейк|<индюш|<утк[аи]>|окорочк|крылыш|наггет
+shrimp shrimp|prawn|lobster|<crab|mussel|squid|seafood|кревет|<краб|мидии|мидий|кальмар|морепродукт
+fish <fish|salmon|trout|<cod>|herring|caviar|<рыб|лосос|<семг|форел|<сельд|<селед|скумбри|<дорад|<сибас|<карп|<треск|<хек|<икр[аы]>
+cookies cookie|biscuit|gingerbread|печенье|печенья|<печенек|пряник|сушки
+meat <meat|<beef|<pork|steak|<lamb>|<veal|<minced?>|<ribs>|<liver|burger|cutlet|<мяс|говяд|<свин|баран|телят|<фарш|стейк|<котлет|<печень>|шашлык|<ребр|вырезк|бургер|тефтел|фрикадел
+eggplant eggplant|aubergine|баклажан
+greens (spring|green) onion|<herbs?>|parsley|<dill|cilantro|coriander|basil|<mint>|spinach|arugula|rucola|tarragon|celery|<зелень|<зелени>|укроп|петруш|<кинз|базилик|<мят[аы]>|шпинат|руккол|<рукол|тархун|эстрагон|сельдер|<щавел|зелен.* лук|лук.* зелен
+pasta <pastas?>|spaghetti|noodle|macaroni|<penne|fusilli|lasagn|<паст[аыу]>|макарон|спагет|<лапш|вермишел|лазань|<рожки
+khachapuri khachapuri|lobiani|хачапур|лобиани|пеновани|кубдари|<пирог|пирожк|пирожок|самс[аы]|чебурек
+khinkali khinkali|dumpling|pelmeni|ravioli|vareniki|хинкал|пельмен|вареник|<манты|равиоли
+pizza pizza|<пицц
+cabbage cabbage|lettuce|iceberg|romaine|салат.* лист|листов.* салат|айсберг|<ромэн|латук|(бело|красно)кочан
+broccoli broccoli|cauliflower|брокколи|цветн.* капуст
+cabbage <капуст
+cucumber cucumber|zucchini|courgette|<огур|кабач|цукини
+tomato tomato|помидор|<томат|<черри
+beet <beet|<свекл|<свеколь|<буряк
+box leftover|<lunch|<dinner|остатк|контейнер|вчерашн|<обед|<ужин
+chili chill?i|jalape|hot pepper|<чили>|остр.* перец|перец.* остр
+grain buckwheat|<oats?>|oatmeal|cereal|granola|muesli|quinoa|bulgur|couscous|semolina|barley|black pepper|<spices?>|seasoning|cinnamon|paprika|греч|<овсян|хлопья|мюсли|<круп[аы]>|булгур|киноа|кускус|<пшен|<манк|перлов|<специ|приправ|<кориц|хмели|паприк|перец (черн|молот)
+pepper pepper|<перец|<перц
+carrot carrot|морков
+potato potato|картоф|картош|батат
+onion onion|shallot|<лук>|<лука>|<лук реп
+garlic garlic|ginger|чеснок|имбир
+corn <corn>|sweetcorn|popcorn|кукуруз|попкорн
+mushroom mushroom|champignon|<гриб|шампиньон|вешенк
+pumpkin pumpkin|squash|<тыкв
+peas <peas?>|edamame|green beans|asparagus|<горох|<горош|спарж|стручк
+pineapple pineapple|ананас
+apple <apples?>|<яблок|<яблоч|<fruits?>|<фрукт
+banana banana|<банан
+orange <oranges?>|grapefruit|pomelo|апельсин|грейпфрут|<помело
+mandarin mandarin|tangerine|clementine|мандарин
+lemon <lemons?>|<limes?>|<лимон|<лайм
+grapes <grapes?>|raisin|виноград|<изюм
+strawberry strawberr|клубник|землян
+berries berr(y|ies)|<ягод|<малин|черник|голубик|смородин|клюкв|ежевик|брусник|крыжовн
+pear <pears?>|<груш
+peach peach|nectarine|apricot|mango|персик|нектарин|абрикос|курага|<манго
+watermelon watermelon|арбуз
+melon <melons?>|<дын[яию]
+pomegranate pomegranate|<гранат
+persimmon persimmon|<хурм|<корол[её]к
+kiwi <kiwi|<киви
+avocado avocado|guacamole|авокадо|гуакамоле
+cherry <cherr|<вишн|черешн
+plum <plums?>|prune|<figs?>|<слив[аыу]>|чернослив|<алыч|инжир
+shoti shoti|lavash|baguette|<pita>|flatbread|tortilla|<шоти|<лаваш|<багет|<пита>|чурек|тортиль|<пури>|лепешк
+bread <bread|<buns?>|toast|<loaf|<rolls?>|bagel|croissant|<хлеб|<батон|булоч|<булк|<тост|круассан|сухар
+flour flour|starch|yeast|sugar|<salt>|baking|<мук[аиу]>|крахмал|дрожж|<сахар|<соль>|<соли>|разрыхлит
+rice <rice>|<рис>|<риса>
+wine <wine|champagne|prosecco|vodka|cognac|whisk|chacha|saperavi|<вин[оа]>|шампанск|<водк|коньяк|<виски|<чач[аи]|саперави|цинандали
+beer <beer|<cider|<пив[оа]>|<сидр
+water <water|borjomi|<вод[аыу]>|боржом|нарзан|наберхлав|минералк
+tea <teas?>|matcha|<чай>|<чая>|<матча
+candy <cand(y|ies)|<sweets>|lollipop|<gum>|marshmallow|churchkhela|конфет|леденц|жвачк|жеват|<зефир|мармелад|чурчхел|халв|козинак|гозинак|сладк|сладост
+ice <ice>|<лед>|<льда>|<льдом>
+frozen frozen|заморо
+bag vegetable|<food>|snack|crisps|<chips>|<овощ|<еда|чипсы|крекер|<снек`.split('\n').map(l => { const i = l.indexOf(' '); return [PICS.indexOf(l.slice(0, i)), l.slice(i + 1).replace(/</g, '(?:^|[^a-zа-я])').replace(/>/g, '(?![a-zа-я])')]; });
+const PIC_EMOJI = 'milk🥛 cheese🧀 butter🧈 eggs🥚🍳 bread🍞🥐🥯 shoti🥖🫓 chicken🍗🦃 meat🥩🍖🍔 salami🥓 sausages🌭 fish🐟🐠🍣 shrimp🦐🦀🦞🦑 tomato🍅 cucumber🥒 carrot🥕 potato🥔🍠 onion🧅 garlic🧄 pepper🫑 chili🌶 eggplant🍆 cabbage🥬 broccoli🥦 corn🌽🍿 mushroom🍄 pumpkin🎃 avocado🥑 peas🫛 apple🍎🍏 banana🍌 orange🍊 lemon🍋 grapes🍇 strawberry🍓 berries🫐 pear🍐 peach🍑🥭 watermelon🍉 melon🍈 cherry🍒 kiwi🥝 pineapple🍍 rice🍚 pasta🍝🍜 grain🌾🥣 can🫘🥫 oil🫒 honey🍯 flour🧂 juice🧃 soda🥤 water💧 beer🍺🍻 wine🍷🍾🥂 coffee☕ tea🍵🫖 chocolate🍫 cake🍰🎂🧁🥞🧇 cookies🍪 icecream🍨🍦🍧 candy🍬🍭 khinkali🥟 pizza🍕 nuts🥜🌰 greens🌿 salad🥗 pot🍲🥘🍛 ice🧊 paper🧻 soap🧼 shampoo🧴 toothpaste🪥 medicine💊 bulb💡 battery🔋 trash🗑 sponge🧽 flowers💐🌷🌹 gift🎁 petfood🐱🐶🐈🐕'.split(' ').map(w => [PICS.indexOf(w.match(/^[a-z]+/)[0]), w.replace(/^[a-z]+/, '')]);
+const picKnown = new Map();
+/** The number of the picture for this name, or -1. An emoji the server chose helps when the name says nothing. */
+function picOf(name, emoji) {
+  const s = String(name || '').toLowerCase().replace(/ё/g, 'е'), key = s + '\n' + (emoji || ''); let n = picKnown.get(key);
+  if (n === undefined) { const hit = LARDER.find(r => (r[2] ||= new RegExp(r[1])).test(s)), e = !hit && emoji && [...String(emoji)][0], by = e && PIC_EMOJI.find(p => p[1].includes(e)); n = hit ? hit[0] : by ? by[0] : -1; picKnown.set(key, n); }
+  return n;
+}
 function revSync() {
   document.querySelectorAll('#revList .rvrow').forEach(r => { const it = REV.items[+r.dataset.i]; if (!it) return;
     const name = r.querySelector('.rn').value;
@@ -5119,7 +5235,7 @@ function reviewSheet(focusLast) {
        revSync(); const items = REV.items.filter(i => String(i.name).trim()); if (!items.length) return closeInfo();
        closeInfo(); uiSound('ok');
        safe(call('stock_commit', { items, places: REV.places }).then(j => {
-         if (j && j.stock && MEALS.data) { MEALS.data.stock = j.stock; cacheSet(mealsKey(), MEALS.data); if (tab === 'meals') render(); }
+         if (j && j.stock) stockIs(j.stock);
          toast(t('foundN', items.length)); REV.items = []; }));
      } }]);
   if (keep) $('infoSheet').scrollTop = keep;
@@ -5135,25 +5251,26 @@ function reviewSheet(focusLast) {
     const b = box.querySelector('button.main'); if (b) b.textContent = t('saveN', c); });
   if (focusLast) { const ins = box.querySelectorAll('.rvrow .rn'); const last = ins[ins.length - 1]; if (last) { last.scrollIntoView({ block: 'center' }); setTimeout(() => last.focus(), 50); } }
 }
-function stockAddForm() {
-  let where = 'fridge';
-  openInfo(`<div class="hd"><h3>${t('haveAdd')}</h3></div>${field('stN', t('nameL'), '', 'Buckwheat')}
-    <h4>${t('whereL')}</h4><div class="pick" id="stW">${['fridge', 'freezer', 'pantry'].map(w => `<button data-v="${w}" class="${w === where ? 'on' : ''}">${t('place_' + w)}</button>`).join('')}</div>`,
+function stockAddForm(where = 'fridge') {
+  openInfo(`<div class="hd"><h3>${t('haveAdd')}</h3></div>${field('stN', localLabel('What is it? Several at once: use commas', 'Что это? Можно несколько через запятую'), '', localLabel('Milk, eggs, cheese', 'Молоко, яйца, сыр'))}
+    <h4>${t('whereL')}</h4><div class="pick" id="stW">${['fridge', 'freezer', 'pantry'].map(w => `<button data-v="${w}" class="${w === where ? 'on' : ''}">${t('place_' + w)}</button>`).join('')}</div>
+    <button type="button" class="pb wide" id="stShot">${localLabel('Take photos instead', 'Лучше сфотографирую')}</button>`,
     [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
-      const name = $('stN').value.trim(); if (!name) return $('stN').focus();
-      closeInfo(); uiSound('ok');
-      safe(call('stock_add', { name, where }, { quiet: true }).then(j => { if (j && j.stock && MEALS.data) { MEALS.data.stock = j.stock; render(); } }));
+      const names = handNames($('stN').value); if (!names.length) return $('stN').focus();
+      closeInfo(); uiSound('ok'); stockPut(names, where);
     } }]);
   $('stW').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; where = b.dataset.v;
     document.querySelectorAll('#stW button').forEach(x => x.classList.toggle('on', x === b)); uiSound('light'); });
+  $('stShot').addEventListener('click', () => { uiSound('light'); stockShots(); });
   setTimeout(() => $('stN') && $('stN').focus(), 350);
 }
+function stockShots() { STOCK.photos = []; $('stockIn').click(); }
 $('view').addEventListener('click', e => {
-  if (e.target.closest('[data-stockscan]')) { uiSound('light'); STOCK.photos = []; return $('stockIn').click(); }
+  if (e.target.closest('[data-stockscan]')) { uiSound('light'); return stockShots(); }
+  if (e.target.closest('[data-fridge]')) { uiSound('light'); return SCN.go?.door(true); }
   if (e.target.closest('[data-stockadd]')) { uiSound('light'); return stockAddForm(); }
   const d = e.target.closest('[data-stdel]');
-  if (d && MEALS.data) { const id = d.dataset.stdel; foldRow(d.closest('.row')); uiSound('medium'); MEALS.data.stock = MEALS.data.stock.filter(x => x.id !== id); render();
-    safe(call('stock_del', { id }, { quiet: true }).then(j => { if (j && j.stock && MEALS.data) { MEALS.data.stock = j.stock; cacheSet(mealsKey(), MEALS.data); } })); }
+  if (d) { foldRow(d.closest('.row')); uiSound('medium'); stockGone(d.dataset.stdel); }
 });
 
 // ---------- 👨‍👩‍👧 roles, per-page access, approvals ----------
@@ -6355,7 +6472,7 @@ function openTabQuickActions(name) {
     list: [can('list') && ['add', 'Several things at once', 'Сразу несколько', handListForm, 1], can('list') && ['repeat', 'Buy again', 'Купить снова', openBuyAgain, 1], ['price', 'Where is it cheapest', 'Где дешевле', openBestStore, 1]],
     debts: [can('spent') && ['camera', 'Scan a receipt', 'Снять чек', () => $('receiptIn').click()], can('spent') && ['money', 'Add an expense', 'Добавить расход', manualExpenseForm, 1], can('money') && ['income', 'Add income', 'Добавить доход', chooseIncome, 1], can('money') && ['bill', 'Add a bill', 'Добавить счёт', billForm, 1], can('money') && S.debts?.length && ['people', 'Record a repayment', 'Записать возврат', repayForm, 1]],
     rem: [can('reminders') && ['bell', 'Add a reminder', 'Добавить напоминание', newReminderForm, 1], can('reminders') && ['gift', 'Add a date', 'Добавить дату', dateForm, 1]],
-    meals: [can('meals') && ['spark', 'Suggest meals', 'Предложить блюда', () => { foodPart('ideas'); $('view').querySelector('[data-gen]')?.click(); }], lvOf('meals') !== 'off' && ['note', 'Week plan', 'План на неделю', () => foodPart('week')], can('meals') && ['fridge', 'Add food at home', 'Добавить продукты дома', stockAddForm, 1], can('diary') && ['food', 'Write what you ate', 'Записать, что ели', () => handFood('')], can('diary') && ['scale', 'Weigh in', 'Записать вес', weighForm, 1]]
+    meals: [can('meals') && ['spark', 'Suggest meals', 'Предложить блюда', () => { foodPart('ideas'); $('view').querySelector('[data-gen]')?.click(); }], lvOf('meals') !== 'off' && ['note', 'Week plan', 'План на неделю', () => foodPart('week')], can('meals') && ['fridge', 'Add food at home', 'Добавить продукты дома', () => stockAddForm(), 1], can('diary') && ['food', 'Write what you ate', 'Записать, что ели', () => handFood('')], can('diary') && ['scale', 'Weigh in', 'Записать вес', weighForm, 1]]
   })[name]?.filter(Boolean);
   if (!acts?.length) return false;
   openInfo(`<h3>${esc(t('bar')[name])}</h3><div class="toolrows">${acts.map((a, i) => `<button type="button" class="mrow tap" data-quick-action="${i}"><span class="menu-item-icon" aria-hidden="true">${lineIcon(a[0])}</span><span class="tl"><b>${localLabel(a[1], a[2])}</b></span></button>`).join('')}</div>`, [{ label: t('close'), fn: closeInfo }], false);
@@ -8560,12 +8677,13 @@ function googleButton(el, link) {
 
 try { history.scrollRestoration = 'manual'; } catch (e) {} // Back closes a window; the page under it stays where it is
 // ---------- 🏠 the view with Domo: his files come once the page is usable, and nothing waits for them ----------
-const WORLD = {"three":"three-1cf3b209.js","domo-make":"domo-make-2035624a.js","domo-shape":"domo-shape-da7b8990.js","domo-skin":"domo-skin-fc7bf85a.js","domo":"domo-5e4eb605.js","domo-place":"domo-place-5e4eb605.js","domo-snow":"domo-snow-5e4eb605.js","scene":"scene-5e4eb605.js"}; // written by tools/build-world.mjs
+const WORLD = {"three":"three-1cf3b209.js","domo-make":"domo-make-2035624a.js","domo-shape":"domo-shape-da7b8990.js","domo-skin":"domo-skin-fc7bf85a.js","domo":"domo-f882b58c.js","domo-place":"domo-place-f882b58c.js","domo-snow":"domo-snow-f882b58c.js","scene":"scene-f882b58c.js"}; // written by tools/build-world.mjs
 function startWorld() {
   if (startWorld.on || !WORLD.scene) return; startWorld.on = 1;
   const go = () => {
     for (const k in WORLD) if (k !== 'scene') document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: 'world/' + WORLD[k] }));
-    import('./world/' + WORLD.scene).then(m => m.start({ $, SCN, store, esc, say: localLabel, get tab() { return tab; }, get S() { return S; }, get ru() { return LANG === 'ru'; },
+    import('./world/' + WORLD.scene).then(m => m.start({ $, SCN, store, esc, say: localLabel, pics: PICS, pic: picOf, plural: ruN,
+      food: { get off() { return tabOff('meals'); }, list: stockList, known: () => !!(MEALS.data || familyMeals()), fresh: stockFresh, gone: stockGone, buy: n => addToList([n]), add: stockAddForm, scan: stockShots, page: foodPart }, get tab() { return tab; }, get S() { return S; }, get ru() { return LANG === 'ru'; },
       busy: () => !!document.querySelector('.sheet.on') || WXP.open || $('remTranscriptDialog').open || !!voiceInProgress() || editableTextTarget(document.activeElement), can: canDo, isMe, when, seen: seenNotes, markSeen: notesSeen, takeDown: noteDown, newNote,
       nav: navSync, party: () => fxOn() && partyToday().length > 0, festive: () => document.body.classList.contains('festive'), birthday: () => fxOn() && myBirthdayToday(), talk: () => $('av').click(), sound: uiSound, snd: SND, unlock: unlockUiAudio, hear: () => domoSoundsOn() && !document.hidden && !voiceInProgress(), waiting: () => wakeAllowed() && wakeWanted(), sounds: { get on() { return domoSoundsOn(); }, set: domoSounds } }))
       .catch(e => { console.warn('Domo is shown as a picture:', e.message); document.body.classList.add('still'); });
