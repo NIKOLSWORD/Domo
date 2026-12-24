@@ -4,7 +4,7 @@
 // Commit index.html and android/ together: the next run takes that commit as its starting point.
 import { execFileSync, spawnSync } from 'child_process';
 import { createHash } from 'crypto';
-import { mkdtempSync, readFileSync, writeFileSync } from 'fs';
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -20,6 +20,13 @@ else writeFileSync(at('android/index.html'), run.stdout.replace(/const APP_VERSI
 
 const manifest = JSON.parse(readFileSync(at('android/manifest.json'), 'utf8')), page = readFileSync(at('android/index.html'), 'utf8');
 for (const [, font] of page.matchAll(/url\(([\w-]+\.woff2)\)/g)) manifest.files[font] ||= { url: font };
+// The 3D Domo: the scripts this page names, and every picture of his world. What no page uses any more leaves the list (the file itself may stay on the site for pages still open).
+const world = Object.values(JSON.parse(page.match(/^const WORLD = (\{.*?\});/m)[1])), own = new Set([...world.map(f => 'world/' + f), ...readdirSync(at('world/v1')).map(f => 'world/v1/' + f)]);
+// A script knows its neighbours by their full names, so the ones loaded later are found inside the scripts themselves.
+for (const f of own) if (f.endsWith('.js')) for (const [, n] of readFileSync(at(f), 'utf8').matchAll(/['"]\.\/([\w-]+-[0-9a-f]{8}\.js)['"]/g)) own.add('world/' + n);
+for (const f of own) manifest.files[f] ||= { url: f };
+for (const f of ['domo-face.webp']) manifest.files[f] ||= { url: f };
+for (const f of Object.keys(manifest.files)) if (f.startsWith('world/') ? !own.has(f) : /\.(woff2|mp4|webm|jpg|webp)$/.test(f) && !page.includes(f) && !['wake'].some(d => f.startsWith(d))) { console.log('no longer used:', f); delete manifest.files[f]; }
 for (const file of Object.values(manifest.files)) { const bytes = readFileSync(at(file.url)); Object.assign(file, { sha256: createHash('sha256').update(bytes).digest('hex'), size: bytes.length }); }
 manifest.version = version;
 manifest.files = Object.fromEntries(Object.entries(manifest.files).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, f]) => [k, { sha256: f.sha256, size: f.size, url: f.url }]));

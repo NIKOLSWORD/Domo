@@ -1,16 +1,23 @@
 // Nest service worker: the app opens instantly from the phone, and updates itself in the background.
-const CACHE = 'domo-v143';
+const CACHE = 'domo-v144';
 const WAKE_CACHE = 'wake-model-1'; // the 17 MB wake-word model: kept across app versions
-const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'domo.png', 'nest.png', 'domo-poster.jpg',
-  'domo-192.mp4', 'domo-192.webm', 'domo-360.mp4', 'domo-360.webm', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'skylab-logo.png', 'nunito-latin.woff2', 'nunito-cyrillic.woff2', 'wake-local.js', 'wake-microphone.js', 'wake-detector.js', 'voice-start.wav', 'voice-end.wav', 'voice-wake.wav', 'qr.js'];
+const WORLD_CACHE = 'world-1'; // the 3D Domo and his views: each file has its own unchanging name, so it is downloaded once and kept
+const WORLD_FILES = ["three-1cf3b209.js","domo-make-2035624a.js","domo-shape-da7b8990.js","domo-skin-fc7bf85a.js","domo-daf4dc95.js","domo-place-daf4dc95.js","domo-snow-daf4dc95.js","domo-food-daf4dc95.js","domo-wear-daf4dc95.js","domo-sky-daf4dc95.js","domo-cat-daf4dc95.js","domo-pal-daf4dc95.js","domo-fridge-daf4dc95.js","scene-daf4dc95.js"]; // written by tools/build-world.mjs
+const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'domo.png', 'nest.png', 'domo-face.webp',
+  'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'skylab-logo.png', 'onest-latin.woff2', 'onest-cyrillic.woff2', 'caveat-latin.woff2', 'caveat-cyrillic.woff2', 'wake-local.js', 'wake-microphone.js', 'wake-detector.js', 'voice-start.wav', 'voice-end.wav', 'voice-wake.wav', 'qr.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(path=>new Request(new URL(path,self.registration.scope),{cache:"reload"})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k.indexOf('domo-') === 0).map(k => caches.delete(k)))).then(() => self.clients.claim()).then(()=>tell('nest-updated')));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k.indexOf('domo-') === 0).map(k => caches.delete(k)))).then(tidyWorld).then(() => self.clients.claim()).then(()=>tell('nest-updated')));
 });
 
+// Scripts of an older Domo go; his pictures stay.
+async function tidyWorld() {
+  const c = await caches.open(WORLD_CACHE);
+  for (const r of await c.keys()) { const f = new URL(r.url).pathname.split('/world/')[1] || ''; if (/^[\w-]+-[0-9a-f]{8}\.js$/.test(f) && !WORLD_FILES.includes(f)) await c.delete(r); }
+}
 async function tell(msg) {
   (await self.clients.matchAll({ includeUncontrolled: true })).forEach(c => c.postMessage(msg));
 }
@@ -74,8 +81,8 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  if (u.pathname.includes('/wake/')) {
-    e.respondWith(caches.open(WAKE_CACHE).then(c => c.match(e.request).then(hit => hit || fetch(e.request).then(r => {
+  if (/\/(wake|world)\//.test(u.pathname)) {
+    e.respondWith(caches.open(u.pathname.includes('/wake/') ? WAKE_CACHE : WORLD_CACHE).then(c => c.match(e.request).then(hit => hit || fetch(e.request).then(r => {
       if (r.ok) c.put(e.request, r.clone());
       return r;
     }))));

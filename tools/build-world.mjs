@@ -1,0 +1,30 @@
+// Builds the 3D Domo for the app:  node tools/build-world.mjs
+//   world/src/*.js  ->  world/<name>-<hash>.js
+// The hash comes from the content, so a phone keeps a file for good and fetches only what changed.
+// The names are written into index.html (const WORLD) and sw.js (WORLD_FILES).
+// Pictures live in world/v1/. Change a picture? Put all of them in a new folder (v2) and change PIC below.
+import { readFileSync, writeFileSync, readdirSync, unlinkSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
+const PIC = 'v1', src = 'world/src/', out = 'world/';
+const SOLO = ['three', 'domo-make', 'domo-shape', 'domo-skin'];              // big, change rarely: one hash each
+const GROUP = ['domo', 'domo-place', 'domo-snow', 'domo-food', 'domo-wear', 'domo-sky', 'domo-cat', 'domo-pal', 'domo-fridge', 'scene']; // import each other in circles: one hash together
+const hash = s => createHash('sha256').update(s).digest('hex').slice(0, 8), text = {}, name = {};
+for (const n of [...SOLO, ...GROUP]) text[n] = readFileSync(src + n + '.js', 'utf8').replace(/\r\n/g, '\n');
+// pictures are found next to the scripts, wherever the page itself is
+const once = (n, a, b) => { if (text[n].split(a).length !== 2) throw Error(`${n}: expected exactly one ${a}`); text[n] = text[n].replace(a, () => b); };
+once('domo-cat', "'coat.webp'", `new URL('${PIC}/coat.webp', import.meta.url).href`);
+once('domo-place', '`p-${kind}.webp`', '`${new URL(\'' + PIC + '/\', import.meta.url).href}p-${kind}.webp`');
+const link = s => s.replace(/(['"])\.\/([\w-]+)\.js\1/g, (m, q, n) => { if (!name[n]) throw Error('unknown file ' + n); return `${q}./${name[n]}${q}`; });
+for (const n of SOLO) { if (/['"]\.\//.test(text[n].slice(0, 2000)) && /^\s*import /m.test(text[n].slice(0, 2000))) throw Error(n + ' imports something: it cannot stand alone'); name[n] = `${n}-${hash(text[n])}.js`; }
+const together = hash(GROUP.map(n => text[n]).join('\0') + SOLO.map(n => name[n]).join());
+for (const n of GROUP) name[n] = `${n}-${together}.js`;
+for (const n in text) { const r = spawnSync(process.execPath, ['--input-type=module', '--check', '-'], { input: text[n], encoding: 'utf8' }); if (r.status) throw Error(`${n}.js does not run:\n${r.stderr.split('\n').slice(0, 5).join('\n')}`); }
+const keep = new Set(Object.values(name));
+for (const f of readdirSync(out)) if (/-[0-9a-f]{8}\.js$/.test(f) && !keep.has(f)) unlinkSync(out + f);
+for (const n in name) { const t = SOLO.includes(n) ? text[n] : link(text[n]); if (!existsSync(out + name[n]) || readFileSync(out + name[n], 'utf8') !== t) writeFileSync(out + name[n], t); }
+const mark = (file, re, line) => { const t = readFileSync(file, 'utf8'); if (!re.test(t)) throw Error(`${file}: no place for the names of the world files`); writeFileSync(file, t.replace(re, () => line)); };
+const short = Object.fromEntries(Object.entries(name).filter(([n]) => ['scene', 'three', 'domo', 'domo-shape', 'domo-skin', 'domo-make', 'domo-place', 'domo-snow'].includes(n)).map(([n, f]) => [n, f]));
+mark('index.html', /^const WORLD = .*$/m, `const WORLD = ${JSON.stringify(short)}; // written by tools/build-world.mjs`);
+mark('sw.js', /^const WORLD_FILES = .*$/m, `const WORLD_FILES = ${JSON.stringify(Object.values(name))}; // written by tools/build-world.mjs`);
+console.log('world:', together, Object.values(name).length, 'files');
