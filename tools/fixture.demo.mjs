@@ -22,10 +22,10 @@ export function demoFixture(lang = 'en', now = Date.now()) {
     item(8, '🍌', 'Bananas', 'Бананы', 'groceries', 'Anna', { done: true, doneAt: now - HOUR, doneBy: 'Mark' }),
     item(9, '☕', 'Coffee beans', 'Кофе в зёрнах', 'groceries', 'Mark', { done: true, doneAt: now - 2 * HOUR, doneBy: 'Mark' }),
   ];
-  const rem = (id, text, r, ts, alerts, more) => ({ id, text: L(text, r), ts, when: '', soon: soon(ts), by: 'Anna', alerts, repeat: '', ...more });
+  const rem = (id, text, r, ts, alerts, more) => ({ id, text: L(text, r), originalText: L(text, r), ts, when: '', soon: soon(ts), by: 'Anna', alerts, leads: [0], repeat: '', repeatCode: 'none', ...more });
   const reminders = [
     rem(11, 'Dentist for Lena', 'Стоматолог для Лены', now + 3 * HOUR, [L('1 hour before', 'за 1 час')]),
-    rem(12, 'Take out the recycling', 'Вынести мусор', now + 5 * HOUR, [L('At the time', 'В момент события')], { repeat: L('every week', 'каждую неделю'), by: 'Mark' }),
+    rem(12, 'Take out the recycling', 'Вынести мусор', now + 5 * HOUR, [L('At the time', 'В момент события')], { repeat: L('every week', 'каждую неделю'), repeatCode: 'weekly', by: 'Mark' }),
     rem(13, 'Riding lesson', 'Урок верховой езды', at(2, 14), [L('1 day before', 'за 1 день'), L('2 hours before', 'за 2 часа')]),
     rem(14, 'Renew the car insurance before it runs out', 'Продлить страховку на машину, пока не закончилась', at(6, 10), [L('2 days before', 'за 2 дня')], { by: 'Mark' }),
   ].sort((a, b) => a.ts - b.ts);
@@ -62,7 +62,7 @@ export function demoFixture(lang = 'en', now = Date.now()) {
     pending: { forMe: [{ id: 'p1', who: 'Lena', text: L('Add “strawberry yogurt” to the list', 'Добавить «клубничный йогурт» в список'), ts: now - HOUR }], mine: [] },
     shop: { low: [{ k: 'butter', n: L('Butter', 'Масло'), every: 12, ago: 11 }, { k: 'rice', n: L('Rice', 'Рис'), every: 30, ago: 31 }], tips: {},
       deals: [{ n: L('Olive oil 1 l', 'Оливковое масло 1 л'), best: { s: 'Nikora', p: 24.9 }, worst: { s: 'Spar', p: 31.5 }, cur: 'GEL', save: 21 }] },
-    festive: { on: true, wx: true, from: '12-15', to: '01-14', city: { name: 'Tbilisi', lat: 41.69, lon: 44.83 } }, tgPrefs: null, voiceIds: [], account: { name: 'Anna', via: 'google' } };
+    festive: { on: true, wx: true, from: '12-15', to: '01-14', city: { name: 'Tbilisi', lat: 41.69, lon: 44.83 } }, tgPrefs: { list: true, debts: true, reminders: true, expenses: false, alerts: true, daily: true, asks: true, silent: false, silentUntil: 0, asksUntil: 0 }, voiceIds: [], account: { name: 'Anna', via: 'google' } };
 
   const ing = (emoji, name, r, qty, have) => ({ emoji, name: L(name, r), qty, have });
   const meal = (id, emoji, title, r, minutes, tags, ingredients) => ({ id, emoji, title: L(title, r), minutes, servings: 3, tags, ingredients, why: L('Uses what you already have', 'Из того, что уже есть дома'), steps: [L('Prepare the ingredients.', 'Подготовьте продукты.'), L('Cook gently for 20 minutes.', 'Готовьте на слабом огне 20 минут.'), L('Serve with herbs.', 'Подавайте с зеленью.')] });
@@ -96,16 +96,35 @@ export function demoFixture(lang = 'en', now = Date.now()) {
   const persons = Object.fromEntries(debts.map(d => [d.key, { key: d.key, name: d.person, amount: d.amount, cur: d.cur, history: [{ ts: now - 3 * DAY, amount: Math.abs(d.amount), cur: 'GEL', dir: d.amount < 0 ? 'we_owe' : 'owed', note: L('Theatre tickets', 'Билеты в театр'), who: 'Anna' }] }]));
   const receipt = id => { const r = recent.find(x => x.id === id) || recent[0]; return { ...r, store: r.note, paidBy: [], ticked: [L('Bananas', 'Бананы')], hasPhoto: false, manual: !r.isReceipt, items: [{ name: L('Bananas', 'Бананы'), qty: '1', price: 6.4 }, { name: L('Coffee beans', 'Кофе в зёрнах'), qty: '1', price: 42 }, { name: L('Cheese', 'Сыр'), qty: '2', price: 38 }] }; };
 
+  const person = (id, name, x = {}) => ({ id, name, type: 'telegram', status: 'active', seen: now - 5 * 60000, perm: { role: 'adult' }, manage: true, ...x });
+  const accs = [person('u1', 'Anna', { me: true, admin: true, manage: false }), person('u2', 'Mark', { linked: true, email: 'mark@example.com', seen: now - 2 * HOUR }), person('u3', 'Lena', { perm: { role: 'kid' }, seen: now - 26 * HOUR }), person('u4', 'Nino', { type: 'google', email: 'nino@example.com', status: 'paused' }), person('u5', 'Omar', { status: 'invited' })];
+
+  // The made-up server remembers what the app tells it, so the next answer shows it, as the real one does.
+  const find = (list, id) => list.find(x => String(x.id) === String(id)) || {}, drop = (list, id) => { const i = list.findIndex(x => String(x.id) === String(id)); if (i >= 0) list.splice(i, 1); }, T = money.totals.GEL; let next = 900;
+  const fin = {
+    bill_paid: d => { const b = find(money.bills, d.id); if (!b.paid) { b.paid = true; T.billsPaid += b.amount; T.cashSpent += b.amount; T.spent += b.amount; } },
+    bill_unpaid: d => { const b = find(money.bills, d.id); if (b.paid) { b.paid = false; T.billsPaid -= b.amount; T.cashSpent -= b.amount; T.spent -= b.amount; } },
+    bill_del: d => drop(money.bills, d.id), income_del: d => drop(money.income, d.id),
+    income_got: d => { const i = find(money.income, d.id), rest = i.amount - i.got; i.got = i.amount; i.receivedAt = now; T.received += rest; T.expectedRemaining -= rest; } };
+  const change = {
+    tick: b => Object.assign(find(items, b.id), { done: true, doneAt: now, doneBy: 'Anna' }), untick: b => Object.assign(find(items, b.id), { done: false }), del_item: b => drop(items, b.id), clear_bought: () => { state.items = state.items.filter(i => !i.done); },
+    list_manual_add: b => b.names.forEach(n => items.push({ id: next++, e: '🛒', n, g: b.list, by: 'Anna', done: false })), item_edit: b => { find(items, b.id).n = b.name; }, low_add: b => { const x = state.shop.low.find(l => l.k === b.k); state.shop.low = state.shop.low.filter(l => l !== x); if (x) items.push({ id: next++, e: '🛒', n: x.n, g: 'groceries', by: 'Anna', done: false }); }, low_snooze: b => { state.shop.low = state.shop.low.filter(l => l.k !== b.k); }, low_auto: b => { state.autoLow = b.on; },
+    cancel_reminder: b => { state.reminders = state.reminders.filter(x => x.id !== b.id); }, reminder_edit: b => { Object.assign(find(state.reminders, b.id), { text: b.text, originalText: b.text, ts: b.ts, repeatCode: b.repeat, leads: b.leads }); state.reminders.sort((a, z) => a.ts - z.ts); }, place_rem_done: b => { state.placeReminders = state.placeReminders.filter(x => !b.ids.includes(x.id)); },
+    pend_ok: b => { state.pending.forMe = state.pending.forMe.filter(x => x.id !== b.id); }, pend_no: b => { state.pending.forMe = state.pending.forMe.filter(x => x.id !== b.id); },
+    note_add: b => { state.notes.push({ id: 'n' + next++, by: 'Anna', to: b.to || '', text: b.text, ts: now }); return { notes: state.notes }; }, note_del: b => { drop(state.notes, b.id); return { notes: state.notes }; },
+    date_del: b => drop(state.dates, b.id), forget: b => { state.debts = state.debts.filter(d => d.key !== b.key); }, person_del: b => { state.debts = state.debts.filter(d => d.key !== b.key); },
+    meal_plan: b => { if (b.op === 'pin') meals.plan[b.day] = b.id; if (b.op === 'unpin') meals.plan[b.day] = null; return { meals: { ...meals, scope: b.scope || 'family' } }; }, stock_del: b => { drop(meals.stock, b.id); return { meals: { ...meals, scope: 'family' } }; }, diet_save: b => { meals.myNotes = b.notes; return { meals: { ...meals, scope: 'family' } }; },
+    diet_mode_save: b => { Object.assign(diet, { on: b.data?.on ?? diet.on, profile: { ...diet.profile, ...b.data } }); return { diet }; }, fin: b => fin[b.op]?.(b.data) };
+
   // One answer per server action. Unknown actions answer { ok, state } like the real server does after a change.
   return body0 => {
-    const { action } = body0, ok = x => ({ ok: true, ...x });
+    const { action } = body0, ok = x => ({ ok: true, ...x }); if (change[action]) return ok({ state, ...change[action](body0) });
     switch (action) {
       case 'state': return ok({ state, tag: 'demo' });
-      case 'meals_get': case 'meal_plan': return ok({ meals: { ...meals, scope: body0.scope || 'family' } });
+      case 'meals_get': return ok({ meals: { ...meals, scope: body0.scope || 'family' } });
       case 'food_get': return ok({ food: foodData });
       case 'body_get': return ok({ body });
       case 'diet_get': return ok({ diet });
-      case 'diet_mode_save': return ok({ diet: { ...diet, on: body0.data?.on ?? diet.on, profile: { ...diet.profile, ...body0.data } } });
       case 'person': return ok({ person: persons[body0.key] || persons.nina });
       case 'receipt_get': return ok({ receipt: receipt(body0.id) });
       case 'expenses': return body0.cat ? ok({ expenses: { cat: body0.cat, ym: body0.month || ym, ...cats.find(c => c.key === body0.cat), list: recent } })
@@ -115,8 +134,13 @@ export function demoFixture(lang = 'en', now = Date.now()) {
       case 'grocery_prices': return ok({ offer: { price: [4.6, 2.9, 5.4, 18.5, 9.2][body0.id - 1] || 5, store: ['carrefour', 'nikora', 'spar'][body0.id % 3], name: L('Matched product', 'Похожий товар'), url: 'https://myprices.ge/' } });
       case 'best_store': return ok({ known: 4, count: 5, stores: [{ label: 'Carrefour', n: 4, total: 34.2, missing: [] }, { label: 'Nikora', n: 3, total: 29.8, missing: [L('Sulguni', 'Сулугуни')] }] });
       case 'repeat_buys_get': return ok({ items: [], rows: [] });
-      case 'voice_history': return ok({ list: [], history: [] });
-      case 'name_alias_get': return ok({ aliases: [], rows: [] });
+      case 'voice_history': return ok({ history: [{ id: 91, ts: now - 3 * HOUR, text: L('Buy milk and rye bread, and remind me at six to call Mom', 'Купи молоко и ржаной хлеб и напомни в шесть позвонить маме') }] });
+      case 'health_report': return ok({ name: 'Anna', body: { birth: '1990-05-14', height: 168 }, diet: { bp: true, sugar: false, chol: true, bpMeds: true }, week: { kgNow: 68.4, kgChange: -0.6, bpCount: 5, bpSys: 124, bpDia: 81, measured: 6, saltOk: 4, planned: 14, meals: 11 }, bp: [{ ts: now - 6 * DAY, sys: 131, dia: 85, pulse: 74, level: 'high1' }, { ts: now - DAY, sys: 124, dia: 80, pulse: 70, level: 'elevated' }], weight: [{ ts: now - 20 * DAY, kg: 69.4 }, { ts: now - 6 * DAY, kg: 69 }, { ts: now - DAY, kg: 68.4 }] });
+      case 'name_alias_get': return ok({ nameAliases: { names: ['Anna', 'Mark', 'Lena'], aliases: { [L('Mom', 'Мама')]: 'Anna' } } });
+      case 'accounts': return ok({ accounts: { me: { name: 'Anna', type: 'telegram', linked: false }, provider: 'telegram', admin: true, hasGoogle: true, signups: 'invite', home: { ...state.household, id: 'home', kind: 'group', members: accs.slice(0, 3) },
+        households: [{ id: 'home', title: state.household.title, kind: 'group', items: 7, members: accs.slice(0, 3) }, { id: 'gp', title: L('Grandparents', 'Бабушка и дедушка'), kind: 'group', items: 3, members: accs.slice(3, 4) }], personal: accs.slice(4) } });
+      case 'admin_overview': return ok({ admin: { users: accs, signups: 'invite', adminEmail: '', adminTelegram: true, google: true } });
+      case 'grocery_history_deals': return ok({ receipts: 6, checked: 14, totalItems: 22, failures: 0, deals: [{ name: L('Olive oil 1 l', 'Оливковое масло 1 л'), store: 'Nikora', bought: L('Olive oil', 'Оливковое масло'), price: 24.9, oldPrice: 31.5, url: 'https://myprices.ge/', pack: { size: 1, unit: L('l', 'л'), pricePerUnit: 24.9 } }], matches: [{ name: L('Rice 1 kg', 'Рис 1 кг'), store: 'Carrefour', bought: L('Rice', 'Рис'), price: 5.4, oldPrice: 5.2, url: 'https://myprices.ge/' }], similar: [] });
       default: return ok({ state });
     }
   };

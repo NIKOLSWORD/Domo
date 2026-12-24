@@ -14,7 +14,7 @@ const noise = (x, z) => .5 + .22 * sin(x * 1.7 + 1.3 * sin(z * 1.1 + .7)) + .17 
 /** How high the snow lies. It is flatter where he stands. */
 export const snowAt = (x, z, base = .15, bump = .05) => (1 - .5 * exp(-((x * x) / .5 + ((z - .1) ** 2) / .35))) * (base + bump * sin(x * 1.9 + 1) * cos(z * 2.4) + .4 * bump * sin(x * 5.3) * sin(z * 4 + 1));
 /** Lays a shadow or a pool of light over the snow, so that it follows every bump; elsewhere it lies flat. */
-export function drape(m, on) { const p = m.geometry.attributes.position, { x, y, z } = m.position, s = m.scale; for (let i = 0; i < p.count; i++) p.setZ(i, on ? snowAt(x + p.getX(i) * s.x, z - p.getY(i) * s.y - .12) + .014 - y : 0); p.needsUpdate = true; }
+export function drape(m, on) { const p = m.geometry.attributes.position, { x, y, z } = m.position, s = m.scale, a = m.rotation.z, c = cos(a), n = sin(a); for (let i = 0; i < p.count; i++) { const u = p.getX(i) * s.x, v = p.getY(i) * s.y, w = z - u * n - v * c; p.setZ(i, on ? snowAt(x + u * c - v * n, w - .12) * ss(-1.42, -1.1, w) + .014 - y : 0); } p.needsUpdate = true; }
 /** A soft bank with a rounded front edge. */
 export function bank({ back = -1.2, base = .15, bump = .05, hill = 0, lip = .2 } = {}) {
   const g = new T.PlaneGeometry(11, 3.1, 96, 34), p = g.attributes.position;

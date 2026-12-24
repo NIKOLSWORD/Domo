@@ -21,7 +21,9 @@ const together = hash(GROUP.map(n => text[n]).join('\0') + SOLO.map(n => name[n]
 for (const n of GROUP) name[n] = `${n}-${together}.js`;
 for (const n in text) { const r = spawnSync(process.execPath, ['--input-type=module', '--check', '-'], { input: text[n], encoding: 'utf8' }); if (r.status) throw Error(`${n}.js does not run:\n${r.stderr.split('\n').slice(0, 5).join('\n')}`); }
 const keep = new Set(Object.values(name));
-for (const f of readdirSync(out)) if (/-[0-9a-f]{8}\.js$/.test(f) && !keep.has(f)) unlinkSync(out + f);
+// The files of the version that is live now stay on the site one more release: a page that is still open may ask for one of them later.
+const live = ['origin/main', 'HEAD'].map(v => spawnSync('git', ['show', v + ':sw.js'], { encoding: 'utf8' })).map(r => r.status ? '' : r.stdout).join('\n');
+for (const f of readdirSync(out)) if (/-[0-9a-f]{8}\.js$/.test(f) && !keep.has(f) && live.trim() && !live.includes(JSON.stringify(f))) unlinkSync(out + f);
 for (const n in name) { const t = SOLO.includes(n) ? text[n] : link(text[n]); if (!existsSync(out + name[n]) || readFileSync(out + name[n], 'utf8') !== t) writeFileSync(out + name[n], t); }
 const mark = (file, re, line) => { const t = readFileSync(file, 'utf8'); if (!re.test(t)) throw Error(`${file}: no place for the names of the world files`); writeFileSync(file, t.replace(re, () => line)); };
 const short = Object.fromEntries(Object.entries(name).filter(([n]) => ['scene', 'three', 'domo', 'domo-shape', 'domo-skin', 'domo-make', 'domo-place', 'domo-snow'].includes(n)).map(([n, f]) => [n, f]));

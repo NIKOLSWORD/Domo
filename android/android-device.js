@@ -123,15 +123,15 @@ function paintAndroidNotifications() {
   status.textContent = allowed ? (on ? localLabel('Scheduled reminders are on.', 'Напоминания включены.') :
     localLabel('Scheduled reminders are off.', 'Напоминания выключены.')) :
     localLabel('Android notification permission is off.', 'В Android отключено разрешение на уведомления.');
-  toggle.textContent = on && allowed ? localLabel('Turn off reminders','Выключить напоминания') : localLabel('Enable reminders','Включить напоминания');
+  toggle.textContent = on && allowed ? localLabel('Turn off reminders','Выключить напоминания') : localLabel('Turn on reminders','Включить напоминания');
 }
 
 function openAndroidNotifications() {
-  openInfo('<h3>🔔 ' + localLabel('Android notifications','Уведомления Android') + '</h3>' +
-    '<p id="androidNoticeStatus" role="status"></p><div class="logrow"><button class="small-btn" id="androidNoticeToggle"></button>' +
-    '<button class="small-btn ghost" id="androidNoticeTest">' + localLabel('Send test notification','Отправить тест') +
-    '</button></div><p>' + localLabel('DOMO syncs reminders when the app is open. Android can deliver them after you close it.',
-      'Домо обновляет расписание при открытии приложения. Android может показать уведомление после закрытия.') + '</p>', []);
+  openInfo('<h3>' + localLabel('Android notifications','Уведомления Android') + '</h3>' +
+    '<p id="androidNoticeStatus" role="status"></p><p class="sub">' + localLabel('Domo updates the schedule each time the app is open. Android shows the reminders even after you close it.',
+      'Домо обновляет расписание, когда приложение открыто. Android покажет напоминания и после закрытия.') +
+    '</p><div class="logrow"><button type="button" class="small-btn" id="androidNoticeToggle"></button><button type="button" class="small-btn" id="androidNoticeTest">' +
+    localLabel('Send a test','Проверить') + '</button></div>', []);
   paintAndroidNotifications();
   $('androidNoticeToggle').onclick = () => AndroidDevice.notificationSettings(!(AndroidDevice.notificationGranted() && AndroidDevice.notificationsEnabled()));
   $('androidNoticeTest').onclick = () => AndroidDevice.testNotification();
@@ -159,13 +159,13 @@ function androidTouchSettings(){
   if(!button){
     button=document.createElement('button');
     button.id='androidTouchSettings';button.type='button';button.className='mrow tap';
-    button.innerHTML='<span class="menu-item-icon">📳</span><span><b></b><i></i></span><span class="chev">›</span>';
+    button.innerHTML='<span><b></b><i></i></span><span class="chev">›</span>';
     $('uiSoundToggle').closest('.mrow').after(button);
     button.onclick=()=>AndroidDevice.soundSettings();
   }
   button.hidden=!AndroidDevice.touchOff?.();
   button.querySelector('b').textContent=localLabel('Tap vibration is off','Вибрация касаний отключена');
-  button.querySelector('i').textContent=localLabel('Open Android settings → Vibration intensity → System','Настройки Android → Интенсивность вибрации → Система');
+  button.querySelector('i').textContent=localLabel('Android settings, Vibration intensity, System','Настройки Android, Интенсивность вибрации, Система');
 }
 
 
@@ -209,17 +209,17 @@ async function androidCheckApk() {
     if (seen >= info.latestNative && Date.now() - Number(store.get('nest_apk_offer') || 0) < 864e5) return;
     if (!info.apkUrl || !(info.latestNative > installed) || document.hidden || document.querySelector('.sheet.on')) return;
     store.set('nest_apk_offer', String(Date.now())); store.set('nest_apk_offer_v', String(info.latestNative));
-    openInfo(reinstall ? `<h3>📲 ${localLabel('New DOMO app: reinstall once', 'Новое приложение DOMO: переустановите один раз')}</h3>
+    openInfo(reinstall ? `<h3>${localLabel('New Domo app: reinstall once', 'Новое приложение Домо: переустановите один раз')}</h3>
       <p>${localLabel('It can hear “Hello Domo” with the screen off. This one time Android can’t update over the old app, so:',
         'Теперь слышит «Привет, Домо» и с выключенным экраном. В этот раз Android не сможет обновить старое приложение, поэтому:')}</p>
       <ol style="margin:8px 0;padding-inline-start:22px;line-height:1.5"><li>${localLabel('Tap Download and wait until it finishes.', 'Нажмите «Скачать» и дождитесь загрузки.')}</li>
-      <li>${localLabel('Uninstall this DOMO app.', 'Удалите это приложение DOMO.')}</li>
+      <li>${localLabel('Uninstall this Domo app.', 'Удалите это приложение Домо.')}</li>
       <li>${localLabel('Open DOMO-Android.apk in Downloads and install it.', 'Откройте DOMO-Android.apk в «Загрузках» и установите.')}</li>
       <li>${localLabel('Sign in again, best with Telegram.', 'Войдите снова, лучше через Telegram.')}</li></ol>
       <p class="sub">${localLabel('Lists, money and reminders are kept. If Android asks, allow installing apps from your browser.',
-        'Списки, деньги и напоминания сохранятся. Если Android спросит, разрешите установку приложений из браузера.')}</p>` : `<h3>📲 ${localLabel('New DOMO app version', 'Новая версия приложения DOMO')}</h3>
-      <p>${localLabel('An updated Android app is ready. Download it, open the file and tap Update — your data stays.',
-        'Готово обновлённое приложение для Android. Скачайте, откройте файл и нажмите «Обновить» — данные сохранятся.')}</p>
+        'Списки, деньги и напоминания сохранятся. Если Android спросит, разрешите установку приложений из браузера.')}</p>` : `<h3>${localLabel('New version of the Domo app', 'Новая версия приложения Домо')}</h3>
+      <p>${localLabel('An updated Android app is ready. Download it, open the file and tap Update. Your data stays.',
+        'Готово обновлённое приложение для Android. Скачайте, откройте файл и нажмите «Обновить». Данные сохранятся.')}</p>
       <p class="sub">${localLabel('If Android asks, allow installing apps from your browser.', 'Если Android спросит, разрешите установку приложений из браузера.')}</p>`, [
       {label: localLabel('Later', 'Позже'), fn: closeInfo},
       {label: localLabel('Download', 'Скачать'), main: true, fn: () => { closeInfo(); location.href = info.apkUrl; }}
@@ -233,7 +233,7 @@ let lastAndroidWidget = '', lastAndroidPlaces = '', lastAndroidAuth = '';
 function syncAndroidWidget() {
   if (!AndroidDevice.syncWidget || !S || !Array.isArray(S.items)) return;
   const items = S.items.filter(i => !i.done).map(i => ({id: Number(i.id) || 0, n: String(i.n || ''), e: String(i.e || ''), g: String(i.g || 'other')}));
-  const data = JSON.stringify({title: localLabel('Shopping list', 'Список покупок'), empty: localLabel('Nothing to buy 🎉', 'Ничего не нужно 🎉'), items});
+  const data = JSON.stringify({title: localLabel('Shopping list', 'Список покупок'), empty: localLabel('Nothing to buy', 'Ничего не нужно'), items});
   if (data !== lastAndroidWidget) { lastAndroidWidget = data; AndroidDevice.syncWidget(data); }
   syncAndroidPlaces();
 }
@@ -268,36 +268,34 @@ window.syncAndroidPlaces = async function syncAndroidPlaces() {
 function paintShopAccess() {
   const el = $('radarAccess'); if (!el || !AndroidDevice.radarSettings) return;
   const r = JSON.parse(AndroidDevice.radarSettings() || '{}');
-  el.textContent = r.location === 'always' ? localLabel('✅ Location: allowed all the time', '✅ Геолокация: разрешена всегда') :
-    r.location === 'app' ? localLabel('⚠️ Location only while DOMO is open — choose “Allow all the time” so alerts work in your pocket', '⚠️ Геолокация только пока Домо открыт — выберите «Разрешить всегда»') :
-    localLabel('📍 Location is off', '📍 Геолокация выключена');
+  el.textContent = r.location === 'always' ? localLabel('Location is allowed all the time.', 'Геолокация разрешена всегда.') :
+    r.location === 'app' ? localLabel('Location works only while Domo is open. Choose “Allow all the time” so alerts reach you in your pocket.', 'Геолокация работает, только пока Домо открыт. Выберите «Разрешить всегда», и подсказки придут, даже когда телефон в кармане.') :
+    localLabel('Location is off.', 'Геолокация выключена.');
   $('radarAllow').hidden = r.location === 'always';
   for (const k of ['radar', 'family', 'nudge']) if ($('radar_' + k)) $('radar_' + k).checked = r[k] !== false;
-  $('bankAccess').textContent = r.bankAccess ? localLabel('✅ DOMO can read payment notifications from the apps you switch on below', '✅ Домо читает уведомления о платежах только из включённых ниже приложений') :
-    localLabel('Let DOMO see notifications, then switch on your bank’s app below. Nothing is read from apps left off.', 'Разрешите Домо видеть уведомления, затем включите приложение банка ниже. Другие приложения не читаются.');
+  $('bankAccess').textContent = r.bankAccess ? localLabel('Domo reads payment notifications only from the apps switched on below.', 'Домо читает уведомления о платежах только из включённых ниже приложений.') :
+    localLabel('Let Domo see notifications, then switch on your bank’s app below. Nothing is read from apps left off.', 'Разрешите Домо видеть уведомления, затем включите приложение банка ниже. Другие приложения не читаются.');
   $('bankAllow').hidden = !!r.bankAccess;
   if ($('batteryAccess') && AndroidDevice.batteryOk) { const ok = AndroidDevice.batteryOk();
-    $('batteryAccess').textContent = ok ? localLabel('✅ Battery: DOMO may run in the background', '✅ Батарея: Домо может работать в фоне') :
-      localLabel('⚠️ Samsung may put DOMO to sleep and alerts stop. Allow “Unrestricted” battery use.', '⚠️ Samsung может усыпить Домо, и оповещения перестанут приходить. Разрешите «Без ограничений».');
+    $('batteryAccess').textContent = ok ? localLabel('Domo may run in the background.', 'Домо может работать в фоне.') :
+      localLabel('Your phone may put Domo to sleep, and alerts stop. Allow “Unrestricted” battery use.', 'Телефон может усыпить Домо, и оповещения перестанут приходить. Разрешите «Без ограничений».');
     $('batteryAllow').hidden = ok; }
   const apps = r.bankApps || [];
-  $('bankApps').innerHTML = !r.bankAccess ? '' : apps.length ? apps.map(a => `<label class="mrow"><span><b>🏦 ${esc(a.label)}</b><i>${esc(a.pkg)}</i></span><input type="checkbox" data-bank-app="${esc(a.pkg)}"${a.on ? ' checked' : ''}></label>`).join('') :
+  $('bankApps').innerHTML = !r.bankAccess ? '' : apps.length ? apps.map(a => `<label class="mrow"><span><b>${esc(a.label)}</b><i>${esc(a.pkg)}</i></span><input type="checkbox" data-bank-app="${esc(a.pkg)}"${a.on ? ' checked' : ''}></label>`).join('') :
     `<p class="sub">${localLabel('Pay with your card once — your bank app will appear here.', 'Оплатите картой один раз — приложение банка появится здесь.')}</p>`;
 }
 function openShopAlerts() {
   const row = (id, title, sub) => `<label class="mrow"><span><b>${title}</b><i>${sub}</i></span><input type="checkbox" id="radar_${id}"></label>`;
-  openInfo(`<h3>📍 ${localLabel('Smart location & payments', 'Умная геолокация и платежи')}</h3>
-    <p class="sub" id="radarAccess" role="status"></p>
-    <button type="button" class="small-btn" id="radarAllow">${localLabel('Allow location', 'Разрешить геолокацию')}</button>
-    ${row('radar', localLabel('🛒 Store radar', '🛒 Радар магазинов'), localLabel('Walk into a shop → what it has from your list and where it’s cheaper. In the shop, the list stays on your lock screen.', 'Зашли в магазин — что из списка там есть и где дешевле. В магазине список остаётся на экране блокировки.'))}
-    ${row('family', localLabel('👨‍👩‍👧 Tell the family I’m shopping', '👨‍👩‍👧 Сообщать семье, что я в магазине'), localLabel('After a few minutes in a shop: “need anything?”', 'Через пару минут в магазине: «нужно что-нибудь?»'))}
-    ${row('nudge', localLabel('🏠 Leaving work', '🏠 Ухожу с работы'), localLabel('Weekday afternoons: “Heading home? Nikora on your way has 5 of 6” (+2 min)', 'По будням: «Едете домой? Nikora по пути: 5 из 6» (+2 мин)'))}
-    <p class="sub" id="batteryAccess" role="status"></p>
+  openInfo(`<h3>${localLabel('Shops, places and card payments', 'Магазины, места и оплаты')}</h3>
+    ${row('radar', localLabel('Help in shops', 'Подсказки в магазине'), localLabel('In a shop: what it has from your list and where it is cheaper. The list stays on your lock screen.', 'В магазине: что из списка там есть и где дешевле. Список остаётся на экране блокировки.'))}
+    ${row('family', localLabel('Tell the family I am shopping', 'Сообщать семье, что я в магазине'), localLabel('After a few minutes in a shop: “Need anything?”', 'Через пару минут в магазине: «Нужно что-нибудь?»'))}
+    ${row('nudge', localLabel('Shop on the way home', 'Магазин по пути домой'), localLabel('On weekday afternoons, as you leave work.', 'По будням, когда вы уходите с работы.'))}
+    <h4>${localLabel('Location', 'Геолокация')}</h4><p id="radarAccess" role="status"></p>
+    <p class="sub">${localLabel('“Remind me at work” rings when you arrive. Set Home and Work in Places.', '«Напомни на работе» сработает, когда приедете. Дом и работа указаны в «Местах».')}</p>
+    <div class="logrow"><button type="button" class="small-btn" id="radarAllow">${localLabel('Allow location', 'Разрешить геолокацию')}</button><button type="button" class="small-btn" id="radarPlaces">${localLabel('Places', 'Места')}</button></div>
+    <h4>${localLabel('Battery', 'Батарея')}</h4><p id="batteryAccess" role="status"></p>
     <button type="button" class="small-btn" id="batteryAllow" hidden>${localLabel('Allow background use', 'Разрешить работу в фоне')}</button>
-    <p class="sub">${localLabel('“Remind me at work…” fires when you arrive. Set Home and Work in Places.', '«Напомни на работе…» сработает, когда приедете. Укажите дом и работу в «Местах».')}</p>
-    <button type="button" class="small-btn ghost" id="radarPlaces">📍 ${localLabel('Places', 'Места')}</button>
-    <h3 style="margin-top:18px">🏦 ${localLabel('Card payments → expenses', 'Оплаты картой → расходы')}</h3>
-    <p class="sub" id="bankAccess"></p>
+    <h4>${localLabel('Card payments to spending', 'Оплаты картой в расходы')}</h4><p id="bankAccess"></p>
     <button type="button" class="small-btn" id="bankAllow">${localLabel('Allow notification access', 'Разрешить доступ к уведомлениям')}</button>
     <div id="bankApps"></div>`, []);
   paintShopAccess();
