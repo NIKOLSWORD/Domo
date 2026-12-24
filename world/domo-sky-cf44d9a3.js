@@ -1,7 +1,7 @@
 // The weather around Domo, and what he and the cat do in it: rain and the umbrella, storm, wind, fog, clouds, sun, snow.
 import * as T from './three-1cf3b209.js';
-import { Domo } from './domo-5e4eb605.js';
-import { Cat } from './domo-cat-5e4eb605.js';
+import { Domo } from './domo-cf44d9a3.js';
+import { Cat } from './domo-cat-cf44d9a3.js';
 import { clamp, mix, ss, smin, hex, blend, stick, net, pack } from './domo-make-2035624a.js';
 const { sin, cos, abs, max, min, PI, hypot, sqrt, random } = Math, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rest = () => new Promise(f => setTimeout(f));
 const { face, hands, once, up, MOVES, AIR, AT, RISE } = Domo.kit;
@@ -67,7 +67,7 @@ export class Sky {
   }
   /** Everything that a kind of weather needs, made in small steps when it is first wanted. */
   async need(kind) {
-    const d = this.d, jobs = []; if (/rain|storm/.test(kind)) jobs.push(this.brolly ||= this.sew()); if (/rain|storm|clouds|snow/.test(kind)) jobs.push(this.puffs ||= this.cotton()); if (kind === 'fog') jobs.push(this.haze ||= this.mist()); if (kind) jobs.push(this.friend ||= Promise.all([Cat.make(d), import('./domo-pal-5e4eb605.js')]).then(([c]) => { this.cat = d.cat = c; c.at = V(9, .1, .6); c.ry = 0; c.go = null; this.hat(d.on); return c; })); if (d.kind === 'snow' && !d.calm) jobs.push(this.fallen ||= Promise.all([this.friend, import('./domo-pal-5e4eb605.js')]).then(([, m]) => m.snowfall(d, this))); await Promise.all(jobs);
+    const d = this.d, jobs = []; if (/rain|storm/.test(kind)) jobs.push(this.brolly ||= this.sew()); if (/rain|storm|clouds|snow/.test(kind)) jobs.push(this.puffs ||= this.cotton()); if (kind === 'fog') jobs.push(this.haze ||= this.mist()); if (kind) jobs.push(this.friend ||= Promise.all([Cat.make(d), import('./domo-pal-cf44d9a3.js')]).then(([c]) => { this.cat = d.cat = c; c.at = V(9, .1, .6); c.ry = 0; c.go = null; this.hat(d.on); return c; })); if (d.kind === 'snow' && !d.calm) jobs.push(this.fallen ||= Promise.all([this.friend, import('./domo-pal-cf44d9a3.js')]).then(([, m]) => m.snowfall(d, this))); await Promise.all(jobs);
   }
   async sew() {
     const d = this.d, g = this.umb = new T.Group(); g.visible = false; d.scene.add(g); await rest(); const top = this.top = new T.Group(); top.position.y = LONG; g.add(top); solid(d, canopy(), top, { felt: 1 }); await rest(); const wood = d.clay('#C99561'), dark = d.clay('#8A5A2B');
@@ -103,7 +103,7 @@ export class Sky {
   /** The cat comes to stay, whatever the weather. */
   visit() { const d = this.d, c = this.cat; this.stay = 1; if (!d.guest) { d.guest = 1; d.reframe(); } if (c && !this.sits && !c.go && !this.arms && !this.leap) this.come(d.calm); }
   /** A small hat to match what Domo wears; with `wait` it is only made ready. */
-  async hat(n, wait) { if (!wait) this.hatNow = n; const c = this.cat; if (!c) return; const L = c.hats ||= {}; if (n) await (L[n] ||= import('./domo-pal-5e4eb605.js').then(m => m.hat(this.d, n, c.P.head)).then(g => L[n].g = g)); for (const k in L) if (L[k].g) L[k].g.visible = k === this.hatNow; this.d.dirty = true; }
+  async hat(n, wait) { if (!wait) this.hatNow = n; const c = this.cat; if (!c) return; const L = c.hats ||= {}; if (n) await (L[n] ||= import('./domo-pal-cf44d9a3.js').then(m => m.hat(this.d, n, c.P.head)).then(g => L[n].g = g)); for (const k in L) if (L[k].g) L[k].g.visible = k === this.hatNow; this.d.dirty = true; }
   /** Into his arms: its back against his belly, the legs dangling. */
   take(now) { const c = this.cat, s = this.floor(); c.go = this.leap = null; this.sits = false; this.busy = 0; this.calmed(); c.k = 1; c.grip = null; c.rx = c.rz = 0; c.puff = 1; c.floor = s; c.want = undefined; this.from = now ? null : { at: c.at.clone(), ry: c.ry }; this.arms = now ? 1 : .01; if (!c.g.visible) { c.g.visible = true; c.s = {}; c.v = {}; } }
   /** Out of his arms and onto its place, in one leap. */
@@ -129,8 +129,8 @@ export class Sky {
   shelter(dt) {
     const d = this.d, g = this.umb; if (!g || !this.drip) return; if (d.act?.name !== 'wx' || !this.wet()) { this.flip = this.lost = 0; if (this.wet() && this.here && d.mood !== 'ball' && d.act?.name !== 'change') { this.up = min(1, this.up + dt * 2.6); if (this.up > .8) this.open = 1; } else { this.open = max(0, (this.open || 0) - dt * 4.5); if (this.open < .02) this.up = max(0, this.up - dt * 3.6); } }
     const u = this.up, o = this.open || 0; g.visible = u > .01; if (!g.visible) { this.held = 0; this.U.uDry.value.z = .01; if (d.grips[1]?.umb) d.grips[1].on = 0; return; }
-    const act = d.act && d.act.name !== 'wx', t = this.t, e = ss(0, 1, u), sway = sin(t * 1.25) * .014 - this.gust() * (.05 + .035 * sin(t * 6.3)), P = this.hold ||= V(), at = this.way ||= [...(HOLD[d.on] || HOLD[''])], to = HOLD[d.on] || HOLD['']; for (let i = 0; i < 6; i++) at[i] += (to[i] - at[i]) * (1 - Math.exp(-dt * 9));
-    P.set(mix(.7, at[0] + .15 * (this.paws || 0), e), mix(.3, at[1], e) + max(0, d.s.by) * (1 - (this.paws || 0)), mix(-.75, at[2], ss(.35, 1, u))); g.position.copy(P); g.rotation.set(mix(-.3, at[3], e), 0, mix(-1.15, at[4], e) + sway); this.stem.scale.y = at[5]; this.top.position.y = this.tip.position.y = at[5]; this.pop ||= { x: 0, v: 0 }; const q = this.pop; q.v += ((o - q.x) * 260 - q.v * 17) * dt; q.x += q.v * dt; const w = max(.09, mix(.12, 1, q.x)), f = this.flipNow = mix(this.flipNow || 0, this.flip, 1 - Math.exp(-dt * 26)); this.top.scale.set(w * (1 - .12 * f), mix(mix(2.5, 1, clamp(q.x)), -.85, f), w * (1 - .12 * f));
+    const fly = d.act?.name === 'lift', act = d.act && d.act.name !== 'wx' && !fly, t = this.t, e = ss(0, 1, u), sway = sin(t * 1.25) * .014 - this.gust() * (.05 + .035 * sin(t * 6.3)), P = this.hold ||= V(), at = this.way ||= [...(HOLD[d.on] || HOLD[''])], to = HOLD[d.on] || HOLD['']; for (let i = 0; i < 6; i++) at[i] += (to[i] - at[i]) * (1 - Math.exp(-dt * 9));
+    P.set(mix(.7, at[0] + .15 * (this.paws || 0), e), mix(.3, at[1], e) + max(0, d.s.by) * (1 - (this.paws || 0)), mix(-.75, at[2], ss(.35, 1, u))); let roll = mix(-1.15, at[4], e) + sway; if (fly) { const s = d.s, c = cos(s.rz), n = sin(s.rz), X = P.x, Y = P.y - max(0, s.by); P.set(s.px + X * c - Y * n, s.uy + X * n + Y * c, P.z + s.pz); roll += s.rz * .7; } /* lifted up, he takes it along */ g.position.copy(P); g.rotation.set(mix(-.3, at[3], e), 0, roll); this.stem.scale.y = at[5]; this.top.position.y = this.tip.position.y = at[5]; this.pop ||= { x: 0, v: 0 }; const q = this.pop; q.v += ((o - q.x) * 260 - q.v * 17) * dt; q.x += q.v * dt; const w = max(.09, mix(.12, 1, q.x)), f = this.flipNow = mix(this.flipNow || 0, this.flip, 1 - Math.exp(-dt * 26)); this.top.scale.set(w * (1 - .12 * f), mix(mix(2.5, 1, clamp(q.x)), -.85, f), w * (1 - .12 * f));
     const free = act || this.lost, G = d.grips[1]; if (!free && u > .25) { const H = !G || !G.umb ? d.grips[1] = { umb: 1, k: G?.k || 0, fast: 12 } : G; H.on = 1; H.at = (this.at1 ||= V()).set(0, 0, 0).applyEuler(g.rotation).add(P).add(V(-.03, .02, .02)); } else if (G?.umb) G.on = 0;
     this.paws = mix(this.paws || 0, free && this.sits ? 1 : 0, 1 - Math.exp(-dt * 8)); const c = this.cat; if (c) c.hug = this.paws;
     const k = clamp(q.x) * (1 - f), D = this.U.uDry.value, C = V(0, at[5], 0).applyEuler(g.rotation).add(P); D.x = C.x; D.y = C.z; D.z = max(.01, WIDE * k); D.w = C.y - .2; this.hits.visible = this.drip.visible = k > .6 && this.v.rain > .1;
