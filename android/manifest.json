@@ -11,8 +11,8 @@
    "url": "about.html"
   },
   "android-device.js": {
-   "sha256": "f3345b330fce12e71f932222ebbfd36ba483b8541581d0da314591894dc1d8eb",
-   "size": 22062,
+   "sha256": "25384fbe285bd118cc8216644585f3fa8ca4a218079e7298afc20232bf212da2",
+   "size": 22193,
    "url": "android/android-device.js"
   },
   "apple-touch-icon.png": {
@@ -56,8 +56,8 @@
    "url": "icon-maskable.png"
   },
   "index.html": {
-   "sha256": "0f327324da8a5074d4c7a0a57e9a00d94ff4c63f52d3a2b83eb83dbf186f4cd0",
-   "size": 696406,
+   "sha256": "45a0a3c61752b02db0951ff06bdaf1adf833a012902aedd1b394220ebef5091d",
+   "size": 738494,
    "url": "android/index.html"
   },
   "manifest.webmanifest": {

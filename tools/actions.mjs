@@ -33,7 +33,7 @@ const tests = {
   async 'shopping list'() {
     let fail = false; const { page, calls, errors, tab } = await app({ fx: (q, o) => fail && q.action !== 'state' ? { ok: false, error: 'test failure' } : new Promise(f => setTimeout(() => f(o), 250)) });
     await tab('list'); await page.fill('#say', 'Butter, 2 lemons'); await page.press('#say', 'Enter'); await page.waitForTimeout(80);
-    const s = await page.evaluate(() => ({ rows: document.querySelectorAll('#view .adding').length, left: $('say').value, focus: document.activeElement.id }));
+    const s = await page.evaluate(() => ({ rows: [...document.querySelectorAll('#view .adding,#view li.row[data-item]')].filter(r => /Butter|lemons/.test(r.innerText)).length, left: $('say').value, focus: document.activeElement.id }));
     is('typed items show at once, box empty, keyboard stays', s.rows === 2 && !s.left && s.focus === 'say', s);
     is('they are sent', calls.some(c => JSON.stringify(c).includes('lemons')), calls.slice(-2)); await page.waitForTimeout(600);
     is('they stay in the list after the answer', await page.evaluate(() => ['Butter', 'lemons'].every(w => [...document.querySelectorAll('#view li.row[data-item]')].some(r => r.innerText.includes(w)))));

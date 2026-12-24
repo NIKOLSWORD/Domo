@@ -1,0 +1,15 @@
+// Settings of Domo's live server on Cloudflare. There is nothing secret here: the address is the one the app itself uses.
+{
+  "name": "domo-live",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "durable_objects": { "bindings": [{ "name": "HOME", "class_name": "Home" }] },
+  "exports": { "Home": { "type": "durable-object", "storage": "sqlite" } },
+  // Only faults are logged, never which household asked for what.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
+  "vars": {
+    "GOOGLE": "https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47EYvYroBAsh1lufenwIYIxcgaJny_0mYmrWieAb6cFVA/exec?api=1",
+    "ORIGINS": "https://nikolsword.github.io https://appassets.androidplatform.net"
+  }
+}

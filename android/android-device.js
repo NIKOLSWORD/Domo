@@ -228,11 +228,11 @@ async function androidCheckApk() {
 }
 window.addEventListener('load', () => setTimeout(androidCheckApk, 6000));
 
-// Home-screen widget (APK 14+): the open list items, sent to Android whenever they change.
+// Home-screen widget (APK 14+): the open list items, sent to Android whenever they change. Android talks to Google itself, so it gets Google's numbers.
 let lastAndroidWidget = '', lastAndroidPlaces = '', lastAndroidAuth = '';
 function syncAndroidWidget() {
   if (!AndroidDevice.syncWidget || !S || !Array.isArray(S.items)) return;
-  const items = S.items.filter(i => !i.done).map(i => ({id: Number(i.id) || 0, n: String(i.n || ''), e: String(i.e || ''), g: String(i.g || 'other')}));
+  const items = S.items.filter(i => !i.done && !LIVE.isNew(i.id)).map(i => ({id: Number(LIVE.id(i.id)) || 0, n: String(i.n || ''), e: String(i.e || ''), g: String(i.g || 'other')}));
   const data = JSON.stringify({title: localLabel('Shopping list', 'Список покупок'), empty: localLabel('Nothing to buy', 'Ничего не нужно'), items});
   if (data !== lastAndroidWidget) { lastAndroidWidget = data; AndroidDevice.syncWidget(data); }
   syncAndroidPlaces();
@@ -261,7 +261,7 @@ window.syncAndroidPlaces = async function syncAndroidPlaces() {
     if (placeAt(p.homeAt)) places.push({id: 'home', key: 'home', name: localLabel('Home', 'Дом'), lat: p.homeAt[0], lng: p.homeAt[1]});
     if (placeAt(p.workAt)) places.push({id: 'work', key: 'work', name: localLabel('Work', 'Работа'), lat: p.workAt[0], lng: p.workAt[1]});
     (p.extra || []).forEach(x => { if (placeAt(x.at)) places.push({id: String(x.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60) || 'x', key: x.name.toLowerCase(), name: x.name, lat: x.at[0], lng: x.at[1]}); });
-    const data = JSON.stringify({places, rems: (S.placeReminders || []).map(r => ({id: r.id, text: r.text, place: r.place}))});
+    const data = JSON.stringify({places, rems: (S.placeReminders || []).filter(r => !LIVE.isNew(r.id)).map(r => ({id: LIVE.id(r.id), text: r.text, place: r.place}))});
     if (data !== lastAndroidPlaces) { lastAndroidPlaces = data; AndroidDevice.syncPlaces(data); }
   } finally { androidPlacesBusy = false; }
 };

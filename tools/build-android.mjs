@@ -19,6 +19,7 @@ else if (run.status !== 0) { writeFileSync(at('android/index.merge.html'), run.s
 else writeFileSync(at('android/index.html'), run.stdout.replace(/const APP_VERSION = 'android [^']+'/, `const APP_VERSION = 'android ${version}'`));
 
 const manifest = JSON.parse(readFileSync(at('android/manifest.json'), 'utf8')), page = readFileSync(at('android/index.html'), 'utf8');
+if (!/http-equiv="Content-Security-Policy" content="[^"]*connect-src [^;"]*wss:/.test(page)) { console.error('The security rules at the top of android/index.html do not allow the live connection (connect-src … wss:): add it and run with --manifest.'); process.exit(1); }
 for (const [, font] of page.matchAll(/url\(([\w-]+\.woff2)\)/g)) manifest.files[font] ||= { url: font };
 // The 3D Domo: the scripts this page names, and every picture of his world. What no page uses any more leaves the list (the file itself may stay on the site for pages still open).
 const world = Object.values(JSON.parse(page.match(/^const WORLD = (\{.*?\});/m)[1])), own = new Set([...world.map(f => 'world/' + f), ...readdirSync(at('world/v1')).map(f => 'world/v1/' + f)]);
