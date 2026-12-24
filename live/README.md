@@ -14,7 +14,7 @@ Google stays the owner of the data. Whatever Google answers replaces the copy he
 2. In the Cloudflare dashboard: **Workers & Pages**, **Create application**, **GitHub**, repository `Domo`.
 3. Project name `domo-live`, root directory `live`, build command empty, deploy command `npx wrangler deploy`. **Save and Deploy**.
 4. Cloudflare shows the address, `https://domo-live.<account>.workers.dev`. Opened in a browser it says "Domo live 1".
-5. Put the address into `LIVE_URL` near the top of `index.html`, add Cloudflare to `privacy.html`, and release the app as usual. The admin now has a switch in Menu, Preferences: "Instant sharing (trial)". For everybody else nothing changes.
+5. Put the address into `LIVE_URL` near the top of `index.html`, add this sentence to `privacy.html` under the one about the Google account (and today's date at its top), and release the app as usual: "With instant sharing on, a copy of what each family member sees in Domo is also kept in the app owner's Cloudflare account, so that changes reach everyone at once. A copy nobody uses for 30 days is deleted." The admin now has a switch in Menu, Preferences: "Instant sharing (trial)". For everybody else nothing changes.
 6. When the trial went well, set `LIVE_ALL` to `true` and release again.
 
 Two settings save needless builds, both under **Settings**, **Build**: build watch paths `live/*`, and preview builds off.

@@ -2944,10 +2944,12 @@ const LIVE = (() => {
     tag = ''; began = start || Date.now();
     if (liveOn()) { save(); if (inTG && !token() && tgId() && !take.asked) { take.asked = 1; call('make_token', null, { quiet: true }).then(j => { if (j.token) { store.set('domo_live_tg', JSON.stringify({ id: tgId(), token: j.token })); connect(); } }).catch(() => {}); }
       connect(); later('catch', 300, async () => { const j = await catchUp(); if (j?.meeting && !tag) later('catch', 5000, catchUp); }); }
-    // Google answers this phone. What the live server has taken but cannot bring there, because it is cut off or out of reach for a minute, goes from here.
+    takeBack(); return compose();
+  }
+  /** Google answers this phone, with news or without. What the live server has taken but cannot bring there, because it is cut off or out of reach for a minute, goes from here. */
+  function takeBack() {
     const left = taken(); if (left.length && cut && usable()) void ask({ back: left.map(c => c.cid) }); else if (!usable()) left.forEach(c => { if (!liveOn() || Date.now() - c.taken > MINUTE) reclaim(c, Date.now()); });
     if (unsent().length) later('pump', 400, pump);
-    return compose();
   }
   /** The saved data of the last opening, with the changes that had not arrived then. */
   function boot(state) {
@@ -2970,7 +2972,7 @@ const LIVE = (() => {
   addEventListener('pagehide', flush);
   addEventListener('offline', hangUp);
   addEventListener('online', () => { fails = down = 0; if (!active() || !base) return; unsent().forEach(c => { c.next = 0; }); connect(); void pump(); });
-  return { active, takes, send, look, before, take, boot, stop, turn, settled, changed, newId, id: x => real[x] ?? x, isNew: x => QUICK.isTemp(real[x] ?? x), state: () => ({ on: liveOn(), open, usable: usable() && !cut, waiting: unsent().length, onWay: taken().length, tag, cut }) };
+  return { active, takes, send, look, before, take, takeBack, boot, stop, turn, settled, changed, newId, id: x => real[x] ?? x, isNew: x => QUICK.isTemp(real[x] ?? x), state: () => ({ on: liveOn(), open, usable: usable() && !cut, waiting: unsent().length, onWay: taken().length, tag, cut }) };
 })();
 async function call(action, extra, opt) {
   const auth = inTG ? { initData: tg.initData } : store.get('nest_token') ? { token: store.get('nest_token') } : null;
@@ -2997,7 +2999,7 @@ async function call(action, extra, opt) {
       if (/connect (Nest|Domo) again/i.test(j.error || '') && !inTG) { store.set('nest_token', null); showConnect(); }
       throw new Error(j.error || 'Something went wrong');
     }
-    if (action === 'state' && j.same) { fine = true; return j; } // nothing changed since our copy
+    if (action === 'state' && j.same) { fine = true; LIVE.takeBack(); return j; } // nothing changed since our copy
     let appliedState = false;
     if (j.state) {
       if (opt?.rowWrite) {

@@ -27,7 +27,8 @@ try {
   const token = localStorage.getItem('nest_token');
   if (token && !localStorage.getItem('nest_join') && !location.hash && !/tgWebApp/.test(location.search) && !window.Telegram) {
     const m = liveOn() && JSON.parse(localStorage.getItem('domo_live_' + LANG) || 'null'), live = m && m.home ? m : null, fresh = live && !live.tag ? 1 : undefined; // live: what this phone saw last time
-    EARLY = { token, lang: LANG, live, fresh, at: Date.now(), answer: live ? fetch(LIVE_URL + '/api/' + live.home, { method: 'POST', body: JSON.stringify({ v: 1, n: 0, token, lang: LANG, since: live.tag, fresh }) })
+    const mine = live && Object.keys(localStorage).filter(k => k.startsWith('domo_out_')).map(k => k.slice(9)); // changes that were still on their way
+    EARLY = { token, lang: LANG, live, fresh, at: Date.now(), answer: live ? fetch(LIVE_URL + '/api/' + live.home, { method: 'POST', body: JSON.stringify({ v: 1, n: 0, token, lang: LANG, since: live.tag, fresh, mine }) })
       : fetch(API, { method: 'POST', body: JSON.stringify({ token, action: 'state', lang: LANG }) }) };
     EARLY.answer.catch(() => {});
   }
@@ -214,6 +215,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .pend.ok .pi::after{content:'✓';display:block;color:#fff;font-size:12px;line-height:16px;text-align:center;font-weight:900}
 .pend.out{opacity:0;transform:translateY(-6px)}
 .pend.wait .pi{animation:none;border-style:dashed;border-color:rgb(var(--ink-rgb)/.3)}
+.pend.no .pi{animation:none;border:0;background:var(--bad-fill)}
+.pend.no .pi::after{content:'!';display:block;color:#fff;font-size:12px;line-height:16px;text-align:center;font-weight:900}
+.pend.no .pt{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
 .pend .pundo{flex:none;border:0;border-radius:999px;background:var(--cream-2);color:var(--plum);font:inherit;font-size:13px;font-weight:800;padding:9px 14px;cursor:pointer}
 .pend .pundo:disabled{opacity:.5}
 .bar.budget .fill{background:linear-gradient(90deg,#7ED09A,#2FB36B)}
@@ -2316,8 +2320,12 @@ function thinking(on) {
 // ---------- on-device cache: show saved data instantly, refresh in the background ----------
 const cacheGet = k => { try { const x = JSON.parse(localStorage.getItem('nc_' + k) || 'null'); return x ? x.v : null; } catch (e) { return null; } };
 const cacheAge = k => { try { const x = JSON.parse(localStorage.getItem('nc_' + k) || 'null'); return x ? Date.now() - x.t : Infinity; } catch (e) { return Infinity; } };
-const cacheSet = (k, v) => { try { localStorage.setItem('nc_' + k, JSON.stringify({ t: Date.now(), v })); } catch (e) {
-  try { Object.keys(localStorage).filter(x => x.indexOf('nc_p_') === 0 || x.indexOf('nc_r_') === 0 || x.indexOf('nc_c_') === 0).forEach(x => localStorage.removeItem(x)); } catch (e2) {} } };
+/** Saves something on this device. When it is full, old pages make room. false: it could not be saved. */
+function putHere(k, text) {
+  for (let i = 0; i < 2; i++) try { localStorage.setItem(k, text); return true; } catch (e) { try { Object.keys(localStorage).filter(x => /^nc_[prc]_/.test(x)).forEach(x => localStorage.removeItem(x)); } catch (e2) {} }
+  return false;
+}
+const cacheSet = (k, v) => putHere('nc_' + k, JSON.stringify({ t: Date.now(), v }));
 const cacheClear = () => { try { Object.keys(localStorage).filter(x => x.indexOf('nc_') === 0).forEach(x => localStorage.removeItem(x)); } catch (e) {} };
 const stateKey = () => 'state_' + LANG, mealsKey = () => 'meals_' + MEALS.scope + '_' + LANG;
 
@@ -2494,7 +2502,7 @@ const QUICK = (() => {
     else if (action === 'place_rem_add') { c.id = tempId(cid); c.had = (S.placeReminders || []).map(r => r.id); }
     else if (action === 'date_save') { const x = d.data, L = S.dates || [], old = L.find(e => e.id === x.id) || L.find(e => low(e.name) === low(x.name) && e.kind === dateKind(x)); c.id = old?.id || 'tmp' + cid; c.sameName = low(old?.name) === low(x.name); }
     else if (action === 'fin' && d.op === 'bill_save') { const x = d.data, L = S.money.bills, old = x.id ? L.find(b => b.id === x.id) : billNamed(L, x.name); c.id = old?.id || tempId(cid); c.sameName = low(old?.name) === low(x.name); }
-    return c;
+    c.was = seen(S, c); return c;
   }
 
   function trimBasket(items) { // the basket keeps the newest 15, as Google does
@@ -2590,17 +2598,53 @@ const QUICK = (() => {
     return S;
   }
 
+  // ---------- does a change still fit? It may have waited: on a phone without internet, or here while Google was away. ----------
+
+  /** What a change depends on: a few fields of its row, as its author saw them. null: there was no such row. undefined: it depends on nothing. */
+  function seen(S, c) {
+    const d = c.data, x = d.data || {}, of = (L, id, fields) => { const row = (L || []).find(r => r.id === id); return row ? fields(row) : null; };
+    switch (c.action) {
+      case 'tick': case 'untick': return of(S.items, d.id, i => [!!i.done]);
+      case 'item_claim': return of(S.items, d.id, i => [!!i.done, !!i.cl]);
+      case 'item_edit': case 'del_item': return of(S.items, d.id, i => [i.n]);
+      case 'clear_bought': return S.items.filter(i => i.done).map(i => i.id);
+      case 'cancel_reminder': return of(S.reminders, d.id, r => [r.originalText]);
+      case 'reminder_edit': return of(S.reminders, d.id, r => [r.originalText, r.repeatCode === 'none' ? r.ts : r.ts % 864e5, r.repeatCode]); // a repeated one moves on by itself, its time of day stays
+      case 'date_del': return of(S.dates, d.id, e => [e.name, e.m, e.d, e.y || 0]);
+      case 'date_save': return of(S.dates, (S.dates || []).find(e => e.id === c.id || (!x.id && low(e.name) === low(x.name) && e.kind === dateKind(x)))?.id, e => [e.name, e.m, e.d, e.y || 0]);
+      case 'fin': { const L = S.money?.bills; if (!L) return undefined;
+        if (d.op === 'bill_save') return of(L, (L.find(b => b.id === c.id) || (x.id ? null : billNamed(L, x.name)))?.id, b => [b.name, b.amount, b.cur, b.day]);
+        return of(L, x.id, b => d.op === 'bill_del' ? [b.name] : [S.money.monthKey, !!b.paid]); }
+    }
+  }
   /** Sending these twice would do them twice at Google: look first whenever it is not certain what happened. */
   const once = c => c.action === 'note_add' || c.action === 'place_rem_add' || isPaid(c);
-  /** Has Google already done it? S: what Google says now; had: what was there before the change was made. */
+  /** Has Google already done it? S: what Google says now. c.had: what was there before the change was made. */
   function there(S, c) {
     if (isPaid(c)) return !!S.money?.bills.find(b => b.id === bill(c).id)?.paid;
-    const text = cut(c.data.text, 200), added = L => (L || []).filter(x => !c.had.includes(x.id));
-    return c.action === 'note_add' ? added(S.notes).some(n => n.text === text || low(n.by) === low(S.me)) : c.action === 'place_rem_add' && added(S.placeReminders).some(r => r.text === text);
+    const d = c.data, text = cut(d.text, 200), added = L => (L || []).filter(x => !c.had?.includes(x.id) && x.text === text);
+    return c.action === 'note_add' ? added(S.notes).length > 0 : c.action === 'place_rem_add' && added(S.placeReminders).some(r => low(r.place) === low(cut(d.place, 40)));
   }
+  /** Compared with what Google says now: 'ok': send it. 'done': it is there already. 'clash': somebody has changed the same thing meanwhile, and theirs stays. */
+  function fits(S, c) {
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), was = c.was, now = seen(S, c);
+    if (isPaid(c) && was && now && was[0] !== now[0]) return 'clash'; // the payment was for another month
+    if (once(c) && there(S, c)) return 'done';
+    if (was === undefined || now === undefined || same(was, now)) return 'ok';
+    if (c.action === 'clear_bought') return !now.length ? 'done' : now.every(id => was?.includes(id)) ? 'ok' : 'clash';
+    if (!now) return isPaid(c) || /_edit$|_save$/.test(c.action) || c.data.op === 'bill_save' ? 'clash' : 'done'; // the row is gone
+    return same(seen(apply(S, { ...c, at: Date.now() }, { who: S.me, mine: true, name: x => x }), c), now) ? 'done' : 'clash';
+  }
+  /** Do two changes concern the same thing? Then they have to stay in order. */
+  function meets(a, b) {
+    const page = c => c.action === 'item_claim' ? 'list' : /^place_/.test(c.action) ? 'places' : /^date_/.test(c.action) ? 'dates' : AREA[c.action];
+    const about = c => { const d = c.data, x = d.data || {}; return [d.id, x.id, c.id, ...(d.ids || []), ...(c.rows || []).flatMap(r => [r.id, low(r.n)]), d.k, low(d.name), low(x.name), /_add$/.test(c.action) && low(d.text), c.action === 'low_auto' && '*auto'].filter(v => v || v === 0).map(String); };
+    if (page(a) !== page(b)) return false; if (a.action === 'clear_bought' || b.action === 'clear_bought') return true;
+    const A = about(a); return about(b).some(v => A.includes(v));
+  }
+  /** A change to something new that Google has not numbered yet: it cannot be sent before that. */
+  const unnumbered = c => [c.data.id, c.data.data?.id, ...(c.data.ids || [])].some(id => id !== undefined && isTemp(id));
 
-  /** Nothing to do any more: the bill is already paid. */
-  const done = (S, c) => isPaid(c) && there(S, c);
   /** Words somebody wrote: Google translates them for people who use Domo in another language. */
   const wrote = c => /_add$|_edit$|_save$/.test(c.action) || (c.action === 'fin' && c.data.op === 'bill_save');
 
@@ -2609,10 +2653,10 @@ const QUICK = (() => {
     const out = {}, fresh = (a, b) => (b || []).filter(x => !has(a, x.id)), take = (temp, x) => { if (x && isTemp(temp)) out[temp] = x.id; };
     if (c.rows) {
       const left = fresh(before.items, after.items), rest = [];
-      c.rows.forEach(r => { if (!isTemp(r.id)) return; const i = left.findIndex(x => low(x.n) === low(r.n)); if (i < 0) rest.push(r); else take(r.id, left.splice(i, 1)[0]); });
+      c.rows.forEach(r => { if (!isTemp(r.id)) return; const named = x => low(x.n) === low(r.n), i = left.findIndex(named), old = i < 0 && (after.items || []).find(named); if (i >= 0) take(r.id, left.splice(i, 1)[0]); else if (old) take(r.id, old); else rest.push(r); });
       rest.forEach(r => take(r.id, left.shift())); // shown in another language than it was typed in: by order
-    } else if (c.action === 'note_add') { const L = fresh(before.notes, after.notes), text = cut(c.data.text, 200); take(c.id, L.filter(n => n.text === text).pop() || L.pop()); }
-    else if (c.action === 'place_rem_add') take(c.id, fresh(before.placeReminders, after.placeReminders).pop());
+    } else if (c.action === 'note_add') { const text = cut(c.data.text, 200); take(c.id, (after.notes || []).filter(n => n.text === text && !c.had?.includes(n.id)).pop() || fresh(before.notes, after.notes).pop()); }
+    else if (c.action === 'place_rem_add') { const text = cut(c.data.text, 200); take(c.id, (after.placeReminders || []).filter(x => x.text === text && !c.had?.includes(x.id)).pop() || fresh(before.placeReminders, after.placeReminders).pop()); }
     else if (c.action === 'date_save') { const x = c.data.data; take(c.id, (after.dates || []).find(e => low(e.name) === low(x.name) && e.kind === dateKind(x)) || fresh(before.dates, after.dates)[0]); }
     else if (c.action === 'fin' && c.data.op === 'bill_save') take(c.id, billNamed(after.money?.bills || [], bill(c).name) || fresh(before.money?.bills, after.money?.bills)[0]);
     return out;
@@ -2625,6 +2669,7 @@ const QUICK = (() => {
     if (d.data?.id !== undefined) d.data = { ...d.data, id: real(d.data.id) };
     if (c.id !== undefined) out.id = real(c.id);
     if (c.had) out.had = c.had.map(real);
+    if (c.action === 'clear_bought' && Array.isArray(c.was)) out.was = c.was.map(real);
     if (c.rows) out.rows = c.rows.map(r => ({ ...r, id: real(r.id) }));
     return out;
   }
@@ -2636,29 +2681,36 @@ const QUICK = (() => {
   /** Names differ by language: the same person sits at the same place in everybody's member list. */
   const nameFor = (viewer, author) => name => { const i = (author.household?.members || []).findIndex(m => low(m) === low(name)); return viewer.household?.members?.[i] || name; };
 
-  return { takes, make, apply, once, there, done, wrote, numbers, renumber, about, nameFor, isTemp };
+  /** Google had a problem of its own: worth trying again. Anything else it says is a refusal. */
+  const passing = error => /lock|timed? ?out|too many|try again|попробуй|quota|rate limit|temporar|unavailable|internal error|server error|exception|service /i.test(error || '');
+  /** It will not work again today: as if there were no answer. */
+  const usedUp = error => /too many times|quota|for one day/i.test(error || '');
+
+  return { passing, usedUp, takes, make, apply, once, isPaid, there, fits, meets, unnumbered, wrote, numbers, renumber, about, nameFor, isTemp };
 })();
 /* quick:end */
 // ---------- the family's live server: the list, notes, reminders, dates and bills change at once, here and on the other phones ----------
-// A tap counts on this phone right away and is kept until it has arrived, also without internet. It goes to the live server, and from there to everybody and to Google.
-// When the live server is not there, the same change goes to Google directly. While it is switched off none of this is used and Domo talks to Google only.
+// A tap counts on this phone right away and is kept until Google certainly has it, also without internet. It goes to the live server, and from there to everybody and to Google.
+// When the live server is not there or cannot reach Google, the same change goes to Google directly. While it is switched off none of this is used and Domo talks to Google only.
 const LIVE = (() => {
-  const mine = new Map(), real = {}, shown = new Map(), asks = new Map(), timers = {}; // mine: my changes on their way. real: our numbers → Google's. shown: Google's → the one this phone goes on using
-  let base = null, tag = '', began = 0, sock = null, who = '', open = false, alive = 0, count = 0, heard = -1, down = 0, fails = 0, tries = 0, painting = 0, saving = null, recalled = false;
+  const MINUTE = 60000, BOX = 'domo_out_', timers = {}, asks = new Map(), shown = new Map(), real = {}, leave = new Set(); // real: our numbers → Google's. shown: Google's → the one this phone goes on using. leave: brought to Google from here, so the live server may forget them
+  // My changes on their way. asked: when the live server may have got it. taken: when it said it has it. tried: when it may have reached Google from here. sent: when Google had it. inside: the newest data contains it. next: when to try again.
+  const mine = new Map();
+  let base = null, tag = '', began = 0, sock = null, who = '', open = false, alive = 0, count = 0, heard = -1, down = 0, fails = 0, tries = 0, painting = 0, saving = null, recalled = false, cut = false, full = false, people = 0, reached = 0;
   const offline = () => navigator.onLine === false, later = (name, ms, fn) => { clearTimeout(timers[name]); timers[name] = setTimeout(fn, ms); };
   const tgId = () => String(tg?.initDataUnsafe?.user?.id || '');
   const token = () => { if (!inTG) return store.get('nest_token') || ''; try { const x = JSON.parse(store.get('domo_live_tg') || '{}'); return x.id && x.id === tgId() ? x.token : ''; } catch (e) { return ''; } };
   const home = () => { const id = String(base?.household?.id ?? ''); return /^[\w-]{1,64}$/.test(id) ? id : ''; };
   const account = () => home() + '|' + (base?.deviceAccountKey || '');
-  const active = () => liveOn() || mine.size > 0; // switched off with something still on its way: that is delivered first
+  const own = () => [...mine.values()].filter(c => c.acct === account()), unsent = () => own().filter(c => !c.taken && !c.sent), taken = () => own().filter(c => c.taken && !c.sent);
+  const active = () => liveOn() || own().some(c => !c.sent); // switched off with something still on its way: that is delivered first
   const usable = () => liveOn() && !!base && !base.needsSetup && !!home() && !!token() && Date.now() >= down;
-  const unsent = () => [...mine.values()].filter(c => !c.taken && !c.sent && c.acct === account());
 
   // ---- what this phone shows ----
 
   /** The newest data with my own changes on top that are not part of it yet. A copy, so the pages may alter it freely. */
   function compose() {
-    const me = { who: base.me, mine: true, name: x => x }, out = JSON.parse(JSON.stringify([...mine.values()].filter(c => c.acct === account() && (tag ? !c.inside : !(c.sent <= began)))
+    const me = { who: base.me, mine: true, name: x => x }, out = JSON.parse(JSON.stringify(own().filter(c => tag ? !c.inside : !(c.sent <= began))
       .reduce((s, c) => { try { return QUICK.apply(s, c.change, me); } catch (e) { return s; } }, base)));
     if (shown.size) [out.items, out.reminders, out.placeReminders, out.notes, out.dates, out.money?.bills].forEach(L => L?.forEach(x => { if (shown.has(x.id)) x.id = shown.get(x.id); }));
     return out;
@@ -2676,8 +2728,8 @@ const LIVE = (() => {
     });
   }
   function settle() { S.items.filter(i => !i.done && i.g === 'groceries').forEach(lookupGroceryOffer); checkTodayPreview(); if (skySalaryCode) setTimeout(offerSkySalary, 0); }
-  function save() { saving = { lang: LANG, base, mark: JSON.stringify({ home: home(), tag }) }; later('save', 1200, flush); } // for the next opening
-  function flush() { if (!saving) return; const x = saving; saving = null; clearTimeout(timers.save); cacheSet('state_' + x.lang, x.base); if (liveOn()) store.set('domo_live_' + x.lang, x.mark); }
+  function save() { saving = { lang: LANG, base, home: home(), tag }; later('save', 1200, flush); } // for the next opening
+  function flush() { if (!saving) return; const x = saving; saving = null; clearTimeout(timers.save); const kept = cacheSet('state_' + x.lang, x.base); if (liveOn()) store.set('domo_live_' + x.lang, JSON.stringify({ home: x.home, tag: kept ? x.tag : '' })); }
   /** Google has numbered new things. On this phone they keep the number they have, so nothing jumps and open windows go on working. */
   function learn(ids) {
     const lists = S ? [S.items, S.reminders, S.placeReminders, S.notes, S.dates, S.money?.bills] : []; let news = false;
@@ -2687,45 +2739,55 @@ const LIVE = (() => {
 
   // ---- talking to the live server ----
 
-  const body = (q, no) => JSON.stringify({ v: 1, n: no, token: token(), lang: LANG, since: tag, fresh: q.fresh, changes: q.changes });
+  /** Every question also asks what became of the changes it has taken. people: it was about who may see what. back: this phone brings these to Google itself. */
+  const question = q => { const some = L => L.length ? L : undefined; return { ...q, people: (q.fresh && people) || undefined, mine: some(taken().map(c => c.cid)), back: some([...leave, ...(q.back || [])]) }; };
+  const body = (q, no, push) => JSON.stringify({ v: 1, n: no, token: token(), lang: LANG, since: tag, fresh: q.fresh, people: q.people, push, changes: q.changes, mine: q.mine, back: q.back });
   /** What it says. q: my question, if this is an answer. While the connection is open only that counts, so nothing is shown in the wrong order. */
   function hear(j, q) {
     if (!j || j.ok === false) return;
-    if (j.ids) learn(j.ids);
+    reached = Date.now(); if (j.ids) learn(j.ids);
     // After Google itself has changed something, only an answer that already knows about it is shown.
-    const counts = !tag ? !!q?.fresh && q.asked >= began && !j.stale : q?.http ? !open && q.no > heard : true; let news = null;
+    const now = Date.now(), turned = (q || 'cut' in j) && cut !== !!j.cut; if (turned) cut = !cut; // it cannot reach Google, or can again
+    const counts = !tag ? !!q?.fresh && q.asked >= began && !j.stale : q?.http ? !open && q.no > heard : true; let news = null, solid = false, again = false; // solid: the data here is what it speaks of
     if (q?.http) heard = Math.max(heard, q.no);
     if (!tag && !counts && q?.fresh && q.asked < began) later('catch', 300, catchUp); // asked too early: once more
-    if (counts) {
+    if (counts && j.tag) {
+      solid = true;
       if (j.state) { news = j.state; base = j.state; tag = j.tag; }
-      else if (j.patch && j.from === tag) { if (j.tag !== tag) { news = j.patch; base = { ...base, ...j.patch }; tag = j.tag; } }
-      else if (j.patch && j.tag !== tag) later('gap', 50, () => ask({})); // something was missed: ask for everything
-      if (j.waiting) mine.forEach(c => { if (!c.taken) return; if (j.waiting.includes(c.cid)) c.inside = true; else if (q?.asked > c.taken) arrived(c); });
+      else if (j.tag !== tag) { if (j.patch && j.from === tag) { news = j.patch; base = { ...base, ...j.patch }; tag = j.tag; } else { solid = false; later('gap', 50, () => ask({})); } } // something was missed: ask for everything
     }
-    for (const r of j.results || []) { const c = mine.get(r.cid); if (!c) continue; if (r.ok) { c.taken = Date.now(); c.inside = counts && !(q?.http && open); drop(c.cid); } else c.google = true; }
-    for (const cid of j.sent || []) { const c = mine.get(cid); if (c) arrived(c); }
-    for (const r of j.refused || []) { refuse(r); news = news || {}; }
+    for (const r of j.results || []) { const c = mine.get(r.cid); if (!c || c.sent) continue; if (r.ok) { c.taken = now; c.inside = solid; keep(c); } else c.google = true; }
+    for (const c of own()) if (!c.sent && j.waiting?.includes(c.cid)) { if (!c.taken) { c.taken = now; keep(c); } c.inside ||= solid; c.slow = now - c.taken > MINUTE; }
+    for (const cid of j.sent || []) { const c = mine.get(cid); if (!c) continue; arrived(c); c.inside ||= solid; }
+    if (q && solid) mine.forEach(c => { if (c.sent && c.sent <= q.asked) c.inside = true; });
+    if (j.refused && refuse(j.refused)) news ||= {};
+    for (const cid of j.lost || []) { const c = mine.get(cid); if (c?.taken < q?.asked && !c.sent && c.acct === account()) { reclaim(c, now); again = true; } }
+    for (const b of j.back || []) { const c = mine.get(b.cid); if (c && !c.sent) { reclaim(c, b.tried && now); c.asked = 0; keep(c); again = true; } }
+    if (q?.back) { q.back.forEach(cid => leave.delete(cid)); remember(); }
+    if (q?.people) people = 0;
     if (news) show(news);
     if (mine.size) waitRow();
+    if (again) void pump();
+    if (turned) { if (cut) call('state', null, { background: true, silent: true }).catch(() => {}); else later('catch', 300, catchUp); } // cut off: this phone asks Google itself
   }
   function connect() {
-    if (!liveOn() || !base || document.hidden || offline()) return;
+    if (!liveOn() || !base || document.hidden || full || offline()) return;
     if (Date.now() < down) return later('connect', down - Date.now() + 100, connect); // it was not there a moment ago
     if (!usable()) return;
     const now = [home(), token(), LANG].join('|'); if (sock && who === now) return;
     hangUp(); who = now; let ws; try { ws = new WebSocket(LIVE_URL.replace(/^http/, 'ws') + '/ws/' + home()); } catch (e) { return; }
     sock = ws; const slow = setTimeout(() => { if (sock === ws && !open) lost(); }, 25000);
-    ws.onopen = () => bySocket({ fresh: tag ? undefined : 1 }, 30000);
+    ws.onopen = () => bySocket(question({ fresh: tag ? undefined : 1 }), 30000);
     ws.onmessage = e => { if (sock !== ws) return; alive = Date.now(); if (e.data === 'pong') return; let j; try { j = JSON.parse(e.data); } catch (x) { return; }
       clearTimeout(slow); const q = asks.get(j.n), first = !open; open = true; tries = fails = down = 0; hear(j, q); q?.done(j); if (first && unsent().length) void pump(); };
     ws.onclose = e => { clearTimeout(slow); if (sock === ws) lost(e.code); };
   }
   function hangUp() { const ws = sock; sock = null; open = false; [...asks.values()].forEach(q => q.done(null)); if (ws) try { ws.close(); } catch (e) {} }
-  function lost(code) { hangUp(); if (code === 4000 || code === 4001) down = Date.now() + 60000; later('connect', Math.min(30000, 1000 * 2 ** Math.min(tries++, 5)), connect); } // 400x: it does not know me here, Google will say why
+  function lost(code) { hangUp(); if (code === 4000 || code === 4001) down = Date.now() + MINUTE; full = code === 4002; later('connect', Math.min(30000, 1000 * 2 ** Math.min(tries++, 5)), connect); } // 4000, 4001: it does not know me here, Google will say why. 4002: Domo is open in too many places, so this one only asks
   function bySocket(q, ms) {
     return new Promise(done => {
       const no = ++count, x = { ...q, no, asked: Date.now(), done: j => { if (!asks.delete(no)) return; clearTimeout(x.timer); done(j); } }; asks.set(no, x); x.timer = setTimeout(() => x.done(null), ms);
-      try { sock.send(body(q, no)); if (ms > 4000) sock.send('ping'); } catch (e) { return x.done(null); }
+      try { sock.send(body(q, no, q.changes ? 1 : undefined)); if (ms > 4000) sock.send('ping'); } catch (e) { return x.done(null); }
       setTimeout(() => { if (asks.has(no) && alive < x.asked && sock) lost(); }, 4000); // not even a pong: the connection is dead
     });
   }
@@ -2734,84 +2796,131 @@ const LIVE = (() => {
     try { const r = await fetch(LIVE_URL + '/api/' + home(), { method: 'POST', body: body(q, no), signal: stop.signal, keepalive: document.hidden }), j = await r.json(); if (typeof j?.ok !== 'boolean') return null; hear(j, x); return j; }
     catch (e) { return null; } finally { clearTimeout(timer); }
   }
-  async function ask(q, ms = q.fresh ? 25000 : 4000) {
-    let j = open ? await bySocket(q, ms) : null;
+  async function ask(what, ms = what.fresh ? 25000 : 4000) {
+    const q = question(what); let j = open ? await bySocket(q, ms) : null;
     if (!j && open) lost();
     if (!j && usable()) j = await byRequest(q, ms);
     if (j) fails = 0; else missed();
     return j;
   }
-  function missed() { if (!offline()) down = Date.now() + [4000, 15000, 60000][Math.min(fails++, 2)]; } // Google directly for a while
+  function missed() { if (offline()) return; down = Date.now() + [4000, 15000, MINUTE][Math.min(fails++, 2)]; taken().forEach(c => { c.slow = Date.now() - c.taken > MINUTE; }); } // Google directly for a while
   const catchUp = () => usable() && !tag && !(sock && !open) ? ask({ fresh: 1 }) : null; // it has not seen yet what Google just told this phone. A connection that is just opening asks for it anyway
 
   // ---- my changes ----
 
-  const keep = c => store.set('domo_out_' + c.cid, JSON.stringify({ cid: c.cid, action: c.action, data: c.data, at: c.at, acct: c.acct, change: c.change, doubt: c.doubt, google: c.google }));
-  const drop = cid => store.set('domo_out_' + cid, null);
+  const keep = c => { c.kept = putHere(BOX + c.cid, JSON.stringify({ cid: c.cid, action: c.action, data: c.data, at: c.at, acct: c.acct, change: c.change, google: c.google, asked: c.asked, taken: c.taken, tried: c.tried })); };
+  const kept = cid => { try { return JSON.parse(localStorage.getItem(BOX + cid)); } catch (e) { return null; } }, drop = cid => store.set(BOX + cid, null);
+  const remember = () => store.set('domo_leave', leave.size ? JSON.stringify([...leave].slice(-100)) : null);
   function recall() { // changes that had not arrived when the app was closed
     if (recalled) return; recalled = true;
-    try { Object.keys(localStorage).filter(k => k.startsWith('domo_out_')).forEach(k => { let c = null; try { c = JSON.parse(localStorage.getItem(k)); } catch (e) {} if (c?.change && Date.now() - c.at < 3 * 864e5) mine.set(c.cid, c); else localStorage.removeItem(k); }); } catch (e) {}
+    try {
+      Object.keys(localStorage).filter(k => k.startsWith(BOX)).forEach(k => { const c = kept(k.slice(BOX.length)); if (c?.change && Date.now() - c.at < 30 * 1440 * MINUTE) mine.set(c.cid, { ...c, kept: true }); else localStorage.removeItem(k); });
+      (JSON.parse(store.get('domo_leave')) || []).forEach(cid => leave.add(cid));
+    } catch (e) {}
   }
-  function arrived(c) { if (c.sent) return; c.sent = Date.now(); c.inside = true; drop(c.cid); domoWriteEpoch++; setTimeout(() => mine.delete(c.cid), 20000); }
-  function refuse(r) { // Google said no, or never answered: the change is taken back, and typed products return to the field
-    const c = mine.get(r.cid), what = r.about || (c && base && QUICK.about(base, c.change)) || ''; mine.delete(r.cid); drop(r.cid); domoWriteEpoch++; uiSound('heavy');
-    if (c?.action === 'list_manual_add') typedBack([].concat(c.data.names || c.data.name));
-    toast((what && localLabel('“' + what + '”: ', '«' + what + '»: ')) + (r.error || localLabel('could not be saved', 'не сохранилось')));
+  function arrived(c, at = Date.now()) {
+    if (c.sent) return; c.sent = at; c.inside = false; drop(c.cid); domoWriteEpoch++;
+    const forget = () => { if (tag ? c.inside : c.sent <= began) mine.delete(c.cid); else setTimeout(forget, 20000); }; setTimeout(forget, 20000);
+  }
+  /** The live server no longer brings this one to Google, or cannot: it goes from here. tried: when it may have got through all the same. */
+  function reclaim(c, tried) { c.asked = c.taken; c.taken = 0; c.inside = c.slow = false; c.tried = tried || c.tried; keep(c); }
+  /** Google said no, somebody was faster, or it could not be saved: taken back here. Typed products return to the field, and a line says what happened until it is tapped away. */
+  function refuse(list) {
+    let any = false;
+    for (const r of list) {
+      const c = mine.get(r.cid); if (!c || c.sent || c.acct !== account()) continue; any = true;
+      const what = r.about || QUICK.about(base, c.change) || '', fresh = [c.change.id, ...(c.change.rows || []).map(x => x.id)].filter(id => id !== undefined && QUICK.isTemp(id));
+      [c, ...own().filter(o => o !== c && !o.sent && [o.data.id, o.data.data?.id, ...(o.data.ids || [])].some(id => fresh.includes(id)))].forEach(o => { mine.delete(o.cid); drop(o.cid); }); // with everything done to a thing that never came to be
+      if (c.action === 'list_manual_add') typedBack([].concat(c.data.names || c.data.name));
+      noRow((what && localLabel('“' + what + '”: ', '«' + what + '»: ')) + (r.error === 'late' ? localLabel('not saved, someone changed it meanwhile', 'не сохранено, это уже изменил кто-то другой') : r.error || localLabel('could not be saved', 'не сохранилось')));
+    }
+    if (any) { domoWriteEpoch++; uiSound('heavy'); show({}); }
+    return any;
   }
   const newId = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const takes = (action, extra) => action !== 'state' && liveOn() && !!S && !!base && QUICK.takes(S, action, extra);
-  /** Makes a change here at once and sends it on its way. */
+  /** Makes a change here at once and sends it on its way. It starts from the data as it was: the page may have painted the result already. */
   function send(action, data, opt) {
     const row = opt?.rowWrite; if (row && domoRowWrites.get(row.key) === row) domoRowWrites.delete(row.key);
     const paid = action === 'fin' && data.op === 'bill_paid' && S.money.bills.find(b => b.id === Number(data.data.id));
-    const cid = opt?.cid || newId(), change = QUICK.renumber(QUICK.make(S, { cid, action, data, at: Date.now() }), real), c = { cid, action, data: change.data, at: change.at, change, acct: account() };
+    const cid = opt?.cid || newId(), change = QUICK.renumber(QUICK.make(compose(), { cid, action, data, at: Date.now() }), real), c = { cid, action, data: change.data, at: change.at, change, acct: account() };
     mine.set(cid, c); keep(c); domoWriteEpoch++; show(); if (!opt?.quiet) render(); void pump();
     if (paid && !opt?.suppressNote) toast('✅ ' + paid.name);
     return { ok: true, state: S, notes: S.notes };
   }
+
+  /** From when on it may go. A note, a place reminder or a paid bill that may have got through already is looked up only when Google must be through with it: after a minute, or after a third of one if only the live server may have it. */
+  const from = (c, direct) => Math.max((direct && c.next) || 0, QUICK.once(c.change) ? Math.max((c.tried || 0) + MINUTE, ((direct && c.asked) || 0) + MINUTE / 3) : 0);
+  /** What can go now, in order. A change waits while an earlier one about the same thing waits. */
+  function ready(direct) { const out = [], held = []; for (const c of unsent()) ((!direct && c.google) || from(c, direct) > Date.now() || held.some(h => QUICK.meets(h.change, c.change)) ? held : out).push(c); return out; }
   async function pump() {
     if (pump.busy) return; pump.busy = true; clearTimeout(timers.pump);
     try {
-      for (let todo; (todo = unsent()).length;) { // also when the phone says it is offline: it may be wrong, and then the try fails at once
-        const some = usable() ? todo.filter(c => !c.google).slice(0, 50) : [];
+      for (const old of unsent()) if (Date.now() - old.at > 10 * 1440 * MINUTE) refuse([{ cid: old.cid }]); // too late for everything
+      while (unsent().length) { // also when the phone says it is offline: it may be wrong, and then the try fails at once
+        const some = usable() && !cut ? ready().slice(0, 50) : [], dead = offline();
         if (some.length) {
-          const j = await ask({ changes: some.map(({ cid, action, data }) => ({ cid, action, data })) });
-          if (!j && offline()) break;
-          if (!j) some.forEach(c => { c.doubt ||= Date.now(); if (mine.has(c.cid)) keep(c); }); // it may have them or not
-          else some.forEach(c => { if (!c.taken) c.google = true; }); // it leaves these to Google
+          const gone = !open && Date.now() - reached > 10000 && some.some(c => QUICK.once(c.change)) && !await ask({}); // is it there at all? Otherwise a note would have to wait until it is certain that nobody has brought it
+          const j = gone ? null : await ask({ changes: some.map(c => ({ cid: c.cid, action: c.action, data: c.data, age: Date.now() - c.at, was: c.change.was, had: c.change.had, doubt: c.tried ? 1 : undefined })) });
+          if (!j && dead && offline()) break;
+          if (!gone) some.forEach(c => { if (c.taken || c.sent || !mine.has(c.cid)) return; if (j) c.google = true; else c.asked = Date.now(); keep(c); }); // an answer: it leaves these to Google. None: it may have them or not
           continue;
         }
-        // Google directly. A note, a paid bill or a place reminder that may have got through is sent again only after a minute, and only if Google does not have it.
-        const c = todo.find(c => !(c.doubt && QUICK.once(c.change) && Date.now() - c.doubt < 60000)); if (!c || !await direct(c)) break;
+        const c = ready(true)[0]; if (!c || await direct(c) === null) break;
       }
-    } finally { pump.busy = false; const n = unsent().length; if (n) { later('pump', offline() ? 15000 : 4000, pump); later('row', 4200, waitRow); } else { waitRow(); if (pump.google) { pump.google = false; void catchUp(); } } }
-  }
-  /** Brings one change to Google. false: no answer, try again later. */
-  async function direct(c) {
-    const auth = inTG ? { initData: tg.initData } : { token: store.get('nest_token') }, start = Date.now();
-    const google = async (action, data) => { const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 45000);
-      try { const j = await (await fetch(API, { method: 'POST', body: JSON.stringify({ ...data, ...auth, action, lang: LANG }), signal: stop.signal })).json(); return typeof j?.ok === 'boolean' ? j : null; } catch (e) { return null; } finally { clearTimeout(timer); } };
-    const state = j => { if (j.state) base = j.state; tag = ''; began = start; }; // the live server does not know of this yet
-    const temp = d => [d.id, d.data?.id, ...(d.ids || [])].some(id => id !== undefined && QUICK.isTemp(id));
-    if ((c.doubt && QUICK.once(c.change)) || temp(c.data)) {
-      const j = await google('state'); if (!j?.ok || !j.state) return false;
-      mine.forEach(o => { if (o.taken && !o.sent) learn(QUICK.numbers(o.change, base, j.state)); });
-      state(j); if (QUICK.once(c.change) && QUICK.there(j.state, c.change)) { arrived(c); show({}); return true; }
-      if (temp(c.data)) { if (Date.now() - c.at < 600000) return false; refuse(c); show({}); return true; }
+    } finally {
+      pump.busy = false; const rest = unsent(); if (pump.google) { pump.google = false; void catchUp(); }
+      if (rest.length) { const soon = Math.min(...rest.map(c => from(c, !usable() || cut || c.google))) - Date.now(); later('pump', Math.min(Math.max(soon, offline() ? 15000 : 4000), MINUTE), pump); later('row', 4200, waitRow); } else waitRow();
     }
-    const j = await google(c.action, c.data);
-    if (!j || /lock|timed? ?out|too many|try again|quota|service |unavailable|server error/i.test(j.error || '')) { if (!offline()) c.doubt ||= start; c.tries = (c.tries || 0) + 1; if (c.tries < 9 || !j) { keep(c); return false; } refuse({ cid: c.cid }); show({}); return true; }
-    if (j.ok) { learn(QUICK.numbers(c.change, base, j.state || { ...base, notes: j.notes })); state(j); arrived(c); pump.google = true; } else refuse({ cid: c.cid, error: j.error });
-    show({ spending: 1 }); return true;
   }
-  /** A quiet line while changes wait for the internet. */
+  /** Brings one change to Google itself. true: settled. false: a problem with this one, others may go on. null: no answer at all. */
+  async function direct(c) {
+    if (c.kept) { const x = kept(c.cid); if (!x) { mine.delete(c.cid); return true; } if (x.tried > (c.tried || 0)) { c.tried = x.tried; return false; } } // Domo is open in a second window, and that one has brought it or is trying
+    const auth = inTG ? { initData: tg.initData } : { token: store.get('nest_token') }, start = Date.now(), dead = offline(), was = c.tried, maybe = c.tried || c.asked, once = QUICK.once(c.change), knows = c.change.was !== undefined;
+    const google = async (action, data) => { const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 45000);
+      try { const j = await (await fetch(API, { method: 'POST', body: JSON.stringify({ ...data, ...auth, action, lang: LANG }), signal: stop.signal })).json(); return typeof j?.ok === 'boolean' && (j.ok || !QUICK.usedUp(j.error)) ? j : null; } catch (e) { return null; } finally { clearTimeout(timer); } };
+    const state = (j, at) => { base = j.state || { ...base, notes: (j.notes || base.notes || []).map(n => base.notes?.find(o => o.id === n.id) || n) }; tag = ''; began = at; }; // the live server does not know of this yet
+    const trouble = j => {
+      if (j && !QUICK.passing(j.error)) { refuse([{ cid: c.cid, error: j.error }]); return true; }
+      c.tries = (c.tries || 0) + 1; if (j && c.tries > 8) { refuse([{ cid: c.cid }]); return true; }
+      c.next = Date.now() + ([4, 8, 15, 30][c.tries - 1] || 60) * 1000; keep(c); return j ? false : null;
+    };
+    // It may be there already, or it waited so long that somebody else was faster: look first.
+    if (QUICK.unnumbered(c.change) || (maybe && (once || knows)) || (knows && (QUICK.isPaid(c.change) || start - c.at > 2 * MINUTE))) {
+      let now = !tag && start - began < 15000 && !maybe && !QUICK.unnumbered(c.change) ? base : null;
+      if (!now) {
+        const note = c.action === 'note_add', j = await (note ? google('note_del', { id: 'none' }) : google('state')); if (!j?.ok || !(j.state || j.notes)) return trouble(j?.ok ? null : j); // the notes as they were written, not translated
+        if (j.state) taken().forEach(o => learn(QUICK.numbers(o.change, base, j.state)));
+        now = j.state || { ...base, notes: j.notes }; state(j, start);
+      }
+      if (QUICK.unnumbered(c.change)) { if (Date.now() - c.at > 10 * MINUTE) refuse([{ cid: c.cid }]); else c.next = Date.now() + 10000; return !mine.has(c.cid); } // the new thing it is about is still on its way
+      const fit = QUICK.fits(now, c.change); if (fit === 'clash') { refuse([{ cid: c.cid, error: 'late' }]); return true; }
+      if (fit === 'done') { arrived(c, start); letGo(c); show({}); return true; }
+    }
+    const at = c.tried = Date.now(); keep(c); // if Domo is closed now, nobody knows whether it got through
+    const j = await google(c.action, c.data);
+    if (!j?.ok) { if ((dead && offline()) || /lock/i.test(j?.error || '')) c.tried = was; return trouble(j); } // it never left this phone, or Google did not begin
+    learn(QUICK.numbers(c.change, base, j.state || { ...base, notes: j.notes })); state(j, at); arrived(c, at); letGo(c); pump.google = true; show({ spending: 1 }); return true;
+  }
+  const letGo = c => { if (c.asked) { leave.add(c.cid); remember(); } };
+
+  /** A quiet line while changes wait for the internet or for Google. */
   function waitRow() {
-    const n = unsent().filter(c => Date.now() - c.at > 4000).length, box = $('pending'); let row = box.querySelector('[data-cid="live"]');
+    const n = own().filter(c => !c.sent && (c.taken ? cut || c.slow : Date.now() - c.at > 4000)).length, box = $('pending'); let row = box.querySelector('[data-cid="live"]');
     if (!n) { if (row) { row.dataset.cid = ''; row.classList.remove('wait'); row.classList.add('ok'); row.querySelector('.ps').textContent = sayLabel.done(); pendClose(row, 900); } return; }
     const text = LANG === 'ru' ? `Сохранено здесь: ${n}` : n === 1 ? '1 change saved here' : `${n} changes saved here`; // short: it has to fit the smallest phones
-    if (row) row.querySelector('.pt').textContent = text; else pendRow(text, 'live', true);
+    if (row) row.querySelector('.pt').textContent = text; else row = pendRow(text, 'live', true);
+    row.querySelector('.ps').textContent = offline() || !usable() ? sayLabel.wait() : localLabel('Waiting for Google', 'Ждёт Google');
   }
-  const settled = ms => new Promise(done => { const end = Date.now() + ms, look = () => [...mine.values()].every(c => c.sent) || Date.now() > end ? done() : setTimeout(look, 60); look(); });
+  /** Something was not saved: that stays on the screen until it is tapped away. */
+  function noRow(text) {
+    const box = $('pending'); if ([...box.querySelectorAll('.no .pt')].some(x => x.textContent === text)) return;
+    const row = document.createElement('div'); row.className = 'pend no'; row.innerHTML = `<i class="pi"></i><span class="pt">${esc(text)}</span><button type="button" class="xx" aria-label="${localLabel('Close', 'Закрыть')}">${CROSS}</button>`;
+    row.querySelector('button').addEventListener('click', () => pendClose(row, 0)); box.prepend(row); box.querySelectorAll('.no').forEach((x, i) => { if (i > 2) x.remove(); }); // three at most, the page needs its room
+  }
+  async function settled(ms) { // waits until my changes are at Google
+    const end = Date.now() + ms; for (let i = 1; own().some(c => !c.sent) && Date.now() < end; i++) { if (i % 10 === 0 && !open && usable() && taken().length) void ask({}); await new Promise(r => setTimeout(r, 60)); }
+  }
 
   // ---- what the rest of the app uses ----
 
@@ -2820,11 +2929,11 @@ const LIVE = (() => {
     const early = typeof EARLY === 'object' && EARLY?.live ? EARLY : null; if (early) EARLY = null;
     if (!usable()) return null;
     connect(); const fresh = opt?.fresh || !tag ? 1 : undefined; let j = null;
-    if (open && !fresh) { void ask({}); return { ok: true, same: true }; } // whatever is new arrives over the connection
+    if (open && !fresh && !cut) { void ask({}); return { ok: true, same: true }; } // whatever is new arrives over the connection
     if (early && early.lang === LANG && early.token === token() && early.live.home === home() && (!fresh || early.fresh)) {
       j = await Promise.race([early.answer.then(r => r.json()).catch(() => null), new Promise(r => setTimeout(r, early.fresh ? 25000 : 4000))]); hear(j, { http: true, no: 0, asked: early.at, fresh: early.fresh }); if (!j) { missed(); return null; } }
-    j ||= await ask({ fresh });
-    if (!j?.ok || (fresh && j.stale)) { if (j?.elsewhere) down = Date.now() + 600000; return null; }
+    if (!cut) j ||= await ask({ fresh });
+    if (!j?.ok || cut || (fresh && j.stale)) { if (j?.elsewhere) down = Date.now() + 10 * MINUTE; return null; }
     if (j.looking && !open) later('look', 5000, () => { if (!open && !document.hidden) void ask({}); }); // it is asking Google; without a connection the news has to be fetched
     if (S) { skySalaryReady = true; settle(); }
     return { ok: true, state: S, same: !!j.same };
@@ -2833,34 +2942,45 @@ const LIVE = (() => {
   async function before(action, extra) {
     const reads = /^(accounts|.+_get|expenses|grocery_.+|person|reminder_transcript|traffic_eta|voice_history|push_.+|make_token|best_store|subs|bank_review)$/, fix = () => extra && QUICK.renumber({ data: extra }, real).data;
     const temp = () => { const d = fix() || {}; return [d.id, d.data?.id, ...(Array.isArray(d.ids) ? d.ids : [])].some(id => id !== undefined && QUICK.isTemp(id)); };
-    if (temp()) await settled(20000); else if (mine.size && !reads.test(action)) await settled(2500);
+    if (temp()) await settled(20000); else if (!reads.test(action)) await settled(2500);
     if (temp()) throw new Error(localLabel('This is still being saved. Try again in a moment.', 'Это ещё сохраняется. Попробуйте чуть позже.'));
     return fix();
   }
   /** An answer from Google itself: newer than the live server's copy until that one has looked too. */
   function take(state, start) {
-    if (!active()) return state;
-    base = state; tag = ''; began = start || Date.now();
+    recall(); base = state; if (!active()) return state;
+    tag = ''; began = start || Date.now();
     if (liveOn()) { save(); if (inTG && !token() && tgId() && !take.asked) { take.asked = 1; call('make_token', null, { quiet: true }).then(j => { if (j.token) { store.set('domo_live_tg', JSON.stringify({ id: tgId(), token: j.token })); connect(); } }).catch(() => {}); }
       connect(); later('catch', 300, async () => { const j = await catchUp(); if (j?.meeting && !tag) later('catch', 5000, catchUp); }); }
-    return compose();
+    takeBack(); return compose();
+  }
+  /** Google answers this phone, with news or without. What the live server has taken but cannot bring there, because it is cut off or out of reach for a minute, goes from here. */
+  function takeBack() {
+    const left = taken(); if (left.length && cut && usable()) void ask({ back: left.map(c => c.cid) }); else if (!usable()) left.forEach(c => { if (!liveOn() || Date.now() - c.taken > MINUTE) reclaim(c, Date.now()); });
+    if (unsent().length) later('pump', 400, pump);
   }
   /** The saved data of the last opening, with the changes that had not arrived then. */
   function boot(state) {
-    flush(); recall(); if (!active()) return state;
-    hangUp(); base = state; began = 0; let m = null; try { m = JSON.parse(store.get('domo_live_' + LANG) || 'null'); } catch (e) {}
-    tag = liveOn() && m?.home === home() ? m.tag : ''; if (mine.size) setTimeout(pump, 400);
+    flush(); recall(); base = state; if (!active()) return state;
+    hangUp(); began = 0; let m = null; try { m = JSON.parse(store.get('domo_live_' + LANG) || 'null'); } catch (e) {}
+    tag = liveOn() && m?.home === home() ? m.tag : ''; if (unsent().length) setTimeout(pump, 400);
     return compose();
   }
-  function stop() { hangUp(); Object.values(timers).forEach(clearTimeout); mine.clear(); shown.clear(); base = saving = null; tag = ''; recalled = false; for (const k in real) delete real[k]; ['en', 'ru'].forEach(L => store.set('domo_live_' + L, null)); }
+  function stop() { hangUp(); Object.values(timers).forEach(clearTimeout); mine.clear(); shown.clear(); base = saving = null; tag = ''; recalled = cut = full = false; people = 0; for (const k in real) delete real[k]; ['en', 'ru'].forEach(L => store.set('domo_live_' + L, null)); }
   /** The trial switch in the menu. */
-  function turn(on) { store.set('domo_live', on ? '1' : LIVE_ALL ? '0' : null); down = fails = 0; if (on) { base = JSON.parse(JSON.stringify(S)); tag = ''; began = Date.now(); connect(); void catchUp(); } else { hangUp(); ['en', 'ru'].forEach(L => store.set('domo_live_' + L, null)); } }
+  function turn(on) {
+    store.set('domo_live', on ? '1' : LIVE_ALL ? '0' : null); down = fails = 0; cut = full = false;
+    if (on) { base = JSON.parse(JSON.stringify(S)); tag = ''; began = Date.now(); connect(); void catchUp(); }
+    else { hangUp(); ['en', 'ru'].forEach(L => store.set('domo_live_' + L, null)); taken().forEach(c => reclaim(c, Date.now())); void pump(); }
+  }
+  /** Something about who belongs here or may see what has changed at Google: the live server has to ask about everybody anew. */
+  function changed() { if (!active()) return; people = 1; tag = ''; began = Date.now(); later('catch', 300, catchUp); }
 
-  document.addEventListener('visibilitychange', () => { clearTimeout(timers.hide); if (document.hidden) { flush(); later('hide', 3000, hangUp); } else { hangUp(); fails = down = 0; if (active()) void pump(); } });
+  document.addEventListener('visibilitychange', () => { clearTimeout(timers.hide); if (document.hidden) { flush(); later('hide', 3000, hangUp); } else { hangUp(); fails = down = 0; full = false; unsent().forEach(c => { c.next = 0; }); if (active()) void pump(); } });
   addEventListener('pagehide', flush);
   addEventListener('offline', hangUp);
-  addEventListener('online', () => { fails = down = 0; if (!active() || !base) return; connect(); void pump(); });
-  return { active, takes, send, look, before, take, boot, stop, turn, settled, newId, id: x => real[x] ?? x, isNew: x => QUICK.isTemp(real[x] ?? x), state: () => ({ on: liveOn(), open, usable: usable(), waiting: unsent().length, tag }) };
+  addEventListener('online', () => { fails = down = 0; if (!active() || !base) return; unsent().forEach(c => { c.next = 0; }); connect(); void pump(); });
+  return { active, takes, send, look, before, take, takeBack, boot, stop, turn, settled, changed, newId, id: x => real[x] ?? x, isNew: x => QUICK.isTemp(real[x] ?? x), state: () => ({ on: liveOn(), open, usable: usable() && !cut, waiting: unsent().length, onWay: taken().length, tag, cut }) };
 })();
 async function call(action, extra, opt) {
   const auth = inTG ? { initData: tg.initData } : store.get('nest_token') ? { token: store.get('nest_token') } : null;
@@ -2887,7 +3007,7 @@ async function call(action, extra, opt) {
       if (/connect (Nest|Domo) again/i.test(j.error || '') && !inTG) { store.set('nest_token', null); showConnect(); }
       throw new Error(j.error || 'Something went wrong');
     }
-    if (action === 'state' && j.same) { fine = true; return j; } // nothing changed since our copy
+    if (action === 'state' && j.same) { fine = true; LIVE.takeBack(); return j; } // nothing changed since our copy
     let appliedState = false;
     if (j.state) {
       if (opt?.rowWrite) {
@@ -2912,6 +3032,7 @@ async function call(action, extra, opt) {
       }
     }
     j.began = began;
+    if (/^(admin_(?!overview)|member_save|join|setup|account_link)/.test(action)) LIVE.changed(); // who belongs here and may see what
     if (j.meals) { cacheSet('meals_' + (j.meals.scope === 'me' ? 'me' : 'family') + '_' + LANG, j.meals); if (!quiet) MEALS.data = j.meals; }
     if (j.person) cacheSet('p_' + j.person.key + '_' + LANG, j.person);
     if (j.receipt) cacheSet('r_' + j.receipt.id, j.receipt);
@@ -8013,7 +8134,7 @@ $('fcBtn').addEventListener('click', () => { store.set('nest_forecast', fcOn() ?
 $('mSignOut').addEventListener('click', async () => {
   const button = $('mSignOut');
   if (button.getAttribute('aria-busy') === 'true') return;
-  if (!await askSheet(localLabel('Sign out of Domo on this device?', 'Выйти из Домо на этом устройстве?'), '', localLabel('Sign out', 'Выйти'))) return;
+  const left = LIVE.active() ? LIVE.state().waiting : 0; if (!await askSheet(localLabel('Sign out of Domo on this device?', 'Выйти из Домо на этом устройстве?'), left ? localLabel(`Not sent yet: ${left}. It will be sent when you sign in here again.`, `Ещё не отправлено: ${left}. Отправится, когда вы снова войдёте здесь.`) : '', localLabel('Sign out', 'Выйти'))) return;
   button.setAttribute('aria-busy', 'true');
   if (LIVE.active()) await LIVE.settled(3000); // what was tapped a moment ago still arrives
   resetWakeOnOpen();
