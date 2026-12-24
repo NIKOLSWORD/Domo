@@ -2688,7 +2688,7 @@ const LIVE = (() => {
   const MINUTE = 60000, BOX = 'domo_out_', timers = {}, asks = new Map(), shown = new Map(), real = {}, leave = new Set(); // real: our numbers → Google's. shown: Google's → the one this phone goes on using. leave: brought to Google from here, so the live server may forget them
   // My changes on their way. asked: when the live server may have got it. taken: when it said it has it. tried: when it may have reached Google from here. sent: when Google had it. inside: the newest data contains it. next: when to try again.
   const mine = new Map();
-  let base = null, tag = '', began = 0, sock = null, who = '', open = false, alive = 0, count = 0, heard = -1, down = 0, fails = 0, tries = 0, painting = 0, saving = null, recalled = false, cut = false, full = false, people = 0;
+  let base = null, tag = '', began = 0, sock = null, who = '', open = false, alive = 0, count = 0, heard = -1, down = 0, fails = 0, tries = 0, painting = 0, saving = null, recalled = false, cut = false, full = false, people = 0, reached = 0;
   const offline = () => navigator.onLine === false, later = (name, ms, fn) => { clearTimeout(timers[name]); timers[name] = setTimeout(fn, ms); };
   const tgId = () => String(tg?.initDataUnsafe?.user?.id || '');
   const token = () => { if (!inTG) return store.get('nest_token') || ''; try { const x = JSON.parse(store.get('domo_live_tg') || '{}'); return x.id && x.id === tgId() ? x.token : ''; } catch (e) { return ''; } };
@@ -2737,7 +2737,7 @@ const LIVE = (() => {
   /** What it says. q: my question, if this is an answer. While the connection is open only that counts, so nothing is shown in the wrong order. */
   function hear(j, q) {
     if (!j || j.ok === false) return;
-    if (j.ids) learn(j.ids);
+    reached = Date.now(); if (j.ids) learn(j.ids);
     // After Google itself has changed something, only an answer that already knows about it is shown.
     const now = Date.now(), turned = (q || 'cut' in j) && cut !== !!j.cut; if (turned) cut = !cut; // it cannot reach Google, or can again
     const counts = !tag ? !!q?.fresh && q.asked >= began && !j.stale : q?.http ? !open && q.no > heard : true; let news = null, solid = false, again = false; // solid: the data here is what it speaks of
@@ -2841,8 +2841,8 @@ const LIVE = (() => {
     return { ok: true, state: S, notes: S.notes };
   }
 
-  /** From when on it may go. A note, a place reminder or a paid bill that may have got through already is looked up only after a minute: Google may still be busy with it. */
-  const from = (c, direct) => Math.max((direct && c.next) || 0, QUICK.once(c.change) ? Math.max(c.tried || 0, (direct && c.asked) || 0) + MINUTE : 0);
+  /** From when on it may go. A note, a place reminder or a paid bill that may have got through already is looked up only when Google must be through with it: after a minute, or after a third of one if only the live server may have it. */
+  const from = (c, direct) => Math.max((direct && c.next) || 0, QUICK.once(c.change) ? Math.max((c.tried || 0) + MINUTE, ((direct && c.asked) || 0) + MINUTE / 3) : 0);
   /** What can go now, in order. A change waits while an earlier one about the same thing waits. */
   function ready(direct) { const out = [], held = []; for (const c of unsent()) ((!direct && c.google) || from(c, direct) > Date.now() || held.some(h => QUICK.meets(h.change, c.change)) ? held : out).push(c); return out; }
   async function pump() {
@@ -2852,9 +2852,10 @@ const LIVE = (() => {
       while (unsent().length) { // also when the phone says it is offline: it may be wrong, and then the try fails at once
         const some = usable() && !cut ? ready().slice(0, 50) : [], dead = offline();
         if (some.length) {
-          const j = await ask({ changes: some.map(c => ({ cid: c.cid, action: c.action, data: c.data, age: Date.now() - c.at, was: c.change.was, had: c.change.had, doubt: c.tried ? 1 : undefined })) });
+          const gone = !open && Date.now() - reached > 10000 && some.some(c => QUICK.once(c.change)) && !await ask({}); // is it there at all? Otherwise a note would have to wait until it is certain that nobody has brought it
+          const j = gone ? null : await ask({ changes: some.map(c => ({ cid: c.cid, action: c.action, data: c.data, age: Date.now() - c.at, was: c.change.was, had: c.change.had, doubt: c.tried ? 1 : undefined })) });
           if (!j && dead && offline()) break;
-          some.forEach(c => { if (c.taken || c.sent || !mine.has(c.cid)) return; if (j) c.google = true; else c.asked = Date.now(); keep(c); }); // an answer: it leaves these to Google. None: it may have them or not
+          if (!gone) some.forEach(c => { if (c.taken || c.sent || !mine.has(c.cid)) return; if (j) c.google = true; else c.asked = Date.now(); keep(c); }); // an answer: it leaves these to Google. None: it may have them or not
           continue;
         }
         const c = ready(true)[0]; if (!c || await direct(c) === null) break;

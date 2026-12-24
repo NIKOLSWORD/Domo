@@ -85,6 +85,7 @@ export function madeUpGoogle({ home = '-1001', speed = 1 } = {}) {
       if (q.op === 'bill_unpaid' && b) b.paid = false; if (q.op === 'bill_del') D.bills = D.bills.filter(b => b.id !== Number(x.id)); return { note }; },
     say: (q, who) => { const t = String(q.text || ''), r = t.match(/(\d{4}-\d\d-\d\d) (\d\d:\d\d): (.+)$/), buy = t.match(/^(?:buy|купить|купи) (.+)$/i);
       if (r) { D.reminders.push({ id: ++D.seq, text: r[3], by: who, repeat: 'none', event: null, at: Date.parse(r[1] + 'T' + r[2] + ':00+04:00'), leads: null }); return { go: 'reminders' }; } if (buy) { addItems(buy[1].split(/,| and | и /).map(x => x.trim()), 'groceries', who); return { go: 'list' }; } return { answer: 'OK' }; },
+    admin_user: (q, who, uid) => { if (uid !== 'u1') throw Error('Not allowed.'); if (q.op === 'revoke') people[q.id].removed = true; return { state: undefined, admin: {} }; },
     make_token: (q, who, uid) => ({ token: 'v1.' + uid + '.' + who + '.sig', state: undefined }) };
 
   /** One request, as the real server handles it: slow, one writer at a time, always an answer in JSON. */

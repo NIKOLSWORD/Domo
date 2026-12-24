@@ -13,6 +13,7 @@ const SURE = 4 * MINUTE; // Google's short answer "nothing new" can be wrong aft
 const PATIENCE = 45 * SECOND; // wait this long for one answer from Google
 const CUT = 15 * SECOND; // no clear answer from Google for this long: the phones are told to ask it themselves
 const AGAIN = [2, 5, 60, 60, 300]; // seconds until the next try with a change that Google cannot digest
+const HELD = 30 * SECOND; // a note or a payment that waited longer than this may have been brought to Google by its phone: look first. The phones do that after a minute
 const LATE = 2 * MINUTE; // a change that waited longer than this might undo something newer: look first
 const MEMORY = 14 * DAY; // what became of each change is remembered this long; the phones keep theirs for 10 days
 const KEEP = 30 * DAY; // copies nobody used for this long are wiped
@@ -250,7 +251,7 @@ export class Home extends DurableObject {
     if (QUICK.unnumbered(c)) return this.refuse(w, ''); // the new thing it is about never reached Google
     // Leaving a note or paying a bill twice would really do it twice, and an old change may undo something newer: look first.
     const copy = started - p?.asked < FRESH ? p.base : null;
-    if ((once && w.sent) || w.tries > 1 || !p || (c.was !== undefined && (late || paid) && !copy)) { // !p: its author has left this household meanwhile
+    if ((once && (w.sent || started - w.n > HELD)) || w.tries > 1 || !p || (c.was !== undefined && (late || paid) && !copy)) { // !p: its author has left this household meanwhile
       const note = c.action === 'note_add'; j = await this.ask({ token: w.token, lang, ...(note ? { action: 'note_del', id: 'none' } : { action: 'state' }) }); // the notes as they were written, not translated
       if (!j?.ok) return this.failed(w, j, started);
       if (j.state && !this.isHome(j.state)) { this.forget(w.key); return this.refuse(w, ''); }
