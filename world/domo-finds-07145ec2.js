@@ -1,6 +1,6 @@
 // What Domo brings home from his walks. Once a day a cloth bundle waits beside him; tapped, it hops into his arms, he unwraps it
 // and the find stands next to him for the rest of the day. Which find it is, its words and the album: finds.js. This file only plays.
-import * as T from './three-1cf3b209.js'; import { Domo } from './domo-dccd07bf.js'; import { clamp, mix, ss, hex, blend } from './domo-make-5bdda191.js'; import { ball, pot, add as join, done } from './domo-place-dccd07bf.js';
+import * as T from './three-1cf3b209.js'; import { Domo } from './domo-07145ec2.js'; import { clamp, mix, ss, hex, blend } from './domo-make-5bdda191.js'; import { ball, pot, add as join, done } from './domo-place-07145ec2.js';
 const { face, hands, once, MOVES, UP, V } = Domo.kit, { sin, cos, abs, max, min, PI, hypot, random, atan2 } = Math;
 const SPOT = V(-1.69, 0, .3), SIZE = .66, BIG = .8, MID = .2, NEAR = .98; // where it waits; how large a find stands there and in his hands; the middle of the bundle above its foot; how close he may come before it makes room
 const RED = hex('#DC5B41'), DEEP = hex('#AE3B2B'), CREAM = hex('#FFF1DC'), back = q => { const c = 2.2, u = clamp(q) - 1; return 1 + (c + 1) * u * u * u + c * u * u; }; // comes a little too far and settles
@@ -32,7 +32,7 @@ function cloth(d) {
   done(B, d, g, {}); g.visible = false; d.scene.add(g); return g;
 }
 /** A star with four points, drawn once. */
-const star = () => { const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d'); x.translate(48, 48); const g = x.createRadialGradient(0, 0, 0, 0, 0, 46); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.3, 'rgba(255,244,214,.95)'); g.addColorStop(1, 'rgba(255,222,150,0)'); x.fillStyle = g; x.beginPath(); for (let i = 0; i < 8; i++) { const a = i * PI / 4, r = i % 2 ? 11 : 46; x[i ? 'lineTo' : 'moveTo'](sin(a) * r, cos(a) * r); } x.fill(); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
+export const star = () => { const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d'); x.translate(48, 48); const g = x.createRadialGradient(0, 0, 0, 0, 0, 46); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.3, 'rgba(255,244,214,.95)'); g.addColorStop(1, 'rgba(255,222,150,0)'); x.fillStyle = g; x.beginPath(); for (let i = 0; i < 8; i++) { const a = i * PI / 4, r = i % 2 ? 11 : 46; x[i ? 'lineTo' : 'moveTo'](sin(a) * r, cos(a) * r); } x.fill(); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
 
 export class Finds {
   constructor(d) { this.d = d; this.t = 0; this.wait = this.vis = this.bump = this.v = 0; this.pic = null; this.at = SPOT.clone(); this.next = 1.2; this.sparks = []; this.glow = 0;

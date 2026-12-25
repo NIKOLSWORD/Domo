@@ -1,7 +1,7 @@
 // Who drops in on Domo and when: the page's side of domo-guests.js. Each animal has its season and its hours; the frog comes with the rain, the owl at night.
 // They come on their own, and more often the better friends they are: every visit with a meal adds a heart, up to five. Whoever has all five comes when it is
 // called by name, unless it sleeps. The first call of a day is always answered. Kept on this phone (nest_pals).
-import { dayOf } from './finds-dccd07bf.js';
+import { dayOf } from './finds-07145ec2.js';
 
 /** Name; the same as somebody who is called or fed; what he says when it comes, and when it is an old friend; its treat, what he says with it; when it is to be seen. The order is the order of the pictures in pals.webp and of the treats in kitty3.webp. */
 const T = `robin|Robin|Малиновка|the robin|малиновку|Look, a robin!|Смотрите, малиновка!|The robin is back!|Малиновка снова тут!|Seeds|Зёрнышки|Come, eat out of my hand.|Лети сюда, ешь прямо с ладошки.|in winter|зимой
@@ -37,8 +37,8 @@ export function visitors(app, ask) {
     const H = house(), d = ask.d(), k = here(); if (!k || H.meal || /^(bye|gale)$/.test(H.name)) return; if (H.name === 'aside') return tell(say('In a moment, it is coming back.', 'Минутку, сейчас вернётся.'), 2400); if (H.meals > 2) return tell(say('Quite full. Thank you!', 'Наелся. Спасибо!').replace('Наелся', k === 'robin' ? 'Наелась' : 'Наелся'), 2600);
     if (d.act && /^(eat|change|wx|treat|call|fridge|push|count)$/.test(d.act.name)) return tell(say('One after the other!', 'Всё по порядку!'), 2000); ask.act('treat'); tell(PAL[k].give[ru()], 3000); }
   /** Called: by name, or whoever is near. He whistles, and somebody comes, or nobody does. */
-  async function call(name) {
-    const d = ask.d(), k = name || next(); if (!d?.guests || coming || here()) return; read(); if (d.act && /^(eat|change|wx|treat|call|fridge|push|count)$/.test(d.act.name)) return ask.words(say('One after the other!', 'Всё по порядку!')); const o = now(), why = name ? rests(name, o) : '', today = dayOf(Date.now()), who = k && PAL[k].name[ru()];
+  async function call(name, sure) {
+    const d = ask.d(), k = name || next(); if (!d?.guests || coming || here()) return; read(); if (d.act && /^(eat|change|wx|treat|call|fridge|push|count)$/.test(d.act.name)) return ask.words(say('One after the other!', 'Всё по порядку!')); const o = now(), why = name && !sure ? rests(name, o) : '', today = dayOf(Date.now()), who = k && PAL[k].name[ru()];
     const ok = k && !why && (name || v.call !== today || Date.now() - v.at > SOON[hearts(k)] * HOUR), later = say('Nobody is near right now. Try again a little later.', 'Сейчас рядом никого. Попробуйте чуть позже.');
     /* the answer comes at once, the whistle as soon as the animals are loaded */
     ask.words(ok ? say('Who is coming?', 'Кто же придёт?') : why === 'cold' ? say(`${The(k)} sleeps until spring.`, `${who} спит до весны.`) : why === 'day' ? say(`${The(k)} sleeps in the daytime.`, `${who} днём спит.`) : why === 'night' ? say(`${The(k)} is asleep. Call in the morning.`, `${who} уже спит. Позовите утром.`) : why === 'wet' ? say(`${The(k)} does not like the rain.`, `${who} не любит дождь.`) : !k ? say('Nobody goes out in this rain.', 'В такой дождь никто не выходит.') : later);

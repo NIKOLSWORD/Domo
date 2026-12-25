@@ -165,7 +165,7 @@ export class Garden {
 }
 
 /** What he tends it with: a handful of snow, or his watering can. */
-class Tools {
+export class Tools {
   constructor(d) {
     this.g = new T.Group(); this.g.visible = false; d.scene.add(this.g); const B = pot(), blue = hex('#3F8E8B'), deep = hex('#2F6F70'), rim = '#F3E6CD', K = lathe([[0, 0], [.1, 0], [.107, .012], [.1, .15], [.103, .165], [.09, .168], [.085, .155], [0, .152]], 36);
     add(B, K, ([, y]) => blend(deep, blue, ss(0, .07, y)), [0, -.08, 0]); for (const y of [.012, .158]) { const g = new T.TorusGeometry(y < .1 ? .106 : .101, .0085, 8, 40); g.rotateX(PI / 2); add(B, g, rim, [0, y - .08, 0]); }

@@ -1,7 +1,7 @@
 // Soft bodies: what the cat and the visitors are made with. Fur with a painted coat, smooth lumps, brush strokes for mouths, and the family's eyes.
 import * as T from './three-1cf3b209.js';
 import { clamp, mix, hex, ss, net, pack } from './domo-make-5bdda191.js';
-import { FORMS, front } from './domo-forms-dccd07bf.js';
+import { FORMS, front } from './domo-forms-07145ec2.js';
 const { sin, cos, abs, min, max, PI, sqrt } = Math, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rest = () => new Promise(f => setTimeout(f));
 const INK = '#2A1F1B', HAIR = .0125;
 

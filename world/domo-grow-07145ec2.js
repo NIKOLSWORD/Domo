@@ -1,6 +1,6 @@
 // Something grows beside Domo from what the family gets done: in the snow a snowman, otherwise the flower or the fruit of the season.
 // Fourteen things make it whole, and every single one of them changes something. What counts, and what is said about it: grow.js. This file only shows it.
-import * as T from './three-1cf3b209.js'; import { Domo } from './domo-dccd07bf.js'; import { clamp, mix, ss, hex, blend } from './domo-make-5bdda191.js'; import { ball, pot, add as join, done, tube, stickG, snowAt, drape } from './domo-place-dccd07bf.js';
+import * as T from './three-1cf3b209.js'; import { Domo } from './domo-07145ec2.js'; import { clamp, mix, ss, hex, blend } from './domo-make-5bdda191.js'; import { ball, pot, add as join, done, tube, stickG, snowAt, drape } from './domo-place-07145ec2.js';
 const { face, hands, once, MOVES, UP, V } = Domo.kit, { sin, cos, abs, max, min, PI, hypot, random, atan2 } = Math;
 export const SPOT = V(-1.35, 0, -1.2), NEED = 14; const add = (B, g, c, ...o) => join(B, g, Array.isArray(c) ? () => c : c, ...o);
 const back = q => { const c = 1.9, u = clamp(q) - 1; return 1 + (c + 1) * u * u * u + c * u * u; }; // comes a little too far and settles
@@ -165,7 +165,7 @@ export class Garden {
 }
 
 /** What he tends it with: a handful of snow, or his watering can. */
-class Tools {
+export class Tools {
   constructor(d) {
     this.g = new T.Group(); this.g.visible = false; d.scene.add(this.g); const B = pot(), blue = hex('#3F8E8B'), deep = hex('#2F6F70'), rim = '#F3E6CD', K = lathe([[0, 0], [.1, 0], [.107, .012], [.1, .15], [.103, .165], [.09, .168], [.085, .155], [0, .152]], 36);
     add(B, K, ([, y]) => blend(deep, blue, ss(0, .07, y)), [0, -.08, 0]); for (const y of [.012, .158]) { const g = new T.TorusGeometry(y < .1 ? .106 : .101, .0085, 8, 40); g.rotateX(PI / 2); add(B, g, rim, [0, y - .08, 0]); }
