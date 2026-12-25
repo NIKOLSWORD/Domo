@@ -50,6 +50,10 @@ def units(i):
 def small(x, up, mouth, lively=1.12, breath=.03, slow=1.0):
     """A grown-up's voice made small: higher, with a smaller mouth."""
     f0, t = pw.harvest(x, SR, f0_floor=85, f0_ceil=620, frame_period=5.0); f0 = pw.stonemask(x, f0, t, SR); S = pw.cheaptrick(x, f0, t, SR); A = pw.d4c(x, f0, t, SR); v = f0 > 0; g = f0.copy()
+    # d4c takes soft vowels for noise, and "Я умею" began with a З: where most of the sound lies low it is a voice after all (s and sh lie high), and so is a gap of up to 15 ms
+    hz = lambda h: int(h * 2 / SR * S.shape[1]); lost = v & (A[:, 40:200].mean(1) > .99); low = S[:, :hz(1000)].sum(1) / (S[:, hz(2500):hz(9000)].sum(1) + 1e-16); edge = np.flatnonzero(np.diff(np.concatenate([[0], lost, [0]]).astype(int)))
+    for a, b in zip(edge[::2], edge[1::2]): lost[a:b] = b - a < 4 or np.median(low[a:b]) > 2.5
+    if lost.any(): A[lost] = pw.d4c(x, f0, t, SR, threshold=0.0)[lost]
     if v.any(): m = np.exp(np.log(f0[v]).mean()); g[v] = m * up * (f0[v] / m) ** lively
     g = np.clip(g, 0, 900); B = S.shape[1]; f = np.arange(B) / mouth; j = np.minimum(np.floor(f).astype(int), B - 2); r = f - j
     S2 = np.exp(np.log(S[:, j] + 1e-16) * (1 - r) + np.log(S[:, j + 1] + 1e-16) * r); A2 = np.clip(A[:, j] * (1 - r) + A[:, j + 1] * r + breath * np.clip(np.arange(B) * SR / 2 / (B - 1) / 3500, .15, 1.6), 1e-4, 1)
@@ -96,8 +100,11 @@ def pitch(x):
 # breath and a little slower they stay clear (a recogniser was asked): language -> height in Hz, how much of its own height stays, the usual height, mouth, slower
 STEADY = {'en': (308, .35, 180, 1.1, 1.1), 'ru': (300, .6, 238, 1.0, 1.12)}
 # sentences that need another hand: sentence -> height, mouth, slower
-CLEAR = {'Pull the door!': (270, 1.04, 1.12), 'Caught it!': (340, 1.16, 1.14), 'Целый месяц!': (280, 1.04, 1.12), 'Кому рыбку?': (280, 1.04, 1.12), 'Йогурт.': (280, 1.04, 1.12), 'Потяните дверцу!': (265, 1.0, 1.14), 'Я умею говорить!': (265, 1.0, 1.14), 'Ах, холодное молочко.': (300, 1.08, 1.2), 'Хорошее дерево.': (300, 1.08, 1.2)}
+CLEAR = {'Я умею говорить!': (300, 1.0, 1.15), 'Pull the door!': (270, 1.04, 1.12), 'Caught it!': (340, 1.16, 1.14), 'Целый месяц!': (280, 1.04, 1.12), 'Кому рыбку?': (280, 1.04, 1.12), 'Йогурт.': (280, 1.04, 1.12), 'Потяните дверцу!': (265, 1.0, 1.14), 'Ах, холодное молочко.': (300, 1.08, 1.2), 'Хорошее дерево.': (300, 1.08, 1.2)}
+SOFT = {'Я умею говорить!': (2.5, .165, .21)}  # begins too softly for a small loudspeaker: so many times louder up to here, as recorded from there (seconds)
+
 def spoken(says, c, lang):
+    if says in SOFT: k, a, b = SOFT[says]; t = np.arange(len(c)) / SR; c = c * np.exp(np.log(k) * np.clip((b - t) / (b - a), 0, 1))
     aim, own, usual, mouth, slow = STEADY[lang]; aim, mouth, slow = CLEAR.get(says, (aim, mouth, slow)); m = pitch(c) or usual
     return room(small(np.concatenate([np.zeros(int(.02 * SR)), c, np.zeros(int(.05 * SR))]), min(2.6, aim / m * (m / usual) ** own), mouth, 1.0, 0.0, slow))
 
@@ -105,7 +112,7 @@ def bundle(name, clips):
     """clips: [(sentence, sound)] -> world/s6/<name>.bin with one small mp3 after the other, and <name>.json: [sentence, bytes, milliseconds]"""
     at, data = [], []
     for t, y in clips:
-        b = io.BytesIO(); sf.write(b, y, SR, format='WAV', subtype='PCM_16'); m = subprocess.run(['ffmpeg', '-v', 'error', '-f', 'wav', '-i', '-', '-ac', '1', '-ar', '24000', '-c:a', 'libmp3lame', '-b:a', '32k', '-map_metadata', '-1', '-id3v2_version', '0', '-f', 'mp3', '-'], input=b.getvalue(), stdout=subprocess.PIPE, check=True).stdout
+        b = io.BytesIO(); sf.write(b, y, SR, format='WAV', subtype='PCM_16'); m = subprocess.run(['ffmpeg', '-v', 'error', '-f', 'wav', '-i', '-', '-ac', '1', '-ar', '24000', '-c:a', 'libmp3lame', '-q:a', '6', '-compression_level', '0', '-map_metadata', '-1', '-id3v2_version', '0', '-f', 'mp3', '-'], input=b.getvalue(), stdout=subprocess.PIPE, check=True).stdout
         at.append([t, len(m), int(np.ceil(len(y) / SR * 1000))]); data.append(m)
     d = f'{ROOT}/world/s6'; os.makedirs(d, exist_ok=True); open(f'{d}/{name}.bin', 'wb').write(b''.join(data)); open(f'{d}/{name}.json', 'w', encoding='utf8').write('[' + ',\n'.join(json.dumps(q, ensure_ascii=False, separators=(',', ':')) for q in at) + ']\n')
     print(name, len(clips), 'sentences', round(sum(q[2] for q in at) / 1000), 's', os.path.getsize(f'{d}/{name}.bin'), 'bytes')
