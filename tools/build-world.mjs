@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 const PIC = 'v1', src = 'world/src/', out = 'world/';
 const SOLO = ['three', 'domo-make', 'domo-shape', 'domo-skin'];              // big, change rarely: one hash each
-const GROUP = ['domo', 'domo-pace', 'domo-arms', 'domo-place', 'domo-light', 'domo-snow', 'domo-food', 'domo-snack', 'domo-wear', 'domo-sky', 'domo-cat', 'domo-pal', 'domo-kitty', 'domo-forms', 'domo-soft', 'domo-beasts', 'domo-guests', 'domo-fridge', 'domo-sound', 'domo-play', 'domo-hobby', 'domo-finds', 'domo-grow', 'finds', 'grow', 'guests', 'cooler', 'scene']; // import each other in circles: one hash together
+const GROUP = ['domo', 'domo-pace', 'domo-arms', 'domo-place', 'domo-light', 'domo-snow', 'domo-food', 'domo-snack', 'domo-wear', 'domo-sky', 'domo-cat', 'domo-pal', 'domo-kitty', 'domo-forms', 'domo-soft', 'domo-beasts', 'domo-guests', 'domo-fridge', 'domo-sound', 'domo-play', 'domo-hobby', 'domo-finds', 'domo-grow', 'domo-letters', 'finds', 'grow', 'guests', 'cooler', 'scene']; // import each other in circles: one hash together
 const hash = s => createHash('sha256').update(s).digest('hex').slice(0, 8), text = {}, name = {};
 for (const n of [...SOLO, ...GROUP]) text[n] = readFileSync(src + n + '.js', 'utf8').replace(/\r\n/g, '\n');
 // pictures are found next to the scripts, wherever the page itself is

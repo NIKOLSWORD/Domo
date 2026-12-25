@@ -32,7 +32,7 @@ function cloth(d) {
   done(B, d, g, {}); g.visible = false; d.scene.add(g); return g;
 }
 /** A star with four points, drawn once. */
-const star = () => { const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d'); x.translate(48, 48); const g = x.createRadialGradient(0, 0, 0, 0, 0, 46); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.3, 'rgba(255,244,214,.95)'); g.addColorStop(1, 'rgba(255,222,150,0)'); x.fillStyle = g; x.beginPath(); for (let i = 0; i < 8; i++) { const a = i * PI / 4, r = i % 2 ? 11 : 46; x[i ? 'lineTo' : 'moveTo'](sin(a) * r, cos(a) * r); } x.fill(); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
+export const star = () => { const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d'); x.translate(48, 48); const g = x.createRadialGradient(0, 0, 0, 0, 0, 46); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.3, 'rgba(255,244,214,.95)'); g.addColorStop(1, 'rgba(255,222,150,0)'); x.fillStyle = g; x.beginPath(); for (let i = 0; i < 8; i++) { const a = i * PI / 4, r = i % 2 ? 11 : 46; x[i ? 'lineTo' : 'moveTo'](sin(a) * r, cos(a) * r); } x.fill(); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
 
 export class Finds {
   constructor(d) { this.d = d; this.t = 0; this.wait = this.vis = this.bump = this.v = 0; this.pic = null; this.at = SPOT.clone(); this.next = 1.2; this.sparks = []; this.glow = 0;
