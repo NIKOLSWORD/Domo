@@ -1,10 +1,10 @@
 // The visitors' bodies. Shape and coat of each follow its drawing (tools/pictures/ref), measured from the front, the side and the back, and painted by tools/pictures/coats.py.
 // How they move and what they do is in domo-guests.js.
 import * as T from './three-1cf3b209.js';
-import { pot, add, done, ball, stickG } from './domo-place-a9d7d43d.js';
+import { pot, add, done, ball, stickG } from './domo-place-9b938871.js';
 import { clamp, mix, ss, smin, smax, hex, blend, stick, net, pack } from './domo-make-5bdda191.js';
-import { FORMS, HOOK, skin, front, cushion, loop, round, egg } from './domo-forms-a9d7d43d.js';
-import { solid, coat, dressed, on, wrap, lump, lumps, stroke, eyes } from './domo-soft-a9d7d43d.js';
+import { FORMS, HOOK, skin, front, cushion, loop, round, egg } from './domo-forms-9b938871.js';
+import { solid, coat, dressed, on, wrap, lump, lumps, stroke, eyes } from './domo-soft-9b938871.js';
 const { sin, cos, abs, max, min, PI, hypot, sqrt, atan2 } = Math, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rest = () => new Promise(f => setTimeout(f)), both = f => [f(-1, 0), f(1, 1)];
 /** The frog's mouth: a smile that opens into a laugh (`J`), or lips that close to an arch over the blown-up throat (`A`). Everything stays on its skin. */
 async function jaws(d, to, f) {

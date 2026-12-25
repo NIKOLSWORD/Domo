@@ -1,10 +1,10 @@
 // The cat at play. It chases a ball of wool or a little light, drinks milk, takes a fish from Domo's hand, is stroked and cuddled;
 // and when nobody wants anything of it, it washes, stretches, chases its tail and naps, as cats do.
 import * as T from './three-1cf3b209.js';
-import { Domo } from './domo-a9d7d43d.js';
-import { skull } from './domo-cat-a9d7d43d.js';
-import { AT, pot, add, done, ball, snowAt } from './domo-place-a9d7d43d.js';
-import { piece } from './domo-pal-a9d7d43d.js';
+import { Domo } from './domo-9b938871.js';
+import { skull } from './domo-cat-9b938871.js';
+import { AT, pot, add, done, ball, snowAt } from './domo-place-9b938871.js';
+import { piece } from './domo-pal-9b938871.js';
 import { clamp, mix, ss, smin, smax, hex, blend, stick, dots } from './domo-make-5bdda191.js';
 const { sin, cos, abs, max, min, PI, hypot, atan2, exp, random, sqrt, sign } = Math, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 const { face, hands, once, long, MOVES, UP } = Domo.kit;

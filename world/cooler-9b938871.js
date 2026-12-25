@@ -49,6 +49,7 @@ const LOOK = `
 .dnote::before{content:"";position:absolute;left:50%;top:-9px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:radial-gradient(circle at 36% 30%,rgb(255 255 255/.75),rgb(255 255 255/0) 42%),var(--m);box-shadow:0 4px 5px rgb(40 50 40/.35)}
 .dnote p{font:650 25px/1.1 Caveat,Onest,cursive;overflow-wrap:anywhere}.one .dnote p{font-size:32px}.dnote small{display:block;margin-top:8px;font-size:13px;line-height:1.3;color:#5C4452}
 .dnote button{position:absolute;right:-6px;top:-10px;width:44px;height:44px;color:#5C4452;opacity:.75}.dnote button svg{width:17px;height:17px;stroke-width:2.2}
+.dnote .drd{top:auto;bottom:-4px;right:-4px;opacity:.8}.dnote .drd svg{width:21px;height:21px;stroke-width:1.9}.dnote.read{animation:reads 1.5s ease-in-out infinite;z-index:2}@keyframes reads{0%,100%{transform:rotate(calc(var(--r) - .9deg)) scale(1.05)}50%{transform:rotate(calc(var(--r) + .9deg)) scale(1.07)}}
 .dnote.slap{animation:slap .5s .55s cubic-bezier(.3,1.5,.5,1) both}@keyframes slap{from{opacity:0;transform:rotate(14deg) scale(1.7)}}
 .dnote.fall{transition:transform .34s cubic-bezier(.5,0,.9,.5),opacity .3s .1s;transform:translateY(260px) rotate(24deg);opacity:0}
 .dnote.bump{animation:bump .4s}@keyframes bump{30%{transform:rotate(calc(var(--r) - 3deg))}65%{transform:rotate(calc(var(--r) + 2deg))}}
@@ -62,7 +63,7 @@ const LOOK = `
 .fsay{position:absolute;z-index:7;left:max(14px,calc(50% - 482*var(--u) + 12px));bottom:calc(var(--rise,0px) + (1 - var(--dip,0))*(424*var(--u) + 28px) + 27px);max-width:min(270px,62vw);padding:11px 15px;border-radius:18px 18px 18px 5px;background:#FFFBF2;color:#3A2A33;font:550 16px/1.35 Onest,sans-serif;box-shadow:0 6px 18px rgb(20 16 26/.3);opacity:0;transform:translateY(8px) scale(.94);transform-origin:12% 100%;transition:opacity .2s,transform .28s cubic-bezier(.3,1.5,.5,1);pointer-events:none}.fsay.on{opacity:1;transform:none}
 .fcard{position:absolute;z-index:5;left:50%;bottom:0;width:min(480px,100%);box-sizing:border-box;padding:18px 18px calc(16px + var(--sab));border-radius:24px 24px 0 0;background:var(--cream,#FFF9F0);color:var(--ink,#2B2230);box-shadow:0 -10px 34px rgb(12 8 20/.32);transform:translate(-50%,108%);visibility:hidden;transition:transform .38s cubic-bezier(.3,.9,.3,1),visibility 0s .38s;display:grid;grid-template-columns:84px 1fr 44px;gap:4px 14px;align-items:center;-webkit-user-select:text;user-select:text}.fcard.on{transform:translate(-50%,0);visibility:visible;transition-delay:0s}
 .fcard .fpic{width:84px;height:84px}.fcard h3{font-size:21px;line-height:1.2;font-weight:640;overflow-wrap:anywhere}.fcard p{font-size:15px;line-height:1.4;color:var(--mute,#6B5F6B);margin-top:3px}.fcard .x{width:44px;height:44px;align-self:start;color:var(--mute,#6B5F6B)}
-.fact{grid-column:1/-1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(min-content,1fr);gap:8px;margin-top:12px}.fact button{min-height:50px;padding:6px 8px;border-radius:14px;background:var(--cream-2,#F3E9DC);color:inherit;font:600 15px/1.2 Onest,sans-serif}.fact .main{background:var(--fill,#E8872B);color:var(--on-fill,#fff)}
+.fact{grid-column:1/-1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(min-content,1fr);gap:8px;margin-top:12px}.fact button{min-height:50px;padding:6px 8px;border-radius:14px;background:var(--cream-2,#F3E9DC);color:inherit;font:600 15px/1.2 Onest,sans-serif}.fact .main{background:var(--btn,#B14A07);color:var(--on-orange,#fff)}
 .ffly{position:fixed;z-index:8;left:0;top:0;pointer-events:none}
 .fcold{position:absolute;z-index:3;left:calc(120*var(--u));right:calc(120*var(--u));top:calc(1300*var(--u));height:calc(520*var(--u));pointer-events:none}@supports not (aspect-ratio:1){.fcold i{height:28%}}.fcold i{position:absolute;left:var(--x);top:var(--y);width:46%;aspect-ratio:1.5;border-radius:50%;background:radial-gradient(closest-side,rgb(240 248 255/.75),rgb(240 248 255/.28) 55%,#0000);animation:cold 2.6s var(--d) ease-out both}@keyframes cold{0%{opacity:0;transform:scale(.4)}22%{opacity:.95}100%{opacity:0;transform:translate(var(--mx),calc(330*var(--u))) scale(1.7)}}
 @media(min-width:900px),(min-width:740px) and (max-height:520px){.fdomo{--h:min(460px,108vh);left:calc(50% - 482*var(--u) - .75*var(--h));width:calc(.904*var(--h));height:var(--h)}.fsay{--h:min(460px,108vh);left:max(12px,calc(50% - 482*var(--u) - .58*var(--h)));bottom:calc(.757*var(--h));max-width:min(270px,calc(50% - 482*var(--u) - 24px))}}
@@ -83,7 +84,7 @@ export function fridge(app, ask) {
   const warm = all => (all ? ['cooler-up', 'cooler-low', 'cooler-open', 'cooler-up-in', 'cooler-low-in', 'food'] : ['cooler-up', 'cooler-low']).map(n => { const i = new Image(); i.src = AT + n + '.webp'; return i.decode?.().catch(() => 0); });
 
   // ---------- the notes on the door ----------
-  const paper = (n, i) => `<div class="dnote" data-id="${esc(n.id)}" style="--c:${PAPER[hue(n)]};--r:${((i * 37) % 7 - 3) * .7}deg;--m:${MAGNET[i % 5]}"><p>${esc(n.text)}</p><small>${esc(n.by || '')}${n.to ? ' → ' + esc(n.to) : ''}, ${esc(app.when(n.ts))}</small>${can('notes') ? `<button type="button" data-off="${esc(n.id)}" aria-label="${say('Take down: ', 'Снять: ')}${esc(n.text)}">${X}</button>` : ''}</div>`;
+  const paper = (n, i) => `<div class="dnote" data-id="${esc(n.id)}" style="--c:${PAPER[hue(n)]};--r:${((i * 37) % 7 - 3) * .7}deg;--m:${MAGNET[i % 5]}"><p>${esc(n.text)}</p><small>${esc(n.by || '')}${n.to ? ' → ' + esc(n.to) : ''}, ${esc(app.when(n.ts))}</small>${can('notes') ? `<button type="button" data-off="${esc(n.id)}" aria-label="${say('Take down: ', 'Снять: ')}${esc(n.text)}">${X}</button>` : ''}${ask.reads?.(n) ? `<button type="button" class="drd" data-read="${esc(n.id)}" aria-label="${say('Read aloud: ', 'Прочитать вслух: ')}${esc(n.text)}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.8v4.4h3.2L11.5 18V6L7.2 9.8zM15 9.3a4 4 0 0 1 0 5.4M17.6 6.8a7.5 7.5 0 0 1 0 10.4"/></svg></button>` : ''}</div>`;
   function pin(slap) {
     const N = notes(), b = R && q('.dnotes'); if (!b) return; b.innerHTML = N.map(paper).join('') || `<p class="dnone">${say('No notes yet. Leave the first one.', 'Записок пока нет. Оставьте первую.')}</p>`; b.classList.toggle('one', N.length === 1);
     if (slap && !calm) b.querySelector('.dnote')?.classList.add('slap'); pill();
@@ -160,7 +161,7 @@ export function fridge(app, ask) {
     const d = ask.d(); if (!place) return; const c = d.canvas; if (!calm) try { d.draw(); const g = document.createElement('canvas'); g.width = c.width; g.height = c.height; g.getContext('2d').drawImage(c, 0, 0); c.replaceWith(g); } catch (_) {}
     place.up.insertBefore(c, place.next?.parentNode === place.up ? place.next : null); place = null; him.classList.add('hurry'); him.style.setProperty('--dip', 1.1); d.alone(false); ask.back(); }
   const peer = (x, y) => { const d = ask.d(); if (d && !d.act) { d.look = { x, y }; clearTimeout(peer.t); peer.t = setTimeout(() => { if (R) d.look = null; }, 2600); } };
-  const talk = (t, ms = 3600, mute) => { if (!R) return; clearTimeout(sayT); bubble.textContent = t; bubble.classList.toggle('on', !!t && !!him.firstChild); if (t && !mute && him.firstChild) ask.say(t); if (t) sayT = setTimeout(() => bubble?.classList.remove('on'), ms); };
+  const talk = (t, ms = 3600, mute) => { if (!R || t && R.querySelector('.dnote.read')) return; /* nobody talks while he reads a note */ clearTimeout(sayT); bubble.textContent = t; bubble.classList.toggle('on', !!t && !!him.firstChild); if (t && him.firstChild) ask.say(t, mute); if (t) sayT = setTimeout(() => bubble?.classList.remove('on'), ms); };
   const low = s => /^\p{Lu}\p{Lu}/u.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1), some = (...k) => k.every(n => n.split('|').some(m => L.some(x => kind(x) === m)));
   /** What he says when a door opens: about the food that is really there. */
   function remark(n, on) {
@@ -219,7 +220,7 @@ export function fridge(app, ask) {
   let poll = 0; addEventListener('resize', () => { if (R) { measure(); level(); } });
   /** One step back: the card, then the doors, then the whole fridge. */
   function shut(all) {
-    if (!R) return; if (!all && sel) return shutCard(); if (!all && (leaf.up.to || leaf.low.to)) { for (const n of ['low', 'up']) if (leaf[n].to) swing(n, false); return; }
+    if (!R) return; ask.hush?.(); if (!all && sel) return shutCard(); if (!all && (leaf.up.to || leaf.low.to)) { for (const n of ['low', 'up']) if (leaf[n].to) swing(n, false); return; }
     const e = R, b = box, far = leaf.up.a > 3 || leaf.low.a > 3; clearInterval(poll); clearTimeout(sayT); clearTimeout(tick); clearTimeout(peer.t); dismiss(); const d = ask.d(); if (d) d.look = null; for (const n in leaf) if (leaf[n].a > 1) { leaf[n].to = 0; if (calm) { leaf[n].a = 0; paint(leaf[n]); } else run(); } sel = null; e.classList.remove('on', 'open'); e.classList.add('off'); card.classList.remove('on'); bubble.classList.remove('on'); box.classList.remove('wide');
     const done = () => e.remove(), leave = () => { R = null; him = null; ask.back(); if (calm) done(); else grow(b, true).onfinish = done; setTimeout(done, 700); if (back?.isConnected && back !== body) back.focus?.({ preventScroll: true }); app.nav(); }; if (far && !calm) { setTimeout(leave, 230); ask.fx('fshut', { v: .6, pan: -.1 }); } else leave();
   }
@@ -228,6 +229,7 @@ export function fridge(app, ask) {
   function tap(e) {
     if (!down && e.detail && Date.now() - born < 1500) return; /* after a tap a phone sends a click of its own to the same place: it belongs to the fridge outside, not to the door that has just opened */ if (Date.now() < mute) return;
     let T = e.target; if (T.matches('.fdomo canvas')) { if (on(e)) return; T = under(e) || T; }
+    const rd = !T.closest('[data-off]') && T.closest('.dnote')?.querySelector('[data-read]'); if (rd) { const n = notes().find(q => String(q.id) === rd.dataset.read), was = rd.parentNode.classList.contains('read'); app.sound('light'); ask.hush(); if (n && !was) ask.read(n); return; }
     const off = T.closest('[data-off]'), f = T.closest('[data-food]'), b = T.closest('[data-do]'), x = sel; if (off) { off.parentNode.classList.add('fall'); return void setTimeout(() => { app.takeDown(off.dataset.off); ask.touch(); pin(); }, calm ? 0 : 320); }
     if (f) { const it = L.find(i => i.id === f.dataset.food); if (it) { app.sound('light'); show(it); } return; }
     if (b) switch (b.dataset.do) {
@@ -237,5 +239,7 @@ export function fridge(app, ask) {
     if (T.closest('.fcard')) return; if (sel) return shutCard(); if (T.closest('.fb')) return void [...'xx'].forEach((_, i) => { const n = i ? 'up' : 'low'; if (leaf[n].to && leaf[n].el.contains(T)) swing(n, false); }); if (T.closest('.fin,canvas')) return;
     if (T.closest('.ff') && (leaf.up.to || leaf.low.to)) return; shut(!(leaf.up.to || leaf.low.to));
   }
-  return { open, shut, notes: pin, stock, warm, talk, get el() { return R; }, get inside() { return !!R && (leaf.up.to > 0 || leaf.low.to > 0); } };
+  /** The note he is reading right now. */
+  const mark = id => { if (id !== undefined) talk('', 0, true); R?.querySelectorAll('.dnote').forEach(e => e.classList.toggle('read', id !== undefined && e.dataset.id === String(id))); };
+  return { mark, open, shut, notes: pin, stock, warm, talk, get el() { return R; }, get inside() { return !!R && (leaf.up.to > 0 || leaf.low.to > 0); } };
 }

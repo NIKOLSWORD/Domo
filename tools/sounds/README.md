@@ -1,6 +1,6 @@
 # Domo's sounds
 
-Everything Domo plays is in `world/s1/`, and what came later in `world/s3/` and `world/s4/`: packs, each one MP3 with many short sounds. `SND.at.ui` in `index.html` and `MAP` in
+Everything Domo plays is in `world/s1/`, and what came later in `world/s3/` to `world/s6/`. Apart from his sentences (`s6`) these are packs, each one MP3 with many short sounds. `SND.at.ui` in `index.html` and `MAP` in
 `world/src/domo-sound.js` say where each sound begins and how long it is (seconds). Every pack starts with a click, so the app can
 measure where a phone's decoder really starts. The three `voice-*.wav` files are the short signals of the microphone.
 
@@ -12,12 +12,17 @@ measure where a phone's decoder really starts. The three `voice-*.wav` files are
 | `storm`, `rain`, `wind`, `birds`, `night`, `fire` | nature around him | when they are needed |
 | `hobby`, `treats` (`s3`) | his guitar and book; his later snacks and the banana peel | in a visit |
 | `pets` (`s4`) | the cat at play, the animals that visit, his elbows sliding open and shut | in a visit; on Today with the first long reach |
+| `abc-en`, `abc-ru` (`s5`) | the letters, one after the other, in Domo's speaking voice | when a letter is near |
+| `say-en`, `say-ru` (`s5`) | the words of the word game | with the word game |
+| `talk-en`, `talk-ru` (`s6`) | 434 whole sentences: a table (`.json`: text, bytes, milliseconds) and one file (`.bin`) of small MP3s, one for each sentence; only the one he is about to say is unpacked | when he knows the letters of at least one of them. The Android app loads them from the site and keeps them |
 
 ## Rules the app follows
 
 - Nothing sounds around Domo while somebody speaks to him or the page is hidden.
 - He never says his own name while the wake word is being listened for.
 - On Today he only answers a touch (6.5 seconds). In a visit everything has its sound. At night all of it is quieter.
+- He says a sentence only when he has learned every letter in it (`tongue.js`). Names of people stand on the screen but are never spoken by him.
+- Notes, answers and typed words are read by a voice that the phone has on board (`aloud.js`), never by one that needs a server. Without such a voice the buttons for it are not there.
 - Menu → Preferences: Sounds; Domo's voice and sounds. Where a phone can vibrate: Vibration off, soft, medium, strong (`FEEL` in `index.html`).
 
 ## Making them again
@@ -32,12 +37,16 @@ The tune is his own (`MEL` and `BASS`, six bars of 6/8); every note of it is a r
 the popcorn are cut from the recordings `3-169907-A-29` and `4-117627-A-25`.
 `SND=<folder> python3 pets.py` writes `world/s4/pets.mp3` and the times for `MAP.pets`. It needs the folder `el/` with the generated takes below; they
 are not in this repository. The whistle, the wool, the bowl, the beaks and the sliding elbows are computed.
-A changed sound after a release goes into a new folder (`world/s5/`): phones keep the files of a folder for good.
+`SND=<folder> VOC=<folder with the recordings> python3 speech.py abc [en|ru]` writes the letters and words, `… speech.py talk [en|ru]` the sentences of
+`lines.json`. The recordings are not in this repository. The voice is made small by moving its pitch and its mouth apart (`VOICE`, `SAY`, `CLEAR`), so the words stay clear.
+A changed sound after a release goes into a new folder (`world/s7/`): phones keep the files of a folder for good.
 
 ## Where the sounds come from
 
 Domo's voice is shaped from the free `flite` voice `slt` (Carnegie Mellon University, Language Technologies Institute). The kalimba, wood,
 twinkles and most of his things are computed. "Jingle Bells" (James Pierpont, 1857) is in the public domain.
+
+What he says in words was spoken once with the family's own ElevenLabs plan (`eleven_v4`; a stuffed-animal voice for English, a fairy's for Russian), then cut and made small.
 
 Generated with the family's own ElevenLabs plan (`eleven_text_to_sound_v3`), then cut, cleaned and tuned by `pets.py`. What was asked for:
 the cat (a short friendly chirrup, a tiny sneeze, a squeaky yawn, lapping water), wings taking off, a duckling's peeps and its hop into a puddle,

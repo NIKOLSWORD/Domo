@@ -1,6 +1,6 @@
 // The letters Domo learns and the words he makes of them: what hides today, what he knows already, what he says about it, the page in the album.
 // The clay letters, the balloons and his moves are in domo-letters.js, his recorded voice in domo-sound.js (world/s5).
-import { dayOf, shuffle } from './finds-a9d7d43d.js';
+import { dayOf, shuffle } from './finds-9b938871.js';
 
 /** Three letters a day: two hide around him, the third is won with the balloons. In this order every day brings at least two new words. */
 const ORDER = { en: 'MAPBELNOWCHTKRSDFUIJQGXZVY', ru: 'МАПДКОЛТУБИНГЕРВЗСЁЖЦЙЧЮФЫЯХШЬЩЪЭ' }, SHEET = { en: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', ru: 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ' };
@@ -50,12 +50,20 @@ export function letters(app, ask) {
   const many = n => say(`${n} letter${n > 1 ? 's' : ''}`, `${n} ${app.plural(n, 'букву', 'буквы', 'букв')}`);
   /** What he says about a new letter. */
   const count = (v, ch) => v.got.length === 1 ? say(`${ch}! My very first letter!`, `${ch}! Моя самая первая буква!`) : v.got.length === order().length ? say('Every single letter! Thank you for teaching me.', 'Все буквы до единой! Спасибо, что научили меня!') : fresh(v) ? ask.visiting() ? say(`${ch}! I know ${many(v.got.length)} now. Shall we make a word?`, `${ch}! Я знаю уже ${many(v.got.length)}. Сложим слово?`) : say(`${ch}! That is enough for a word. Come and visit me!`, `${ch}! Уже хватит на слово. Загляните ко мне!`) : say(`${ch}! I know ${many(v.got.length)} now.`, `${ch}! Я знаю уже ${many(v.got.length)}.`);
-  const said = (ch, isNew) => { const v = read(); tell(isNew ? count(v, ch) : say(`Right! That is ${ch}.`, `Верно! Это ${ch}.`), 5200); if (isNew && v.got.length === order().length) ask.cheer(); if (ask.visiting()) ask.room(); };
+  const said = (ch, isNew) => { const v = read(); tell(isNew ? count(v, ch) : say(`Right! That is ${ch}.`, `Верно! Это ${ch}.`), 5200); if (isNew && v.got.length === order().length) { ask.cheer(); ask.whole(); } if (ask.visiting()) ask.room(); };
   /** The letter he is looking for, on his glass and aloud. */
   const show = () => { if (!game) return; game.at = Date.now(); ask.act('utter', { text: game.want }); };
   const end = () => { const q = now; if (!q) return; now = null; const n = Object.keys(read().words).length; ask.over(); ask.words(!q.isNew ? say('I still know it!', 'Помню, помню!') : n === 1 ? say('My very first word!', 'Моё самое первое слово!') : say(`I can say ${n} words now.`, `Я умею говорить уже ${n} ${app.plural(n, 'слово', 'слова', 'слов')}.`)); setTimeout(() => ask.visiting() && ask.deed(q.deed), 1900); };
 
+  /** The sentences on the page of the album: how many he can say already, and a few of them to listen to. Until he can say any, one shows how he will sound. */
+  const lines = A => {
+    const box = A?.querySelector('.abcl'), T = ask.speech(), c = box && T.count; if (!box) return; if (!c) { const w = T.table(); if (w && !box.dataset.w) { box.dataset.w = 1; w.then(() => box.isConnected && T.count && lines(A)); } return; }
+    const L = c[0] ? shuffle(T.all(), 'lines' + today()).slice(0, 8) : [], full = c[0] >= c[1], chip = t => `<button type="button" data-say="${app.esc(t)}">${app.esc(t)}</button>`;
+    box.innerHTML = `<h4>${say('My sentences', 'Мои предложения')}</h4><p class="grt">${!c[0] ? say('When he knows enough letters he will speak in whole sentences. This is how that will sound:', 'Когда букв хватит, он заговорит целыми предложениями. Вот как это будет звучать:') : full ? say('He can say everything now: your day, the notes on the fridge, and whatever you type for him. All of it is under Play.', 'Теперь он умеет говорить всё: расскажет про ваш день, прочтёт записки и скажет то, что вы напишете. Это в разделе «Играть».') : say(`He can say ${c[0]} of ${c[1]}. With every letter there are more, and when he knows them all he tells you about your day.`, `Он умеет говорить ${c[0]} из ${c[1]}. С каждой буквой их больше, а когда узнает все, расскажет вам про ваш день.`)}</p><div class="abcw">${(L.length ? L : [say('I can speak!', 'Я умею говорить!')]).map(chip).join('')}</div>`; };
+
   return {
+    /** Does he know every letter of this text? Is this one of his words, and has he any? Does he know the whole alphabet? */
+    knows(t) { const got = read().got; return [...t.toUpperCase()].every(c => got.includes(c) || !SHEET[lang()].includes(c)); }, word: w => !!read().words[w], get wordy() { return Object.keys(read().words).length > 0; }, get all() { return read().got.length >= order().length; },
     /** Looks after the letters around him: those of today, in the language of the page; a hat pushes the one on his roof elsewhere. */
     turn() {
       const d = ask.d(); if (!d?.letters) return; const v = fill(); if (!d.abc) { if (coming || !v.hid.length || Date.now() - since < 3500 || document.hidden) return; coming = 1; d.letters().catch(e => console.warn('No letters:', e.message)).then(() => { coming = 0; }); return; }
@@ -79,7 +87,7 @@ export function letters(app, ask) {
     async spell() {
       const v = fill(), d = ask.d(), n = fresh(v), K = WORDS[lang()].filter(([w]) => v.words[w]), q = n ? can(v)[0] : K.filter(([w]) => w !== prev || K.length < 2)[Math.random() * Math.max(1, K.length - (K.some(([w]) => w === prev) && K.length > 1 ? 1 : 0)) | 0]; if (!q) return ask.over();
       const [w, clue, deed] = q, more = shuffle([...v.got].filter(c => !w.includes(c)), w).slice(0, w.length < 4 ? 2 : w.length < 5 ? 1 : 0); prev = w; let L = [], i = 0; do L = shuffle([...w, ...more], w + Date.now() + i++); while (L.join('').startsWith(w) && i < 9); now = { w, clue, deed, isNew: !!n, at: 0, miss: 0, tiles: L.map(c => ({ c })) }; const mine = now;
-      ask.load('abc-' + lang()); ask.load('say-' + lang()); ask.words(clue); ask.room(); if (!d) return; const A = await d.letters(); if (now === mine && ask.on('word')) { A.lay(w, ask.edge()); for (let j = 0; j < mine.at; j++) A.set(j); /* somebody was faster than the balloons */ }
+      ask.load('abc-' + lang()); ask.load('say-' + lang()); ask.words(clue + ' ' + say('Guess!', 'Угадайте!')); ask.room(); if (!d) return; const A = await d.letters(); if (now === mine && ask.on('word')) { A.lay(w, ask.edge()); for (let j = 0; j < mine.at; j++) A.set(j); /* somebody was faster than the balloons */ }
     },
     /** A letter of the word was chosen: `b` its button, `x` where it stands under the picture. */
     put(i, b, x) {
@@ -100,12 +108,14 @@ export function letters(app, ask) {
     /** On the shelf: the letters of the word that is being made. */
     tiles() { return now ? now.tiles.map((t, i) => `<button type="button" data-v="put" data-id="${i}" aria-label="${t.c}"${t.used ? ' class="used" disabled' : ''}>${glyph(t.c)}</button>`).join('') : ''; },
     /** What the two games have in store: 1 for a letter to win, the number of new words. */
+    /** How many letters today still has, or null when he knows them all; and how many words, null while he cannot make any or when none is left. */
+    get left() { const v = fill(); return v.got.length >= order().length ? null : v.hid.length + (v.win ? 1 : 0); }, get more() { const v = fill(), n = Object.keys(v.words).length; return n >= WORDS[lang()].length && !done(v) || !n && !fresh(v) ? null : fresh(v); },
     get wins() { const v = fill(); return (v.win ? 1 : 0) + (ask.d() ? 0 : v.hid.length); }, get words() { return fresh(fill()); }, get any() { const v = fill(); return !!fresh(v) || Object.keys(v.words).length > 0; },
     /** For the album: the alphabet and the words. Everything he knows can be heard again. */
     page() {
       const v = fill(), k = lang(), W = Object.keys(v.words), n = v.got.length, N = order().length;
       return { key: 'abc', name: say('Letters', 'Буквы'), got: n, all: N, html: `<div class="abcs">${[...SHEET[k]].map(c => v.got.includes(c) ? `<button type="button" data-say="${c}" aria-label="${c}">${glyph(c)}</button>` : `<span role="img" aria-label="${say(`${c}, not found yet`, `${c}, ещё не найдена`)}">${glyph(c)}</span>`).join('')}</div>
-        ${W.length ? `<h4>${say('My words', 'Мои слова')}</h4><div class="abcw">${W.map(w => `<button type="button" data-say="${w}">${w.charAt(0) + w.slice(1).toLowerCase()}</button>`).join('')}</div>` : ''}<p class="grt">${n < N ? say('Every morning two letters hide around Domo, and one more can be won with the balloons under Play. As soon as he knows enough of them, you can teach him words.', 'Каждое утро рядом с Домо прячутся две буквы, а ещё одну можно выиграть с шариками в разделе «Играть». Когда букв хватит, научите его словам.') : say('He knows the whole alphabet. New words are waiting under Play.', 'Он знает весь алфавит. Новые слова ждут в разделе «Играть».')}</p>`, tap: b => { ask.load((b.dataset.say.length > 1 ? 'say-' : 'abc-') + k); ask.voice(b.dataset.say, { v: 1 }); } };
+        ${W.length ? `<h4>${say('My words', 'Мои слова')}</h4><div class="abcw">${W.map(w => `<button type="button" data-say="${w}">${w.charAt(0) + w.slice(1).toLowerCase()}</button>`).join('')}</div>` : ''}<div class="abcl"></div><p class="grt">${n < N ? say('Every morning two letters hide around Domo, and one more can be won with the balloons under Play. As soon as he knows enough of them, you can teach him words.', 'Каждое утро рядом с Домо прячутся две буквы, а ещё одну можно выиграть с шариками в разделе «Играть». Когда букв хватит, научите его словам.') : say('He knows the whole alphabet. New words are waiting under Play.', 'Он знает весь алфавит. Новые слова ждут в разделе «Играть».')}</p>`, paint: lines, tap: b => { const t = b.dataset.say; if (/[^А-ЯЁA-Z]/.test(t)) return ask.sample(t); ask.load((t.length > 1 ? 'say-' : 'abc-') + k); ask.voice(t, { v: 1 }); } };
     },
     /** For tests. */
     get state() { return { v: read(), now, game }; } };

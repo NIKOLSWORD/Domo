@@ -333,6 +333,6 @@ export async function start(app) {
       if (d.astray && !d.act && !press && Date.now() - last > 24000) d.home();
       if (SCN.time === 'night' && !d.sky?.live && Date.now() - last > (visiting() ? 75000 : 40000) && d.mood === 'idle' && !d.act && !d.fridge?.on) { if (visiting()) words(say('Good night!', 'Спокойной ночи!'), false); d.sleep(); }
     }, 1500);
-  } catch (e) { console.warn('Domo is shown as a picture:', e.message); body.classList.add('still'); G.lay().catch(() => 0); H.look(); setInterval(() => { if (!document.hidden) H.look(); }, 4000); if (fresh().length && today()) setTimeout(() => { if (!app.busy() && scrollY < 90) deliver(false); }, 1800); }
+  } catch (e) { console.warn('Domo is shown as a picture:', e.message); body.classList.add('still'); G.lay().catch(() => 0); H.look(); setInterval(() => { if (!document.hidden) H.look(); }, 4000); if (fresh().length && today()) setTimeout(() => { if (!visiting() && !app.busy() && scrollY < 90) deliver(false); }, 1800); }
   return go;
 }
