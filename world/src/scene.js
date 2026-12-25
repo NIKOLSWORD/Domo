@@ -98,7 +98,7 @@ export async function start(app) {
   const playable = () => Object.keys(GAMES).filter(g => (g !== 'snow' || SCN.season === 'snow') && (g !== 'fire' || !calm && (app.festive() || app.party() || newYear() < 864e5)));
   /** One game at a time; the same button ends it. Whoever is out for a walk comes back first. */
   const start = g => {
-    if (game === 'ball') d?.play(false); else if (game) box?.end(); game = g; if (!g || !d) return;
+    if (game === 'ball') d?.play(false); else if (game) box?.end(); game = g; if (!g || !d) return; if (/^(five|blow|throw|gaze|dance|wave)$/.test(d.act?.name)) d.stop(); // no waiting for the last thing to end
     const go = () => { if (game !== g || !visiting()) return; if (g === 'ball') d.play(true); else d.toys().then(B => { box = B; if (game === g && visiting()) B.start(g); }).catch(e => { console.warn('No game:', e.message); if (game === g) { game = ''; room(); } }); };
     if (d.astray && /snow|ball/.test(g)) d.home(true).then(go); else go(); };
   const V = {
@@ -154,7 +154,7 @@ export async function start(app) {
 
   // ---------- what the page can ask for ----------
   let seenStage = true; const go = SCN.go = {
-    scene, report, visit, shut, act(n, o) { if (/^(pay|dance)$/.test(n)) offer = Date.now() + 90000; act(n, o); }, // the list is empty, or a bill is paid: worth a high five get open() { return F.el ? 'door' : visiting() ? 'visit' : ''; }, door: inside => door(false, inside === true), food: () => K.stock(),
+    scene, report, visit, shut, act(n, o) { if (/^(pay|dance)$/.test(n)) offer = Date.now() + 90000; act(n, o); }, /* the list is empty, or a bill is paid: worth a high five */ get open() { return F.el ? 'door' : visiting() ? 'visit' : ''; }, door: inside => door(false, inside === true), food: () => K.stock(),
     page() { bub(''); d?.frame(where()); if (where() === 'peek') d?.home(true); }, spot: () => { if (!d) return null; const q = d.spot(), a = $('stage').getBoundingClientRect(); return { x: q.x + a.left, y: q.y + a.top, r: q.r }; },
     /** While he listens or thinks he keeps doing it until the answer is there. */
     hold(n) { loop = n || ''; if (!n) return; clearInterval(hold); const turn = () => { if (!loop || !d) return clearInterval(hold); if (!d.act) d.do(loop); }; act(loop); hold = setInterval(turn, 300); },

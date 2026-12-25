@@ -1,4 +1,4 @@
-# The pictures of the fridge and the food
+# The pictures of the fridge, the food and the games
 
 The fridge in the close view (`world/v1/cooler-*.webp`) and the 102 foods (`world/v1/food.webp`) are rendered with Blender from the
 scripts in this folder, so that they have the same soft clay look as Domo. The fridge follows the family's own drawing of it.
@@ -9,6 +9,8 @@ scripts in this folder, so that they have the same soft clay look as Domo. The f
 | `cooler-up.webp`, `cooler-low.webp` | the two doors from outside |
 | `cooler-up-in.webp`, `cooler-low-in.webp` | the two doors from inside |
 | `food.webp` 1920 x 1440 | 12 x 9 foods of 160 x 160; `PICS` in `index.html` names them in this order |
+| `games.webp` 870 x 174 | the buttons under Play: snowballs, ball, high five, bubbles, fireworks (order of `GAMES` in `world/src/scene.js`) |
+| `splat.webp` 1152 x 384 | three snowballs that hit the glass of the screen |
 
 ## Making them again
 
@@ -16,6 +18,8 @@ scripts in this folder, so that they have the same soft clay look as Domo. The f
 
     python3 fridge.py <folder> <pixels> <samples> [part]
     python3 food.py <folder> <pixels> <samples> <names, or all> [k/n]
+    python3 games.py <folder> <pixels> <samples> <names, or all>
+    python3 splat.py <picture.webp> <size of one>        (no Blender; needs scipy)
 
 `k/n` splits the work among several processes. Then crop the fridge to its box (964 wide), lay the foods out in the order of `PICS`, and
 save everything as WebP. A picture that changes after a release needs a new name or folder: phones keep these files for good.
