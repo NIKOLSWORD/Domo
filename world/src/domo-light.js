@@ -56,7 +56,7 @@ export class Rays {
     if (d.root.visible) {
       const B = d.body, H = d.head, S = SUITS[d.wear.suit] || (d.wear.party ? SUITS.party : null); this.put(w(B, 0, .44, 0), .47, w(B, 0, .84, 0), .44); this.put(w(H, -.31, -.05, 0), .57, w(H, .31, -.05, 0), .57);
       both(k => this.put(w(H, k * .74, .37, 0), .14, w(H, k * .04, .86, 0), .15)); this.put(w(H, .568, .5, 0), .14, w(H, .568, .9, 0), .14); both((k, i) => this.put(w(d.feet[i], 0, .13, -.09), .15, w(d.feet[i], 0, .12, .12), .15));
-      both((k, i) => { const a = d.arms[i]; this.put(a.S.clone().applyMatrix4(B.matrixWorld), .17, a.hand.clone().applyMatrix4(B.matrixWorld), .15); }); if (S) for (const [on, a, r, b, q] of S) this.put(w(d[on], ...a), r, w(d[on], ...b), q);
+      both((k, i) => { const a = d.arms[i]; this.put(a.s.clone().applyMatrix4(B.matrixWorld), a.o ? .13 : .17, a.hand.clone().applyMatrix4(B.matrixWorld), .15); }); if (S) for (const [on, a, r, b, q] of S) this.put(w(d[on], ...a), r, w(d[on], ...b), q);
     }
     const C = d.sky?.cat; if (here(C?.g)) mark('cat', () => { const k = C.k ?? 1, P = C.P; this.put(w(P.body, 0, -.08, -.02), .2 * k, w(P.body, 0, .26, .02), .17 * k); this.put(w(P.head, -.07, 0, 0), .24 * k, w(P.head, .07, 0, 0), .24 * k); });
     const Q = d.house?.g; if (here(Q?.g)) mark('guest', () => { const h = Q.is.tall * Q.is.k * Q.k, r = .3 * h; this.put(V(Q.at.x, Q.at.y + r, Q.at.z), r, V(Q.at.x, Q.at.y + h - r, Q.at.z), r * .85); });

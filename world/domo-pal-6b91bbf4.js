@@ -1,7 +1,7 @@
 // What Domo and the cat do together: the snow that slips off his roof, a snack for two, and small hats to match his clothes.
 import * as T from './three-1cf3b209.js';
-import { Domo } from './domo-a3f219b6.js';
-import { skull } from './domo-cat-a3f219b6.js';
+import { Domo } from './domo-6b91bbf4.js';
+import { skull } from './domo-cat-6b91bbf4.js';
 import { clamp, mix, ss, smin, smax, hex, blend, stick, net, pack } from './domo-make-2035624a.js';
 const { sin, cos, abs, max, min, PI, hypot, sqrt, atan2, exp, random } = Math, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rest = () => new Promise(f => setTimeout(f));
 const { face, hands, once, MOVES, UP } = Domo.kit;
