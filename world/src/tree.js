@@ -52,7 +52,7 @@ export function orchard(app, ask) {
   const read = () => { if (!v) { try { const q = JSON.parse(store.get(KEY)); if (q && Number.isFinite(q.n) && q.picked) v = q; } catch (e) {} v = v || { n: -1, on: 0, from: 0, name: '', picked: {}, eaten: 0, told: 0, free: 0 }; } return v; };
   /** Something can be done for it today. */
   const due = () => read().n < 0 || today() > v.on;
-  const rite = () => riteOf(v.n + 1, W.bell, W.d.kind === 'snow'), title = n => say(`Day ${n}`, `День ${n}`), size = n => n < 1 ? '' : say(`${cm(n)} cm tall`, `${cm(n)} см`), called = () => v.name || say('Our tree', 'Наше дерево');
+  const rite = () => W.d.sky?.wet?.() ? 'sing' /* the rain waters it */ : riteOf(v.n + 1, W.bell, W.d.kind === 'snow'), title = n => say(`Day ${n}`, `День ${n}`), size = n => n < 1 ? '' : say(`${cm(n)} cm tall`, `${cm(n)} см`), called = () => v.name || say('Our tree', 'Наше дерево');
 
   /** While it waits it looks like it: snow or frost on the glass and the lights out, or thirsty leaves. */
   function mood(now) {
@@ -73,7 +73,7 @@ export function orchard(app, ask) {
 
   /** What is seen in the picture is heard, and counted. */
   function heard(w, x) {
-    const P = { pan: .35 }, fx = (n, v, o) => ask.fx(n, { ...P, v, ...o }), S = {
+    W = W || ask.d()?.tree; if (!W) return; read(); const P = { pan: .35 }, fx = (n, v, o) => ask.fx(n, { ...P, v, ...o }), S = {
       seed: () => { fx('twinkle', .5, { pan: 0 }); ask.say('ooh|wow', { wait: .25 }); }, drop: () => fx('seed', .7), pat: () => { fx('pat1|pat2', .5, { rate: .8 }); ask.feel('light'); }, pour: () => fx('pour', .45, { long: 1.5 }), glass: () => { fx('plink', .4, { rate: .75 }); ask.feel('light'); }, lift: () => { fx('plink', .4, { rate: 1.1 }); ask.say('hup', { v: .6 }); },
       wipe: () => { fx(x ? 'snow2|snow4|snow1' : 'brush', .6, { rate: 1.2 }); ask.feel('light'); }, rub: () => { fx('rub', .4, { rate: .9 + Math.random() * .25 }); ask.feel('light'); }, blow: () => fx('blow', .55, { pan: 0 }), draw: () => fx('rub', .28, { rate: 1.5 }), note: () => { fx('la', .5, { pan: 0, rate: 2 ** ((TUNE[x % 8] - 5) / 12) }); ask.note(TUNE[x % 8] - 5, .16); }, light: () => fx('lampon', .4),
       grow: () => { [0, 4, 7, 12].forEach((q, i) => ask.note(q, .24, .1 * i)); fx('twinkle', .45, { wait: .3 }); ask.feel('ok'); }, joy: () => { ask.say('yay|wee|ooh', { v: .8 }); setTimeout(() => tell(v.n ? line() : DAYS[0]), 900); } };
@@ -83,7 +83,7 @@ export function orchard(app, ask) {
 
   /** Touched: what is waiting comes first, then a ripe one, then it tells about itself. */
   function tap() {
-    if (!W?.kind) return; if (due()) { W.tap(); return care(); } if (W.ripe.length) return pick(); W.tap(); ask.fx('leaf|grass1|brush', { v: .5, pan: .35, rate: 1.3 }); if (Date.now() - asked < 5200) { asked = 0; ask.words(''); return ask.album(); } asked = Date.now();
+    if (!W?.kind) return; if (due()) { W.tap(); return care(); } if (W.ripe.length) return pick(); W.tap(); ask.fx('grass1|grass2|brush', { v: .5, pan: .35, rate: 1.3 }); if (Date.now() - asked < 5200) { asked = 0; ask.words(''); return ask.album(); } asked = Date.now();
     ask.words(v.n < 1 ? say('It sleeps in the earth. Tomorrow we look.', 'Косточка спит в земле. Завтра посмотрим.') : say(`${called()}: day ${v.n}, ${cm(v.n)} cm. Tomorrow it grows again.`, `${called()}: день ${v.n}, ${cm(v.n)} см. Завтра подрастёт ещё.`)); }
   /** One off the branch: the long arm fetches it, and it is eaten on the spot. The flower that comes in its place needs some days. */
   async function pick() {
@@ -93,12 +93,12 @@ export function orchard(app, ask) {
   // ---------- its name ----------
   function baptise() {
     const L = app.ru ? ['Мандаринка', 'Рыжик', 'Солнышко'] : ['Sunny', 'Mandy', 'Little Orange'];
-    app.sheet(`<div class="treen"><h3>${say('What shall we call our tree?', 'Как назовём наше дерево?')}</h3><p>${say('Domo writes the name on a little board and puts it into the pot.', 'Домо напишет имя на дощечке и поставит её в горшок.')}</p><input id="treeName" class="field" maxlength="16" autocomplete="off" enterkeyhint="done" aria-label="${say('Name of the tree', 'Имя дерева')}" placeholder="${say('Its name', 'Имя')}" value="${esc(v.name)}"><div class="treeo">${L.map(n => `<button type="button" class="chip" data-n="${n}">${n}</button>`).join('')}</div></div>`,
+    app.sheet(`<div class="treen"><h3>${say('What shall we call our tree?', 'Как назовём наше дерево?')}</h3><p>${say('Domo writes the name on a little board and puts it into the pot.', 'Домо напишет имя на дощечке и поставит её в горшок.')}</p><div class="fld"><input id="treeName" maxlength="16" autocomplete="off" enterkeyhint="done" aria-label="${say('Name of the tree', 'Имя дерева')}" placeholder="${say('Its name', 'Имя')}" value="${esc(v.name)}"></div><div class="treeo">${L.map(n => `<button type="button" class="chip" data-n="${n}">${n}</button>`).join('')}</div></div>`,
       [{ label: say('Later', 'Позже'), fn: () => app.close() }, { label: say('That is its name', 'Так и назовём'), main: true, fn: () => { const n = i.value.replace(/\s+/g, ' ').trim().slice(0, 16); if (!n) return i.focus(); v.name = n; save(); app.close(); if (W) { W.name = n; W.board(); } ask.room(); setTimeout(() => { if (W) { W.tap(); ask.d()?.bag?.burst?.(W.mark(), 7); } ask.fx('pencil', { v: .5 }); tell(SAY.named); }, 420); } }]);
     const i = document.getElementById('treeName'); if (!i) return; i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); document.querySelector('#infoActs .main, #infoActs [class*=main]')?.click(); } }); document.querySelector('.treeo')?.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { i.value = b.dataset.n; i.focus(); } }); }
 
   const when = k => new Intl.DateTimeFormat(app.ru ? 'ru' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(k * 864e5));
-  return { look, tap, care, heard, name: baptise, get due() { return !!W?.kind && due(); }, get ripe() { return !due() && W?.ripe?.length || 0; }, get ready() { return !!W?.kind; },
+  return { look, tap, care, heard, name: baptise, get due() { return !!W?.kind && due(); }, /** The same before it is there. */ get waits() { return failed > 2 ? null : due() ? 1 : 0; }, get ripe() { return !due() && W?.ripe?.length || 0; }, get ready() { return !!W?.kind; },
     /** Once a day, as long as something can be done: he says so. */
     tell() { if (!W?.kind || !due() || v.told === today() || W.vis < .9) return false; v.told = today(); save(); W.tap(); ask.d()?.bag?.burst?.(W.mark().add({ x: 0, y: .1, z: .35 }), 5); ask.words((v.n < 0 ? SAY.seed : v.n < 1 ? SAY.sprout : SAY.due)[ru()], 6500); return true; },
     page() {

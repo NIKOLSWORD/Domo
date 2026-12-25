@@ -100,6 +100,8 @@ export function letters(app, ask) {
     /** On the shelf: the letters of the word that is being made. */
     tiles() { return now ? now.tiles.map((t, i) => `<button type="button" data-v="put" data-id="${i}" aria-label="${t.c}"${t.used ? ' class="used" disabled' : ''}>${glyph(t.c)}</button>`).join('') : ''; },
     /** What the two games have in store: 1 for a letter to win, the number of new words. */
+    /** How many letters today still has, or null when he knows them all; and how many words, null while he cannot make any or when none is left. */
+    get left() { const v = fill(); return v.got.length >= order().length ? null : v.hid.length + (v.win ? 1 : 0); }, get more() { const v = fill(), n = Object.keys(v.words).length; return n >= WORDS[lang()].length && !done(v) || !n && !fresh(v) ? null : fresh(v); },
     get wins() { const v = fill(); return (v.win ? 1 : 0) + (ask.d() ? 0 : v.hid.length); }, get words() { return fresh(fill()); }, get any() { const v = fill(); return !!fresh(v) || Object.keys(v.words).length > 0; },
     /** For the album: the alphabet and the words. Everything he knows can be heard again. */
     page() {
