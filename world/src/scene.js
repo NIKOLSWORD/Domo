@@ -279,7 +279,7 @@ export async function start(app) {
     /** Something to celebrate: a birthday, New Year, or simply a tap on the party. */
     cheer(why) { touched = Date.now(); const n = why === 'ny' ? 'love' : 'party'; if (d?.act?.name !== 'unwrap') act(n); if (!d || calm || !today() || !seenStage) return false; app.snd.load('party'); d.toys().then(B => { box = B; B.show(why === 'ny' ? 8 : why ? 5 : 3); }).catch(() => 0); return true; }, get game() { return game; },
     note(mine) { if (mine) { touched = Date.now(); if (today() && !visiting()) deliver(true); } else if (fresh().length) F.want = 1; else if (F.el || d?.fridge?.on) { paint3d(); doorIn(); } } };
-  let hold = 0, offer = 0; if (fresh().length) F.want = 1; if (tale.can) app.paint(); /* the button that lets him tell the day */
+  let hold = 0, offer = 0; if (fresh().length) F.want = 1; if (today() && tale.can !== !!document.querySelector('.lead .tell')) app.paint(); /* the button that lets him tell the day */
 
   // ---------- he wakes up ----------
   try {
