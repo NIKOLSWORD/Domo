@@ -106,9 +106,8 @@ window.domoNativeEvent = kind => {
   } else if (kind === 'update-ready') {
     updateReady = true;
     androidApplyUpdate(Date.now() < androidPullUntil);
-  } else if (kind === 'list' || kind === 'add') {
-    const go = () => { if (typeof S === 'undefined' || !S || S.needsSetup) return setTimeout(go, 300); goTab('list'); if (kind === 'add') $('say').focus(); };
-    go();
+  } else if (/^(list|add|say|note|visit)$/.test(kind)) { // the widget, or Domo's icon held for a moment
+    goDo(kind);
   } else if (kind === 'shop-permission') {
     lastAndroidPlaces = ''; syncAndroidPlaces(); paintShopAccess();
   } else if (kind === 'notification-permission') {
@@ -251,7 +250,7 @@ function paintAndroidApk(n) {
   const a = androidApk(), ru = LANG === 'ru', mb = x => (x / 1e6).toFixed(x < 1e7 ? 1 : 0), size = a.size || n.size, load = a.s === 'loading' && (androidApkGo || !a.quiet), ready = a.s === 'ready' && a.code >= n.app;
   box.hidden = !load; if (load) box.querySelector('.fill').style.width = (size ? Math.min(100, a.done / size * 100) : 4) + '%';
   b.disabled = load; b.textContent = load ? (ru ? 'Загружаю…' : 'Downloading…') : ready ? (ru ? 'Установить' : 'Install') : a.s === 'failed' && androidApkGo ? (ru ? 'Ещё раз' : 'Try again') : ru ? 'Обновить' : 'Update';
-  say.textContent = load ? (ru ? `${mb(a.done)} из ${mb(size)} МБ` : `${mb(a.done)} of ${mb(size)} MB`) : ready ? (ru ? 'Уже загружено. Android спросит ещё раз, затем нажмите «Открыть».' : 'Already downloaded. Android asks once more, then tap Open.')
+  say.textContent = load ? (ru ? `${mb(a.done)} из ${mb(size)} МБ` : `${mb(a.done)} of ${mb(size)} MB`) : ready ? (a.allowed === false ? (ru ? 'Уже загружено. Один раз Android спросит, можно ли Домо ставить обновления: разрешите и вернитесь назад.' : 'Already downloaded. This one time Android asks if Domo may install updates: allow it and go back.') : ru ? 'Уже загружено. Android спросит ещё раз, затем нажмите «Открыть».' : 'Already downloaded. Android asks once more, then tap Open.')
     : a.s === 'failed' && androidApkGo ? ({ space: ru ? 'На телефоне мало места.' : 'There is not enough space on the phone.', file: ru ? 'Файл повреждён. Попробуйте ещё раз.' : 'The file is damaged. Please try again.' }[a.why] || (ru ? 'Нет связи. Загрузка продолжится с того же места.' : 'No connection. The download goes on from where it stopped.'))
     : size ? (ru ? `Загрузка ${mb(size)} МБ` : `${mb(size)} MB to download`) : '';
   if (ready && androidApkGo) { androidApkGo = false; AndroidDevice.apkInstall(); }

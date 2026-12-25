@@ -403,6 +403,8 @@ void main() { vec3 c = texture2D(map, vU.xy).rgb; const vec2 at = vec2(.47, .33)
   /** A waiting scene gives way to a newer one. New clothes are put on all the same. */
   drop(by) { const q = this.later; this.later = null; if (q?.name === 'change' && by !== 'change') this.sewn(q.opt.to).then(() => { if (this.act?.name !== 'change') this.put(q.opt.to); }); }
   /** Away from his usual place, because a finger sent him somewhere. */
+  /** Something he does only for himself: tea, a book, his panduri. Whoever wants him may interrupt it. */
+  get leisure() { return !!(this.act && MOVES[this.act.name]?.hobby); }
   get astray() { return hypot(this.at.x, this.at.z) > .06; }
   /** How much smaller things look where he stands. */
   get deep() { const z = this.cam.position.z; return (z - (this.s.pz || 0)) / z; }
@@ -426,6 +428,8 @@ void main() { vec3 c = texture2D(map, vU.xy).rgb; const vec2 at = vec2(.47, .33)
   sleep() { this.mood = 'sleep'; this.stop(); } wake() { if (this.mood === 'sleep') { this.mood = 'idle'; this.v.by = 1.6; } }
   /** Games: lifting him, high five, snowballs, bubbles, fireworks. */
   async toys() { const { Toys } = await (this.got.toys ||= import('./domo-play.js')); return this.playbox ||= new Toys(this); }
+  /** What he does by himself when nobody needs him. */
+  hobbies() { return this.got.hobby ||= import('./domo-hobby.js'); }
   /** The family's fridge, built when the first note arrives. */
   async cooler() { const { Fridge } = await (this.got.fridge ||= import('./domo-fridge.js')); return this.fridge ||= new Fridge(this); }
   play(on) { if (on) { this.at = { x: 0, z: 0 }; this.drop(); } if (on && this.fridge?.on) this.fridge.set(false); if (/play|ball/.test(this.framed)) this.frame(on ? 'ball' : 'play'); this.mood = on ? 'ball' : 'idle'; this.P.ball.visible = !!on; this.score = 0; this.bp.set(.5, 4.4, .55); this.bv.set(-.25, 0, 0); if (on) this.stop(); }

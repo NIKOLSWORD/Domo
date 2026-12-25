@@ -2,7 +2,7 @@
 const CACHE = 'domo-v150';
 const WAKE_CACHE = 'wake-model-1'; // the 17 MB wake-word model: kept across app versions
 const WORLD_CACHE = 'world-1'; // the 3D Domo and his views: each file has its own unchanging name, so it is downloaded once and kept
-const WORLD_FILES = ["three-1cf3b209.js","domo-make-2035624a.js","domo-shape-da7b8990.js","domo-skin-fc7bf85a.js","domo-5616018d.js","domo-place-5616018d.js","domo-snow-5616018d.js","domo-food-5616018d.js","domo-wear-5616018d.js","domo-sky-5616018d.js","domo-cat-5616018d.js","domo-pal-5616018d.js","domo-fridge-5616018d.js","domo-sound-5616018d.js","domo-play-5616018d.js","cooler-5616018d.js","scene-5616018d.js"]; // written by tools/build-world.mjs
+const WORLD_FILES = ["three-1cf3b209.js","domo-make-2035624a.js","domo-shape-da7b8990.js","domo-skin-fc7bf85a.js","domo-5b7be175.js","domo-place-5b7be175.js","domo-snow-5b7be175.js","domo-food-5b7be175.js","domo-wear-5b7be175.js","domo-sky-5b7be175.js","domo-cat-5b7be175.js","domo-pal-5b7be175.js","domo-fridge-5b7be175.js","domo-sound-5b7be175.js","domo-play-5b7be175.js","domo-hobby-5b7be175.js","cooler-5b7be175.js","scene-5b7be175.js"]; // written by tools/build-world.mjs
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'domo.png', 'nest.png', 'domo-face.webp',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'skylab-logo.png', 'onest-latin.woff2', 'onest-cyrillic.woff2', 'caveat-latin.woff2', 'caveat-cyrillic.woff2', 'wake-local.js', 'wake-microphone.js', 'wake-detector.js', 'voice-start.wav', 'voice-end.wav', 'voice-wake.wav', 'qr.js'];
 
