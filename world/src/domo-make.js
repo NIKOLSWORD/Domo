@@ -2,7 +2,7 @@
 const { sin, cos, abs, max, min, PI, hypot, sqrt, atan2, exp } = Math;
 export const clamp = (x, a = 0, b = 1) => min(b, max(a, x)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, smin = (a, b, k) => { const h = max(k - abs(a - b), 0) / k; return min(a, b) - h * h * h * k / 6; }, smax = (a, b, k) => -smin(-a, -b, k);
 export const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), blend = (a, b, t) => a.map((v, i) => mix(v, b[i], t)), rough = (x, y, z) => (sin(x * 31 + sin(y * 23 + 1) * 1.7) + sin(y * 37 + sin(z * 29 + 2) * 1.9) + sin(z * 33 + sin(x * 27 + 4) * 1.6)) / 3;
-export const stick = (x, y, z, a, b, r1, r2 = r1) => { const d = b.map((v, i) => v - a[i]), q = [x - a[0], y - a[1], z - a[2]], t = clamp((q[0] * d[0] + q[1] * d[1] + q[2] * d[2]) / (d[0] ** 2 + d[1] ** 2 + d[2] ** 2)); return hypot(...q.map((v, i) => v - d[i] * t)) - mix(r1, r2, t); };
+export const stick = (x, y, z, a, b, r1, r2 = r1) => { const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], px = x - a[0], py = y - a[1], pz = z - a[2], t = clamp((px * dx + py * dy + pz * dz) / (dx * dx + dy * dy + dz * dz)), u = px - dx * t, v = py - dy * t, w = pz - dz * t; return sqrt(u * u + v * v + w * w) - mix(r1, r2, t); };
 
 
 /** Any shape becomes an even net of points on its surface: places, directions, triangles and soft shade in the creases. It pauses often (an empty yield), so the page stays quick. */

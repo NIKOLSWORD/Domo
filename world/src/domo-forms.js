@@ -3,18 +3,24 @@
 import { clamp, mix, ss, smin, smax, stick } from './domo-make.js';
 const { sin, cos, abs, max, min, PI, hypot, sqrt, atan2 } = Math;
 
-/** A smooth curve through points that never swings past them. */
-const curve = (X, Y) => {
-  const n = X.length, d = [], m = []; for (let i = 0; i < n - 1; i++) d.push((Y[i + 1] - Y[i]) / (X[i + 1] - X[i])); m.push(d[0]); for (let i = 1; i < n - 1; i++) m.push(d[i - 1] * d[i] <= 0 ? 0 : 3 * (X[i + 1] - X[i - 1]) / ((2 * X[i + 1] - X[i] - X[i - 1]) / d[i - 1] + (X[i + 1] + X[i] - 2 * X[i - 1]) / d[i])); m.push(d[n - 2]);
-  return x => { let i = 0; while (i < n - 2 && x > X[i + 1]) i++; const h = X[i + 1] - X[i], t = clamp((x - X[i]) / h), u = 1 - t; return Y[i] * (1 + 2 * t) * u * u + m[i] * h * t * u * u + Y[i + 1] * t * t * (3 - 2 * t) - m[i + 1] * h * t * t * u; };
+/** How steep a smooth curve through points is at each of them, so that it never swings past them. */
+const slopes = (X, Y) => { const n = X.length, d = [], m = []; for (let i = 0; i < n - 1; i++) d.push((Y[i + 1] - Y[i]) / (X[i + 1] - X[i])); m.push(d[0]); for (let i = 1; i < n - 1; i++) m.push(d[i - 1] * d[i] <= 0 ? 0 : 3 * (X[i + 1] - X[i - 1]) / ((2 * X[i + 1] - X[i] - X[i - 1]) / d[i - 1] + (X[i + 1] + X[i] - 2 * X[i - 1]) / d[i])); m.push(d[n - 2]); return m; };
+/** Several curves over the same heights: fills `v` with their values at y. The pieces are worked out once, because this is asked for tens of thousands of times. */
+const pieces = (X, Ys, Ms, v = new Float64Array(Ys.length)) => {
+  const n = X.length - 1, w = Ys.length, K = new Float64Array(n * w * 4), lo = X[0], span = X[n] - lo, at = new Uint8Array(130);
+  for (let i = 0; i < n; i++) for (let k = 0; k < w; k++) { const h = X[i + 1] - X[i], a = Ys[k][i], b = Ys[k][i + 1], p = Ms[k][i] * h, q = Ms[k][i + 1] * h; K.set([a, p, 3 * (b - a) - 2 * p - q, 2 * (a - b) + p + q], (i * w + k) * 4); }
+  for (let j = 0, i = 0; j < 130; j++) { while (i < n - 1 && lo + span * j / 128 > X[i + 1]) i++; at[j] = i; }
+  return y => { let i = at[clamp((y - lo) / span) * 128 | 0]; while (i < n - 1 && y > X[i + 1]) i++; const t = clamp((y - X[i]) / (X[i + 1] - X[i])); for (let k = 0, o = i * w * 4; k < w; k++, o += 4) v[k] = ((K[o + 3] * t + K[o + 2]) * t + K[o + 1]) * t + K[o]; return v; };
 };
 /** A round body from its outline. Every row: height, half the width, reach to the front, reach to the back and how much narrower it is in front than behind. `thin` takes the length of the fur off. */
 export const round = (c, rows, thin = 0) => {
-  const X = rows.map(r => r[0]), q = [r => r[1] ** 2, r => ((r[2] - r[3]) / 2) ** 2, r => (r[2] + r[3]) / 2, r => r[4] || 0].map(f => curve(X, rows.map(f))), lo = X[0], hi = X[X.length - 1];
-  const out = (x, y, z) => { if (y <= lo || y >= hi) return 1; const W = max(q[0](y), 1e-9), D = max(q[1](y), 1e-9), a = q[3](y), e = (z - q[2](y)) / sqrt(D), s = a ? (sqrt(1 + 8 * a * a) - 1) / (4 * a) : 0, k = max(.05, 1 - a * e) / (sqrt(1 - s * s) * (1 + a * s)); return x * x / (W * k * k) + e * e - 1; };
-  /** How far the skin is from the middle in a direction. */
-  const reach = (x, y, z) => { let a = 0, b = y > 1e-6 ? (hi - c[1]) / y : y < -1e-6 ? (lo - c[1]) / y : 2; b = min(b, 2); for (let i = 0; i < 26; i++) { const m = (a + b) / 2; out(c[0] + x * m, c[1] + y * m, c[2] + z * m) < 0 ? a = m : b = m; } return a - thin; };
-  return { c, reach, /** half the width at a height and depth */ side: (y, z) => { if (y <= lo || y >= hi) return 0; const W = q[0](y), D = max(q[1](y), 1e-9), e = (z - q[2](y)) / sqrt(D); return sqrt(max(0, W * (1 - e * e))); }, f: (x, y, z) => { x -= c[0]; y -= c[1]; z -= c[2]; const r = hypot(x, y, z) || 1e-6; return (r - reach(x / r, y / r, z / r)) * .92; } };
+  const X = rows.map(r => r[0]), Ys = [r => r[1] ** 2, r => ((r[2] - r[3]) / 2) ** 2, r => (r[2] + r[3]) / 2, r => r[4] || 0].map(f => rows.map(f)), at = pieces(X, Ys, Ys.map(Y => slopes(X, Y))), lo = X[0], hi = X[X.length - 1], [cx, cy, cz] = c;
+  /** How far out a point lies: under 1 inside, 1 on the skin. */
+  const out = (x, y, z) => { if (y <= lo || y >= hi) return 2; const v = at(y), W = v[0] > 1e-9 ? v[0] : 1e-9, D = v[1] > 1e-9 ? v[1] : 1e-9, a = v[3], e = (z - v[2]) / sqrt(D); let k = 1; if (a) { const s = (sqrt(1 + 8 * a * a) - 1) / (4 * a), u = 1 - a * e; k = (u > .05 ? u : .05) / (sqrt(1 - s * s) * (1 + a * s)); } return sqrt(x * x / (W * k * k) + e * e); };
+  const far = rows.reduce((m, r, i) => { const q = rows[max(i - 1, 0)], of = k => max(abs(r[k] - c[2]), abs(q[k] - c[2])); return max(m, hypot(max(r[1], q[1]), max(of(2), of(3)), max(abs(r[0] - cy), abs(q[0] - cy)))); }, 0), heart = out(cx, cy, cz) - 1;
+  /** How far the skin is from the middle in a direction. The guess gets better with every step, seven are usually enough. */
+  const reach = (x, y, z) => { let a = 0, b = min(far, y > 1e-6 ? (hi - cy) / y : y < -1e-6 ? (lo - cy) / y : far), A = heart, B = out(cx + x * b, cy + y * b, cz + z * b) - 1, was = 0; if (B <= 0) return b - thin; for (let i = 1; i < 40 && b - a > 1e-6; i++) { const m = i % 4 ? (a * B - b * A) / (B - A) : (a + b) / 2, q = out(cx + x * m, cy + y * m, cz + z * m) - 1; if (abs(q) < 1e-6) return m - thin; if (q < 0) { a = m; A = q; if (was < 0) B /= 2; was = -1; } else { b = m; B = q; if (was > 0) A /= 2; was = 1; } } return (a + b) / 2 - thin; };
+  return { c, reach, /** half the width at a height and depth */ side: (y, z) => { if (y <= lo || y >= hi) return 0; const v = at(y), D = max(v[1], 1e-9), e = (z - v[2]) / sqrt(D); return sqrt(max(0, v[0] * (1 - e * e))); }, f: (x, y, z) => { x -= cx; y -= cy; z -= cz; const r = sqrt(x * x + y * y + z * z) || 1e-6; return r > far + .13 ? (r - far) * .92 : (r - reach(x / r, y / r, z / r)) * .92; } };
 };
 /** The skin of such a body as a net of points; `shape` may add bumps to it, `near` tells how close other parts are (for the soft shade between them). */
 export const skin = (B, n, m, shape, near) => {
@@ -64,7 +70,7 @@ const DUCK = {
 DUCK.cuts.over = DUCK.cuts.under;
 const box = (x0, y0, x1, y1) => ({ box: [[x0, y0], [x1, y1]], mid: [(x0 + x1) / 2, (y0 + y1) / 2], line: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] });
 /** Roughly how far a point is from an egg. */
-export const egg = (x, y, z, a, b, c, A, B, C) => { const u = (x - a) / A, v = (y - b) / B, w = (z - c) / C, k = hypot(u, v, w), g = hypot(u / A, v / B, w / C); return g < 1e-6 ? -min(A, B, C) : k * (k - 1) / g; };
+export const egg = (x, y, z, a, b, c, A, B, C) => { const u = (x - a) / A, v = (y - b) / B, w = (z - c) / C, k = sqrt(u * u + v * v + w * w), g = sqrt((u / A) ** 2 + (v / B) ** 2 + (w / C) ** 2); return g < 1e-6 ? -min(A, B, C) : k * (k - 1) / g; };
 const BUNNY = {
   size: [W, 648], coat: { head: LAY.head, body: LAY.body, ear: [2, 390, 172, 252], back: [178, 390, 172, 252], sole: [354, 390, 206, 250], fell: [564, 390, 200, 250] }, cuts: {
     ear: { box: [[.035, .69], [.25, 1.005]], mid: [.155, .86], line: [[.047, .762], [.05, .8], [.063, .845], [.086, .893], [.118, .943], [.155, .982], [.192, .998], [.222, .985], [.238, .95], [.24, .9], [.231, .845], [.21, .79], [.186, .745], [.16, .708], [.125, .7], [.08, .722]] }, back: box(.035, .69, .25, 1.005),
@@ -100,7 +106,7 @@ const FROG = {
 /** A body as its own joint sees it: `at` is the joint, `turn` how far the part leans forward there. */
 const own = (B, { at: [X, Y, Z], turn = [0] }) => { const c = cos(turn[0]), s = sin(turn[0]), into = (x, y, z) => [x, y * c - z * s, y * s + z * c], q = [B.c[0] - X, B.c[1] - Y, B.c[2] - Z]; return { c: [q[0], q[1] * c + q[2] * s, q[2] * c - q[1] * s], reach: (x, y, z) => B.reach(...into(x, y, z)), f: (x, y, z) => B.f(x + X, y * c - z * s + Y, y * s + z * c + Z) }; };
 /** Numbers that run softly from row to row; the first of a row is the height. */
-const track = L => y => { let i = 0; while (i < L.length - 2 && y > L[i + 1][0]) i++; const A = L[i], B = L[i + 1], P = L[max(i - 1, 0)], Q = L[min(i + 2, L.length - 1)], w = B[0] - A[0], t = clamp((y - A[0]) / w), t2 = t * t, t3 = t2 * t, m = (U, V, k) => U === V ? 0 : (V[k] - U[k]) / (V[0] - U[0]) * w; return A.map((v, k) => (2 * t3 - 3 * t2 + 1) * v + (t3 - 2 * t2 + t) * m(P, B, k) + (3 * t2 - 2 * t3) * B[k] + (t3 - t2) * m(A, Q, k)); };
+const track = L => { const X = L.map(r => r[0]), n = X.length - 1, Ys = L[0].map((_, k) => L.map(r => r[k])); return pieces(X, Ys, Ys.map(Y => Y.map((_, i) => { const p = max(i - 1, 0), q = min(i + 1, n); return (Y[q] - Y[p]) / (X[q] - X[p]); }))); };
 const PILE = .0065;
 /** The family's cat, measured in its character sheet. `rest` is how the drawing puts it together when it sits; every part is described as its own joint sees it. */
 const CAT = {

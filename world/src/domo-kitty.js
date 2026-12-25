@@ -112,7 +112,7 @@ export class Kitty {
 
   // ---------- the ball of wool ----------
   *chase() {
-    const { c, S, wool: W, d } = this; let n = 0, alone = 0; const paws = () => V(c.at.x + sin(c.ry) * .44, W.low(c.at.x, c.at.z) + R, c.at.z + cos(c.ry) * .44); c.face('wide'); c.up = -.3; for (let t = 0; t < .5;) { this.turn(W.p); this.look(W.p); t += yield; } c.up = 0;
+    const { c, S, wool: W, d } = this; let n = 0, alone = 0; const paws = () => V(c.at.x + sin(c.ry) * .48, W.low(c.at.x, c.at.z) + R, c.at.z + cos(c.ry) * .48); c.face('wide'); c.up = -.3; for (let t = 0; t < .5;) { this.turn(W.p); this.look(W.p); t += yield; } c.up = 0;
     while (this.toy === 'wool') {
       if (W.still > 3 && alone >= 3) { // nobody plays along: it lies down beside its ball and waits
         yield* this.run(() => V(W.p.x + .5, 0, W.p.z), 1.1, .05, 3); c.to = 'lie'; c.face('happy'); this.turn(W.p); while (this.toy === 'wool' && W.still > 0) { this.look(W.p); c.face(sin(this.t * .7) > .6 ? 'sleep' : 'happy'); yield; } alone = 0; c.face('wide'); continue; }
@@ -120,7 +120,7 @@ export class Kitty {
       if (!(yield* this.stalk(() => W.p, W.v.length() > .8 ? .22 : .7 + random() * .5))) continue;
       const a = toward(c.at, W.p), T = .36, x = W.p.x + W.v.x * T * .8, z = W.p.z + W.v.z * T * .8; c.face('happy', true); yield* this.leap(V(x - sin(a) * .42, 0, z - cos(a) * .42), .34, T); c.face('wide');
       if (W.to || far(paws(), W.p) > .42 || W.p.y > .75) { this.turn(W.p); yield* this.wait(.25, () => this.look(W.p)); continue; } // it got away
-      n++; if (W.still > 0 || !this.pushed) alone++; else alone = 0; this.pushed = 0; W.held = paws; this.glee = this.t; c.to = 'sit'; c.hug = .5; c.near = .5; c.up = -.75; this.tell('got', c.at.x); yield* this.wait(.5);
+      n++; if (W.still > 0 || !this.pushed) alone++; else alone = 0; this.pushed = 0; W.held = paws; this.glee = this.t; c.to = 'sit'; c.hug = .78; c.near = .5; c.up = -.75; this.tell('got', c.at.x); yield* this.wait(.5);
       if (n % 3 === 0) yield* this.tussle(); else { // one good knock
         const s = random() < .5 ? -1 : 1; c.to = 'swat'; c.up = -.5; c.swat = -1; yield* this.wait(.2); c.quick = 1; yield* this.wait(.1, u => { c.swat = mix(-1, 1, u); }); W.held = null; const q = c.ry + s * (.35 + random() * .5), v = 1.7 + random() * .9; W.v.set(sin(q) * v, 1.1, abs(cos(q)) * v * .6); W.still = 0; this.tell('bat', c.at.x); yield* this.wait(.18); c.quick = 0; }
       c.hug = c.near = c.up = 0; c.face('wide');

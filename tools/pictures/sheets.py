@@ -57,19 +57,30 @@ def fuzz(a, b):  # a border like fur: uneven, never a pattern
     import numpy as np
     q = lambda u, v: np.sin(u * 61.3 + v * 97.7) * .4 + np.sin(u * 143.5 - v * 58.3 + 1.7) * .3 + np.sin(u * 187.2 + v * 151.9 + 4.1) * .3
     return .0046 * q(a, b) + .002 * q(a * 2.7 + .7, b * 2.3)
+def brush(c, col, k, L, u, v, soft_=.0035):  # a stripe drawn along a line; every point: place, place, half the width there
+    import numpy as np
+    d = np.full(u.shape, 9.)
+    for (a, b, r), (e, f, q) in zip(L, L[1:]): w = (e - a) ** 2 + (f - b) ** 2; t = np.clip(((u - a) * (e - a) + (v - b) * (f - b)) / w, 0, 1); d = np.minimum(d, np.hypot(u - a - (e - a) * t, v - b - (f - b) * t) - r - (q - r) * t)
+    return over(c, col, k * soft(soft_, -soft_, d + fuzz(u, v) * .7))
 def catbase(part, x, y, z):  # what the cat's sheet never shows
     import numpy as np
-    c = np.zeros(x.shape + (3,)) + np.array([226., 152, 80]); dark = (198, 113, 50); ring = lambda q, w: np.exp(-(q / w) ** 2)
-    if part == 'arm':
-        for h in (.29, .203, .147): c = over(c, dark, .75 * ring(y - h - .25 * (z - .06) + fuzz(x, z), .0095) * soft(.07, .1, x))
-    if part == 'leg':
-        for q in (-.03, -.1, -.17): c = over(c, dark, .6 * ring(z - q - .35 * (y - .12) + fuzz(x, y), .013) * soft(.12, .17, x))
+    c = np.zeros(x.shape + (3,)) + np.array([226., 152, 80]); dark = (198, 113, 50)
+    if part == 'arm':  # three stripes around the outside, thin at both ends
+        a = np.arctan2(x - along([(.077, .069), (.184, .087), (.315, .104)], y), z - along([(.077, .109), (.184, .049), (.315, -.009)], y))
+        for h, m, l in ((.287, 1., .72), (.203, .8, .85), (.148, .5, .8)): c = over(c, dark, .82 * soft(.0035, -.0035, np.abs(y - h + .012 * (a - m)) - .0125 * np.sqrt(np.clip(1 - ((a - m) / l) ** 2, 0, 1)) + .7 * fuzz(a * .07, y)) * soft(l + .02, l - .06, np.abs(a - m)))
+        c = over(c, (208, 136, 68), .5 * soft(.2, .13, y))
+    if part == 'leg':  # one long stripe bent over the thigh, one short and pale behind it
+        out = soft(.1, .16, x); c = over(c, (208, 134, 64), .55 * soft(.1, .03, y))
+        for k, L in ((.8, [(.006, .212, .003), (-.012, .192, .0125), (-.034, .163, .0145), (-.052, .13, .012), (-.062, .108, .003)]), (.75, [(-.038, .08, .004), (-.039, .055, .0115), (-.036, .02, .011)]), (.5, [(-.104, .155, .003), (-.125, .135, .0115), (-.152, .11, .0115), (-.17, .096, .003)])): c = brush(c, dark, k * out, L, z, y)
     if part == 'body': c = over(c, (214, 138, 68), soft(.1, .02, y))
+    if part == 'head': c = over(c, (222, 213, 203), soft(.0, .05, z + 2 * fuzz(x, y)) * soft(.53, .47, y) * soft(.25, .18, np.abs(x)))
     return c
-def cat(part, c, x, y, z):  # a white belly and white paws with a furry edge
+def cat(part, c, x, y, z):  # a white belly and white paws with a furry edge; what the paws and the tail covered in the drawing is painted anew
     import numpy as np
-    X = np.abs(x); white = np.array([226., 217, 206])
+    X = np.abs(x); white = np.array([226., 217, 206]); own = catbase(part, x, y, z)
+    if part in ('arm', 'leg'): c = own
     if part == 'body':
+        lost = np.maximum(soft(.29, .262, y) * soft(-.05, -.01, z), soft(.17, .14, y) * soft(-.08, -.13, z))[..., None]; c = c + (own - c) * lost
         w = along([(-.1, .092), (.02, .098), (.1, .088), (.2, .078), (.27, .078), (.3, .09)], y) * np.sqrt(soft(-.21, -.02, z)); c = over(c, white * .985, soft(.013, -.013, X - w + fuzz(y, z)) * soft(-.02, .02, z + .16) * soft(.31, .26, y))
     if part == 'arm': c = over(c, white, soft(.014, -.008, y - .121 - 1.4 * fuzz(x, z)))
     if part == 'leg': c = over(c, white, soft(-.01, .014, z - .068 - 1.4 * fuzz(x, y)))
