@@ -47,7 +47,7 @@ const I = { book: '<path d="M12 6.300C10.300 5 7.700 4.500 4.500 4.700v13.200c3.
   loud: '<path d="M4 9.8v4.4h3.2L11.5 18V6L7.2 9.8zM15 9.3a4 4 0 0 1 0 5.4M17.6 6.8a7.5 7.5 0 0 1 0 10.4"/>', mute: '<path d="M4 9.8v4.4h3.2L11.5 18V6L7.2 9.8zM15.5 9.7l4.8 4.8M20.3 9.7l-4.8 4.8"/>' };
 const ico = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`, clip = (v, a, b) => Math.max(a, Math.min(b, v)), el = (tag, cls, html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
 
-import { fridge, PAPER, hue } from './cooler-a0e45a63.js'; import { finds, dayOf, shuffle } from './finds-a0e45a63.js'; import { growing } from './grow-a0e45a63.js'; import { visitors } from './guests-a0e45a63.js';
+import { fridge, PAPER, hue } from './cooler-490fa8b5.js'; import { finds, dayOf, shuffle } from './finds-490fa8b5.js'; import { growing } from './grow-490fa8b5.js'; import { visitors } from './guests-490fa8b5.js';
 
 export async function start(app) {
   const { $, SCN, store, say, esc } = app, cv = $('domo'), hero = document.querySelector('.scene'), read = (k, v) => { try { return JSON.parse(store.get(k)) ?? v; } catch { return v; } }, keep = (k, v) => store.set(k, JSON.stringify(v));
@@ -61,8 +61,10 @@ export async function start(app) {
   // ---------- what he says ----------
   const bub = (t, ms) => {
     const b = $('bub'); clearTimeout(bt); const hi = document.querySelector('.hello'); if (!t || !d) { b.classList.remove('on'); hi.classList.remove('hush'); return; } b.textContent = t;
-    const q = d.spot(), a = $('stage').getBoundingClientRect(), h = hero.getBoundingClientRect(), x = q.x + a.left - h.left - q.r * .72, y = q.y + a.top - h.top - q.r * .62; b.style.left = Math.max(12, x - b.offsetWidth) + 'px'; const H = d.house, bird = H?.here && H.on === 'lamp' && d.onPage(d.tip.x, d.tip.z, d.tip.y).y + a.top - h.top + 6, top = Math.max(10, y - b.offsetHeight, bird || 0); /* never in front of the owl on the lamp */ b.style.top = top + 'px'; b.classList.add('on');
+    const q = d.spot(), a = $('stage').getBoundingClientRect(), h = hero.getBoundingClientRect(), x = q.x + a.left - h.left - q.r * .72, y = q.y + a.top - h.top - q.r * .62; b.style.left = Math.max(12, x - b.offsetWidth) + 'px'; const H = d.house, bird = H?.here && (H.on || H.heads) === 'lamp' && d.onPage(d.tip.x, d.tip.z, d.tip.y).y + a.top - h.top + 6, top = Math.max(10, y - b.offsetHeight, bird || 0); /* never in front of the owl on the lamp */ b.style.top = top + 'px'; b.classList.add('on');
     hi.classList.toggle('hush', !visiting() && top + h.top < hi.querySelector('h1').getBoundingClientRect().bottom + 4); /* on a short screen his words take the greeting's place */ if (ms) bt = setTimeout(() => bub(''), ms); };
+  /** A bird on the lamp whose head would stand in the greeting: the greeting makes room until it flies on. */
+  let perch = ''; const roost = () => { const H = d?.house, on = H?.here && (H.on || H.heads) || ''; if (on === perch) return; perch = on; const hi = document.querySelector('.hello'), h = hi.querySelector('h1').getBoundingClientRect(), g = H?.g, q = on === 'lamp' && g && d.onPage(d.tip.x, d.tip.z, d.tip.y + g.is.tall * g.is.k), a = $('stage').getBoundingClientRect(); hi.classList.toggle('roost', !!q && q.y + a.top < h.bottom + 2 && q.x + a.left - 40 < h.right); };
   const words = (t, wait) => { if (F.el) return K.talk(t, 2600, wait === false); const w = $('dWords'); if (w) w.textContent = t; if (wait !== false) wait ? setTimeout(() => { if (w?.textContent === t) E.talk(t); }, wait) : E.talk(t); };
   /** His sounds: they arrive a moment after him, and until then nothing is heard. */
   let E = new Proxy({}, { get: () => () => null });
@@ -209,7 +211,7 @@ export async function start(app) {
   // stroking him must not move the page: a finger that starts on him or on the cat is his; beside him the page scrolls as always
   cv.addEventListener('touchmove', e => { if (press?.mine && e.cancelable) { e.preventDefault(); e.stopPropagation(); } }, { passive: false });
   cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift); cv.addEventListener('pointerleave', () => { if (d && !press) d.look = null; });
-  addEventListener('pointerdown', () => { last = touched = Date.now(); d?.wake(); if (d && !heard) { heard = 1; E.ready(); } }, { passive: true }); addEventListener('keydown', e => { touched = Date.now(); if (e.key === 'Escape' && !app.busy()) { if (F.el) K.shut(); else if (visiting()) visit(false); } });
+  addEventListener('pointerdown', () => { last = touched = Date.now(); d?.wake(); if (d && !heard) { heard = 1; E.ready(); } }, { passive: true }); addEventListener('keydown', e => { touched = Date.now(); if (e.key === 'Escape' && !e.defaultPrevented && !app.busy()) { if (F.el) K.shut(); else if (visiting()) visit(false); } });
 
   // ---------- what the page can ask for ----------
   let seenStage = true; const go = SCN.go = {
@@ -228,7 +230,7 @@ export async function start(app) {
 
   // ---------- he wakes up ----------
   try {
-    const { Domo } = await import('./domo-a0e45a63.js');
+    const { Domo } = await import('./domo-490fa8b5.js');
     const me = await Domo.make(cv, { calm, known: read('nest_sharp', null) }, x => { x.season(SCN.season, SCN.time); x.frame(where(), true); });
     d = SCN.d = me; d.onSharp = v => keep('nest_sharp', v); warm(0); d.warmNow = d.warm; scene(); d.frame(where(), true); d.off = store.get('nest_lamp') === 'off'; snowed();
     if (app.birthday() && !calm) { wear = worn = 'party'; await d.sewn('party'); d.put('party'); }
@@ -249,7 +251,7 @@ export async function start(app) {
     d.onDone = (n, hard) => { if (n === 'lift') { E.say(hard > 5.2 ? 'laugh|yay|giggle2' : 'giggle1|giggle3'); words(hard > 5.2 ? say('Again, again!', 'Ещё, ещё!') : say('Hee hee. Higher!', 'Хи-хи. Выше!'), false); } };
     /** What the cat is up to: heard, felt when a finger is on it, and now and then Domo says something about it. */
     d.onTele = (out, k) => E.tele(out, k); let mews = 0; d.onCat = (what, x, v) => { E.cat(what, x, v); if (what === 'gotcha') app.feel?.('medium'); if (what === 'belly') did('cat'); if (what === 'tired') return visiting() && room(); if (!visiting() || !MEOW[what] || /paw|wash|stretch/.test(what) || /got$|gone/.test(what) && (Date.now() < mews || d.act)) return; mews = Date.now() + 9000; words(MEOW[what][app.ru ? 1 : 0], false); };
-    d.onGuest = (what, kind, x, v) => { E.guest(what, kind, x, v); C.heard(what, kind); }; d.wild = () => C.wild();
+    d.onGuest = (what, kind, x, v) => { E.guest(what, kind, x, v); C.heard(what, kind); roost(); }; d.wild = () => C.wild();
     d.onRocket = pan => E.fx('throw', { v: .3, rate: .62, pan });
     d.onBurst = (x, y, color) => { if (app.sounds.on) app.snd.play('party', Math.random() < .5 ? 'boom1' : 'boom2', { v: .3 + Math.random() * .16, rate: .88 + Math.random() * .26, pan: clip(x / cv.clientWidth * 1.6 - .8, -.8, .8), wait: .09 }); if (SCN.time !== 'night' && SCN.time !== 'evening') return; const r = cv.getBoundingClientRect(), i = el('i', 'burst'); i.style.cssText = `left:${x + r.left}px;top:${y + r.top}px;--c:${color}`; $('sky').append(i); setTimeout(() => i.remove(), 1100); };
     d.onCount = n => { if (n) { app.snd.play('ui', 'k', { v: .4, rate: Math.pow(2, (12 - n) / 12) }); if (n < 4) E.say(['', 'b1', 'b3', 'b5'][n], { v: 1 }); } else { E.say('yay|wow'); app.snd.play('party', 'jingle', { v: .4, wait: 1.2 }); app.newYear?.(); if (visiting()) words(say('Happy New Year!', 'С Новым годом!')); else bub(say('Happy New Year!', 'С Новым годом!'), 6500); } };
@@ -259,7 +261,7 @@ export async function start(app) {
       if (k === 'tada' && visiting() && care === 'dress') words(WEAR[to][app.ru ? 3 : 2], 950); const S = { ...SAYS, note: F.mine ? ['On the fridge!', 'На холодильник!', 1500] : ['A note for you!', 'Записка для вас!', 1500], tada: to ? ['Ta-da!', 'Та-дам!', 2300] : ['Just me again!', 'Снова просто я!', 2300] }[k], t = S ? S[app.ru ? 1 : 0] : '';
       if (F.el) return t ? K.talk(t, S[2] || 2600, true) : 0; bub(t, S?.[2] || 0); };
     d.onFridge = k => { if (k === 'thud') { E.thud(); app.feel?.(18); } else if (k === 'look' && F.busy) { F.busy = false; clearTimeout(F.guard); F.till = Date.now() + 75000; if (today() && !visiting() && !app.busy() && scrollY < 200) door(F.mine); } };
-    import('./domo-sound-a0e45a63.js').then(m => { E = m.ears(d, app.snd, { on: () => app.hear(), visit: () => visiting() || !!F.el, near: () => visiting() || !!F.el || d.visible !== false && Date.now() - touched < 6500, waiting: () => app.waiting(), late: () => { const h = new Date().getHours(); return h > 21 || h < 8; } }); if (visiting() || heard) E.ready(); else if (app.sounds.on && !navigator.connection?.saveData) setTimeout(() => E.ready(), 3000); }).catch(e => console.warn('Domo makes no sounds:', e.message));
+    import('./domo-sound-490fa8b5.js').then(m => { E = m.ears(d, app.snd, { on: () => app.hear(), visit: () => visiting() || !!F.el, near: () => visiting() || !!F.el || d.visible !== false && Date.now() - touched < 6500, waiting: () => app.waiting(), late: () => { const h = new Date().getHours(); return h > 21 || h < 8; } }); if (visiting() || heard) E.ready(); else if (app.sounds.on && !navigator.connection?.saveData) setTimeout(() => E.ready(), 3000); }).catch(e => console.warn('Domo makes no sounds:', e.message));
     d.run(); setTimeout(() => K.warm(false), 2500); setTimeout(() => G.lay().catch(e => console.warn('No finds today:', e.message)), 1600); setTimeout(() => peel().catch(() => 0), 4200); new IntersectionObserver(e => { seenStage = e[0].isIntersecting; if (!F.el) d.visible = seenStage; }).observe($('stage')); document.addEventListener('visibilitychange', () => document.hidden ? roof() : snowed()); addEventListener('pagehide', roof);
     requestAnimationFrame(() => requestAnimationFrame(() => { body.classList.add('live'); if (today() && !d.act) act('wave'); if (SCN.ask) { const s = SCN.ask; SCN.ask = null; setTimeout(() => report(s.show && today()), 1700); } else if (SCN.sky !== 'clear') report(false); }));
     setInterval(() => {

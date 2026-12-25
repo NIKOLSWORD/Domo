@@ -1,7 +1,7 @@
 // Who drops in on Domo and when: the page's side of domo-guests.js. Each animal has its season and its hours; the frog comes with the rain, the owl at night.
 // They come on their own, and more often the better friends they are: every visit with a meal adds a heart, up to five. Whoever has all five comes when it is
 // called by name, unless it sleeps. The first call of a day is always answered. Kept on this phone (nest_pals).
-import { dayOf } from './finds-a0e45a63.js';
+import { dayOf } from './finds-490fa8b5.js';
 
 /** Name; the same as somebody who is called or fed; what he says when it comes, and when it is an old friend; its treat, what he says with it; when it is to be seen. The order is the order of the pictures in pals.webp and of the treats in kitty3.webp. */
 const T = `robin|Robin|Малиновка|the robin|малиновку|Look, a robin!|Смотрите, малиновка!|The robin is back!|Малиновка снова тут!|Seeds|Зёрнышки|Come, eat out of my hand.|Лети сюда, ешь прямо с ладошки.|in winter|зимой
@@ -16,7 +16,7 @@ export const PALS = Object.keys(PAL), HEARTS = 5;
 const OFTEN = { snow: 'robin robin robin bunny', winter: 'robin robin robin bunny', spring: 'bunny bunny bunny robin duck', summer: 'duck duck duck bunny hedgehog', autumn: 'hedgehog hedgehog hedgehog robin bunny' }, cold = s => /snow|winter/.test(s);
 /** Why it stays away now, or nothing. `o`: season, night, wet. */
 export const rests = (k, o) => /frog|hedgehog/.test(k) && cold(o.season) ? 'cold' : k === 'owl' ? o.night ? o.wet ? 'wet' : '' : 'day' : o.night && !/frog|hedgehog/.test(k) ? 'night' : o.wet && !/frog|duck/.test(k) ? 'wet' : '';
-/** Who comes now: first of all somebody who has never been here, then rather not the same one twice. `r`: two numbers from 0 to 1. Nobody goes out in the winter rain. */
+/** Who comes now: first of all somebody who has never been here, then rather not the same one twice. `r`: two numbers from 0 to 1. Nobody goes out on a rainy winter night. */
 export function whoComes(o, got = {}, last = '', r = [Math.random(), Math.random()]) {
   const L = (o.wet ? 'frog frog frog duck' : o.night ? 'owl owl owl hedgehog' : OFTEN[o.season] || OFTEN.spring).split(' ').filter(k => !rests(k, o)); if (!L.length) return '';
   const fresh = L.filter(k => !got[k]), other = L.filter(k => k !== last), M = fresh.length ? fresh : r[0] < .6 && other.length ? other : L; return fresh.length ? M[0] : M[Math.min(M.length - 1, r[1] * M.length | 0)]; }
@@ -39,15 +39,17 @@ export function visitors(app, ask) {
   /** Called: by name, or whoever is near. He whistles, and somebody comes, or nobody does. */
   async function call(name) {
     const d = ask.d(), k = name || next(); if (!d?.guests || coming || here()) return; read(); if (d.act && /^(eat|change|wx|treat|call|fridge|push|count)$/.test(d.act.name)) return ask.words(say('One after the other!', 'Всё по порядку!')); const o = now(), why = name ? rests(name, o) : '', today = dayOf(Date.now()), who = k && PAL[k].name[ru()];
-    const ok = k && !why && (name || v.call !== today || Date.now() - v.at > SOON[hearts(k)] * HOUR); await d.guests().catch(() => 0); if (!ask.visiting()) return; ask.load('pets'); ask.act('call', { none: ok ? 0 : 1 });
-    if (!ok) return ask.words(why === 'cold' ? say(`${The(k)} sleeps until spring.`, `${who} спит до весны.`) : why === 'day' ? say(`${The(k)} sleeps in the daytime.`, `${who} днём спит.`) : why === 'night' ? say(`${The(k)} is asleep. Call in the morning.`, `${who} уже спит. Позовите утром.`) : why === 'wet' ? say(`${The(k)} does not like the rain.`, `${who} не любит дождь.`) : !k ? say('Nobody goes out in this rain.', 'В такой дождь никто не выходит.') : say('Nobody is near right now. Try again a little later.', 'Сейчас рядом никого. Попробуйте чуть позже.'));
-    ask.words(say('Who is coming?', 'Кто же придёт?')); v.call = today; save(); setTimeout(async () => { if (!await come(k) && ask.visiting() && !here()) ask.words(say('Nobody is near right now. Try again a little later.', 'Сейчас рядом никого. Попробуйте чуть позже.')); }, 1300); }
+    const ok = k && !why && (name || v.call !== today || Date.now() - v.at > SOON[hearts(k)] * HOUR), later = say('Nobody is near right now. Try again a little later.', 'Сейчас рядом никого. Попробуйте чуть позже.');
+    /* the answer comes at once, the whistle as soon as the animals are loaded */
+    ask.words(ok ? say('Who is coming?', 'Кто же придёт?') : why === 'cold' ? say(`${The(k)} sleeps until spring.`, `${who} спит до весны.`) : why === 'day' ? say(`${The(k)} sleeps in the daytime.`, `${who} днём спит.`) : why === 'night' ? say(`${The(k)} is asleep. Call in the morning.`, `${who} уже спит. Позовите утром.`) : why === 'wet' ? say(`${The(k)} does not like the rain.`, `${who} не любит дождь.`) : !k ? say('Nobody goes out in this rain.', 'В такой дождь никто не выходит.') : later);
+    if (ok) { v.call = today; save(); } ask.load('pets'); await d.guests().catch(() => 0); if (!ask.visiting()) return; ask.act('call', { none: ok ? 0 : 1 });
+    if (ok) setTimeout(async () => { if (!await come(k) && ask.visiting() && !here()) ask.words(later); }, 1300); }
   const The = k => 'The' + PAL[k].whom[0].slice(3), pic = (k, cls = '') => `<i class="vst${cls}" style="--n:${PALS.indexOf(k)}"></i>`, HEART = 'M6 10.600C2.600 8.300 1 6.600 1 4.300 1 2.700 2.200 1.600 3.600 1.600c1 0 1.900.5 2.400 1.400.5-.9 1.400-1.400 2.400-1.400C9.800 1.600 11 2.700 11 4.300c0 2.300-1.600 4-5 6.300z', row = n => `<svg viewBox="0 0 68 12" aria-hidden="true">${Array.from({ length: HEARTS }, (_, i) => `<path${i < n ? ' class="on"' : ''} transform="translate(${i * 14})" d="${HEART}"/>`).join('')}</svg>`;
   return { here, call, feed, next,
     /** By itself, when a while has passed since the last one. At night the owl comes even while he sleeps. */
     look() { const d = ask.d(); if (!d?.guests || coming || here() || Date.now() - since < 6500 || Date.now() < late || !ask.free(app.SCN.time === 'night')) return false; const k = next(); if (!k || Date.now() - read().at < GAP[hearts(k)] * HOUR) return false; if (d.mood === 'sleep' && k !== 'owl') return false; late = Date.now() + 9000; come(k); return true; },
     /** Whoever is played with stays, up to five minutes. */
-    stay() { const H = house(); if (H?.here && ask.visiting() && !document.hidden && H.t - (H.since || 0) < 300) H.until = Math.max(H.until, H.t + 20); },
+    stay() { const H = house(); if (H?.here && H.until > 0 /* it is not leaving already */ && ask.visiting() && !document.hidden && H.t - (H.since || 0) < 300) H.until = Math.max(H.until, H.t + 20); },
     /** What is heard from it (d.onGuest). */
     heard(what, k) {
       const d = ask.d(), H = house(); read(); if (what === 'come') { const t = PAL[k][v.got[k] ? 'back' : 'look'][ru()]; setTimeout(() => here() === k && tell(t, 2600), 500); } /* he sees it before it has landed */ else if (what === 'here') { const g = v.got[k] = v.got[k] || [0, 0, dayOf(Date.now())]; g[0]++; v.at = Date.now(); v.last = k; save(); if (ask.visiting()) ask.room(); }
@@ -60,7 +62,7 @@ export function visitors(app, ask) {
     /** The one who is blown past when a storm is shown: of the season, whatever the weather. */
     wild() { const o = { ...now(), wet: false }; return here() || whoComes(o, PALS.reduce((m, k) => (m[k] = 1, m), {}), read().last); },
     /** Their places on the shelf: the treat of whoever is here; otherwise a call, and everybody who comes by name. */
-    tiles() { const k = here(), one = (id, i, t, more = '') => `<button type="button" data-v="pal" data-id="${id}"${more}>${i}${t}</button>`; if (!ask.d()?.guests) return ''; if (k) return one('food', `<i style="--n:${5 + PALS.indexOf(k)}"></i>`, PAL[k].food[ru()]); const n = next(); return one('call', pic(n || 'robin', n && read().got[n] ? '' : ' who'), say('Call', 'Позвать')) + PALS.filter(q => hearts(q) === HEARTS && q !== n).map(q => one(q, pic(q), PAL[q].name[ru()])).join(''); },
+    tiles() { const k = here(), one = (id, i, t, more = '') => `<button type="button" data-v="pal" data-id="${id}"${more}>${i}${t}</button>`; if (!ask.d()?.guests) return ''; ask.d().guests().catch(() => 0); /* so that they are near when somebody calls */ if (k) return one('food', `<i style="--n:${5 + PALS.indexOf(k)}"></i>`, PAL[k].food[ru()]); const n = next(); return one('call', pic(n || 'robin', n && read().got[n] ? '' : ' who'), say('Call', 'Позвать')) + PALS.filter(q => hearts(q) === HEARTS && q !== n).map(q => one(q, pic(q), PAL[q].name[ru()])).join(''); },
     /** What he says when somebody opens that shelf. */
     line() { const k = here(); return k ? say(`${The(k)} is visiting. Treat it, or stroke it!`, `У нас в гостях ${PAL[k].name[1].toLowerCase()}. Угостите и погладьте!`) : ''; },
     /** For the album: who has been here. */

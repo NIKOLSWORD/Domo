@@ -211,7 +211,7 @@ export async function start(app) {
   // stroking him must not move the page: a finger that starts on him or on the cat is his; beside him the page scrolls as always
   cv.addEventListener('touchmove', e => { if (press?.mine && e.cancelable) { e.preventDefault(); e.stopPropagation(); } }, { passive: false });
   cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift); cv.addEventListener('pointerleave', () => { if (d && !press) d.look = null; });
-  addEventListener('pointerdown', () => { last = touched = Date.now(); d?.wake(); if (d && !heard) { heard = 1; E.ready(); } }, { passive: true }); addEventListener('keydown', e => { touched = Date.now(); if (e.key === 'Escape' && !app.busy()) { if (F.el) K.shut(); else if (visiting()) visit(false); } });
+  addEventListener('pointerdown', () => { last = touched = Date.now(); d?.wake(); if (d && !heard) { heard = 1; E.ready(); } }, { passive: true }); addEventListener('keydown', e => { touched = Date.now(); if (e.key === 'Escape' && !e.defaultPrevented && !app.busy()) { if (F.el) K.shut(); else if (visiting()) visit(false); } });
 
   // ---------- what the page can ask for ----------
   let seenStage = true; const go = SCN.go = {
