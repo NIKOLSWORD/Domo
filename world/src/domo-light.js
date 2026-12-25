@@ -3,7 +3,7 @@
 // So it follows every move, is sharp at the feet and soft far away, and costs a phone next to nothing.
 import * as T from './three.js'; import { AIR } from './domo.js';
 import { AT, LOW, TALL, bent, snowAt } from './domo-place.js';
-const { min, max, sqrt } = Math, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), ss = (a, b, x) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, N = 24;
+const { min, max, sqrt } = Math, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), ss = (a, b, x) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, N = 32;
 /** Where the light comes from at each hour, how soft its edges are, how dark its shadow is, and the thin edge it draws on everybody. */
 export const HOURS = {
   morning: { at: [-1, .66, -.12], soft: .19, dark: .36, edge: [.2, .15, .1] }, day: { at: [-.64, 1, -.16], soft: .085, dark: .56, edge: [.12, .115, .1] },

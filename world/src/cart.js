@@ -33,6 +33,7 @@ export function shopper(app, ask) {
       const c = ask.cv.getBoundingClientRect(); if (c.top + c.height * .55 < 40 || !c.width) return false; // the page is scrolled down, he is out of sight
       const r = el?.getBoundingClientRect(), from = r?.width && r.top < innerHeight && r.bottom > 0 ? { left: r.left, top: r.top } : { left: c.left + c.width * .3, top: min(innerHeight - 60, c.bottom) }, on = d.act?.name === 'shop' && d.t - d.act.t0 < d.act.d - .4;
       if (!on) { const L = app.basket(), i = L.indexOf(n); if (i >= 0) L.splice(i, 1); d.do('shop', { full }); if (d.act?.name !== 'shop') return false; d.act.want = 0; d.cart.fill(L.slice(0, 7)).catch(() => 0); }
+      if (el && from.left === r.left) el.style.visibility = 'hidden'; // it has left its row
       const a = d.act; a.want++; if (full) a.opt.full = true; a.d = max(a.d, d.t - a.t0 + 3.6); fly(n, name, from, on ? 0 : 240); return true;
     },
     /** Back on the list, or the basket was emptied. */

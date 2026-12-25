@@ -1,17 +1,18 @@
 # Domo's sounds
 
-Everything Domo plays is in `world/s1/`, and what came later in `world/s3/` to `world/s6/`. Apart from his sentences (`s6`) these are packs, each one MP3 with many short sounds. `SND.at.ui` in `index.html` and `MAP` in
+Everything Domo plays is in `world/s1/`, and what came later in `world/s3/` to `world/s7/`. Apart from his sentences (`s6`) these are packs, each one MP3 with many short sounds. `SND.at.ui` in `index.html` and `MAP` in
 `world/src/domo-sound.js` say where each sound begins and how long it is (seconds). Every pack starts with a click, so the app can
 measure where a phone's decoder really starts. The three `voice-*.wav` files are the short signals of the microphone.
 
 | Pack | What is in it | When it is loaded |
 |---|---|---|
 | `ui` | the small kalimba and soft wood for buttons, ticks, money, notes, "Domo thinks" | after the page is open |
-| `domo` | his voice, steps in grass and snow, his things, the cat | with the 3D Domo |
+| `domo` | his voice, steps in grass and snow, his things, the cat's meow | with the 3D Domo |
 | `party` | fireworks, Jingle Bells on the kalimba | when they are needed |
 | `storm`, `rain`, `wind`, `birds`, `night`, `fire` | nature around him | when they are needed |
 | `hobby`, `treats` (`s3`) | his guitar and book; his later snacks and the banana peel | in a visit |
 | `pets` (`s4`) | the cat at play, the animals that visit, his elbows sliding open and shut | in a visit; on Today with the first long reach |
+| `cat` (`s7`) | the cat's purr, two stretches that lie over each other as long as it lasts, and its four trills | with the 3D Domo |
 | `abc-en`, `abc-ru` (`s5`) | the letters, one after the other, in Domo's speaking voice | when a letter is near |
 | `say-en`, `say-ru` (`s5`) | the words of the word game | with the word game |
 | `talk-en`, `talk-ru` (`s6`) | 434 whole sentences: a table (`.json`: text, bytes, milliseconds) and one file (`.bin`) of small MP3s, one for each sentence; only the one he is about to say is unpacked | when he knows the letters of at least one of them. The Android app loads them from the site and keeps them |
@@ -37,9 +38,11 @@ The tune is his own (`MEL` and `BASS`, six bars of 6/8); every note of it is a r
 the popcorn are cut from the recordings `3-169907-A-29` and `4-117627-A-25`.
 `SND=<folder> python3 pets.py` writes `world/s4/pets.mp3` and the times for `MAP.pets`. It needs the folder `el/` with the generated takes below; they
 are not in this repository. The whistle, the wool, the bowl, the beaks and the sliding elbows are computed.
+`SND=<folder> python3 cat.py` writes `world/s7/cat.mp3` and the times for `MAP.cat`. It needs the folder `purr/` with the generated takes below; they are
+not in this repository. The purr's low hum is lifted into what a phone's speaker can play, and its beat is evened out only as far as a cat still sounds like a cat.
 `SND=<folder> VOC=<folder with the recordings> python3 speech.py abc [en|ru]` writes the letters and words, `… speech.py talk [en|ru]` the sentences of
 `lines.json`. The recordings are not in this repository. The voice is made small by moving its pitch and its mouth apart (`VOICE`, `STEADY`, `CLEAR`), so the words stay clear.
-A changed sound after a release goes into a new folder (`world/s7/`): phones keep the files of a folder for good.
+A changed sound after a release goes into a new folder (`world/s8/`): phones keep the files of a folder for good.
 
 ## Where the sounds come from
 
@@ -51,6 +54,7 @@ What he says in words was spoken once with the family's own ElevenLabs plan (`el
 Generated with the family's own ElevenLabs plan (`eleven_text_to_sound_v3`), then cut, cleaned and tuned by `pets.py`. What was asked for:
 the cat (a short friendly chirrup, a tiny sneeze, a squeaky yawn, lapping water), wings taking off, a duckling's peeps and its hop into a puddle,
 a tree frog's ribbit, a wet nose sniffing, a ball rolling over dry leaves, a rabbit nibbling a carrot, two owls.
+By `cat.py`: a relaxed cat purring close to the microphone, and a cat's short friendly trills. (The first purr came from a recording of a person snoring, and sounded like one.)
 
 Real recordings, all CC0 or public domain:
 
