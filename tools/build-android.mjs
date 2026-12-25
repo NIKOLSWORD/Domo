@@ -1,7 +1,8 @@
 // Makes the Android copy of the page from index.html and refreshes android/manifest.json (sizes and checksums the app verifies).
 // The Android-only differences live in android/index.html itself: they are carried over with a three-way merge, so nothing is typed twice.
 // Usage, from the repo, after changing index.html:  node tools/build-android.mjs [version, e.g. 2026.12.23-adk]
-// Commit index.html and android/ together: the next run takes that commit as its starting point.
+// Commit index.html and android/ together: the next run takes that commit as its starting point. If they were not in step there, it says so:
+// run it again with --from=<the last commit in which both belonged together>, usually the last release.
 import { execFileSync, spawnSync } from 'child_process';
 import { createHash } from 'crypto';
 import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'fs';
@@ -10,7 +11,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const repo = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), at = p => path.join(repo, p), git = (...a) => execFileSync('git', ['-C', repo, ...a], { encoding: 'utf8', maxBuffer: 1 << 27 });
-const last = git('log', '-1', '--format=%H', '--', 'android/index.html').trim(), dir = mkdtempSync(path.join(tmpdir(), 'domo-')), tmp = (name, text) => { const f = path.join(dir, name); writeFileSync(f, text); return f; };
+const from = process.argv.find(a => a.startsWith('--from='))?.slice(7), last = from ? git('rev-parse', from).trim() : git('log', '-1', '--format=%H', '--', 'android/index.html').trim(), dir = mkdtempSync(path.join(tmpdir(), 'domo-')), tmp = (name, text) => { const f = path.join(dir, name); writeFileSync(f, text); return f; };
 const web = readFileSync(at('index.html'), 'utf8'), version = process.argv.slice(2).find(a => !a.startsWith('--')) || web.match(/const APP_VERSION = 'app ([^']+)'/)[1];
 const base = git('show', last + ':index.html'); // the version line differs in every release, so it is left out of the merge and written below
 const run = spawnSync('git', ['merge-file', '-p', '-L', 'web page', '-L', 'last build', '-L', 'android', tmp('new', web.replace(/const APP_VERSION = 'app [^']+'/, base.match(/const APP_VERSION = 'app [^']+'/)[0])), tmp('base', base), tmp('android', git('show', last + ':android/index.html'))], { encoding: 'utf8', maxBuffer: 1 << 27 });
@@ -19,6 +20,11 @@ else if (run.status !== 0) { writeFileSync(at('android/index.merge.html'), run.s
 else writeFileSync(at('android/index.html'), run.stdout.replace(/const APP_VERSION = 'android [^']+'/, `const APP_VERSION = 'android ${version}'`));
 
 const manifest = JSON.parse(readFileSync(at('android/manifest.json'), 'utf8')), page = readFileSync(at('android/index.html'), 'utf8');
+{ // the Android page must be the web page plus its own few lines: the same 3D files, and no line of the web page missing beyond those that were missing before
+  const lines = t => t.split('\n').map(l => l.trim()).filter(l => l.length > 24), missing = (a, b) => { const B = new Set(lines(b)); return lines(a).filter(l => !B.has(l)); }, world = t => t.match(/^const WORLD = .*$/m)[0];
+  const before = new Set(missing(base, git('show', last + ':android/index.html'))), now = missing(web, page).filter(l => !before.has(l) && !/const APP_VERSION/.test(l)), changed = missing(base, web).length;
+  if (world(web) !== world(page) || now.length > changed + 12) { console.error(`The Android copy is not in step with index.html: ${now.length} new lines are missing, for example\n${now.slice(0, 3).map(l => '  ' + l.slice(0, 140)).join('\n')}\nRun it again with --from=<the last commit in which both belonged together>.`); process.exit(1); }
+}
 if (!/http-equiv="Content-Security-Policy" content="[^"]*connect-src [^;"]*wss:/.test(page)) { console.error('The security rules at the top of android/index.html do not allow the live connection (connect-src … wss:): add it and run with --manifest.'); process.exit(1); }
 for (const [, font] of page.matchAll(/url\(([\w-]+\.woff2)\)/g)) manifest.files[font] ||= { url: font };
 // The 3D Domo: the scripts this page names, every picture of his world and every sound. What no page uses any more leaves the list (the file itself may stay on the site for pages still open).
