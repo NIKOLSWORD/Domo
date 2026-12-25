@@ -25,7 +25,7 @@ The scripts need the recordings below, `flite` (voice `slt`) and the Python pack
 `SND=<folder> GTR=<folder with the guitar's notes> python3 hobby.py` writes `world/s3/hobby.mp3`: Domo's guitar and the pages of his book.
 The tune is his own (`MEL` and `BASS`, six bars of 6/8); every note of it is a recorded one from the free guitar below. `TUNE` in
 `world/src/domo-hobby.js` and `MAP.hobby` in `world/src/domo-sound.js` hold its times.
-`SND=<folder> python3 treats.py` writes `world/s3/treats.mp3`: what is heard while he eats his ten later snacks (`TREAT` in
+`SND=<folder> python3 treats.py` writes `world/s3/treats.mp3`: what is heard while he eats his ten later snacks, and what his banana peel does (`TREAT` in
 `world/src/domo-sound.js` says when). His own voice, the kettle, the flame, the seeds and the telephone are computed; the crisp bites and
 the popcorn are cut from the recordings `3-169907-A-29` and `4-117627-A-25`.
 A changed sound after a release goes into a new folder (`world/s4/`): phones keep the files of a folder for good.
