@@ -13,7 +13,8 @@ export function tongue(app, ask) {
   const table = (k = lang()) => { const p = pack(k); if (p.at || p.asking || Date.now() - p.lost < 30000) return p.asking; return p.asking = get(`world/s6/talk-${k}.json`).then(r => r.json()).then(L => { let at = 0; p.at = new Map(L.map(([t, size, ms]) => { const q = [flat(t), { t, at, size, ms }]; at += size; return q; })); p.size = at; }).catch(e => { p.lost = Date.now(); console.warn('No sentences:', e.message); }).then(() => { p.asking = null; }); };
   const file = (k = lang()) => { const p = pack(k); if (p.data || p.fetching) return p.data ? Promise.resolve(p.data) : p.fetching; if (Date.now() - p.lost < 30000) return Promise.reject(Error('later')); return p.fetching = get(`world/s6/talk-${k}.bin`).then(r => r.arrayBuffer()).then(b => { if (b.byteLength !== p.size) throw Error('cut off'); return p.data = b; }).catch(e => { p.lost = Date.now(); throw e; }).finally(() => { p.fetching = null; }); };
   const cut = t => (t.match(/[^.!?…:]+[.!?…:]*/g) || []).map(q => q.trim()).filter(Boolean);
-  const row = t => pack(lang()).at?.get(flat(t)), can = t => { const q = row(t); return q && ask.knows(q.t) ? q : null; };
+  /** A sentence with somebody's name at its end is said without it: "Hi, Anna!" becomes "Hi!" */
+  const row = t => { const M = pack(lang()).at; return M && (M.get(flat(t)) || M.get(flat(t.replace(/,[^,]*$/, '')))); }, can = t => { const q = row(t); return q && ask.knows(q.t) ? q : null; };
   /** How loud he is in every thirtieth of a second, so that his mouth can follow. */
   const lips = (buf, from = 0, long = buf.duration) => { const d = buf.getChannelData(0), n = buf.sampleRate * STEP | 0, a = Math.max(0, from * buf.sampleRate | 0), N = Math.max(1, Math.ceil(long / STEP)), L = new Float32Array(N); let top = 1e-6; for (let i = 0; i < N; i++) { let s = 0; for (let j = 0; j < n; j += 3) { const v = d[a + i * n + j] || 0; s += v * v; } L[i] = Math.sqrt(s * 3 / n); if (L[i] > top) top = L[i]; } for (let i = 0; i < N; i++) L[i] = Math.pow(L[i] / top, .7); return L; };
   return {
@@ -32,5 +33,5 @@ export function tongue(app, ask) {
     /** How many he can say, and how many there are. */
     get count() { const p = pack(lang()); if (!p.at) { table(); return null; } const L = [...p.at.values()]; return [L.filter(q => ask.knows(q.t)).length, L.length]; },
     /** One of them for the album: as he will speak one day. */
-    sample: t => row(t) || null, table, get size() { return keys.length; } };
+    sample: t => row(t) || null, table: () => pack(lang()).at ? null : table(), all: () => [...pack(lang()).at?.values() || []].filter(q => ask.knows(q.t)).map(q => q.t), get size() { return keys.length; } };
 }

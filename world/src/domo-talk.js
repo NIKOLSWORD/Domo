@@ -33,12 +33,14 @@ const specs = d => (d.got.specs || (d.got.specs = (() => {
 const zs = (d, x, y) => { const G = d.got.dome || (d.got.dome = (() => { const g = d.visor.geometry || d.visor.children.find(c => c.geometry)?.geometry, P = g.attributes.position, L = []; for (let i = 0; i < P.count; i++) if (P.getZ(i) > 0) L.push([P.getX(i), P.getY(i), P.getZ(i)]); return L; })()); let s = 0, w = 0; for (const [a, b, c] of G) { const q = (a - x) ** 2 + (b - y) ** 2, v = 1 / (q * q + 1e-7); s += c * v; w += v; } return w ? s / w : .17; };
 /** The note he reads: a sheet in the colour it has on the fridge, its written side towards him. */
 const sheet = d => (d.got.sheet || (d.got.sheet = (() => { const g = new T.Group(), B = pot(), q = new T.BoxGeometry(.5, .54, .012, 14, 12, 1), P = q.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i); P.setZ(i, P.getZ(i) + .05 * (1 - (x / .25) ** 2) - .035 * max(0, -y - .1) / .17); } q.computeVertexNormals(); add(B, q, hex('#FFFFFF')); g.userData.m = done(B, d, g, { hue: 0 }); g.visible = false; d.body.add(g); return g; })()));
-MOVES.recite = { d: 90, start: (d, o) => { d.idle = null; if (o.d) d.act.d = o.d; const g = sheet(d); g.userData.m.material.uniforms.uMul.value.copy(kit.mulOf(o.c || '#FFE79A')); }, end: d => { sheet(d).visible = specs(d).visible = false; }, f(p, k, d, a) {
-  const D = a.d || 90, g = sheet(d), s = specs(d), e = ss(0, .3, k) * (1 - ss(D - .4, D, k)), o = ss(.28, .5, k) * (1 - ss(D - .3, D - .1, k)), l = (k * .5) % 1, x = l < .85 ? mix(-.5, .5, l / .85) : mix(.5, -.5, (l - .85) / .15), nudge = a.opt.nudge ? up(k, a.opt.nudge, a.opt.nudge + .9) : 0;
+/** The note is on the door above him: he looks up to it, and his hand follows the line. */
+const above = (p, k, d, a) => { const D = a.d || 90, s = specs(d), e = ss(0, .3, k) * (1 - ss(D - .4, D, k)), o = ss(.1, .34, k) * (1 - ss(D - .3, D - .1, k)), l = (k * .45) % 1, x = l < .85 ? mix(-.5, .5, l / .85) : mix(.5, -.5, (l - .85) / .15); face(p, 'open', e); p.lx = x * .8 * e; p.ly = .85 * e; p.hx -= .17 * e; p.hy = x * .07 * e; s.visible = o > .02; s.scale.setScalar(max(.001, o * (1 + .22 * sin(PI * clamp((k - .1) / .3))))); s.position.set(0, 0, 0); hands(p, [.58, .5, .46], [.98 + x * .2, 1.24, .4], e); };
+MOVES.recite = { d: 90, start: (d, o) => { d.idle = null; if (o.d) d.act.d = o.d; if (o.door) return; const g = sheet(d); g.userData.m.material.uniforms.uMul.value.copy(kit.mulOf(o.c || '#FFE79A')); }, end: d => { sheet(d).visible = specs(d).visible = false; }, f(p, k, d, a) {
+  if (a.opt.door) return above(p, k, d, a);
+  const D = a.d || 90, g = sheet(d), s = specs(d), e = ss(0, .3, k) * (1 - ss(D - .4, D, k)), o = ss(.28, .5, k) * (1 - ss(D - .3, D - .1, k)), l = (k * .5) % 1, x = l < .85 ? mix(-.5, .5, l / .85) : mix(.5, -.5, (l - .85) / .15), nudge = up(k, 1.1, 2);
   face(p, 'open', e); p.lx = x * e; p.ly = -.72 * e; p.hx += .1 * e; p.hy = x * .06 * e; const y = .56 + .012 * sin(k * 2.1), z = .74 + d.front;
   g.visible = e > .02; g.position.set(0, y, z); g.rotation.set(-.32, 0, .03 * sin(k * 1.4)); g.scale.setScalar(max(.001, e * (1 + .12 * sin(PI * clamp(k / .34)))));
   s.visible = o > .02; s.scale.setScalar(max(.001, o * (1 + .22 * sin(PI * clamp((k - .28) / .3))))); s.position.set(0, -.03 * ss(1, 5, k % 7) * (1 - nudge) * o, 0);
   hands(p, [.27, y - .07 - UP, z - .02], [.27, y - .07 - UP, z - .02], e);
 } };
-/** The voice of his that reads. */
 export const styles = Object.keys(HOW);

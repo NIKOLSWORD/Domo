@@ -93,11 +93,11 @@ export function ears(d, snd, to) {
 
   /** His mouth follows the sound itself: L = [[begin, end, how loud in every thirtieth of a second], …] on the clock of the loudspeaker. */
   const mouth = (L, from) => { const end = L[L.length - 1][1]; d.chat = { a: d.t + from, b: d.t + 60, lip() { const n = now(); if (n > end || !snd.awake()) return -1; for (const [a, b, q] of L) if (n >= a && n < b) return q ? q[(n - a) * 30 | 0] || 0 : abs(Math.sin(n * 21)); return 0; } }; };
-  /** Sentences, one after the other: gives the seconds until the last one is over, or 0 when there is nothing to hear. */
+  /** Sentences (rows of the table) and single words in capitals, one after the other: gives the seconds until the last one is over, or 0 when there is nothing to hear. */
   let turn = 0; const speak = async (Q, { v = 1, wait = 0, gap = .13 } = {}) => {
-    const T = to.tongue, my = ++turn; let keys; try { keys = await Promise.all(Q.map(q => T.get(q))); } catch (e) { return 0; } if (my !== turn || !open() || !snd.awake()) return 0;
+    const T = to.tongue, my = ++turn, p = 'say-' + to.lang(); let keys; try { keys = await Promise.all(Q.map(async q => typeof q === 'string' ? (await snd.load(p), [p, q]) : [await T.get(q), 'x'])); } catch (e) { return 0; } if (my !== turn || !open() || !snd.awake()) return 0;
     let w = max(wait, voice?.till > now() ? min(.9, voice.till - now()) + .06 : .03); if (voice?.words) voice.stop(.05); const H = [], L = [], a = w, t0 = now();
-    for (const k of keys) { const [, long] = snd.at[k]?.x || [0, 0], rate = .985 + random() * .03, h = long && snd.play(k, 'x', { v: .95 * v * soft(), rate, wait: w, pan: side() }); if (!h) break; H.push(h); L.push([t0 + w, t0 + w + long / rate, snd.bag[k].lips]); w += long / rate - .06 + gap; }
+    for (const [k, x] of keys) { const [, long] = snd.at[k]?.[x] || [0, 0], rate = .985 + random() * .03, h = long && snd.play(k, x, { v: .95 * v * soft(), rate, wait: w, pan: side() }); if (!h) break; H.push(h); L.push([t0 + w, t0 + w + long / rate, x === 'x' ? snd.bag[k].lips : lips(k, x)]); w += long / rate - .06 + gap; }
     if (!H.length) return 0; spoke = d.t; voice = { words: 1, till: L[L.length - 1][1], stop: f => H.forEach(h => h.stop(f)) }; mouth(L, a); return w - gap; };
   const babble = (n, from = 0, ask) => { let w = from || (voice?.till > now() ? min(1.2, voice.till - now()) + .1 : .12); const a = w; for (let i = 0; i < n; i++) { snd.play('domo', one(BABBLE), { v: .62 * soft(), rate: (i === n - 1 ? ask ? 1.16 : .9 : 1) * (.95 + random() * .12), wait: w, pan: side() }); w += .13 + random() * .05; } E.babbling = 1; d.chat = { a: d.t + a, b: d.t + w + .1 }; };
   const loud = {}, lips = (p, name) => { const k = p + name, B = snd.bag[p], q = snd.at[p]?.[name]; return loud[k] || (B?.buf && q && to.tongue ? loud[k] = to.tongue.lips(B.buf, B.off + q[0], q[1]) : null); };
@@ -116,8 +116,8 @@ export function ears(d, snd, to) {
     /** Words on the screen. Whatever sentence of them he has learned is spoken; the rest is his own tongue, one syllable after the other, with the words he knows in between.
      *  `still`: he answers with another sound already, so only real sentences follow it. */
     talk(text, still) { if (!text || !open()) return; const Q = to.tongue?.parts(text) || []; if (Q.length) return void speak(Q); if (still || !to.visit()) return; turn++; mumble(text); },
-    /** One line of what he tells, a sentence or one of his words: gives the seconds it takes, 0 when nothing is to be heard. */
-    async line(text, o) { if (!text || !open()) return 0; const Q = to.tongue?.parts(text) || []; if (Q.length) return speak(Q, o); return /^[^a-zа-яё]{2,}$/.test(text) && snd.at['say-' + to.lang()]?.[text] ? E.voice(text, to.lang() === 'ru', o) : 0; },
+    /** What he tells: a text, or a list of sentences and of words in capitals. `sure`: also what he cannot say yet. Gives the seconds it takes, 0 when nothing is to be heard. */
+    async line(text, o) { if (!text?.length || !open()) return 0; const p = 'say-' + to.lang(), Q = [].concat(text).flatMap(t => snd.at[p]?.[t] ? [t] : o?.sure ? [to.tongue?.sample(t)].filter(Boolean) : to.tongue?.parts(t) || []); return Q.length ? speak(Q, Array.isArray(text) ? { gap: .22, ...o } : o) : 0; },
     /** Is he saying something in real words? */
     get speaking() { return speaking(); },
     /** Not another word. */
@@ -129,7 +129,7 @@ export function ears(d, snd, to) {
     /** He goes quiet at once, for instance because somebody begins to speak to him. */
     hush() { voice = null; turn++; heard = false; if (d.chat?.lip) d.chat = null; snd.hush(); },
     /** Everything he may need soon, fetched while nothing else is going on. */
-    ready() { snd.load('domo'); if (to.visit()) { snd.load('party'); snd.load('hobby'); snd.load('treats'); snd.load('pets'); if (d.sky?.wet()) snd.load('rain'); else if (/spring|summer/.test(d.kind)) snd.load(d.night ? 'night' : 'birds'); snd.load('wind'); } },
+    ready() { to.tongue?.ready(); snd.load('domo'); if (to.visit()) { snd.load('party'); snd.load('hobby'); snd.load('treats'); snd.load('pets'); if (d.sky?.wet()) snd.load('rain'); else if (/spring|summer/.test(d.kind)) snd.load(d.night ? 'night' : 'birds'); snd.load('wind'); } },
     step() {
       const t = d.t, a = d.act, s = d.s; if (a !== act) begin(a);
       if (act) { const k = t - act.t0 + (act.late || 0), L = act.name === 'wx' ? SHOW[act.opt.kind] : SCORE[act.name]; if (L) play(L, k, ''); LIVE[act.name]?.(act); k0 = k; }

@@ -25,7 +25,8 @@ export function talker(app, ask) {
   const plan = () => {
     const F = app.day(), L = [], add = (t, how, c, more) => L.push({ t, how, card: c, ...more }), hour = F.hour, sky = SKY[F.sky === 'partly' ? 'sun' : F.sky], cold = F.temp !== null && F.temp <= -1, hot = F.temp !== null && F.temp >= 30, deg = F.temp === null ? '' : `${Math.round(F.temp)}°`.replace('-', '−');
     add(T(HELLO[hour < 5 || hour > 22 ? 'night' : hour < 12 ? 'morning' : hour < 18 ? 'day' : 'evening']), 'wave', null, { act: 'wave' }); add(say('Here is our day.', 'Вот что у нас сегодня.'), 'open');
-    if (F.date) { const c = card('born', F.date.kind === 'birthday' ? PIC.born : PIC.day, F.date.name, () => app.open('rem', 'dates')), n = F.date.inDays; if (F.date.kind !== 'birthday') { if (!n) add(say('Today is a special day!', 'Сегодня особенный день!'), 'cheer', c); } else add(n === 0 ? say('Today is a birthday! Hooray!', 'Сегодня день рождения! Ура!') : n === 1 ? say('Tomorrow is a birthday!', 'Завтра день рождения!') : say('A birthday is coming soon.', 'Скоро день рождения.'), n ? 'belly' : 'cheer', c, n ? {} : { party: 1 }); }
+    const born = () => { const c = card('born', F.date.kind === 'birthday' ? PIC.born : PIC.day, F.date.name, () => app.open('rem', 'dates')), n = F.date.inDays; if (F.date.kind !== 'birthday') { if (!n) add(say('Today is a special day!', 'Сегодня особенный день!'), 'cheer', c); } else add(n === 0 ? say('Today is a birthday! Hooray!', 'Сегодня день рождения! Ура!') : n === 1 ? say('Tomorrow is a birthday!', 'Завтра день рождения!') : say('A birthday is coming soon.', 'Скоро день рождения.'), n ? 'belly' : 'cheer', c, n ? {} : { party: 1 }); };
+    if (F.date && F.date.inDays < 2) born();
     if (sky && (F.light || !/sun|partly/.test(F.sky))) add(sky[1 + k()], sky[3], card('sky', sky[0], deg || say('Weather', 'Погода'), () => app.weather()));
     if (cold) add(say('It is freezing. Wear a hat!', 'Очень холодно. Наденьте шапку!'), 'wag', sky && F.light ? null : card('sky', 10, deg, () => app.weather()), { act: '' }); else if (hot) add(say('It is so hot. Drink some water!', 'Очень жарко. Пейте водичку!'), 'wag', sky ? null : card('sky', 7, deg, () => app.weather()));
     if (F.buy) { const n = F.buy.length, W = names(F.buy); add(few(N.one, n), n > 10 ? 'big' : n ? 'count' : 'cheer', n ? card('buy', PIC.buy, say(`${n} to buy`, `Купить: ${n}`), () => app.open('list')) : null, n && n < 11 ? { act: 'write' } : {}); if (W.length) add(W.map((w, i) => i ? nice(w).toLowerCase() : nice(w)).join(', ') + (n > W.length ? say(` and ${n - W.length} more`, ` и ещё ${n - W.length}`) : '') + '.', 'count', null, { say: W }); }
@@ -33,7 +34,8 @@ export function talker(app, ask) {
     if (F.late?.length) add((F.late.length === 1 ? say('One bill is late.', 'Один счёт просрочен.') : say('Some bills are late.', 'Есть просроченные счета.')) + ' ' + say('Oh dear.', 'Ой-ой.'), 'sad', card('bill', PIC.bill, F.late[0], () => app.open('debts', 'bills'))); else if (F.due?.length) add(F.due[0].in ? say('There is something to pay tomorrow.', 'Завтра нужно кое-что оплатить.') : say('There is something to pay today.', 'Сегодня нужно кое-что оплатить.'), 'open', card('bill', PIC.bill, F.due[0].name, () => app.open('debts', 'bills')), { act: 'pay' });
     if (F.dinner !== null && hour < 22) add(F.dinner ? say('Dinner is planned.', 'Ужин уже выбран.') : say('What shall we have for dinner?', 'Что приготовим на ужин?'), F.dinner ? 'belly' : 'think', card('dinner', PIC.dinner, F.dinner || say('Dinner?', 'Ужин?'), () => app.open('meals')));
     if (F.notes) add(say('There is a new note on the fridge.', 'На холодильнике новая записка.'), 'open', card('note', PIC.notes, say('A new note', 'Записка'), () => ask.door()));
-    const busy = F.buy?.length || F.rem?.length || F.late?.length || F.due?.length; add(busy ? say('That is everything. You can do it!', 'Вот и всё. У вас всё получится!') : say('Nothing else today. Let us play!', 'Больше никаких дел. Давайте играть!'), 'cheer', null, { last: 1 }); return L; };
+    if (F.date && F.date.inDays > 1) born();
+    const busy = F.buy?.length || F.rem?.length || F.late?.length || F.due?.length; add(busy ? on() % 2 ? say('That is everything. You can do it!', 'Вот и всё. У вас всё получится!') : say('That is everything. I am right here if you need me.', 'Вот и всё. Если что, я рядом.') : say('Nothing else today. Let us play!', 'Больше никаких дел. Давайте играть!'), 'cheer', null, { last: 1 }); return L; };
   const button = (id, pic, text, more = '', cls = '') => `<button type="button" data-v="talk" data-id="${id}"${cls}><i class="tlk" style="--n:${pic}"></i><span>${esc(text)}</span>${more}</button>`;
   /** Says one thing after the other, with his hands and with the pictures that belong to it. False when something came in between. */
   const run = async (L, o = {}) => {
@@ -41,27 +43,29 @@ export function talker(app, ask) {
     for (let i = 0; i < L.length; i++) {
       const s = L[i]; if (mine !== turn || !ask.on()) return false; now.i = i; ask.touch(); if (s.card) { now.cards.push(s.card); now.fresh = s.card.id; ask.room(); now.fresh = ''; } ask.show(s.t); const heard = await ask.speak(s.say || s.t); if (mine !== turn || !ask.on()) return false;
       const long = Math.max(heard || Math.max(1.5, .5 + s.t.length * .062), s.act === 'write' ? 1.6 : 0); if (s.party) ask.cheer(1); if (s.act) ask.act(s.act, {}); else ask.act('tell', { how: s.how, d: long + .35 }); await rest(long + (s.last ? .5 : .24)); }
-    if (mine !== turn) return false; now.done = 1; ask.room(); if (!o.keep) over = setTimeout(() => { if (mine === turn) ask.leave(); }, 15000); return true; };
+    if (mine !== turn) return false; now.done = 1; ask.room(); if (!o.keep) over = setTimeout(() => { if (mine === turn) ask.leave(); }, 25000); return true; };
   /** With the voice of the phone, his glasses on: a list of { t: what is read, show: what stands on the screen, c: the colour of the sheet }. */
   const aloud = async L => {
     const mine = ++turn; clearTimeout(over); now = { L, i: -1, cards: [], aloud: 1 }; ask.room();
-    for (let i = 0; i < L.length; i++) { const s = L[i]; if (mine !== turn || !ask.on()) return false; now.i = i; ask.touch(); ask.show(s.show || s.t); ask.act('recite', { c: s.c, nudge: i ? 0 : 1.1 }); await rest(i ? .25 : .55); if (mine !== turn) return false; ask.mouth(1); await app.voice.say(s.t); ask.mouth(0); if (mine !== turn) return false; await rest(.45); }
+    for (let i = 0; i < L.length; i++) { const s = L[i]; if (mine !== turn || !ask.on()) return false; now.i = i; ask.touch(); ask.show(s.show || s.t, s.n); if (!i) ask.act('recite', { c: s.c, door: ask.near() }); await rest(i ? .25 : .55); if (mine !== turn) return false; ask.mouth(1); await ask.voice.say(s.t); ask.mouth(0); if (mine !== turn) return false; await rest(.45); }
     if (mine !== turn) return false; now = null; ask.quiet(); ask.room(); over = setTimeout(() => { if (mine === turn) ask.leave(); }, 15000); return true; };
-  const notes = () => ask.notes().slice(0, 6).filter(n => app.voice.can(n.text));
-  const line = n => ({ t: (app.isMe(n.by) || !n.by ? '' : app.voice.of(n.text) === 'ru' ? `${n.by} пишет: ` : app.voice.of(n.text) === 'en' ? `${n.by} writes: ` : '') + n.text, show: (n.by ? n.by + ': ' : '') + n.text, c: ask.paper(n) });
+  const notes = () => ask.notes().filter(n => ask.voice.can(n.text)).slice(0, 5);
+  const line = n => ({ t: (app.isMe(n.by) || !n.by ? '' : ask.voice.of(n.text) === 'ru' ? `${n.by} пишет: ` : ask.voice.of(n.text) === 'en' ? `${n.by} writes: ` : '') + n.text, show: (n.by ? n.by + ': ' : '') + n.text, c: ask.paper(n), n });
   return {
     /** Can he speak? Then what waits today: 1 as long as the day has not been told. */
     get can() { return ask.all(); }, get waits() { return !ask.all() ? null : read().on === on() ? 0 : 1; }, get running() { return !!now && !now.done; }, get first() { return ask.all() && !read().hi; },
     /** The great moment: he knows every letter. */
     async hello() { read().hi = 1; save(); ask.cheer(0); return run([{ t: say('I can speak! I can really speak!', 'Я умею говорить! По-настоящему!'), how: 'cheer' }, { t: say('Every single letter! Thank you for teaching me.', 'Все буквы до единой! Спасибо, что научили меня!'), how: 'me' }, { t: say('Now I can tell you about our day.', 'Теперь я могу рассказать про наш день.'), how: 'open' }], { keep: 1 }).then(ok => { if (ok) { now = null; ask.room(); } return ok; }); },
     async day() { if (!ask.all()) return; read(); const L = plan(); if (v.on !== on()) { v.on = on(); v.n++; save(); } return run(L); },
-    read(n) { return aloud(n ? [line(n)] : notes().map(line)); }, say(t) { return aloud([{ t, show: t, c: '#FFF4DC' }]); },
-    stop() { if (!now) return; turn++; now = null; clearTimeout(over); app.voice.stop(); ask.mouth(0); ask.quiet(); },
+    async read(n) { const L = n ? [n] : notes(); if (!L.length) return false; const ok = await aloud(L.map(line)); if (ok && !n) ask.seen(); return ok; }, say(t) { return aloud([{ t, show: t, c: '#FFF4DC' }]); },
+    stop() { if (!now) return; turn++; now = null; clearTimeout(over); ask.voice.stop(); ask.mouth(0); ask.quiet(); },
     /** On the shelf: first what he can tell, then what the day brings, picture by picture. */
     tiles() {
-      const n = notes().length, any = app.voice.can(); if (now?.aloud) return button('stop', PIC.notes, say('Stop', 'Хватит'));
+      const n = notes().length, any = ask.voice.can(); if (now?.aloud) return button('stop', now.L[0].n ? PIC.notes : PIC.say, say('Stop', 'Хватит'));
+      if (now && !now.cards.length && !now.done) return button('day', PIC.day, say('Our day', 'Наш день'), '', ' class="lit"'); /* he has only just begun */
       if (now && now.cards.length) return now.cards.map(c => button('c:' + c.id, c.pic, c.text, '', now.fresh === c.id ? ' class="lit"' : '')).join('') + (now.done ? button('day', PIC.day, say('Once more', 'Ещё раз')) : '');
       return button('day', PIC.day, say('Our day', 'Наш день'), read().on === on() ? '' : '<em>1</em>') + (n ? button('notes', PIC.notes, say('Notes', 'Записки'), `<em>${n}</em>`) : '') + (any ? button('say', PIC.say, say('Say it', 'Скажи')) : ''); },
     tap(id) { if (id.slice(0, 2) === 'c:') { const c = now?.cards.find(q => 'c:' + q.id === id); if (c) { this.stop(); ask.leave(); c.go(); } return; } if (id === 'stop') { this.stop(); return ask.room(); } if (id === 'day') return this.day(); if (id === 'notes') return this.read(); if (id === 'say') return ask.ask(); },
+    /** For tests. */
     get state() { return { v: read(), now, plan: plan() }; } };
 }
