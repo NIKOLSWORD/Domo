@@ -38,7 +38,7 @@ export async function start(app) {
   wide.addEventListener?.('change', () => d?.frame(where()));
   const act = (n, o) => { last = Date.now(); if (d && !(F.busy && !/fridge|push/.test(n))) d.do(n, o); };
   /** Nobody needs him right now: the only time he does something of his own accord. */
-  const quiet = () => d && d.visible && !d.act && !d.sky?.live && d.mood === 'idle' && !document.hidden && !press && !loop && !F.el && scrollY < 90 && !app.busy() && (visiting() ? !game : today());
+  const quiet = wx => d && d.visible && !d.act && (wx || !d.sky?.live) && d.mood === 'idle' && !document.hidden && !press && !loop && !F.el && scrollY < 90 && !app.busy() && (visiting() ? !game : today());
 
   // ---------- what he says ----------
   const bub = (t, ms) => {
@@ -59,7 +59,7 @@ export async function start(app) {
   /** What he brings home from his walks (finds.js): the bundle beside him, the find of the day, the album. */
   const G = finds(app, { d: () => d, here: () => !!d && d.visible !== false && !F.el && !F.busy && !game && !d.sky?.live && !BUSY.test(d.act?.name || '') && (visiting() || today() && scrollY < 90), bub: (t, ms) => visiting() ? t && words(t, false) : bub(t, ms), act: (n, o) => act(n, o), fx: (n, o) => E.fx(n, o), load: p => app.sounds.on && app.snd.load(p), back() { last = Date.now(); if (d && !d.act && (visiting() || today())) act('love'); }, paint() { shelfed(); if (!d) app.paint(); }, grown: () => H.page() });
   /** What grows beside him from what the family gets done (grow.js). */
-  const H = growing(app, { d: () => d, calm, home: () => visiting() || today(), free: () => quiet() && !F.want && !goal && !d.astray && Date.now() - last > 1500, seen: () => seenStage && !F.el && scrollY < 140, act: (n, o) => act(n, o), bub: (t, ms) => visiting() ? t && words(t, false) : bub(t, ms), album: () => G.album('grown'),
+  const H = growing(app, { d: () => d, calm, home: () => visiting() || today(), free: () => quiet() && !F.want && !goal && !d.astray && Date.now() - last > 1500, under: () => quiet(1) && !F.want && !goal && !d.astray, seen: () => seenStage && !F.el && scrollY < 140, act: (n, o) => act(n, o), bub: (t, ms) => visiting() ? t && words(t, false) : bub(t, ms), album: () => G.album('grown'),
     cheer() { offer = Date.now() + 90000; if (!calm && (visiting() || today())) setTimeout(() => d?.confetti(), 500); } });
   const door = (slap, inside) => { bub(''); K.open(slap, inside); }, shut = () => K.shut(), doorIn = slap => K.notes(slap);
 
@@ -177,7 +177,7 @@ export async function start(app) {
     /** While he listens or thinks he keeps doing it until the answer is there. */
     hold(n) { loop = n || ''; if (!n) return; clearInterval(hold); const turn = () => { if (!loop || !d) return clearInterval(hold); if (!d.act) d.do(loop); }; act(loop); hold = setInterval(turn, 300); },
     done(n) { loop = ''; touched = Date.now(); clearInterval(hold); if (d?.act && /think|listen/.test(d.act.name)) d.stop(); if (n) act(n); },
-    bought(name) { const f = Object.keys(FOOD).find(k => FOOD[k][4].test(name)); if (f && snacks.length < 12) { snacks.unshift(f); keep('nest_snacks', snacks); } warm(1); setTimeout(H.look, 60); }, warm,
+    bought(name) { const f = Object.keys(FOOD).find(k => FOOD[k][4].test(name)); if (f && snacks.length < 12) { snacks.unshift(f); keep('nest_snacks', snacks); } warm(1); setTimeout(H.look, 60); if (visiting()) room(); }, warm,
     /** Done, and worth a piece of what grows beside him: a bill, a debt, a reminder. */
     helped(id) { warm(1); H.helped(id); if (visiting()) room(); },
     /** Something to celebrate: a birthday, New Year, or simply a tap on the party. */
@@ -227,6 +227,6 @@ export async function start(app) {
       if (d.astray && !d.act && !press && Date.now() - last > 24000) d.home();
       if (SCN.time === 'night' && !d.sky?.live && Date.now() - last > (visiting() ? 75000 : 40000) && d.mood === 'idle' && !d.act && !d.fridge?.on) d.sleep();
     }, 1500);
-  } catch (e) { console.warn('Domo is shown as a picture:', e.message); body.classList.add('still'); G.lay().catch(() => 0); if (fresh().length && today()) setTimeout(() => { if (!app.busy() && scrollY < 90) deliver(false); }, 1800); }
+  } catch (e) { console.warn('Domo is shown as a picture:', e.message); body.classList.add('still'); G.lay().catch(() => 0); H.look(); setInterval(() => { if (!document.hidden) H.look(); }, 4000); if (fresh().length && today()) setTimeout(() => { if (!app.busy() && scrollY < 90) deliver(false); }, 1800); }
   return go;
 }
