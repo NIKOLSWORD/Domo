@@ -38,7 +38,7 @@ the popcorn are cut from the recordings `3-169907-A-29` and `4-117627-A-25`.
 `SND=<folder> python3 pets.py` writes `world/s4/pets.mp3` and the times for `MAP.pets`. It needs the folder `el/` with the generated takes below; they
 are not in this repository. The whistle, the wool, the bowl, the beaks and the sliding elbows are computed.
 `SND=<folder> VOC=<folder with the recordings> python3 speech.py abc [en|ru]` writes the letters and words, `… speech.py talk [en|ru]` the sentences of
-`lines.json`. The recordings are not in this repository. The voice is made small by moving its pitch and its mouth apart (`VOICE`, `SAY`, `CLEAR`), so the words stay clear.
+`lines.json`. The recordings are not in this repository. The voice is made small by moving its pitch and its mouth apart (`VOICE`, `STEADY`, `CLEAR`), so the words stay clear.
 A changed sound after a release goes into a new folder (`world/s7/`): phones keep the files of a folder for good.
 
 ## Where the sounds come from
