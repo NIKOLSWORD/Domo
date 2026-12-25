@@ -414,7 +414,7 @@ void main() { vec3 c = texture2D(map, vU.xy).rgb; const vec2 at = vec2(.47, .33)
   aimAt(px, py) {
     const c = this.cam, o = c.position, D = V(px / this.w * 2 - 1, 1 - py / this.h * 2, .5).unproject(c).sub(o), gz = D.y < 0 ? o.z - D.z * (o.y - .08) / D.y : -99, sky = gz < -12, z0 = this.s.pz || 0; let z = sky ? z0 : gz; z = z < -.66 ? clamp(z, FAR, NEAR) : clamp(z, -.04, .34);
     const q = (z - o.z) / D.z, x = o.x + D.x * q, up = sky ? o.y + D.y * q : 0, half = Math.tan(12 * PI / 180) * (o.z - z) * c.aspect, side = 1.31 + (this.cut.wide || 0); let lo = max(o.x - half + side, z < -.66 ? o.x + (AT[0] - o.x) * (o.z - z) / (o.z - AT[2]) + 1.46 : -9), hi = o.x + half - side;
-    if (z > -.66) { lo = max(lo, AT[0] + 1.14); if (this.sky?.sits || this.guest) hi = min(hi, .16); } if (this.fridge?.on) hi = min(hi, this.fridge.x - 1.5); if (hi < lo) return null; const X = clamp(x, lo, hi); return { x: X, z: X < -.7 && z > 0 ? 0 : z, up };
+    if (z < -.66 && this.garden?.kind) lo = max(lo, -.35); /* there something grows */ if (z > -.66) { lo = max(lo, AT[0] + 1.14); if (this.sky?.sits || this.guest) hi = min(hi, .16); } if (this.fridge?.on) hi = min(hi, this.fridge.x - 1.5); if (hi < lo) return null; const X = clamp(x, lo, hi); return { x: X, z: X < -.7 && z > 0 ? 0 : z, up };
   }
   /** A place on the ground, in CSS pixels of the drawing. */
   onPage(x, z) { const p = V(x, .1, z + .1).project(this.cam); return { x: (p.x + 1) / 2 * this.w, y: (1 - p.y) / 2 * this.h }; }

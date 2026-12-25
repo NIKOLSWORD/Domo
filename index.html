@@ -1093,7 +1093,9 @@ body.peek:not(.live) #sky{-webkit-mask-image:linear-gradient(#000 80%,transparen
 .albg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}.albg>*{position:relative;display:block;aspect-ratio:1;padding:0;border-radius:16px}@supports not (aspect-ratio:1){.albg>*::before{content:"";display:block;padding-top:100%}.fnp{height:min(236px,62vw)}.qrbox{height:min(260px,72vw)}.fast-ring{height:min(272px,78vw)}#sky i.burst{height:min(130vw,900px)}.shots .ph,.shots .addph{min-height:130px}}.albg i{position:absolute;top:0;right:0;bottom:0;left:0;background-repeat:no-repeat;background-image:none!important}.near .albg i{background-image:var(--p)!important}
 .albg span i{filter:brightness(0);opacity:.1}@media(prefers-color-scheme:dark){.albg span i{filter:brightness(0) invert(1);opacity:.13}}.albg button{transition:transform .18s}.albg button:active{transform:scale(.93)}.albg button.just{background:radial-gradient(closest-side,rgba(255,196,100,.6),rgba(255,196,100,0))}
 .albg em{position:absolute;right:4px;bottom:4px;min-width:23px;height:23px;padding:0 5px;border-radius:12px;background:var(--orange-soft);color:var(--orange-t);font-style:normal;font-size:13px;font-weight:650;line-height:23px;text-align:center}.albg span small{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:12.500px;font-weight:600;color:var(--mute)}
-.albs p{margin:8px 8px 2px;text-align:center;color:var(--mute);font-size:15px}
+.grw{display:flex;align-items:center;gap:16px;margin:6px 8px 0}.grw>i,.grpc{flex:none;width:128px;height:128px}.grw>div{flex:1;min-width:0}.grw b{display:block;font-size:20px;font-weight:650;line-height:1.2}.grw span,.grw small{display:block;color:var(--mute);font-size:16px;line-height:1.35}.grw span{font-variant-numeric:tabular-nums}.grb{display:flex;margin:9px 0}.grb i{flex:1;height:9px;margin-right:3px;border-radius:5px;background:var(--line)}.grb i.on{background:var(--fill)}
+.grp{background-image:url(world/v1/grown.webp);background-size:600% 100%;background-position:calc(var(--n)*20%) 50%;background-repeat:no-repeat}.albg.gr3{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px}.albg .grp,.near .albg .grp{background-image:url(world/v1/grown.webp)!important}.albg .has .grp{filter:none;opacity:1}
+.albs p{margin:8px 8px 2px;text-align:center;color:var(--mute);font-size:15px}.albs .grt{margin:14px 8px 4px;text-align:left;font-size:16px;line-height:1.4}
 .findrow{width:100%;justify-content:flex-start;gap:14px;text-align:start;margin:12px 0 4px}.findrow .nwi{--s:48px}.findrow>span:not(.chev){flex:1;min-width:0}.vbook{top:calc(120px + var(--sat));width:44px;padding:0;align-items:center;justify-content:center}.vbook svg{width:23px;height:23px}.vbook em{position:absolute;top:-3px;right:-3px;width:14px;height:14px;border-radius:7px;background:var(--orange)}
 .news{margin-top:8px}.nw{display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--line)}.nw:first-child{border-top:0}.nw>span{flex:1;min-width:0}.nw h3{margin:0 0 4px}.nw b{display:block;font-weight:600;font-size:17px}.nw small{display:block;color:var(--mute);font-size:14.5px;line-height:1.38;margin-top:2px;text-wrap:pretty}.nw button{min-height:44px;margin:0 0 -10px;padding:0 14px 0 0;font-weight:600;font-size:16px;color:var(--orange-t)}.nw button:active{opacity:.6}
 .how{margin:14px 0 4px;padding-left:22px;line-height:1.5}.how li{padding:3px 0 3px 4px}.how li::marker{color:var(--orange-t);font-weight:600}
@@ -2245,6 +2247,7 @@ function toast(msg) {
 // What Domo does in the view while the family gets things done: by the action sent to the server, or by where his own answer leads.
 const MOVES = { list_manual_add: 'write', repeat_buys_add: 'write', low_add: 'write', meal_add_missing: 'write', meal_plan_shop: 'write', diet_shop: 'write', diet_week_shop: 'write', set_alerts: 'write', reminder_edit: 'write', place_rem_add: 'write', date_save: 'write', budget_set: 'write',
   bill_paid: 'pay', repay: 'pay', debt_manual: 'pay', expense_manual: 'pay', receipt_confirm: 'pay', bill_save: 'write', meals_generate: 'cook', meal_plan: 'cook', diet_week: 'cook', food_manual: 'write', diet_ate: 'love', weight_add: 'tick', place_rem_done: 'tick', pend_ok: 'love', pend_no: 'no' };
+const DONE = { bill_paid: 'b', repay: 'd', place_rem_done: 'p' }; // what else adds a piece to the thing that grows beside him
 const GO_MOVE = { list: 'write', reminders: 'write', dates: 'write', expenses: 'pay', spent: 'pay', debts: 'pay', meals: 'cook', food: 'cook', notes: '' };
 let domoRequests = 0;
 const networkLost = error => !navigator.onLine || (error instanceof TypeError && /fetch|network|load failed|internet|offline/i.test(error.message || ''));
@@ -2975,7 +2978,7 @@ async function call(action, extra, opt) {
   const auth = inTG ? { initData: tg.initData } : store.get('nest_token') ? { token: store.get('nest_token') } : null;
   if (!auth) { showConnect(); throw new Error(t('connectFirst')); }
   const quiet = opt && opt.quiet; // background prefetch: no spinner, no re-render, no toasts
-  const move = MOVES[action === 'fin' ? extra?.op : action]; if (move) SCN.go?.act(move);
+  const what = action === 'fin' ? extra?.op : action, move = MOVES[what]; if (move) SCN.go?.act(move); if (DONE[what]) SCN.go?.helped(DONE[what] + (extra.data?.id ?? extra.id ?? extra.key ?? ''));
   if (LIVE.takes(action, extra)) return LIVE.send(action, extra, opt); // done here at once, delivered in the background
   const showSync = !quiet && !opt?.background, started = ++domoRequest, epoch = domoWriteEpoch;
   if (opt?.rowWrite) domoWriteEpoch++;
@@ -5954,6 +5957,10 @@ function closeInfo() {
   $('infoSheet').classList.remove('on'); $('shade').classList.remove('on');
 }
 $('shade').addEventListener('click', closeInfo);
+// Something in the view opens a sheet while the finger is still on the glass: the end of that tap belongs to the view, not to the sheet or the shade that now lies under the finger.
+{ let down = null, at = 0; const room = x => x.closest?.('.sheet,.shade') || null;
+  addEventListener('pointerdown', e => { down = e.target; at = Date.now(); }, true); addEventListener('pointercancel', () => { down = null; }, true);
+  addEventListener('click', e => { const from = down; down = null; if (!e.isTrusted || !e.detail || !from?.isConnected || Date.now() - at > 1500) return; const here = room(e.target); if (here && here !== room(from)) { e.stopPropagation(); e.preventDefault(); } }, true); }
 const when = ts => { if (!ts) return '—'; const p = fmtParts(ts); return p.wd + ' ' + p.day + ' ' + p.mon + ', ' + p.time; };
 const kv = (k, v) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`;
 const loadingInfo = title => { openInfo(`<h3>${title}</h3><div class="skel" style="margin-top:14px"></div><div class="skel"></div>`, []); $('infoBody').classList.add('wait'); };
@@ -6662,7 +6669,7 @@ $('view').addEventListener('click', e => {
   if (rd) {
     const id = +rd.dataset.remdone, row = rd.closest('.row'); if (domoRowBusy('reminders', id) || !row) return; e.stopPropagation(); rd.disabled = true;
     row.classList.add('done', 'pop'); uiSound('tick'); SCN.go?.act('tick'); row.style.height = row.offsetHeight + 'px'; requestAnimationFrame(() => row.classList.add('leave'));
-    holdFor(520); return setTimeout(() => reminderDone(id), 480);
+    holdFor(520); SCN.go?.helped('r' + id); return setTimeout(() => reminderDone(id), 480);
   }
   let el = e.target.closest('[data-del],[data-forget],[data-cancel],[data-clear],[data-tick],[data-untick],[data-open],[data-item],[data-person],[data-exp],[data-cat]');
   if (!el) return;
@@ -7641,7 +7648,7 @@ function findRow() {
 /** The album in the menu: how much is in it, or that something is waiting. */
 function paintFinds() {
   const f = SCN.go?.found; $('mFinds').hidden = !f; if (!f) return;
-  $('mFinds').querySelector('b').textContent = localLabel('Domo’s finds', 'Находки Домо'); $('mFinds').querySelector('span i').textContent = f.due ? localLabel('Something new is waiting', 'Есть новая находка') : localLabel(`${f.n} of ${f.all}`, `${f.n} из ${f.all}`);
+  $('mFinds').querySelector('b').textContent = localLabel('Domo’s album', 'Альбом Домо'); $('mFinds').querySelector('span i').textContent = f.due ? localLabel('Something new is waiting', 'Есть новая находка') : localLabel(`${f.n} of ${f.all} finds`, `Находки: ${f.n} из ${f.all}`);
 }
 function openNews(all) {
   const L = freshNews(), i = LANG === 'ru' ? 1 : 0, can = k => k && SCN.go && (/fridge|finds/.test(k) || SCN.d);
@@ -8804,7 +8811,7 @@ function googleButton(el, link) {
 
 try { history.scrollRestoration = 'manual'; } catch (e) {} // Back closes a window; the page under it stays where it is
 // ---------- 🏠 the view with Domo: his files come once the page is usable, and nothing waits for them ----------
-const WORLD = {"three":"three-1cf3b209.js","domo-make":"domo-make-2035624a.js","domo-shape":"domo-shape-da7b8990.js","domo-skin":"domo-skin-fc7bf85a.js","domo":"domo-a20b4712.js","domo-place":"domo-place-a20b4712.js","domo-light":"domo-light-a20b4712.js","domo-snow":"domo-snow-a20b4712.js","scene":"scene-a20b4712.js"}; // written by tools/build-world.mjs
+const WORLD = {"three":"three-1cf3b209.js","domo-make":"domo-make-2035624a.js","domo-shape":"domo-shape-da7b8990.js","domo-skin":"domo-skin-fc7bf85a.js","domo":"domo-7a251b15.js","domo-place":"domo-place-7a251b15.js","domo-light":"domo-light-7a251b15.js","domo-snow":"domo-snow-7a251b15.js","scene":"scene-7a251b15.js"}; // written by tools/build-world.mjs
 function startWorld() {
   if (startWorld.on || !WORLD.scene) return; startWorld.on = 1;
   const go = () => {
