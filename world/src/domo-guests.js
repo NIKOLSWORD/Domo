@@ -4,6 +4,7 @@ import * as T from './three.js';
 import { Domo } from './domo.js';
 import { pot, add, done, ball, stickG, snowAt, drape } from './domo-place.js';
 import { piece } from './domo-pal.js';
+import { BEASTS } from './domo-beasts.js';
 import { clamp, mix, ss, smin, smax, hex, blend, stick, dots } from './domo-make.js';
 const { sin, cos, abs, max, min, PI, hypot, atan2, exp, random, sqrt, sign } = Math, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 const { face, hands, once, MOVES } = Domo.kit;
@@ -88,6 +89,7 @@ async function tail(d, P, f, at, h, c, up) { const g = P.tail = new T.Group(); g
 function toes(d, to, x, z, tall, c, k = 1) { const g = new T.Group(), B = pot(); g.position.set(x, 0, z); to.add(g); add(B, stickG(.0062 * k, .007 * k, tall, 7), c, [0, .004, 0]); for (const a of [-.55, 0, .55, PI]) add(B, line([[0, .008, 0], [sin(a) * .02 * k, .009, cos(a) * .02 * k], [sin(a) * .036 * k, .004, cos(a) * .036 * k]], .0058 * k, 6), c); done(B, d, g, { haze: 1, gloss: .2 }); return g; }
 function web(d, to, x, z, c) { const g = new T.Group(), B = pot(); g.position.set(x, 0, z); to.add(g); add(B, stickG(.0095, .0105, .05, 8), c, [0, .008, -.008]); const s = new T.Shape(); s.moveTo(0, -.014); [[-.034, .05], [-.017, .044], [0, .06], [.017, .044], [.034, .05]].forEach(p => s.lineTo(...p)); const e = new T.ExtrudeGeometry(s, { depth: .004, bevelEnabled: true, bevelThickness: .005, bevelSize: .005, bevelSegments: 3, steps: 1, curveSegments: 3 }); add(B, e, c, [0, .004, -.012], [PI / 2, 0, 0], [1, 1, -1]); done(B, d, g, { haze: 1, gloss: .3 }); return g; }
 
+Object.assign(KINDS, BEASTS);
 // ---------- one animal: its parts, and the numbers that move them ----------
 const KEYS = ['by', 'bz', 'sq', 'bl', 'br', 'bt', 'hx', 'hy', 'hz', 'hu', 'hf', 'wl', 'wr', 'wf', 'ta', 'ts', 'fl', 'fr', 'zl', 'zr', 'ft', 'al', 'ar', 'ac', 'eb', 'es', 'eo', 'sac', 'jaw', 'ball'];
 /** How each of them gets along: length and height of a hop, how long it takes and the rest after it; or a waddle. `r`: the room it needs. */
@@ -103,14 +105,14 @@ export class Guest {
     const n = k => s[k] + (r[k] || 0), sq = clamp(n('sq') + .012 * sin(this.t * 3), -.3, .36), b = clamp(n('ball')), one = !P.head, bl = n('bl'), air = clamp(n('ft')); g.position.copy(this.at); g.rotation.set(this.rx, this.ry, this.rz); g.scale.setScalar(is.k * max(.001, this.k));
     P.body.visible = b < .9; P.body.position.set(0, P.up + n('by') + .05 * b, n('bz')); P.body.rotation.set(bl + (one ? n('hx') * .6 : 0), n('bt') + (one ? n('hy') * .75 : 0), n('br') + (one ? n('hz') * .8 : 0)); P.body.scale.set((1 + sq * .5) * (1 - .3 * b), (1 - sq) * (1 - .3 * b), (1 + sq * .5) * (1 - .35 * b));
     if (P.head) { const H = P.head, h = H.userData.h; H.position.set(h.x, h.y + n('hu'), h.z + n('hf') - .06 * b); H.rotation.set(n('hx') + .7 * b, n('hy'), n('hz')); }
-    if (P.wings) both((k, i) => { const w = P.wings[i], a = n(i ? 'wr' : 'wl'); w.rotation.set(n('wf'), 0, k * a); w.scale.setScalar(1 + .3 * air); });
+    if (P.wings) both((k, i) => { const w = P.wings[i], a = n(i ? 'wr' : 'wl'), F = w.userData; w.rotation.set(n('wf'), 0, k * a); if (!F.open) return void w.scale.setScalar(1 + .3 * air); const o = max(ss(.35, .8, a), air); F.fold.visible = o < .98; F.fold.scale.set(k * mix(1, .5, o), mix(1, .5, o), mix(1, .5, o)); F.open.visible = o > .02; F.open.scale.setScalar(mix(.35, 1, o)); });
     if (P.tail) { const t = P.tail, h = t.userData.h; if (t.userData.up === undefined) t.position.set(h.x + .02 * n('ts'), h.y + .012 * abs(n('ts')), h.z); else t.rotation.set(t.userData.up + n('ta'), n('ts'), 0); }
     P.feet.forEach((f, i) => { const h = f.userData.h, L = P.feet.length > 2 ? i === 0 || i === 3 : i === 0, y = max(0, n(L ? 'fl' : 'fr')), z = n(L ? 'zl' : 'zr'); f.visible = b < .5; f.position.set(h.x * (1 - .2 * air), h.y + y + .06 * air, h.z + z - .05 * air); f.rotation.x = 1.05 * air - 2.4 * z + 1.5 * y; });
     P.arms?.forEach((a, i) => { const h = a.userData.h, up = n(i ? 'ar' : 'al'); a.rotation.x = -up; a.position.set(h.x * (1 - .45 * n('ac')), h.y, h.z); });
     P.ears?.forEach((e, i) => { const k = i ? 1 : -1; e.rotation.set(-n('eb') + (i ? 0 : 1.15 * n('eo')), 0, -k * (.09 + n('es'))); });
-    if (P.sac) { const a = n('sac'); P.sac.visible = a > .06; P.sac.scale.setScalar(max(.01, a)); } if (P.jaw) { const a = clamp(n('jaw')); P.jaw.rotation.x = .55 * a; P.bill.rotation.x = -.3 * a; }
+    if (P.sac) { const a = n('sac'); P.sac.visible = a > .06; P.sac.scale.setScalar(max(.01, a)); } if (P.jaw) { const a = clamp(n('jaw')); const h = P.jaw.userData; if (h.drop) { if (h.y === undefined) h.y = P.jaw.position.y; P.jaw.position.y = h.y - h.drop * a; } P.jaw.rotation.x = (h.drop ? .12 : .55) * a; P.bill.rotation.x = -.3 * a; }
     if (P.ball) { P.ball.visible = b > .08; P.ball.scale.setScalar(max(.01, mix(.55, 1, b))); P.ball.rotation.x = this.roll; }
-    if (this.t > this.wink) { this.lid = this.t + .11; this.wink = this.t + 1.8 + random() * 3.6; } const shut = this.look === 'shut' || this.t < this.lid; P.eyes.open.visible = !shut; P.eyes.shut.visible = shut;
+    if (this.t > this.wink) { this.lid = this.t + .11; this.wink = this.t + 1.8 + random() * 3.6; } const shut = this.look === 'shut' || this.t < this.lid; if (P.eyes.smile) { const E = P.eyes, now = this.look === 'open' ? 'smile' : this.look === 'shut' ? 'sleep' : this.look, k = this.t < this.lid && now === 'smile' ? .3 : 1; for (const e of ['smile', 'sleep', 'strain']) { E[e].visible = e === now; E[e].scale.y = k; } } else { P.eyes.open.visible = !shut; P.eyes.shut.visible = shut; }
     const S = this.shade, lift = max(0, this.at.y - this.floor); S.visible = g.visible && lift < 1 && !this.perched; if (S.visible) { const k = (1 - lift) * this.k * is.r; S.position.set(this.at.x, this.floor + .012, this.at.z); S.scale.set(max(.01, 2.5 * k), max(.01, 1.5 * k), 1); const on = this.d.kind === 'snow', at = this.at.x * 7 + this.at.z * 31 + lift; if (on ? abs(at - (this.laid ?? 99)) > .004 : this.lies) { drape(S, on); this.laid = at; } this.lies = on; }
   }
 }
