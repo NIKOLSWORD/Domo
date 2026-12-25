@@ -1,8 +1,8 @@
 // Nest service worker: the app opens instantly from the phone, and updates itself in the background.
-const CACHE = 'domo-v155';
+const CACHE = 'domo-v156';
 const WAKE_CACHE = 'wake-model-1'; // the 17 MB wake-word model: kept across app versions
 const WORLD_CACHE = 'world-1'; // the 3D Domo and his views: each file has its own unchanging name, so it is downloaded once and kept
-const WORLD_FILES = ["three-1cf3b209.js","domo-make-2035624a.js","domo-shape-da7b8990.js","domo-skin-fc7bf85a.js","domo-d17916d8.js","domo-arms-d17916d8.js","domo-place-d17916d8.js","domo-light-d17916d8.js","domo-snow-d17916d8.js","domo-food-d17916d8.js","domo-snack-d17916d8.js","domo-wear-d17916d8.js","domo-sky-d17916d8.js","domo-cat-d17916d8.js","domo-pal-d17916d8.js","domo-kitty-d17916d8.js","domo-guests-d17916d8.js","domo-fridge-d17916d8.js","domo-sound-d17916d8.js","domo-play-d17916d8.js","domo-hobby-d17916d8.js","domo-finds-d17916d8.js","domo-grow-d17916d8.js","finds-d17916d8.js","grow-d17916d8.js","cooler-d17916d8.js","scene-d17916d8.js"]; // written by tools/build-world.mjs
+const WORLD_FILES = ["three-1cf3b209.js","domo-make-2035624a.js","domo-shape-da7b8990.js","domo-skin-fc7bf85a.js","domo-18ff2ada.js","domo-arms-18ff2ada.js","domo-place-18ff2ada.js","domo-light-18ff2ada.js","domo-snow-18ff2ada.js","domo-food-18ff2ada.js","domo-snack-18ff2ada.js","domo-wear-18ff2ada.js","domo-sky-18ff2ada.js","domo-cat-18ff2ada.js","domo-pal-18ff2ada.js","domo-kitty-18ff2ada.js","domo-guests-18ff2ada.js","domo-fridge-18ff2ada.js","domo-sound-18ff2ada.js","domo-play-18ff2ada.js","domo-hobby-18ff2ada.js","domo-finds-18ff2ada.js","domo-grow-18ff2ada.js","finds-18ff2ada.js","grow-18ff2ada.js","cooler-18ff2ada.js","scene-18ff2ada.js"]; // written by tools/build-world.mjs
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'domo.png', 'nest.png', 'domo-face.webp',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'skylab-logo.png', 'onest-latin.woff2', 'onest-cyrillic.woff2', 'caveat-latin.woff2', 'caveat-cyrillic.woff2', 'wake-local.js', 'wake-microphone.js', 'wake-detector.js', 'voice-start.wav', 'voice-end.wav', 'voice-wake.wav', 'qr.js'];
 

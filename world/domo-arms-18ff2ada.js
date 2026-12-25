@@ -77,8 +77,10 @@ export function reach(d, a, x, y, z, vx = 0, vy = 0, rest) {
   if (d.cut.wide) { const q = ss(.28, .5, z), low = ss(.75, .45, y - low0); x += d.cut.wide * (1 - q) * low; y += (d.cut.lift || 0) * (1 - q) * low; z += min(.07, d.cut.wide) * q; }
   t.set(a.k * x, y, z).sub(a.S); const far = t.length() || 1; t.divideScalar(far); const ahead = t.z; let len = L * clamp(far / L, .82, max(mix(1.14, 1.7 + d.long, ss(.4, .85, ahead)), mix(1.14, 1.36, ss(.2, .7, t.y)), d.far || 0));
   H.copy(a.S).addScaledVector(t, len); glide(a, H, ss(.2, .6, ahead), S); t.copy(H).sub(S); len = t.length() || 1; t.divideScalar(len); a.s.copy(S);
+  /* Only a move that is meant to reach far, or something he holds on to, opens the elbow. After it the arm comes in evenly. */
+  const free = !d.far && !(d.grips[a.k < 0 ? 0 : 1]?.k > .01), top = L * sqrt(max(.2, 1.36 ** 2 - (elbow / L) ** 2)); a.top = free ? max(top, min(a.top ?? top, len) - 4 * (d.beat || 0)) : 9; if (free && len > a.top) { len = a.top; H.copy(S).addScaledVector(t, len); }
   // is it too far for clay? then the elbow opens, in a tenth of a second
-  const need = hypot(len, elbow) / L; if (need > OPEN) a.on = 1; else if (need < SHUT) a.on = 0; if (a.loud ? need < 1.4 : need > 1.8) { a.loud = !a.loud; d.onTele?.(a.loud, a.k); } a.o = clamp(a.o + (a.on ? 1 : -1) * (d.beat || 0) * 9); const o = ss(0, 1, a.o);
+  const need = hypot(len, elbow) / L; if (need > OPEN) a.on = 1; else if (free || need < SHUT) a.on = 0; if (a.loud ? need < 1.4 : need > 1.8) { a.loud = !a.loud; d.onTele?.(a.loud, a.k); } a.o = clamp(a.o + (a.on ? 1 : -1) * (d.beat || 0) * 9); const o = ss(0, 1, a.o);
   const st = (len + C) / (L + C), along = (st - 1) * (1 - o), across = mix((1 / sqrt(min(st, 1.7)) - 1) * ss(.3, .8, t.z) * (1 - min(.7, elbow * 1.3)) + .06 * ss(.1, .6, t.y), -.04, o);
   const round = o > 0 ? detour(S, H, (d.arc || 0) * len, B).lengthSq() > 1e-6 : false; e0.copy(t); if (round) { B.multiplyScalar(2.2 * o); e0.multiplyScalar(len / 2).add(B).normalize(); }
   Q.setFromUnitVectors(a.D, e0); shape(a.g.matrix, a.D, Q, along, across).setPosition(S.x + t.x * C * along, S.y + t.y * C * along, S.z + t.z * C * along); a.hand.copy(S).addScaledVector(t, len); a.hand.y += elbow;

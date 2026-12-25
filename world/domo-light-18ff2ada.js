@@ -1,8 +1,8 @@
 // The light of the place. Everybody throws a shadow on the ground: from the sun or the moon, which stand on the left in every background picture, and from the lamp, whose warm light lies around its foot.
 // A shadow here is no picture and needs no second drawing. Every corner of a fine net on the ground looks towards the light and asks how closely the others pass by: a few rounded sticks stand for each figure.
 // So it follows every move, is sharp at the feet and soft far away, and costs a phone next to nothing.
-import * as T from './three-1cf3b209.js'; import { AIR } from './domo-47a002a4.js';
-import { AT, LOW, TALL, bent, snowAt } from './domo-place-47a002a4.js';
+import * as T from './three-1cf3b209.js'; import { AIR } from './domo-18ff2ada.js';
+import { AT, LOW, TALL, bent, snowAt } from './domo-place-18ff2ada.js';
 const { min, max, sqrt } = Math, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), ss = (a, b, x) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, N = 24;
 /** Where the light comes from at each hour, how soft its edges are, how dark its shadow is, and the thin edge it draws on everybody. */
 export const HOURS = {

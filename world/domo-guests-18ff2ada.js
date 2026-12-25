@@ -1,9 +1,9 @@
 // Animals that drop in on Domo: a robin in winter, a bunny in spring, a duckling in summer, a hedgehog in autumn, a frog when it rains and an owl at night.
 // First their bodies, sculpted on the spot like everything else here; then how each of them moves; then what they do while they are here.
 import * as T from './three-1cf3b209.js';
-import { Domo } from './domo-47a002a4.js';
-import { pot, add, done, ball, stickG, snowAt, drape } from './domo-place-47a002a4.js';
-import { piece } from './domo-pal-47a002a4.js';
+import { Domo } from './domo-18ff2ada.js';
+import { pot, add, done, ball, stickG, snowAt, drape } from './domo-place-18ff2ada.js';
+import { piece } from './domo-pal-18ff2ada.js';
 import { clamp, mix, ss, smin, smax, hex, blend, stick, dots } from './domo-make-2035624a.js';
 const { sin, cos, abs, max, min, PI, hypot, atan2, exp, random, sqrt, sign } = Math, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 const { face, hands, once, MOVES } = Domo.kit;

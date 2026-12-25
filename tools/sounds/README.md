@@ -1,6 +1,6 @@
 # Domo's sounds
 
-Everything Domo plays is in `world/s1/`: nine packs, each one MP3 with many short sounds. `SND.at.ui` in `index.html` and `MAP` in
+Everything Domo plays is in `world/s1/`, and what came later in `world/s3/` and `world/s4/`: packs, each one MP3 with many short sounds. `SND.at.ui` in `index.html` and `MAP` in
 `world/src/domo-sound.js` say where each sound begins and how long it is (seconds). Every pack starts with a click, so the app can
 measure where a phone's decoder really starts. The three `voice-*.wav` files are the short signals of the microphone.
 
@@ -10,6 +10,8 @@ measure where a phone's decoder really starts. The three `voice-*.wav` files are
 | `domo` | his voice, steps in grass and snow, his things, the cat | with the 3D Domo |
 | `party` | fireworks, Jingle Bells on the kalimba | when they are needed |
 | `storm`, `rain`, `wind`, `birds`, `night`, `fire` | nature around him | when they are needed |
+| `hobby`, `treats` (`s3`) | his guitar and book; his later snacks and the banana peel | in a visit |
+| `pets` (`s4`) | the cat at play, the animals that visit, his elbows sliding open and shut | in a visit; on Today with the first long reach |
 
 ## Rules the app follows
 
@@ -28,12 +30,18 @@ The tune is his own (`MEL` and `BASS`, six bars of 6/8); every note of it is a r
 `SND=<folder> python3 treats.py` writes `world/s3/treats.mp3`: what is heard while he eats his ten later snacks, and what his banana peel does (`TREAT` in
 `world/src/domo-sound.js` says when). His own voice, the kettle, the flame, the seeds and the telephone are computed; the crisp bites and
 the popcorn are cut from the recordings `3-169907-A-29` and `4-117627-A-25`.
-A changed sound after a release goes into a new folder (`world/s4/`): phones keep the files of a folder for good.
+`SND=<folder> python3 pets.py` writes `world/s4/pets.mp3` and the times for `MAP.pets`. It needs the folder `el/` with the generated takes below; they
+are not in this repository. The whistle, the wool, the bowl, the beaks and the sliding elbows are computed.
+A changed sound after a release goes into a new folder (`world/s5/`): phones keep the files of a folder for good.
 
 ## Where the sounds come from
 
 Domo's voice is shaped from the free `flite` voice `slt` (Carnegie Mellon University, Language Technologies Institute). The kalimba, wood,
 twinkles and most of his things are computed. "Jingle Bells" (James Pierpont, 1857) is in the public domain.
+
+Generated with the family's own ElevenLabs plan (`eleven_text_to_sound_v3`), then cut, cleaned and tuned by `pets.py`. What was asked for:
+the cat (a short friendly chirrup, a tiny sneeze, a squeaky yawn, lapping water), wings taking off, a duckling's peeps and its hop into a puddle,
+a tree frog's ribbit, a wet nose sniffing, a ball rolling over dry leaves, a rabbit nibbling a carrot, two owls.
 
 Real recordings, all CC0 or public domain:
 
@@ -59,3 +67,6 @@ Real recordings, all CC0 or public domain:
 - `4-183882-A-28`: clip derived from snoring 04.01.11.wav (http://www.freesound.org/people/toiletrolltube/sounds/183882/) by toiletrolltube [CC0]
 - `5-177614-A-5`: clip derived from 02 Cat Miauing (http://www.freesound.org/people/aminut/sounds/177614/) by aminut [CC0]
 - `5-214759-A-5`: clip derived from Cat meowing x5 (http://www.freesound.org/people/peridactyloptrix/sounds/214759/) by peridactyloptrix [CC0]
+- `2-122616-A-14`: clip derived from Song thrush (pevchiy drozd) (http://www.freesound.org/people/urupin/sounds/122616/) by urupin [CC0]
+- `3-181132-A-14`: clip derived from bird chirps.wav (http://www.freesound.org/people/keweldog/sounds/181132/) by keweldog [CC0]
+- `4-188293-A-15`: clip derived from Water Drop (http://www.freesound.org/people/willstepp/sounds/188293/) by willstepp [CC0]
