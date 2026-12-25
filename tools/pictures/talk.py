@@ -31,7 +31,7 @@ def cloud(at=(0, 0, .55), s=1, col='#F4F3F1'):
     return [kit.ball('c', r * s, m, (x + a * s, y + b * s, z + d * s), (1, .86, .94), n=56) for a, b, d, r in ((-.3, 0, -.04, .2), (-.1, -.03, .1, .27), (.17, 0, .05, .24), (.37, .02, -.06, .165), (.02, -.05, -.09, .22), (-.16, -.05, -.1, .18), (.22, -.05, -.1, .18))]
 @pic
 def day():
-    bubble(at=(0, .06, .6)); sunny((0, -.165, .6), .125, 9)
+    bubble('#8CC8EE', (0, .06, .6)); sunny((0, -.165, .6), .135, 9)
 @pic
 def say():
     bubble('#FFE3C2', (0, .06, .6)); f = bpy.data.fonts.load(os.environ.get('FONT', 'Nunito-1000.ttf')) # the font of the letters, see letters.py
