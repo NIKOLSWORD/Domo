@@ -6,4 +6,6 @@ Cream for hands=shampoo;Hand cream=shampoo;Sunscreen=shampoo;Cough syrup=medicin
 let wrong=0; for(const l of T){const i=l.lastIndexOf('='),n=l.slice(0,i),w=l.slice(i+1),g=picOf(n),r=g<0?'-':PICS[g]; if(r!==w){wrong++;console.log(n,'->',r,'(wanted',w+')');}}
 console.log(T.length,'names,',wrong,'different'); let t=performance.now(); for(let i=0;i<300;i++)picOf('Something unknown '+i); console.log('300 unknown names:',(performance.now()-t).toFixed(1),'ms'); console.log(PICS.length, picOf('???','🧀'), src.length,'characters');
 
+// the fridge and the basket go by the same names: none of them may be misspelt
+for (const f of ['cooler', 'domo-cart']) { const t = fs.readFileSync(new URL(`../world/src/${f}.js`, import.meta.url), 'utf8'), L = [...t.matchAll(/\$\$\('([a-z ]+)'\)/g)].map(m => m[1].split(' ')).concat([...t.matchAll(/\/\^\(([a-z|]+)\)\$\//g)].map(m => m[1].split('|')), [...t.matchAll(/const (?:KEEPS|SCULPTED) = \{([^}]*)\}/g)].map(m => [...m[1].matchAll(/([a-z]+):/g)].map(x => x[1]))).flat(), no = [...new Set(L.filter(n => !PICS.includes(n)))]; console.log(f, L.length, 'names', no.length ? 'UNKNOWN: ' + no.join(' ') : 'all known'); if (no.length) wrong++; }
 if (wrong) process.exit(1);
