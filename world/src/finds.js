@@ -72,7 +72,7 @@ cloth|Blue tablecloth|Синяя скатерть|Lay it out, and guests will co
 balcony|Tbilisi balcony|Тбилисский балкон|For tea, neighbours and cats.|Для чая, соседей и котов.
 jug|Clay jug|Глиняный кувшин|The same clay as me.|Из той же глины, что и я.
 shoti|Shoti bread|Хлеб шоти|There was more of it when I left the bakery.|Когда я вышел из пекарни, его было больше.
-panduri|Panduri|Пандури|Three strings are enough for me.|Мне и трёх струн хватает.
+panduri|Guitar|Гитара|Six strings, and four of them already know me.|Шесть струн, и четыре меня уже знают.
 dog|Street dog|Дворовый пёс|Yellow tag, and a very kind heart.|Жёлтая бирка и очень доброе сердце.
 sheep|Tushetian sheep|Тушинская овца|She knitted herself.|Она сама себя связала.
 kazbek|Kazbek|Казбек|This is a small one. The big one stayed.|Это маленький. Большой остался на месте.
@@ -114,11 +114,13 @@ const TITLE = { winter: ['Winter', 'Зима', 'They turn up from December to Fe
 const DAYS = { '12-31': 'chichilaki', '1-1': 'gozinaki', '1-2': 'horseshoe', '1-7': 'window', '1-14': 'clock', '2-14': 'heart', '3-8': 'mimosa', '5-26': 'flag', '6-1': 'pinwheel', '12-21': 'lantern' };
 const SEASON = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'], ANY = [...PAGES.georgia, ...PAGES.things], START = Date.UTC(2026, 11, 25) / 864e5, DIR = 'world/v1/finds/', ALL = Object.keys(NAME).length;
 /** Days are counted in Tbilisi, and a new one begins at five in the morning. */
+/** A picture that changed has a new name, because phones keep the old one for good; the thing itself keeps its place in every album. */
+const PIC = { panduri: 'guitar' }, SHEET = { georgia: 'georgia2' };
 export const dayOf = t => Math.floor((t - 36e5) / 864e5);
 const date = n => new Date(n * 864e5), easter = y => { const a = y % 4, b = y % 7, c = y % 19, d = (19 * c + 15) % 30, e = (2 * a + 4 * b - d + 34) % 7, m = d + e + 114; return Date.UTC(y, (m / 31 | 0) - 1, m % 31 + 14) / 864e5; };
 const special = n => { const t = date(n); return n === easter(t.getUTCFullYear()) ? 'easter' : DAYS[t.getUTCMonth() + 1 + '-' + t.getUTCDate()]; };
 /** The same shuffle on every phone. */
-const shuffle = (L, seed) => { const M = L.slice(); let s = 2166136261; for (const c of seed) s = Math.imul(s ^ c.charCodeAt(0), 16777619) >>> 0; for (let i = M.length - 1; i > 0; i--) { s = Math.imul(s ^ s >>> 15, 2246822519) + 0x9e3779b9 >>> 0; const j = ((s ^ s >>> 13) >>> 0) % (i + 1); [M[i], M[j]] = [M[j], M[i]]; } return M; };
+export const shuffle = (L, seed) => { const M = L.slice(); let s = 2166136261; for (const c of seed) s = Math.imul(s ^ c.charCodeAt(0), 16777619) >>> 0; for (let i = M.length - 1; i > 0; i--) { s = Math.imul(s ^ s >>> 15, 2246822519) + 0x9e3779b9 >>> 0; const j = ((s ^ s >>> 13) >>> 0) % (i + 1); [M[i], M[j]] = [M[j], M[i]]; } return M; };
 /** What belongs to a day. No thing comes twice before its pile has been through. */
 export function findOf(n) {
   const own = special(n); if (own) return own; let s = '', i = 0, j = 0, turn = 0, pick = null;
@@ -135,7 +137,7 @@ export function finds(app, ask) {
   const due = () => { const n = today(), { on } = read(), from = on ? Math.max(on + 1, n - 2) : n, L = []; for (let k = from; k <= n; k++) L.push(k); return L; };
   /** What stands beside him: the thing he brought last. */
   const last = () => { const v = read(); return Object.keys(v.got).find(f => v.last === f) || null; };
-  const name = f => NAME[f].w[ru()], line = f => NAME[f].w[2 + ru()], src = f => `${far}world/f1/${f}.webp`, sheet = p => `world/v1/finds-${p}.webp`, count = () => Object.keys(read().got).filter(k => NAME[k]).length, rows = p => Math.ceil(PAGES[p].length / 4);
+  const name = f => NAME[f].w[ru()], line = f => NAME[f].w[2 + ru()], src = f => `${far}world/f1/${PIC[f] || f}.webp`, sheet = p => `world/v1/finds-${SHEET[p] || p}.webp`, count = () => Object.keys(read().got).filter(k => NAME[k]).length, rows = p => Math.ceil(PAGES[p].length / 4);
   const day = n => new Intl.DateTimeFormat(app.ru ? 'ru' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(date(n));
   /** One cell of an album sheet: four in a row. */
   const cell = (f, later) => { const { page, at } = NAME[f], r = rows(page); return `${later ? '--p' : 'background-image'}:url(${sheet(page)});background-size:400% ${r * 100}%;background-position:${at % 4 / 3 * 100}% ${r > 1 ? (at / 4 | 0) / (r - 1) * 100 : 0}%`; };

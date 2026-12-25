@@ -16,16 +16,19 @@ measure where a phone's decoder really starts. The three `voice-*.wav` files are
 - Nothing sounds around Domo while somebody speaks to him or the page is hidden.
 - He never says his own name while the wake word is being listened for.
 - On Today he only answers a touch (6.5 seconds). In a visit everything has its sound. At night all of it is quieter.
-- Menu → Preferences: Sounds; Domo's voice and sounds. The Android app has Vibration as well.
+- Menu → Preferences: Sounds; Domo's voice and sounds. Where a phone can vibrate: Vibration off, soft, medium, strong (`FEEL` in `index.html`).
 
 ## Making them again
 
 The scripts need the recordings below, `flite` (voice `slt`) and the Python packages `numpy`, `scipy`, `soundfile`, `pyworld`:
 `SND=<folder with the recordings> python3 final.py` writes the packs and `map.json`.
-`SND=<folder> python3 hobby.py` writes `world/s2/hobby.mp3`: Domo's panduri and the pages of his book. Nothing in it is recorded: the
-strings, the fingertip and the box are calculated, and the tune is his own (`MEL` and `BASS`, six bars of 6/8). `TUNE` in
+`SND=<folder> GTR=<folder with the guitar's notes> python3 hobby.py` writes `world/s3/hobby.mp3`: Domo's guitar and the pages of his book.
+The tune is his own (`MEL` and `BASS`, six bars of 6/8); every note of it is a recorded one from the free guitar below. `TUNE` in
 `world/src/domo-hobby.js` and `MAP.hobby` in `world/src/domo-sound.js` hold its times.
-A changed sound after a release goes into a new folder (`world/s2/`): phones keep the files of a folder for good.
+`SND=<folder> python3 treats.py` writes `world/s3/treats.mp3`: what is heard while he eats his ten later snacks (`TREAT` in
+`world/src/domo-sound.js` says when). His own voice, the kettle, the flame, the seeds and the telephone are computed; the crisp bites and
+the popcorn are cut from the recordings `3-169907-A-29` and `4-117627-A-25`.
+A changed sound after a release goes into a new folder (`world/s4/`): phones keep the files of a folder for good.
 
 ## Where the sounds come from
 
@@ -34,6 +37,8 @@ twinkles and most of his things are computed. "Jingle Bells" (James Pierpont, 18
 
 Real recordings, all CC0 or public domain:
 
+- Guitar: "Spanish classical guitar" by roberto@zenvoid.org for the FreePats project (2019, CC0),
+  https://github.com/freepats/spanish-classical-guitar
 - Birds: kvgarlic (CC0). Wind: felix.blume (CC0). Fireplace: ezwa (public domain). Summer night: Lisa Redfern (public domain).
   All four as collected by the app Blanket, https://github.com/rafaelmardojai/blanket
 - `1-160563-A-48`: clip derived from Fireworks July 3, 2012 (http://www.freesound.org/people/daveincamas/sounds/160563/) by daveincamas [CC0]
