@@ -9,6 +9,8 @@ import { clamp, mix, ss, smin, smax, hex, blend, stick, dots } from './domo-make
 const { sin, cos, abs, max, min, PI, hypot, atan2, exp, random, sqrt, sign } = Math, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 const { face, hands, once, MOVES, UP } = Domo.kit;
 const WHO = /^(wx|change|slide|fish|cuddle|oof)$/, R = .15, far = (a, b) => hypot(a.x - b.x, a.z - b.z), toward = (a, b) => atan2(b.x - a.x, b.z - a.z), hop = u => 4 * u * (1 - u);
+/** How much more room his costume takes. */
+export const girth = d => .9 * (d.cut.wide || 0) + .5 * (d.cut.front || 0);
 /** How far out the cat's face lies at a point. */
 const front = (x, y) => { let a = 0, b = .5; for (let i = 0; i < 20; i++) { const m = (a + b) / 2; skull(x, y, m) < 0 ? a = m : b = m; } return a; };
 
@@ -95,14 +97,14 @@ export class Kitty {
   play(toy) { this.used = this.t; if (this.toy === toy) return; this.toy = toy; if (toy !== 'wool') this.wool.away(); if (toy !== 'light') this.glow.away(); if (toy === 'wool') this.wool.lay(); if (toy === 'light') this.glow.lay(); if (/hunt|chase/.test(this.name)) this.end(); }
   /** Where something of this size may be: not in Domo, the plants or the bundle, and not outside the picture. */
   keep(p, r) {
-    const { d, S } = this, w = d.cut.wide || 0; p.z = clamp(p.z, mix(.84, -.02, ss(.62, 1.05, p.x)), r > .2 ? 1.06 : 1.18); p.x = clamp(p.x, max(S.left(p.z) + r + .12, -2.1), min(S.right(p.z) - r - .1, 2)); const X = d.s.px, Z = d.s.pz || 0, D = hypot(p.x - X, p.z - Z) || .01, G = .64 + .9 * w + r; if (D < G && !(d.s.uy > .5)) { p.x = X + (p.x - X) / D * G; p.z = max(Z + (p.z - Z) / D * G, p.x < X + .6 ? Z + sqrt(max(0, G * G - (p.x - X) ** 2)) : -9); p.z = min(p.z, 1.36); } return p; }
+    const { d, S } = this; p.z = clamp(p.z, mix(.84, -.02, ss(.62, 1.05, p.x)), r > .2 ? 1.06 : 1.18); { const H = d.house, g = H?.here && !H.on && H.g; p.x = clamp(p.x, max(S.left(p.z) + r + .12, g && g.at.x < d.s.px ? g.at.x + g.is.r + r + .04 : -2.1), min(S.right(p.z) - r - .1, 2)); } const X = d.s.px, Z = d.s.pz || 0, D = hypot(p.x - X, p.z - Z) || .01, G = .64 + girth(d) + r; if (D < G && !(d.s.uy > .5)) { p.x = X + (p.x - X) / D * G; p.z = max(Z + (p.z - Z) / D * G, p.x < X + .6 ? Z + sqrt(max(0, G * G - (p.x - X) ** 2)) : -9); p.z = min(p.z, 1.36); } return p; }
 
   // ---------- small steps of which everything is made ----------
   *wait(s, f) { for (let t = 0; t < s;) { const dt = yield; t += dt; f?.(min(1, t / s), t, dt); } }
   look(p) { const c = this.c; let q = (toward(c.at, p) - c.ry) % (2 * PI); if (q > PI) q -= 2 * PI; if (q < -PI) q += 2 * PI; c.eye = clamp(q, -.95, .95); }
   turn(p) { this.c.want = toward(this.c.at, p); }
   *run(to, v, close = .03, long = 4) {
-    const { c, S } = this; S.sits = false; c.quick = 0; c.up = 0; for (let t = 0; t < long;) { const g = this.keep(V().copy(typeof to === 'function' ? to() : to), .3); if (far(c.at, g) <= close) break; const w = S.detour(c.at, g), D = far(c.at, w) || 1, dt = yield, m = min(v * dt * ss(-.05, .16, t), D); t += dt; c.to = 'walk'; c.pace = 5 + v * 3.6; c.eye = 0; c.want = toward(c.at, w); c.at.x += (w.x - c.at.x) / D * m; c.at.z += (w.z - c.at.z) / D * m; c.at.y = S.floor(); } }
+    const { c, S } = this; S.sits = false; c.quick = 0; c.up = 0; let last = 9, slow = 0; for (let t = 0; t < long;) { const g = this.keep(V().copy(typeof to === 'function' ? to() : to), .3); const left = far(c.at, g); if (left <= close) break; const w = S.detour(c.at, g), D = far(c.at, w) || 1, dt = yield; slow = left > last - .1 * v * dt ? slow + dt : 0; last = left; if (slow > .5) break; const m = min(v * dt * ss(-.05, .16, t), D); t += dt; c.to = 'walk'; c.pace = 5 + v * 3.6; c.eye = 0; c.want = toward(c.at, w); c.at.x += (w.x - c.at.x) / D * m; c.at.z += (w.z - c.at.z) / D * m; c.at.y = S.floor(); } }
   *leap(to, high = .4, T = .42) { const { c, S } = this, A = c.at.clone(), B = this.keep(V().copy(to), .3); B.y = S.floor(); S.sits = false; if (far(A, B) > .05) this.turn(B); c.to = 'leap'; c.quick = 1; c.eye = 0; this.tell('hop', A.x); for (let t = 0; t < T;) { t += yield; const u = min(1, t / T); c.at.lerpVectors(A, B, u); c.at.y += high * hop(u); } c.at.copy(B); S.dust(B.x, 3, B.z); this.tell('land', B.x); }
   /** Low in the grass, eyes on it, and then the rear starts to wiggle. Breaks off when it gets away. */
   *stalk(at, s) { const c = this.c; c.to = 'crouch'; c.quick = 0; c.wag = 0; c.face('wide'); for (let t = 0; t < s;) { const p = at(); if (far(c.at, p) > 1.5) return false; this.turn(p); this.look(p); c.wag = ss(s * .3, s * .5, t); t += yield; } return true; }
@@ -124,14 +126,16 @@ export class Kitty {
       c.hug = c.near = c.up = 0; c.face('wide');
     }
   }
-  /** Over on its back, the ball between all four paws. */
-  *tussle() { const { c, wool: W } = this; c.quick = 0; c.hug = c.near = c.up = 0; c.to = 'hug'; c.kick = 0; c.want = toward(c.at, V(0, 0, 9)) - .5; const L = V(); W.held = () => { const q = c.ry, w = .02 * sin(this.t * 19); L.set(w, .47, -.09); return V(c.at.x + cos(q) * L.x + sin(q) * L.z, c.at.y + L.y, c.at.z - sin(q) * L.x + cos(q) * L.z); }; yield* this.wait(.5); c.face('happy'); this.tell('purr', c.at.x); yield* this.wait(2.3, (u, t) => { c.kick = t % 1.1 < .75 ? 1 : 0; c.face(c.kick ? 'strain' : 'happy'); }); W.held = null; const q = c.ry + (random() - .5); W.v.set(sin(q) * 1.9, 1.4, abs(cos(q)) * 1); W.still = 0; this.tell('bat', c.at.x); c.kick = 0; c.face('happy'); yield* this.wait(.45); c.to = 'sit'; yield* this.wait(.35); }
+  /** The nearest place with room all around, beside him. */
+  room() { const { d, S, c } = this, w = girth(d), X = d.s.px, r = V(min(max(1.2, X + 1.32 + w), S.right(.95) - .55), 0, .95), l = V(max(-1.12 - .7 * w, S.left(1.12) + .6), 0, 1.14); return X < -.3 || d.house?.here || far(c.at, r) < far(c.at, l) + .3 ? r : l; }
+  /** Over on its back, the ball between all four paws. First it carries its prize away to where there is room. */
+  *tussle() { const { c, wool: W } = this; c.quick = 0; c.hug = c.near = c.up = 0; { const to = this.room(); if (far(c.at, to) > .08) { W.held = () => c.P.head.localToWorld(V(0, -.17, .37)); c.face('happy'); yield* this.run(to, 1.7, .04, 2.6); } } c.to = 'hug'; c.kick = 0; c.want = toward(c.at, V(0, 0, 9)) - .5; const L = V(); W.held = () => { const q = c.ry, w = .02 * sin(this.t * 19); L.set(w, .47, -.09); return V(c.at.x + cos(q) * L.x + sin(q) * L.z, c.at.y + L.y, c.at.z - sin(q) * L.x + cos(q) * L.z); }; yield* this.wait(.5); c.face('happy'); this.tell('purr', c.at.x); yield* this.wait(2.3, (u, t) => { c.kick = t % 1.1 < .75 ? 1 : 0; c.face(c.kick ? 'strain' : 'happy'); }); W.held = null; const q = c.ry + (random() - .5); W.v.set(sin(q) * 1.9, 1.4, abs(cos(q)) * 1); W.still = 0; this.tell('bat', c.at.x); c.kick = 0; c.face('happy'); yield* this.wait(.45); c.to = 'sit'; yield* this.wait(.35); }
 
   // ---------- the light ----------
   *hunt() {
     const { c, S, glow: G, d } = this; c.face('wide'); c.up = .3; for (let t = 0; t < .5;) { this.turn(G.p); this.look(G.p); t += yield; } c.up = 0;
     while (this.toy === 'light') {
-      const p = G.p, on = () => abs(p.x - d.s.px) < .72 && p.y > .34 && p.y < 2.3; if (on()) { const X = d.s.px + (c.at.x < d.s.px ? -.95 : .98); if (hypot(c.at.x - X, c.at.z - .98) > .25) yield* this.run(() => V(X, 0, 1.02), 2.2, .08, 1.6); c.to = 'crouch'; c.want = toward(c.at, V(d.s.px, 0, .1)); let t = 0; for (; on() && this.toy === 'light' && t < 1.5;) { c.eye = 0; c.up = clamp((p.y - .4) * .7); c.wag = ss(.5, .8, t); t += yield; } if (t >= 1.5 && !d.act && !d.astray && d.mood === 'idle' && !(d.petting > 0) && !S.wet()) { d.do('oof'); return; } if (t >= 1.5) { c.to = 'sit'; c.up = 1; yield* this.wait(1); } continue; }
+      const p = G.p, on = () => abs(p.x - d.s.px) < .72 && p.y > .34 && p.y < 2.3; if (on()) { const X = d.s.px + (c.at.x < d.s.px ? -.95 - girth(d) : .98 + girth(d)); if (hypot(c.at.x - X, c.at.z - .98) > .25) yield* this.run(() => V(X, 0, 1.02), 2.2, .08, 1.6); c.to = 'crouch'; c.want = toward(c.at, V(d.s.px, 0, .1)); let t = 0; for (; on() && this.toy === 'light' && t < 1.5;) { c.eye = 0; c.up = clamp((p.y - .4) * .7); c.wag = ss(.5, .8, t); t += yield; } if (t >= 1.5 && !d.act && !d.astray && d.mood === 'idle' && !(d.petting > 0) && !S.wet()) { d.do('oof'); return; } if (t >= 1.5) { c.to = 'sit'; c.up = 1; yield* this.wait(1); } continue; }
       if (p.y > .5) { // above its head: up on the hind legs
         const h = () => V(p.x, 0, 1.0); if (far(c.at, this.keep(h(), .3)) > .34) { yield* this.run(h, 2.3, .16, 1.2); continue; } c.to = 'beg'; c.want = -.12; c.face('happy'); for (let t = 0; t < 1.3 && p.y > .5 && far(c.at, this.keep(h(), .3)) < .5;) { c.grab = 1; this.look(p); t += yield; } if (p.y > .5 && far(c.at, this.keep(h(), .3)) < .5) { const y0 = S.floor(), up = clamp(p.y - 1.05, .12, .75); c.quick = 1; this.tell('hop', c.at.x); for (let t = 0, T = .52; t < T;) { t += yield; c.at.y = y0 + up * hop(min(1, t / T)); if (abs(t / T - .5) < .12 && hypot(c.at.x - p.x, c.at.y + 1.0 - p.y) < .34 && !G.to) { yield* this.caught(1); break; } } c.at.y = y0; c.quick = 0; this.tell('land', c.at.x); } continue; }
       if (far(c.at, p) > 1.05) { c.face('wide'); yield* this.run(() => { const a = toward(p, c.at); return V(p.x + sin(a) * .85, 0, p.z + cos(a) * .85); }, 2.9, .12, 1.4); if (p.y > .5) continue; }
@@ -179,10 +183,14 @@ export class Kitty {
   *lounge() { const c = this.c, w = c.want; c.to = 'lie'; c.want = -.8; c.face('happy'); yield* this.wait(7 + random() * 6, (u, t) => { c.eye = .35 + .3 * sin(t * .7); c.face(t % 4.3 > 3.9 ? 'sleep' : 'happy'); }); c.want = w; }
   *nap() { const { c, d } = this, w = c.want; c.to = 'lie'; c.want = -.62; c.eye = .2; c.face('sleep'); yield* this.wait(1.3); c.to = 'nap'; c.eye = 0; this.tell('nap', c.at.x); for (let t = 0; d.mood === 'sleep' || t < 38;) t += yield; c.want = w; }
 
+  /** Neither its head nor its other end may be inside him: it gives way. */
+  apart(dt) {
+    const { c, d } = this, n = c.to; if (n === 'leap' || d.s.uy > .5) return; const G = .6 + girth(d), s = sin(c.ry), k = cos(c.ry), a = /crouch|walk|drink|stretch|lie|nap/.test(n) ? .44 : .2, b = n === 'hug' ? .52 : /walk|crouch|stretch|drink/.test(n) ? .34 : .24; let x = 0, z = 0;
+    for (const q of [a, 0, -b]) { const u = c.at.x + s * q - d.s.px, w = c.at.z + k * q - (d.s.pz || 0), D = hypot(u, w) || .01, m = G - D; if (m > 0) { x += u / D * m; z += w / D * m; } } const M = hypot(x, z); if (M < .003) return; const f = min(1, 2.2 * dt / M); c.at.x += x * f; c.at.z = min(c.at.z + z * f, max(c.at.z, 1.26)); }
   step(dt) {
     const { d, S, c } = this, a = d.act; this.t += dt; if (this.toy && (this.t - this.used > 80 || S.wet())) { this.play(''); this.tell('tired'); } this.wool.step(dt); this.glow.step(dt); if (!c?.g.visible) return; if (this.co && (S.arms || S.leap || c.go || this.busy(a) && (this.name !== 'back' || a.name === 'wx'))) this.end(1); if (!this.co && !S.sits && !S.arms && !S.leap && !c.go && !a && c.to === 'sit') { this.co = this.back(); this.name = 'back'; } // left somewhere: home
     if (!this.co && S.sits && !S.busy && !S.arms && !S.leap && !this.busy(a)) { if (this.toy === 'wool' && !S.wet()) this.start('chase'); else if (this.toy === 'light' && !S.wet()) this.start('hunt'); else if (this.wish) { const w = this.wish; this.wish = ''; this.start(w); } else if (this.t > this.next && !d.calm && /home|play/.test(d.framed) && !S.wet() && !(S.gust() > .2) && !/ball|snow/.test(d.mood) && !(c.glad > S.t)) { this.next = this.t + 16 + random() * 16; const n = d.night || d.mood === 'sleep' ? ['nap', 'yawn', 'lounge'] : ['wash', 'stretch', 'yawn', 'lounge', 'wash', 'spin', 'nap'], w = n.filter(x => x !== this.last)[random() * (n.length - 1) | 0]; this.last = w; this.start(w); } }
-    if (this.co && this.co.next(dt).done) this.end(S.sits);
+    if (this.co) { if (this.co.next(dt).done) this.end(S.sits); if (this.co && !S.sits) this.apart(dt); }
   }
 
   // ---------- the finger ----------

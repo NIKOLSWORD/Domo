@@ -1,8 +1,8 @@
 // The light of the place. Everybody throws a shadow on the ground: from the sun or the moon, which stand on the left in every background picture, and from the lamp, whose warm light lies around its foot.
 // A shadow here is no picture and needs no second drawing. Every corner of a fine net on the ground looks towards the light and asks how closely the others pass by: a few rounded sticks stand for each figure.
 // So it follows every move, is sharp at the feet and soft far away, and costs a phone next to nothing.
-import * as T from './three-1cf3b209.js'; import { AIR } from './domo-ab7d88d3.js';
-import { AT, LOW, TALL, bent, snowAt } from './domo-place-ab7d88d3.js';
+import * as T from './three-1cf3b209.js'; import { AIR } from './domo-dec2d34e.js';
+import { AT, LOW, TALL, bent, snowAt } from './domo-place-dec2d34e.js';
 const { min, max, sqrt } = Math, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), ss = (a, b, x) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, N = 24;
 /** Where the light comes from at each hour, how soft its edges are, how dark its shadow is, and the thin edge it draws on everybody. */
 export const HOURS = {
@@ -59,6 +59,7 @@ export class Rays {
       both((k, i) => { const a = d.arms[i]; this.put(a.S.clone().applyMatrix4(B.matrixWorld), .17, a.hand.clone().applyMatrix4(B.matrixWorld), .15); }); if (S) for (const [on, a, r, b, q] of S) this.put(w(d[on], ...a), r, w(d[on], ...b), q);
     }
     const C = d.sky?.cat; if (here(C?.g)) mark('cat', () => { const k = C.k ?? 1, P = C.P; this.put(w(P.body, 0, -.08, -.02), .2 * k, w(P.body, 0, .26, .02), .17 * k); this.put(w(P.head, -.07, 0, 0), .24 * k, w(P.head, .07, 0, 0), .24 * k); });
+    const Q = d.house?.g; if (here(Q?.g)) mark('guest', () => { const h = Q.is.tall * Q.is.k * Q.k, r = .3 * h; this.put(V(Q.at.x, Q.at.y + r, Q.at.z), r, V(Q.at.x, Q.at.y + h - r, Q.at.z), r * .85); });
     const F = d.fridge; if (here(F?.g)) mark('fridge', () => both(k => this.put(w(F.g, k * .26, .36, 0), .31, w(F.g, k * .26, 2.08, 0), .31)));
     const b = d.P.ball; if (b?.visible) this.put(b.getWorldPosition(V()), .27); const g = d.bag; if (g?.vis > .3 && g.at) mark('bag', () => this.put(V(g.at.x, g.at.y + .2, g.at.z), .21));
     const W = d.garden; if (W?.kind && W.vis > .3) mark('grow', () => W.sticks((...q) => this.put(...q)));

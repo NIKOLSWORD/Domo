@@ -59,6 +59,7 @@ export class Rays {
       both((k, i) => { const a = d.arms[i]; this.put(a.S.clone().applyMatrix4(B.matrixWorld), .17, a.hand.clone().applyMatrix4(B.matrixWorld), .15); }); if (S) for (const [on, a, r, b, q] of S) this.put(w(d[on], ...a), r, w(d[on], ...b), q);
     }
     const C = d.sky?.cat; if (here(C?.g)) mark('cat', () => { const k = C.k ?? 1, P = C.P; this.put(w(P.body, 0, -.08, -.02), .2 * k, w(P.body, 0, .26, .02), .17 * k); this.put(w(P.head, -.07, 0, 0), .24 * k, w(P.head, .07, 0, 0), .24 * k); });
+    const Q = d.house?.g; if (here(Q?.g)) mark('guest', () => { const h = Q.is.tall * Q.is.k * Q.k, r = .3 * h; this.put(V(Q.at.x, Q.at.y + r, Q.at.z), r, V(Q.at.x, Q.at.y + h - r, Q.at.z), r * .85); });
     const F = d.fridge; if (here(F?.g)) mark('fridge', () => both(k => this.put(w(F.g, k * .26, .36, 0), .31, w(F.g, k * .26, 2.08, 0), .31)));
     const b = d.P.ball; if (b?.visible) this.put(b.getWorldPosition(V()), .27); const g = d.bag; if (g?.vis > .3 && g.at) mark('bag', () => this.put(V(g.at.x, g.at.y + .2, g.at.z), .21));
     const W = d.garden; if (W?.kind && W.vis > .3) mark('grow', () => W.sticks((...q) => this.put(...q)));

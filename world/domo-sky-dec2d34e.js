@@ -1,7 +1,7 @@
 // The weather around Domo, and what he and the cat do in it: rain and the umbrella, storm, wind, fog, clouds, sun, snow.
 import * as T from './three-1cf3b209.js';
-import { Domo } from './domo-ab7d88d3.js';
-import { Cat } from './domo-cat-ab7d88d3.js';
+import { Domo } from './domo-dec2d34e.js';
+import { Cat } from './domo-cat-dec2d34e.js';
 import { clamp, mix, ss, smin, hex, blend, stick, net, pack } from './domo-make-2035624a.js';
 const { sin, cos, abs, max, min, PI, hypot, sqrt, random } = Math, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rest = () => new Promise(f => setTimeout(f));
 const { face, hands, once, up, MOVES, AIR, AT, RISE } = Domo.kit;
@@ -67,7 +67,7 @@ export class Sky {
   }
   /** Everything that a kind of weather needs, made in small steps when it is first wanted. */
   async need(kind) {
-    const d = this.d, jobs = []; if (/rain|storm/.test(kind)) jobs.push(this.brolly || (this.brolly = this.sew())); if (/rain|storm|clouds|snow/.test(kind)) jobs.push(this.puffs || (this.puffs = this.cotton())); if (kind === 'fog') jobs.push(this.haze || (this.haze = this.mist())); if (kind) jobs.push(this.friend || (this.friend = Promise.all([Cat.make(d), import('./domo-pal-ab7d88d3.js')]).then(([c]) => { this.cat = d.cat = c; d.rays.heed(c.g, 'cat', .3); c.at = V(9, .1, .6); c.ry = 0; c.go = null; this.hat(d.on); return c; }))); if (d.kind === 'snow' && !d.calm) jobs.push(this.fallen || (this.fallen = Promise.all([this.friend, import('./domo-pal-ab7d88d3.js')]).then(([, m]) => m.snowfall(d, this)))); await Promise.all(jobs);
+    const d = this.d, jobs = []; if (/rain|storm/.test(kind)) jobs.push(this.brolly || (this.brolly = this.sew())); if (/rain|storm|clouds|snow/.test(kind)) jobs.push(this.puffs || (this.puffs = this.cotton())); if (kind === 'fog') jobs.push(this.haze || (this.haze = this.mist())); if (kind) jobs.push(this.friend || (this.friend = Promise.all([Cat.make(d), import('./domo-kitty-dec2d34e.js'), import('./domo-pal-dec2d34e.js')]).then(([c, K]) => { this.cat = d.cat = c; d.rays.heed(c.g, 'cat', .3); c.at = V(9, .1, .6); c.ry = 0; c.go = null; this.hat(d.on); this.mind = d.kitty = new K.Kitty(d, this); this.watch = K.watch; return c; }))); if (d.kind === 'snow' && !d.calm) jobs.push(this.fallen || (this.fallen = Promise.all([this.friend, import('./domo-pal-dec2d34e.js')]).then(([, m]) => m.snowfall(d, this)))); await Promise.all(jobs);
   }
   async sew() {
     const d = this.d, g = this.umb = new T.Group(); g.visible = false; d.scene.add(g); await rest(); const top = this.top = new T.Group(); top.position.y = LONG; g.add(top); solid(d, canopy(), top, { felt: 1 }); await rest(); const wood = d.clay('#C99561'), dark = d.clay('#8A5A2B');
@@ -88,7 +88,7 @@ export class Sky {
     if (show && !d.calm && !(d.away > .3)) { d.idle = null; d.do('wx', { kind: kind === 'clear' ? (d.time === 'night' ? 'stars' : 'sun') : kind }); } else this.quiet();
   }
   /** Without a show: the umbrella is open and the cat sits beside him. */
-  quiet() { const c = this.cat; if (c && !(c.g.visible && !c.go && this.sits)) this.come(this.d.calm); }
+  quiet() { const c = this.cat; if (c && !this.mind?.on && !(c.g.visible && !c.go && this.sits)) this.come(this.d.calm); }
   /** The hour, the season and the weather belong together. */
   dressed() { const d = this.d, A = this.aim || AIRS.clear, wet = (A.rain || 0) > 0; this.tint = A.tint; this.dull = A.dull; d.air(); d.flakes.visible = (d.kind === 'snow' && !wet || this.on === 'snow') && !d.calm; const L = d.leaves, wind = this.on === 'wind' || this.on === 'storm'; L.visible = !d.calm && d.kind !== 'snow' && (wind || !wet && (d.kind === 'spring' || d.kind === 'autumn')); const c = { spring: ['#F9C9D6', '#FCE4EA', '#F2AFC2'], autumn: ['#D9702B', '#B8461F', '#E5A435'], summer: ['#7E9C4B', '#A2B45C', '#5F8145'], winter: ['#A98A5C', '#8C6E48', '#C2A878'] }[d.kind]; if (c) { const q = AIR.uTint.value; for (let i = 0; i < 22; i++) { const k = new T.Color(c[i % 3]); k.r *= q.x; k.g *= q.y; k.b *= q.z; L.setColorAt(i, k); } if (L.instanceColor) L.instanceColor.needsUpdate = true; } this.wool && this.dye(); }
   dye() { const n = this.on, d = this.d, c = { clouds: '#E9EAEC', rain: '#797F84', storm: '#62686D', snow: '#E1E3E8' }[n] || '#D6D8DC'; this.wool.uniforms.uMul.value.copy(d.kit.mulOf(c)); if (d.night) this.wool.uniforms.uMul.value.multiply(new T.Vector3(.6, .6, .56)); }
@@ -102,29 +102,31 @@ export class Sky {
   seat() { return /ball|snow/.test(this.d.mood) ? V(1.5, this.floor(), -1.06) : V(this.wet() ? 1.48 : 1.38, this.floor(), .56); }
   floor() { return this.d.kind === 'snow' ? .12 : 0; }
   /** The cat comes to stay, whatever the weather. */
-  visit() { const d = this.d, c = this.cat; this.stay = 1; if (!d.guest) { d.guest = 1; d.reframe(); } if (c && !this.sits && !c.go && !this.arms && !this.leap) this.come(d.calm); }
+  visit() { const d = this.d, c = this.cat; this.stay = 1; if (!d.guest) { d.guest = 1; d.reframe(); } if (c && !this.sits && !c.go && !this.arms && !this.leap && !this.mind?.on) this.come(d.calm); }
   /** A small hat to match what Domo wears; with `wait` it is only made ready. */
-  async hat(n, wait) { if (!wait) this.hatNow = n; const c = this.cat; if (!c) return; const L = c.hats || (c.hats = {}); if (n) await (L[n] || (L[n] = import('./domo-pal-ab7d88d3.js').then(m => m.hat(this.d, n, c.P.head)).then(g => L[n].g = g))); for (const k in L) if (L[k].g) L[k].g.visible = k === this.hatNow; this.d.dirty = true; }
+  async hat(n, wait) { if (!wait) this.hatNow = n; const c = this.cat; if (!c) return; const L = c.hats || (c.hats = {}); if (n) await (L[n] || (L[n] = import('./domo-pal-dec2d34e.js').then(m => m.hat(this.d, n, c.P.head)).then(g => L[n].g = g))); for (const k in L) if (L[k].g) L[k].g.visible = k === this.hatNow; this.d.dirty = true; }
   /** Into his arms: its back against his belly, the legs dangling. */
-  take(now) { const c = this.cat, s = this.floor(); c.go = this.leap = null; this.sits = false; this.busy = 0; this.calmed(); c.k = 1; c.grip = null; c.rx = c.rz = 0; c.puff = 1; c.floor = s; c.want = undefined; this.from = now ? null : { at: c.at.clone(), ry: c.ry }; this.arms = now ? 1 : .01; if (!c.g.visible) { c.g.visible = true; c.s = {}; c.v = {}; } }
+  take(now) { this.mind?.end(1); const c = this.cat, s = this.floor(); c.go = this.leap = null; this.sits = false; this.busy = 0; this.calmed(); c.k = 1; c.grip = null; c.rx = c.rz = 0; c.puff = 1; c.floor = s; c.want = undefined; this.from = now ? null : { at: c.at.clone(), ry: c.ry }; this.arms = now ? 1 : .01; if (!c.g.visible) { c.g.visible = true; c.s = {}; c.v = {}; } }
   /** Out of his arms and onto its place, in one leap. */
-  hop() { const c = this.cat; this.arms = 0; this.leap = { k: 0, A: c.at.clone() }; c.quick = 1; }
+  hop() { this.mind?.end(1); const c = this.cat; this.arms = 0; this.leap = { k: 0, A: c.at.clone() }; c.quick = 1; }
   /** Nothing holds the cat's face or head any longer. */
   calmed() { const c = this.cat; this.busy = 0; if (this.lump) this.lump.visible = this.heap.visible = false; if (c) { c.sunk = c.up = c.near = c.chew = c.quick = 0; if (this.sits) c.want = -.35; } }
+  /** Around Domo, not through him: where to go first on the way from a to b. */
+  detour(a, b) { const s = this.d.s, X = s.px, Z = s.pz || 0, G = .92 + .9 * (this.d.cut.wide || 0) + .5 * (this.d.cut.front || 0), x = b.x - a.x, z = b.z - a.z, l = x * x + z * z; if (l < .01 || s.uy > .5) return b; const k = ((X - a.x) * x + (Z - a.z) * z) / l; if (k < .03 || k > .97) return b; const u = a.x + x * k - X, w = a.z + z * k - Z, D = hypot(u, w); if (D > G || w < -.3) return b; return V(X + clamp(u, -.5, .5) + .3 * Math.sign(x), b.y, Z + G + .08); }
   walk(x, z, v, then) { this.cat.go = { x, z, v, then }; this.sits = false; }
   /** He trots in from the right and sits down beside Domo. */
-  come(now) { const c = this.cat, s = this.seat(); if (!c) return; if (this.arms || this.leap) { this.arms = 0; this.leap = null; c.g.visible = false; } c.sunk = c.up = c.near = c.chew = 0; c.k = 1; c.grip = null; c.rx = c.rz = 0; c.floor = s.y; c.quick = 0; c.puff = 1; c.face('happy'); if (!c.g.visible || now) { c.at.set(now ? s.x : this.right(s.z) + .6, s.y, s.z); c.ry = now ? -.35 : -1.5; c.g.visible = true; c.fresh = 1; } c.at.y = s.y; if (now) { c.go = null; c.to = 'sit'; c.want = -.35; this.sits = true; } else this.walk(s.x, s.z, 1.7, () => { c.want = -.35; this.sits = true; this.d.onCat?.('here'); }); }
-  leave() { const c = this.cat; if (!c?.g.visible || this.arms) return; this.leap = null; this.walk(this.right(.62) + .9, .62, 2, () => { c.g.visible = false; }); }
+  come(now) { const c = this.cat, s = this.seat(); if (!c) return; this.mind?.end(1); if (this.arms || this.leap) { this.arms = 0; this.leap = null; c.g.visible = false; } c.sunk = c.up = c.near = c.chew = 0; c.k = 1; c.grip = null; c.rx = c.rz = 0; c.floor = s.y; c.quick = 0; c.puff = 1; c.face('happy'); if (!c.g.visible || now) { c.at.set(now ? s.x : this.right(s.z) + .6, s.y, s.z); c.ry = now ? -.35 : -1.5; c.g.visible = true; c.fresh = 1; } c.at.y = s.y; if (now) { c.go = null; c.to = 'sit'; c.want = -.35; this.sits = true; } else this.walk(s.x, s.z, 1.7, () => { c.want = -.35; this.sits = true; this.d.onCat?.('here'); }); }
+  leave() { const c = this.cat; if (!c?.g.visible || this.arms) return; this.mind?.end(1); this.leap = null; this.walk(this.right(.62) + .9, .62, 2, () => { c.g.visible = false; }); }
   /** Someone strokes him. */
   purr() { const c = this.cat, d = this.d; if (!c?.g.visible) return; c.glad = this.t + 2.2; const h = V().copy(c.at).add(V(0, .75, .1)); for (let i = 0; i < 4; i++) { const m = d.love.find(q => !q.visible); if (!m) break; const k = i % 2 ? 1 : -1; m.visible = true; m.life = -random() * .5; m.max = 1.5 + random() * .6; m.size = .1 + random() * .12; m.x0 = h.x + k * (.3 + random() * .2); m.y0 = h.y + random() * .2; m.position.set(m.x0, m.y0, h.z + .4); m.w = random() * 6; m.material.opacity = 0; m.material.rotation = 0; } d.look = null; }
   friendly(dt) {
-    const c = this.cat, d = this.d; if (!c?.g.visible) return; const t = this.t, turn = (a, b, k) => { let q = (b - a) % (2 * PI); if (q > PI) q -= 2 * PI; if (q < -PI) q += 2 * PI; return a + q * (1 - Math.exp(-dt * k)); };
-    if (this.arms) { const r = d.root, a = r.rotation.y, f = .66 + .9 * d.front, e = this.arms = min(1, this.arms + dt * 5.5), w = ss(0, 1, e), F = this.from; c.to = 'held'; c.swing = clamp(abs(d.v.px || 0) / 3); c.at.set(r.position.x + sin(a) * f, r.position.y + d.body.position.y + .05 + .03 * w, r.position.z + cos(a) * f); c.ry = a; if (F && w < 1) { c.at.lerpVectors(F.at, V().copy(c.at), w); c.ry = turn(F.ry, a, 1e3 * w); } c.eye = mix(c.eye || 0, 0, .1); c.tip = 0; c.face(c.swing > .5 ? 'wide' : 'happy'); return; }
+    const c = this.cat, d = this.d, M = this.mind; M?.step(dt); if (!c?.g.visible) return; const t = this.t, turn = (a, b, k) => { let q = (b - a) % (2 * PI); if (q > PI) q -= 2 * PI; if (q < -PI) q += 2 * PI; return a + q * (1 - Math.exp(-dt * k)); };
+    if (this.arms) { const r = d.root, a = r.rotation.y, f = .66 + .9 * d.front, e = this.arms = min(1, this.arms + dt * 5.5), w = ss(0, 1, e), F = this.from; c.to = 'held'; c.swing = clamp(abs(d.v.px || 0) / 3); c.at.set(r.position.x + sin(a) * f, r.position.y + d.body.position.y + .05 + .03 * w, r.position.z + cos(a) * f); c.ry = a; if (F && w < 1) { c.at.lerpVectors(F.at, V().copy(c.at), w); c.ry = turn(F.ry, a, 1e3 * w); } c.eye = mix(c.eye || 0, 0, .1); c.tip = this.doze ? .13 : 0; c.face(this.doze ? 'sleep' : c.swing > .5 ? 'wide' : 'happy'); return; }
     if (this.leap) { const L = this.leap, s = this.seat(), u = L.k = min(1, L.k + dt / .5); c.at.lerpVectors(L.A, s, u); c.at.y += 1.5 * u * (1 - u); c.to = u < .8 ? 'leap' : 'sit'; c.want = u < .55 ? .95 : -.35; c.face('happy'); if (u >= 1) { this.leap = null; c.quick = 0; c.at.copy(s); c.floor = s.y; this.sits = true; this.dust(s.x, 3, s.z); } }
-    if (c.go) { const g = c.go, dx = g.x - c.at.x, dz = g.z - c.at.z, D = hypot(dx, dz), m = g.v * dt; c.eye = 0; if (D <= m) { c.at.x = g.x; c.at.z = g.z; c.go = null; c.to = 'sit'; g.then?.(); } else { c.at.x += dx / D * m; c.at.z += dz / D * m; c.to = 'walk'; c.pace = 5 + g.v * 4.2; c.want = Math.atan2(dx, dz); } }
-    if (this.sits && !this.busy && !d.act && c.to === 'sit') { const s = this.seat(); if (hypot(s.x - c.at.x, s.z - c.at.z) > .06) { if (d.calm) c.at.copy(s); else this.walk(s.x, s.z, 1.5, () => { c.want = -.35; this.sits = true; }); } } /* its place has moved */
+    if (c.go) { const g = c.go, w = this.detour(c.at, g), dx = w.x - c.at.x, dz = w.z - c.at.z, D = hypot(dx, dz), m = g.v * dt; c.eye = 0; if (D <= m && w === g) { c.at.x = g.x; c.at.z = g.z; c.go = null; c.to = 'sit'; g.then?.(); } else { c.at.x += dx / (D || 1) * m; c.at.z += dz / (D || 1) * m; c.to = 'walk'; c.pace = 5 + g.v * 4.2; c.want = Math.atan2(dx, dz); } }
+    if (this.sits && !this.busy && !M?.on && !d.act && c.to === 'sit') { const s = this.seat(); if (hypot(s.x - c.at.x, s.z - c.at.z) > .06) { if (d.calm) c.at.copy(s); else this.walk(s.x, s.z, 1.5, () => { c.want = -.35; this.sits = true; }); } } /* its place has moved */
     if (c.want !== undefined) c.ry = turn(c.ry, c.want, 7);
-    if (this.sits && c.to === 'sit' && !this.busy) { if (t > (c.next || 0)) { c.next = t + 1.6 + random() * 3; c.wish = [-.75, -.5, 0, .3, .55][random() * 5 | 0]; c.nod = random() < .2 ? 1 : 0; } c.eye = mix(c.eye || 0, c.glad > t ? -.2 : c.wish || 0, 1 - Math.exp(-dt * 4)); c.tip = mix(c.tip || 0, c.glad > t ? .22 + .05 * sin(t * 5) : 0, 1 - Math.exp(-dt * 6)); c.face(c.glad > t || c.nod ? 'sleep' : 'happy'); }
+    if (this.sits && c.to === 'sit' && !this.busy && !M?.on) { if (t > (c.next || 0)) { c.next = t + 1.6 + random() * 3; c.wish = [-.75, -.5, 0, .3, .55][random() * 5 | 0]; c.nod = random() < .2 ? 1 : 0; } c.eye = mix(c.eye || 0, c.glad > t ? -.2 : c.wish || 0, 1 - Math.exp(-dt * 4)); c.tip = mix(c.tip || 0, c.glad > t ? .22 + .05 * sin(t * 5) : 0, 1 - Math.exp(-dt * 6)); c.face(c.glad > t || c.nod ? 'sleep' : 'happy'); }
   }
 
   /** The place under the umbrella, and the hand or paws that hold it. */
@@ -143,7 +145,7 @@ export class Sky {
   wet() { return this.on === 'rain' || this.on === 'storm'; }
   /** Between the shows he simply lives in it: leans against the wind, looks up at the drops, over to the cat. */
   pose(p) {
-    const d = this.d, t = this.t, g = this.gust(), u = (t % 11) / 11, e = ss(.62, .68, u) * (1 - ss(.86, .92, u)); if (d.act || d.mood !== 'idle' || d.look || d.petting > 0) return; if (g > .08) { p.bz += .11 * g + .03 * g * sin(t * 6.1); p.hz -= .05 * g; p.ry -= .12 * g; }
+    const d = this.d, t = this.t, g = this.gust(), u = (t % 11) / 11, e = ss(.62, .68, u) * (1 - ss(.86, .92, u)); if (d.act || d.mood !== 'idle' || d.look || d.petting > 0) return; if (this.mind && this.watch(p, d, this)) return; if (g > .08) { p.bz += .11 * g + .03 * g * sin(t * 6.1); p.hz -= .05 * g; p.ry -= .12 * g; }
     if (this.wet() && !d.idle) { const w = ss(.1, .16, u) * (1 - ss(.34, .4, u)); p.ly += .8 * w; p.hx -= .1 * w; if (w > .5) face(p, 'open'); } if (this.sits && !d.idle) { p.lx += .8 * e; p.ly -= .45 * e; p.hy += .24 * e; }
   }
   flash() { const d = this.d; this.spark = 1; d.onFlash?.(); }
@@ -172,7 +174,7 @@ const SHOW = {
   /** The cat holds on to the edge of the screen, slips, catches the lamp and bends it like a fishing rod, until the wind carries it off, smaller and smaller. He struggles to the lamp with his hands before his face, holds on, and the next gust lifts him off his feet: he flies from the post like a flag until it is over. */
   wind(p, k, d, a, S) {
     const m = a.mem, c = S.cat, fl = sin(k * 12.6), sl = sin(k * 4.7); d.wind = way(k, [[0, .1], [.7, .5], [1.3, 1], [2.1, .75], [2.7, 1.05], [3.6, .9], [4.6, 1.45], [5.3, 1], [6.6, .8], [7.2, 1.6], [10.7, 1.6], [11.5, .3], [17, .25]]);
-    const UPTO = 6.55, OFF = 7.15, CALM = 10.75, DOWN = 11.85, HOME = 13.1, at = CLASP[d.kind] || 1.3, low = d.kind === 'snow' ? .84 : 1.04, near = AT[0] + 1.02, far = -.52;
+    const UPTO = 6.55, OFF = 7.15, CALM = 10.75, DOWN = 11.85, HOME = 13.1, at = CLASP[d.kind] || 1.3, low = d.kind === 'snow' ? .84 : 1.04, near = AT[0] + 1.02, far = -.52; once(d, 'guest', () => { const w = d.wild?.(); if (w && !d.calm) d.guests().then(h => h.blow(a, w)).catch(() => 0); });
     // the post feels the cat's weight first, then his
     d.tugs = k > 2.95 && k < 4.72 ? way(k, [[2.95, 0], [3.35, .4], [3.7, .28], [4.2, .56], [4.72, .6]]) + .035 * fl : k > UPTO && k < DOWN ? way(k, [[UPTO, 0], [OFF, .14], [OFF + .5, .85], [8.3, .6], [8.9, .86], [9.5, .62], [10.1, .84], [CALM, .6], [DOWN - .1, .12]]) + .04 * fl * (k > OFF ? 1 : 0) : 0;
     // the camera steps back while he is in the air

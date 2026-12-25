@@ -112,7 +112,7 @@ export class Sky {
   /** Nothing holds the cat's face or head any longer. */
   calmed() { const c = this.cat; this.busy = 0; if (this.lump) this.lump.visible = this.heap.visible = false; if (c) { c.sunk = c.up = c.near = c.chew = c.quick = 0; if (this.sits) c.want = -.35; } }
   /** Around Domo, not through him: where to go first on the way from a to b. */
-  detour(a, b) { const s = this.d.s, X = s.px, Z = s.pz || 0, G = .92 + .9 * (this.d.cut.wide || 0), x = b.x - a.x, z = b.z - a.z, l = x * x + z * z; if (l < .01 || s.uy > .5) return b; const k = ((X - a.x) * x + (Z - a.z) * z) / l; if (k < .03 || k > .97) return b; const u = a.x + x * k - X, w = a.z + z * k - Z, D = hypot(u, w); if (D > G || w < -.3) return b; return V(X + clamp(u, -.5, .5) + .3 * Math.sign(x), b.y, Z + G + .08); }
+  detour(a, b) { const s = this.d.s, X = s.px, Z = s.pz || 0, G = .92 + .9 * (this.d.cut.wide || 0) + .5 * (this.d.cut.front || 0), x = b.x - a.x, z = b.z - a.z, l = x * x + z * z; if (l < .01 || s.uy > .5) return b; const k = ((X - a.x) * x + (Z - a.z) * z) / l; if (k < .03 || k > .97) return b; const u = a.x + x * k - X, w = a.z + z * k - Z, D = hypot(u, w); if (D > G || w < -.3) return b; return V(X + clamp(u, -.5, .5) + .3 * Math.sign(x), b.y, Z + G + .08); }
   walk(x, z, v, then) { this.cat.go = { x, z, v, then }; this.sits = false; }
   /** He trots in from the right and sits down beside Domo. */
   come(now) { const c = this.cat, s = this.seat(); if (!c) return; this.mind?.end(1); if (this.arms || this.leap) { this.arms = 0; this.leap = null; c.g.visible = false; } c.sunk = c.up = c.near = c.chew = 0; c.k = 1; c.grip = null; c.rx = c.rz = 0; c.floor = s.y; c.quick = 0; c.puff = 1; c.face('happy'); if (!c.g.visible || now) { c.at.set(now ? s.x : this.right(s.z) + .6, s.y, s.z); c.ry = now ? -.35 : -1.5; c.g.visible = true; c.fresh = 1; } c.at.y = s.y; if (now) { c.go = null; c.to = 'sit'; c.want = -.35; this.sits = true; } else this.walk(s.x, s.z, 1.7, () => { c.want = -.35; this.sits = true; this.d.onCat?.('here'); }); }
@@ -174,7 +174,7 @@ const SHOW = {
   /** The cat holds on to the edge of the screen, slips, catches the lamp and bends it like a fishing rod, until the wind carries it off, smaller and smaller. He struggles to the lamp with his hands before his face, holds on, and the next gust lifts him off his feet: he flies from the post like a flag until it is over. */
   wind(p, k, d, a, S) {
     const m = a.mem, c = S.cat, fl = sin(k * 12.6), sl = sin(k * 4.7); d.wind = way(k, [[0, .1], [.7, .5], [1.3, 1], [2.1, .75], [2.7, 1.05], [3.6, .9], [4.6, 1.45], [5.3, 1], [6.6, .8], [7.2, 1.6], [10.7, 1.6], [11.5, .3], [17, .25]]);
-    const UPTO = 6.55, OFF = 7.15, CALM = 10.75, DOWN = 11.85, HOME = 13.1, at = CLASP[d.kind] || 1.3, low = d.kind === 'snow' ? .84 : 1.04, near = AT[0] + 1.02, far = -.52;
+    const UPTO = 6.55, OFF = 7.15, CALM = 10.75, DOWN = 11.85, HOME = 13.1, at = CLASP[d.kind] || 1.3, low = d.kind === 'snow' ? .84 : 1.04, near = AT[0] + 1.02, far = -.52; once(d, 'guest', () => { const w = d.wild?.(); if (w && !d.calm) d.guests().then(h => h.blow(a, w)).catch(() => 0); });
     // the post feels the cat's weight first, then his
     d.tugs = k > 2.95 && k < 4.72 ? way(k, [[2.95, 0], [3.35, .4], [3.7, .28], [4.2, .56], [4.72, .6]]) + .035 * fl : k > UPTO && k < DOWN ? way(k, [[UPTO, 0], [OFF, .14], [OFF + .5, .85], [8.3, .6], [8.9, .86], [9.5, .62], [10.1, .84], [CALM, .6], [DOWN - .1, .12]]) + .04 * fl * (k > OFF ? 1 : 0) : 0;
     // the camera steps back while he is in the air

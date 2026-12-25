@@ -1,13 +1,13 @@
 // What Domo and the cat do together: the snow that slips off his roof, a snack for two, and small hats to match his clothes.
 import * as T from './three-1cf3b209.js';
-import { Domo } from './domo-ab7d88d3.js';
-import { skull } from './domo-cat-ab7d88d3.js';
+import { Domo } from './domo-dec2d34e.js';
+import { skull } from './domo-cat-dec2d34e.js';
 import { clamp, mix, ss, smin, smax, hex, blend, stick, net, pack } from './domo-make-2035624a.js';
 const { sin, cos, abs, max, min, PI, hypot, sqrt, atan2, exp, random } = Math, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rest = () => new Promise(f => setTimeout(f));
 const { face, hands, once, MOVES, UP } = Domo.kit;
 const way = (k, L) => { if (k <= L[0][0]) return L[0][1]; for (let i = 1; i < L.length; i++) if (k < L[i][0]) return mix(L[i - 1][1], L[i][1], ss(L[i - 1][0], L[i][0], k)); return L.at(-1)[1]; };
 /** One piece, sculpted in small steps between two pictures. */
-async function piece(d, to, { f, box, h, c = '#FFFFFF', o = {}, tone }) {
+export async function piece(d, to, { f, box, h, c = '#FFFFFF', o = {}, tone }) {
   const it = net(f, box[0], box[1], h); let q; while (!(q = it.next()).done) await rest(); const p = pack(q.value, tone || (() => [255, 255, 255])), g = new T.BufferGeometry(), put = (n, a, k, f) => g.setAttribute(n, new T.BufferAttribute(a, k, f)); put('position', p.pos, 3); put('normal', p.nor, 3, true); put('aAO', p.ao, 2, true); if (tone) put('aTone', p.tone, 4, true); g.setIndex(new T.BufferAttribute(p.idx, 1));
   if (o.fur) { g.isInstancedBufferGeometry = true; g.instanceCount = o.fur[2] || 9; } return d.mesh(g, d.clay(c, { lit: 1, haze: 1, ...(tone ? { hue: 1 } : {}), ...o }), to);
 }

@@ -1,6 +1,6 @@
 // Something grows beside Domo from what the family gets done: in the snow a snowman, otherwise the flower or the fruit of the season.
 // Fourteen things make it whole, and every single one of them changes something. What counts, and what is said about it: grow.js. This file only shows it.
-import * as T from './three-1cf3b209.js'; import { Domo } from './domo-ab7d88d3.js'; import { clamp, mix, ss, hex, blend } from './domo-make-2035624a.js'; import { ball, pot, add as join, done, tube, stickG, snowAt, drape } from './domo-place-ab7d88d3.js';
+import * as T from './three-1cf3b209.js'; import { Domo } from './domo-dec2d34e.js'; import { clamp, mix, ss, hex, blend } from './domo-make-2035624a.js'; import { ball, pot, add as join, done, tube, stickG, snowAt, drape } from './domo-place-dec2d34e.js';
 const { face, hands, once, MOVES, UP, V } = Domo.kit, { sin, cos, abs, max, min, PI, hypot, random, atan2 } = Math;
 export const SPOT = V(-1.35, 0, -1.2), NEED = 14; const add = (B, g, c, ...o) => join(B, g, Array.isArray(c) ? () => c : c, ...o);
 const back = q => { const c = 1.9, u = clamp(q) - 1; return 1 + (c + 1) * u * u * u + c * u * u; }; // comes a little too far and settles
