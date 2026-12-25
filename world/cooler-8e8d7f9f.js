@@ -132,7 +132,7 @@ export function fridge(app, ask) {
       raf = 0; if (!R) return; const dt = Math.min(.032, (now - last) / 1000) || .016; last = now; let on = 0;
       for (const n in leaf) { const D = leaf[n]; if (D.p?.live) { paint(D); on = 1; continue; } if (D.a === D.to && !D.v) continue; on = 1; const shut = D.to === 0;
         for (let i = 0; i < 2; i++) { D.v += ((D.to - D.a) * (shut ? 74 : 58) - D.v * (shut ? 13 : 10.5)) * dt / 2; D.a += D.v * dt / 2; }
-        if (shut && D.a <= 0) { if (D.v < -60 && !D.hit) { D.hit = 1; ask.fx('fshut', { v: clip(-D.v / 320, .3, .9), pan: -.1 }); navigator.vibrate?.(10); if (n === 'up') q('.dnotes').querySelectorAll('.dnote').forEach(e => { e.classList.remove('slap', 'bump'); void e.offsetWidth; e.classList.add('bump'); }); } D.a = 0; D.v = D.v < -90 ? -D.v * .13 : 0; }
+        if (shut && D.a <= 0) { if (D.v < -60 && !D.hit) { D.hit = 1; ask.fx('fshut', { v: clip(-D.v / 320, .3, .9), pan: -.1 }); app.feel?.(10); if (n === 'up') q('.dnotes').querySelectorAll('.dnote').forEach(e => { e.classList.remove('slap', 'bump'); void e.offsetWidth; e.classList.add('bump'); }); } D.a = 0; D.v = D.v < -90 ? -D.v * .13 : 0; }
         if (Math.abs(D.to - D.a) < .08 && Math.abs(D.v) < 1) { D.a = D.to; D.v = 0; } if (D.a > 20) D.hit = 0; paint(D); }
       if (on) raf = requestAnimationFrame(f);
     }; raf = requestAnimationFrame(f);
@@ -140,7 +140,7 @@ export function fridge(app, ask) {
   /** A finger on a door: pulling to the side swings it, holding still opens it, a short tap is an ordinary tap. */
   function hands(D, n, face, shuts) {
     let hold = 0; const drop = () => { clearTimeout(hold); const p = D.p; D.p = null; return p; };
-    face.addEventListener('pointerdown', e => { if (e.button || e.target.closest('[data-off],.fbtn')) return; drop(); D.p = { x: e.clientX, y: e.clientY, id: e.pointerId, a: D.a, v: 0, lx: e.clientX, lt: e.timeStamp }; if (!shuts && allowed()) hold = setTimeout(() => { const p = D.p; if (!p || p.live) return; D.p = null; mute = Date.now() + 700; navigator.vibrate?.(12); swing(n, true, 60); }, 430); });
+    face.addEventListener('pointerdown', e => { if (e.button || e.target.closest('[data-off],.fbtn')) return; drop(); D.p = { x: e.clientX, y: e.clientY, id: e.pointerId, a: D.a, v: 0, lx: e.clientX, lt: e.timeStamp }; if (!shuts && allowed()) hold = setTimeout(() => { const p = D.p; if (!p || p.live) return; D.p = null; mute = Date.now() + 700; app.feel?.(12); swing(n, true, 60); }, 430); });
     face.addEventListener('pointermove', e => {
       const p = D.p; if (!p || p.id !== e.pointerId) return; const dx = e.clientX - p.x, dy = e.clientY - p.y, w = box.offsetWidth * .72;
       if (!p.live) { if (Math.abs(dy) > 11 && Math.abs(dy) > Math.abs(dx)) return void drop(); if (Math.abs(dx) < 9) return; if (shuts ? dx > 0 : dx < 0 && p.a < 4 || !allowed()) return void drop(); p.live = 1; p.x = e.clientX; clearTimeout(hold); try { face.setPointerCapture(p.id); } catch (_) {} if (D.a < 1) { ask.fx('fopen', { v: .7, pan: -.1 }); warm(true); stock(); } run(); return; }

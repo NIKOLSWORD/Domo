@@ -3,7 +3,7 @@ import { clamp, mix, ss, smin, smax, hex, blend, rough, stick, net, dots, pack }
 const { sin, cos, abs, max, min, PI, hypot, sqrt, atan2, exp } = Math;
 const teeth = (dx, dy) => .009 * abs(sin(atan2(dx, dy) * 5.5)); // the small waves that teeth leave
 /** Bites: round for a flat slice, ball-shaped for round food. The number tells how many he has taken. */
-const bitten = (d, L, n, flat, k = .012) => (x, y, z) => { let r = d(x, y, z); for (let i = 0; i < n; i++) { const [bx, by, bz, br] = L[i], a = x - bx, b = y - by; r = smax(r, br - teeth(a, b) - (flat ? hypot(a, b) : hypot(a, b, z - bz)), k); } return r; }, open = (L, n, flat) => (x, y, z) => { let r = -9; for (let i = 0; i < n; i++) { const [bx, by, bz, br] = L[i], a = x - bx, b = y - by; r = max(r, br - teeth(a, b) - (flat ? hypot(a, b) : hypot(a, b, z - bz))); } return r > -.01; };
+export const bitten = (d, L, n, flat, k = .012) => (x, y, z) => { let r = d(x, y, z); for (let i = 0; i < n; i++) { const [bx, by, bz, br] = L[i], a = x - bx, b = y - by; r = smax(r, br - teeth(a, b) - (flat ? hypot(a, b) : hypot(a, b, z - bz)), k); } return r; }, open = (L, n, flat) => (x, y, z) => { let r = -9; for (let i = 0; i < n; i++) { const [bx, by, bz, br] = L[i], a = x - bx, b = y - by; r = max(r, br - teeth(a, b) - (flat ? hypot(a, b) : hypot(a, b, z - bz))); } return r > -.01; };
 
 const slice = (x, y) => smin(smax(abs(x) - .23, abs(y + .055) - .205, .07), smin(hypot(x - .125, y - .115) - .152, hypot(x + .125, y - .115) - .152, .05), .05);
 const tomato = (x, y, z) => { const a = atan2(x, z), r = hypot(x, z); return (hypot(x, y / .85, z) - .252 - .014 * cos(5 * a + .6) * ss(.02, .17, r) * ss(-.16, .14, y)) * .85 + .05 * exp(-r * r / .0052) * ss(0, .1, y) + .012 * exp(-r * r / .003) * ss(0, -.1, y); }, tomTop = r => .214 * sqrt(max(0, 1 - (r / .252) ** 2)) - .046 * exp(-r * r / .0052);
@@ -41,9 +41,9 @@ export const FOOD = {
 };
 /** One food after n bites, part by part: places, directions, shade, colours, triangles. */
 export function* sculpt(name, n = 0) {
-  const F = FOOD[name], gone = F.bites.slice(0, n); for (const p of F.parts) {
-    const whole = !p.keep || !n ? p.d : p.keep > 1 ? (x, y, z) => p.d(x, y, z, n) : (x, y, z) => { let r = p.d(x, y, z); for (const [a, b, c, q] of gone) r = max(r, q * .97 - hypot(x - a, y - b, z - c)); return r; }, cut = p.keep ? () => false : open(F.bites, n, p.flat), m = yield* net(p.keep || !n ? whole : bitten(p.d, F.bites, n, p.flat), ...p.box, p.h);
+  const F = FOOD[name], stage = n; if (F.stages) n = max(0, n - 1); const gone = F.bites.slice(0, n); for (const p of F.parts || []) {
+    if (p.only && !p.only(stage)) continue; const whole = !p.keep || !n ? p.d : p.keep > 1 ? (x, y, z) => p.d(x, y, z, n) : (x, y, z) => { let r = p.d(x, y, z); for (const [a, b, c, q] of gone) r = max(r, q * .97 - hypot(x - a, y - b, z - c)); return r; }, cut = p.keep ? () => false : open(F.bites, n, p.flat), m = yield* net(p.keep || !n ? whole : bitten(p.d, F.bites, n, p.flat), ...p.box, p.h);
     yield pack(m, q => p.c(q[0], q[1], q[2], cut(...q)));
   }
-  const S = SEEDS[name]; if (S && F.pips) yield pack(dots(F.pips.filter(([x, y, z]) => gone.every(([a, b, c, q]) => hypot(x - a, y - b, z - c) > q + .004)).map(q => [...q, 0]), S.size), () => S.col); else if (S && n) yield pack(dots(inBite(gone[n - 1], S.at), S.size), () => S.col);
+  if (F.plate) { const m = F.plate(n, gone); yield pack(m, (q, i) => m.C[i]); } const S = F.seeds || SEEDS[name]; if (S && F.pips) { const L = F.pips.filter(([x, y, z]) => gone.every(([a, b, c, q]) => hypot(x - a, y - b, F.parts[0].flat ? 0 : z - c) > q + .004)); if (L.length) yield pack(dots(L.map(q => [q[0], q[1], q[2], q[3] || 0]), S.size), (q, i) => S.col[0].length ? S.col[(i / 54 | 0) % S.col.length] : S.col); } else if (S && n) yield pack(dots(inBite(gone[n - 1], S.at), S.size), () => S.col);
 }

@@ -141,45 +141,33 @@ function openAndroidNotifications() {
 
 window.domoBack = () => navBack();
 
-// Vibration has its own switch in the menu, next to the sounds. Before the sounds came, one switch stood for both: whoever had it off keeps it off.
-try { if (localStorage.getItem('nest_feel') === null) localStorage.setItem('nest_feel', localStorage.getItem('nest_sounds_off') === '1' ? '0' : '1'); } catch (_) {}
-const feelOn = () => store.get('nest_feel') !== '0';
-const FEEL = { ok: 'ok', tick: 'ok', add: 'ok', pay: 'ok', note: 'ok', heavy: 'heavy', medium: 'medium', del: 'medium', soft: 'soft' };
-window.feel = style => { if (feelOn() && androidFingerActive()) AndroidDevice.haptic(FEEL[style] || 'light'); };
-window.feelHold = ms => { if (!feelOn() || document.hidden) return null; AndroidDevice.holdHaptic(true); const stop = () => AndroidDevice.holdHaptic(false), timer = setTimeout(stop, ms); return () => { clearTimeout(timer); stop(); }; };
+// How strongly the phone answers the finger is chosen in the menu (buzz() in index.html). Before the sounds came, one switch stood for both: whoever had it off keeps it off.
+// A phone that had Domo before the steps came goes on as strong as it was; a new one begins in the middle.
+try {
+  if (localStorage.getItem('nest_feel_k') === null) localStorage.setItem('nest_feel_k', localStorage.getItem('nest_token') ? '3' : '2');
+  if (localStorage.getItem('nest_feel') === null) localStorage.setItem('nest_feel', localStorage.getItem('nest_sounds_off') === '1' ? '0' : '1');
+} catch (_) {}
 // Capture real interactions even when a sheet or gesture consumes the click.
 function androidTap(event) {
-  if (!event.isTrusted || !feelOn() || document.hidden) return;
+  if (!event.isTrusted || document.hidden || event.target.closest?.('[data-feel]')) return;
   const el = event.target.closest?.('button,summary,a[href],[role=button],[role=switch],.switch,.tab,.row.info,.mrow.tap,[data-sw],[data-date],select,input[type=checkbox],input[type=radio]');
   if (!el || el.matches(':disabled,[aria-disabled=true]') || el.closest('[inert]')) return;
-  AndroidDevice.haptic(el.matches('.tab,.switch,[role=switch],input') ? 'light' : 'soft');
+  buzz(el.matches('.tab,.switch,[role=switch],input') ? 'light' : 'soft');
 }
 document.addEventListener('click',androidTap,true);
-// Haptics only answer the finger (taps, long presses, holds), never results that arrive later.
-let androidFingerDown = false, androidFingerUp = 0;
-document.addEventListener('pointerdown', () => androidFingerDown = true, true);
-for (const type of ['pointerup','pointercancel']) document.addEventListener(type, () => { androidFingerDown = false; androidFingerUp = Date.now(); }, true);
-const androidFingerActive = () => androidFingerDown || Date.now() - androidFingerUp < 300;
 document.addEventListener('change',e=>{if(e.target.matches('select,input[type=radio],input[type=checkbox]')) androidTap(e)},true);
 
+/** Under the steps in the menu: Android itself may have switched vibration off for touches. */
 function androidTouchSettings(){
-  let row=$('androidFeel'), button=$('androidTouchSettings');
-  if(!row){
-    row=document.createElement('div');row.className='mrow';
-    row.innerHTML='<span><b id="androidFeelLabel"></b></span><button type="button" class="switch" id="androidFeel" aria-labelledby="androidFeelLabel"><i></i></button>';
-    $('domoSoundToggle').closest('.mrow').after(row); row=$('androidFeel');
-    row.onclick=()=>{ store.set('nest_feel', feelOn() ? '0' : '1'); androidTouchSettings(); if (feelOn()) AndroidDevice.haptic('ok'); uiSound(feelOn() ? 'on' : 'off'); };
-  }
-  $('androidFeelLabel').textContent=localLabel('Vibration','Вибрация');
-  row.classList.toggle('on',feelOn());row.setAttribute('aria-pressed',String(feelOn()));
+  let button=$('androidTouchSettings');
   if(!button){
     button=document.createElement('button');
     button.id='androidTouchSettings';button.type='button';button.className='mrow tap';
     button.innerHTML='<span><b></b><i></i></span><span class="chev">›</span>';
-    row.closest('.mrow').after(button);
+    $('feelRow').after(button);
     button.onclick=()=>AndroidDevice.soundSettings();
   }
-  button.hidden=!feelOn()||!AndroidDevice.touchOff?.();
+  button.hidden=!feelK()||!AndroidDevice.touchOff?.();
   button.querySelector('b').textContent=localLabel('Tap vibration is off','Вибрация касаний отключена');
   button.querySelector('i').textContent=localLabel('Android settings, Vibration intensity, System','Настройки Android, Интенсивность вибрации, Система');
 }

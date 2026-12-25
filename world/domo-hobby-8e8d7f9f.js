@@ -1,6 +1,6 @@
-// What Domo does by himself while nobody needs him: a cup of tea, a book, three tangerines, the broom, his panduri.
+// What Domo does by himself while nobody needs him: a cup of tea, a book, three tangerines, the broom, his guitar.
 // The file comes when he has been left in peace for a while. Any touch, any word and any change on the page ends a hobby at once.
-import * as T from './three-1cf3b209.js'; import { Domo, kit } from './domo-1f4be94b.js'; import { clamp, mix, ss, hex, blend } from './domo-make-2035624a.js'; import { ball, stickG, tube, pot, add as join, done } from './domo-place-1f4be94b.js';
+import * as T from './three-1cf3b209.js'; import { Domo, kit } from './domo-8e8d7f9f.js'; import { clamp, mix, ss, hex, blend } from './domo-make-2035624a.js'; import { ball, stickG, tube, pot, add as join, done } from './domo-place-8e8d7f9f.js';
 const { face, hands, once, up, MOVES, UP, V } = Domo.kit, { sin, cos, abs, max, min, exp, PI, hypot, random, floor, atan2 } = Math;
 const lathe = (L, n = 40) => new T.LatheGeometry(L.map(q => new T.Vector2(...q)), n), box = (...a) => kit.rbox(...a), add = (B, g, c, ...o) => join(B, g, Array.isArray(c) ? () => c : c, ...o), E = new T.Euler();
 
@@ -125,26 +125,32 @@ MOVES.sweep = {
     if (k > 8.1) once(d, 'ok', () => { d.v.sq -= 1.4; d.v.by = 1.6; });
   } };
 
-// ---------- his panduri ----------
-const lute = d => thing(d, 'lute', g => {
-  const top = hex('#E0AE6C'), top2 = hex('#CF9753'), back = hex('#8A4B2A'), dark = hex('#4B2A1C'), bone = hex('#F6ECD8'), B = pot(), H = lathe([[0, -.27], [.06, -.266], [.125, -.243], [.176, -.196], [.203, -.13], [.207, -.06], [.19, .02], [.158, .1], [.118, .175], [.078, .24], [.045, .285], [0, .29]], 56), P = H.attributes.position;
-  for (let i = 0; i < P.count; i++) { const z = P.getZ(i); P.setZ(i, z > 0 ? .012 + z * .1 : z * .62); } H.computeVertexNormals(); add(B, H, ([x, y, z]) => z > .0125 ? blend(top, top2, .5 + .5 * sin(x * 95 + sin(y * 9) * 1.5)) : back);
-  for (let i = 0; i < 7; i++) { const a = i / 6 * 2 * PI, r = i < 6 ? .034 : 0; add(B, ball(.0088, 10, 6), dark, [cos(a) * r, .035 + sin(a) * r, .031], [0, 0, 0], [1, 1, .4]); } // the sound holes in a ring
-  add(B, box(.028, .36, .017, .012), dark, [0, .5, .022]); for (let i = 0; i < 7; i++) add(B, box(.029, .0035, .004, .003), bone, [0, .335 + i * .068, .0375]); add(B, box(.034, .075, .015, .012), back, [0, .905, .012], [-.16, 0, 0]);
-  for (const [i, x] of [-1, 1, -1].entries()) { add(B, stickG(.0085, .0085, .055, 8), dark, [x * .03, .875 + i * .035, .014], [0, 0, -x * PI / 2]); add(B, ball(.017, 12, 8), bone, [x * .09, .875 + i * .035, .014], [0, 0, 0], [.8, 1, .55]); }
-  add(B, box(.05, .009, .012, .006), dark, [0, -.13, .043]); for (const x of [-.015, 0, .015]) add(B, new T.CylinderGeometry(.0024, .0024, .99, 5, 1), bone, [x, .36, .052]); // three strings
-  add(B, new T.TorusGeometry(.12, .006, 6, 30, PI), dark, [0, -.115, .0345], [0, 0, PI], [1, .62, .5]); done(B, d, g, { gloss: .16 });
+// ---------- his guitar ----------
+/* half of the outline, from the bottom to the neck: half width and height */
+const SIDE = [[.0, -.3], [.1, -.288], [.168, -.243], [.203, -.17], [.205, -.1], [.18, -.03], [.152, .03], [.146, .065], [.156, .11], [.166, .155], [.157, .2], [.112, .237], [.05, .25]], RIM = new T.CatmullRomCurve3([...SIDE.map(([x, y]) => V(x, y, 0)), ...SIDE.slice(1).reverse().map(([x, y]) => V(-x, y, 0))], true, 'centripetal').getPoints(120);
+const guitar = d => thing(d, 'guitar', g => {
+  const top = hex('#EDBE79'), top2 = hex('#DEA65C'), side = hex('#8E4524'), dark = hex('#3B211A'), bone = hex('#FBF1DE'), warm = hex('#C9752F'), S = new T.Shape(RIM.map(p => new T.Vector2(p.x, p.y))), B = pot();
+  { const G = new T.ExtrudeGeometry(S, { depth: .068, bevelEnabled: true, bevelThickness: .013, bevelSize: .013, bevelSegments: 5, steps: 1 }); add(B, G, ([x, y], n) => n[2] > .8 ? blend(top, top2, .5 + .5 * sin(x * 120 + sin(y * 8) * 1.2)) : side, [0, 0, -.048]); }
+  add(B, new T.TubeGeometry(new T.CatmullRomCurve3(RIM.filter((_, i) => i % 3 === 0).map(p => V(p.x * 1.03, p.y * 1.02, .0265)), true), 110, .0062, 6, true), bone); /* the light edge all around */
+  add(B, new T.CylinderGeometry(.0665, .0665, .002, 40), warm, [0, .055, .0335], [PI / 2, 0, 0]); add(B, new T.TorusGeometry(.0655, .0042, 6, 44), bone, [0, .055, .0345]); add(B, new T.CylinderGeometry(.053, .053, .003, 40), dark, [0, .055, .0342], [PI / 2, 0, 0]);
+  { const Q = new T.Shape(); Q.moveTo(.052, .1); Q.bezierCurveTo(.1, .085, .125, .02, .112, -.035); Q.bezierCurveTo(.1, -.075, .062, -.06, .05, -.02); Q.bezierCurveTo(.075, .02, .075, .07, .052, .1); add(B, new T.ExtrudeGeometry(Q, { depth: .0015, bevelEnabled: false, curveSegments: 10 }), hex('#A5492A'), [0, 0, .0338]); } /* the red plate that guards the wood */
+  add(B, box(.064, .0125, .009, .006), dark, [0, -.118, .04]); add(B, box(.05, .0035, .0035, .002), bone, [0, -.114, .05]); for (let i = 0; i < 6; i++) add(B, ball(.0045, 8, 6), bone, [-.03 + i * .012, -.125, .049]);
+  add(B, box(.031, .305, .0125, .01), side, [0, .53, .014]); add(B, box(.0305, .335, .006, .004), dark, [0, .485, .033]); for (let i = 0; i < 9; i++) add(B, box(.0305, .0026, .0022, .0015), bone, [0, .262 + i * .062 - i * i * .0006, .0395]); for (const y of [.36, .475]) add(B, ball(.0075, 10, 6), bone, [0, y, .0385], [0, 0, 0], [1, 1, .3]);
+  add(B, box(.034, .0055, .0065, .003), bone, [0, .826, .038]); add(B, box(.047, .066, .0125, .012), side, [0, .893, .012], [-.13, 0, 0]);
+  for (let i = 0; i < 6; i++) { const x = i < 3 ? -1 : 1, y = .85 + i % 3 * .042; add(B, stickG(.006, .006, .036, 8), hex('#E6D3A8'), [x * .042, y, .012], [0, 0, -x * PI / 2]); add(B, ball(.0135, 12, 8), bone, [x * .084, y, .012], [0, 0, 0], [.75, 1, .5]); add(B, ball(.0062, 8, 6), hex('#E6D3A8'), [x * .023, y + .004, .0275]); }
+  for (let i = 0; i < 6; i++) { const x = -.0225 + i * .009, r = .0021 - i * .00016; add(B, new T.CylinderGeometry(r, r, .945, 5, 1), i < 3 ? hex('#D9B98A') : bone, [x, .355, .0485], [.004, 0, 0]); }
+  done(B, d, g, { gloss: .3 });
 });
 const note = (d, at) => {
   const L = d.hob.notes || (d.hob.notes = (() => { const pic = two => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.strokeStyle = x.fillStyle = '#fff'; x.lineWidth = 9; x.lineCap = x.lineJoin = 'round'; const head = (a, b) => { x.beginPath(); x.ellipse(a, b, 17, 12.5, -.35, 0, 7); x.fill(); }; if (two) { head(36, 97); head(90, 87); x.beginPath(); x.moveTo(50, 94); x.lineTo(50, 38); x.lineTo(104, 28); x.lineTo(104, 84); x.stroke(); x.lineWidth = 15; x.beginPath(); x.moveTo(51, 41); x.lineTo(103, 31); x.stroke(); } else { head(50, 95); x.beginPath(); x.moveTo(64, 92); x.lineTo(64, 28); x.stroke(); x.beginPath(); x.moveTo(64, 30); x.bezierCurveTo(70, 50, 94, 48, 88, 74); x.stroke(); } const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; }, A = [pic(0), pic(1)]; return Array.from({ length: 7 }, (_, i) => { const m = new T.Sprite(new T.SpriteMaterial({ map: A[i % 2], transparent: true, depthWrite: false, opacity: 0 })); m.renderOrder = 7; m.life = 9; d.scene.add(m); return m; }); })());
   if (at) { const m = L.find(m => m.life > 2); if (m) { m.life = 0; m.from = at.clone(); m.turn = random() * 6; m.way = -.55 - random() * .75; m.size = .2 + random() * .09; m.material.color.set(['#F2A65A', '#FFE3B0', '#E9795A'][random() * 3 | 0]); } }
   return L; };
 const float = (d, dt) => { for (const m of note(d)) { if (m.life > 2) { m.visible = false; continue; } m.life += dt; const k = m.life / 2; m.visible = k < 1; m.position.set(m.from.x + m.way * k + sin(m.turn + k * 5) * .09, m.from.y + 1.25 * k, m.from.z + .05); m.scale.setScalar(m.size * (.55 + .45 * ss(0, .2, k))); m.material.rotation = sin(m.turn + k * 6) * .22; m.material.opacity = ss(0, .12, k) * (1 - ss(.62, 1, k)); } };
-export const TUNE = { beat: .3, long: 11.4 }; // the length of one quaver of the tune in world/s2, and all of it
+export const TUNE = { beat: .3, long: 11.4 }; // the length of one quaver of the tune in world/s3, and all of it
 MOVES.strum = {
-  d: 13, long: .35, hobby: 1, start: d => { d.idle = null; d.act.mem.n = -1; }, end: d => { lute(d).visible = false; for (const m of note(d)) { m.life = 9; m.visible = false; } },
+  d: 13, long: .35, hobby: 1, start: d => { d.idle = null; d.act.mem.n = -1; }, end: d => { guitar(d).visible = false; for (const m of note(d)) { m.life = 9; m.visible = false; } },
   f(p, k, d, a) {
-    const g = lute(d), m = a.mem, e = ss(0, .35, k) * (1 - ss(12.6, 13, k)), t = k - .6, play = ss(.5, .7, k) * (1 - ss(TUNE.long + .2, TUNE.long + .4, k)), b = t / TUNE.beat, n = floor(b), f = b - n, bar = sin(b / 3 * PI), hit = exp(-f * 5) * (n % 3 === 0 ? 1 : .6);
+    const g = guitar(d), m = a.mem, e = ss(0, .35, k) * (1 - ss(12.6, 13, k)), t = k - .6, play = ss(.5, .7, k) * (1 - ss(TUNE.long + .2, TUNE.long + .4, k)), b = t / TUNE.beat, n = floor(b), f = b - n, bar = sin(b / 3 * PI), hit = exp(-f * 5) * (n % 3 === 0 ? 1 : .6);
     face(p, k > 12.1 ? 'grin' : n % 24 > 15 ? 'grin' : 'bliss'); p.hz = .085 * bar * play; p.bz = -.04 * bar * play; p.hy = -.12 * e; p.hx = .03 + .03 * hit * play; p.by = .035 * abs(sin(b / 3 * PI * 1)) * play; p.fr = max(0, sin(b * PI * 2 / 3)) * .055 * play; p.sq += .014 * hit * play; p.blush = max(p.blush || 0, .6);
     const C = V(-.27, .53, .665 + d.front), q = -.96; g.position.copy(C); g.rotation.set(.04, 0, q + .02 * bar); pop(g, k, 13); const N = r => V(-sin(q) * r, cos(q) * r, 0).add(C), grip = N(.5 + .07 * sin(n * 1.7) * play), str = N(.02);
     hands(p, [-(str.x - .02), str.y + .02 + (.055 - .11 * f) * play * (n % 3 === 1 ? .5 : 1) - UP, str.z + .06], [grip.x + .02, grip.y - .03 - UP, grip.z - .03], e);

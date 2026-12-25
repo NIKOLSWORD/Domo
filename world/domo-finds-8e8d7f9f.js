@@ -1,6 +1,6 @@
 // What Domo brings home from his walks. Once a day a cloth bundle waits beside him; tapped, it hops into his arms, he unwraps it
 // and the find stands next to him for the rest of the day. Which find it is, its words and the album: finds.js. This file only plays.
-import * as T from './three-1cf3b209.js'; import { Domo } from './domo-5fbd1512.js'; import { clamp, mix, ss, hex, blend } from './domo-make-2035624a.js'; import { ball, pot, add as join, done } from './domo-place-5fbd1512.js';
+import * as T from './three-1cf3b209.js'; import { Domo } from './domo-8e8d7f9f.js'; import { clamp, mix, ss, hex, blend } from './domo-make-2035624a.js'; import { ball, pot, add as join, done } from './domo-place-8e8d7f9f.js';
 const { face, hands, once, MOVES, UP, V } = Domo.kit, { sin, cos, abs, max, min, PI, hypot, random, atan2 } = Math;
 const SPOT = V(-1.69, 0, .3), SIZE = .66, BIG = .8, MID = .2, NEAR = .98; // where it waits; how large a find stands there and in his hands; the middle of the bundle above its foot; how close he may come before it makes room
 const RED = hex('#DC5B41'), DEEP = hex('#AE3B2B'), CREAM = hex('#FFF1DC'), back = q => { const c = 2.2, u = clamp(q) - 1; return 1 + (c + 1) * u * u * u + c * u * u; }; // comes a little too far and settles
@@ -57,7 +57,7 @@ export class Finds {
   /** The picture at a place: with its own light it is bright, else it has the light of the hour. */
   put(at, size, lit = 0, turn = 0, sq = 0) { const m = this.find, q = this.lit.tint.value, f = this.lit.fire.value, t = { x: q.x + f.x * .5, y: q.y + f.y * .5, z: q.z + f.z * .5 }, c = m.material.color; m.position.copy(at); m.scale.set(size * (1 + sq), size * (1 - sq), 1); m.material.rotation = turn; c.setRGB(mix(min(1, t.x), 1, lit), mix(min(1, t.y), 1, lit), mix(min(1, t.z), 1, lit)); m.visible = !!this.pic && size > .01; }
   step(dt) {
-    const d = this.d; this.t += dt; const t = this.t, far = d.framed === 'peek' || d.framed === 'cup' || d.framed === 'ball' || d.act?.name === 'wx' || d.act?.name === 'change', y = this.ground; this.vis += clamp((far ? 0 : 1) - this.vis, -dt * 5, dt * 4);
+    const d = this.d; this.t += dt; const t = this.t, far = d.framed === 'peek' || d.framed === 'cup' || d.framed === 'ball' || d.act?.name === 'wx', y = this.ground; this.vis += clamp((far ? 0 : 1) - this.vis, -dt * 5, dt * 4);
     for (const m of this.sparks) { if (!m.visible) continue; m.life += dt; const k = m.life / m.max; if (k >= 1) { m.visible = false; continue; } m.v.multiplyScalar(1 - 2.6 * dt); m.v.y -= .5 * dt; m.position.addScaledVector(m.v, dt); m.material.rotation += m.spin * dt; m.scale.setScalar(max(.001, m.size * ss(0, .12, k) * (1 - ss(.45, 1, k)) * (1 + .35 * sin(t * 26 + m.size * 90)))); }
     if (!this.acting) this.glow = max(0, this.glow - dt * 1.6); this.halo.visible = this.glow > .01; this.halo.material.opacity = this.glow;
     if (this.acting) return; { const px = d.s.px || 0, pz = d.s.pz || 0, x = SPOT.x - px, z = SPOT.z - pz, r = hypot(x, z) || 1, k = r < NEAR && !(d.s.uy > .5) ? NEAR / r : 1, e = 1 - Math.exp(-dt * 9); this.at.x += (px + x * k - this.at.x) * e; this.at.z += (min(pz + z * k, .34) - this.at.z) * e; } // he needs the place: it moves aside
