@@ -61,7 +61,12 @@ export async function start(app) {
   // ---------- what he says ----------
   const bub = (t, ms) => {
     const b = $('bub'); clearTimeout(bt); const hi = document.querySelector('.hello'); if (!t || !d) { b.classList.remove('on'); hi.classList.remove('hush'); return; } b.textContent = t;
-    const q = d.spot(), a = $('stage').getBoundingClientRect(), h = hero.getBoundingClientRect(), x = q.x + a.left - h.left - q.r * .72, y = q.y + a.top - h.top - q.r * .62; b.style.left = Math.max(12, x - b.offsetWidth) + 'px'; const H = d.house, bird = H?.here && (H.on || H.heads) === 'lamp' && d.onPage(d.perch.x, d.perch.z, d.perch.y).y + a.top - h.top + 6, top = Math.max(10, y - b.offsetHeight, bird || 0); /* never in front of the owl on the lamp */ b.style.top = top + 'px'; b.classList.add('on');
+    const q = d.spot(), a = $('stage').getBoundingClientRect(), h = hero.getBoundingClientRect(), cx = q.x + a.left - h.left, cy = q.y + a.top - h.top, x = cx - q.r * .72, y = cy - q.r * .62, H = d.house, bird = H?.here && (H.on || H.heads) === 'lamp' ? d.onPage(d.perch.x, d.perch.z, d.perch.y).y + a.top - h.top + 6 : 0; /* never in front of the owl on the lamp */
+    let left = 0, top = 0; const put = (edge, roof) => { left = Math.max(edge, x - b.offsetWidth); top = Math.max(bird || roof, y - b.offsetHeight); return top + b.offsetHeight > cy - q.r * .56 && left + b.offsetWidth > cx - q.r * .95; };
+    b.style.maxWidth = ''; b.classList.remove('under');
+    /* never over his face: many words first get all the width beside the buttons, and if that is not enough they go below his chin */
+    if (put(12, 10)) { b.style.maxWidth = Math.max(170, visiting() ? 250 : document.querySelector('.top .btns').getBoundingClientRect().left - h.left - 14) + 'px'; if (put(8, 4)) { b.classList.add('under'); top = cy + q.r * .6; } }
+    b.style.left = left + 'px'; b.style.top = top + 'px'; b.classList.add('on');
     hi.classList.toggle('hush', !visiting() && top + h.top < hi.querySelector('h1').getBoundingClientRect().bottom + 4); /* on a short screen his words take the greeting's place */ if (ms) bt = setTimeout(() => bub(''), ms); };
   /** A bird on the lamp whose head would stand in the greeting: the greeting makes room until it flies on. */
   let perch = ''; const roost = () => { const H = d?.house, on = H?.here && (H.on || H.heads) || ''; if (on === perch) return; perch = on; const hi = document.querySelector('.hello'), h = hi.querySelector('h1').getBoundingClientRect(), g = H?.g, q = on === 'lamp' && g && d.onPage(d.perch.x, d.perch.z, d.perch.y + g.is.tall * g.is.k), a = $('stage').getBoundingClientRect(); hi.classList.toggle('roost', !!q && q.y + a.top < h.bottom + 2 && q.x + a.left - 40 < h.right); };
@@ -216,6 +221,7 @@ export async function start(app) {
   // ---------- what the page can ask for ----------
   let seenStage = true; const go = SCN.go = {
     scene, report, visit, shut, act(n, o) { if (/^(pay|dance)$/.test(n)) offer = Date.now() + 90000; act(n, o); }, /* the list is empty, or a bill is paid: worth a high five */ get open() { return F.el ? 'door' : visiting() ? 'visit' : ''; }, door: inside => door(false, inside === true), food: () => K.stock(), finds: at => G.album(at), unwrap: () => G.tap(), get found() { return { n: G.count(), all: G.all, due: G.due }; },
+    /** Words in the bubble beside him. */ says: (t, ms) => bub(t, ms),
     page() { bub(''); d?.frame(where()); if (where() === 'peek') d?.home(true); }, spot: () => { if (!d) return null; const q = d.spot(), a = $('stage').getBoundingClientRect(); return { x: q.x + a.left, y: q.y + a.top, r: q.r }; },
     /** While he listens or thinks he keeps doing it until the answer is there. */
     hold(n) { loop = n || ''; if (!n) return; clearInterval(hold); const turn = () => { if (!loop || !d) return clearInterval(hold); if (!d.act) d.do(loop); }; act(loop); hold = setInterval(turn, 300); },

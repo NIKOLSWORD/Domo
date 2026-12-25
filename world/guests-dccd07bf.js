@@ -1,7 +1,7 @@
 // Who drops in on Domo and when: the page's side of domo-guests.js. Each animal has its season and its hours; the frog comes with the rain, the owl at night.
 // They come on their own, and more often the better friends they are: every visit with a meal adds a heart, up to five. Whoever has all five comes when it is
 // called by name, unless it sleeps. The first call of a day is always answered. Kept on this phone (nest_pals).
-import { dayOf } from './finds-490fa8b5.js';
+import { dayOf } from './finds-dccd07bf.js';
 
 /** Name; the same as somebody who is called or fed; what he says when it comes, and when it is an old friend; its treat, what he says with it; when it is to be seen. The order is the order of the pictures in pals.webp and of the treats in kitty3.webp. */
 const T = `robin|Robin|Малиновка|the robin|малиновку|Look, a robin!|Смотрите, малиновка!|The robin is back!|Малиновка снова тут!|Seeds|Зёрнышки|Come, eat out of my hand.|Лети сюда, ешь прямо с ладошки.|in winter|зимой
@@ -26,7 +26,7 @@ const HOUR = 36e5, /* hours until the next one comes on its own, by the number o
 export function visitors(app, ask) {
   const { store, say } = app, KEY = 'nest_pals', ru = () => app.ru ? 1 : 0, since = Date.now(); let v = null, coming = 0, ahead = null, late = 0;
   const read = () => { if (!v) { try { const q = JSON.parse(store.get(KEY)); if (q?.got) v = q; } catch (e) {} v = v || { got: {}, at: 0, call: 0, last: '' }; } return v; }, save = () => store.set(KEY, JSON.stringify(v));
-  const house = () => ask.d()?.house, here = () => house()?.here ? house().g.kind : '', hearts = k => Math.min(HEARTS, read().got[k]?.[1] || 0), tell = (t, ms) => ask.visiting() ? ask.words(t) : ask.bub(t, ms);
+  const house = () => ask.d()?.house, here = () => house()?.here || house()?.away ? house().g.kind : '', hearts = k => Math.min(HEARTS, read().got[k]?.[1] || 0), tell = (t, ms) => ask.visiting() ? ask.words(t) : ask.bub(t, ms);
   const now = () => ({ season: app.SCN.season, night: app.SCN.time === 'night', wet: !!ask.d()?.sky?.wet() || /rain|storm/.test(app.SCN.sky) });
   /** The one who comes next. It stays the same until something changes, for its shadow is on the button. */
   const next = () => { const o = now(), q = [o.season, o.night, o.wet, read().at].join(); if (ahead?.q !== q) ahead = { q, k: whoComes(o, v.got, v.last) }; return ahead.k; };
@@ -34,7 +34,7 @@ export function visitors(app, ask) {
   async function come(k) { const d = ask.d(); if (coming || !d?.guests || here()) return false; coming = 1; try { ask.load('pets'); const H = await d.guests(); return await H.invite(k, { tame: hearts(k), long: 75 }); } catch (e) { console.warn('Nobody came:', e.message); return false; } finally { coming = 0; } }
   /** Domo gives it what it likes. */
   async function feed() {
-    const H = house(), d = ask.d(), k = here(); if (!k || H.meal || /^(bye|gale)$/.test(H.name)) return; if (H.meals > 2) return tell(say('Quite full. Thank you!', 'Наелся. Спасибо!').replace('Наелся', k === 'robin' ? 'Наелась' : 'Наелся'), 2600);
+    const H = house(), d = ask.d(), k = here(); if (!k || H.meal || /^(bye|gale)$/.test(H.name)) return; if (H.name === 'aside') return tell(say('In a moment, it is coming back.', 'Минутку, сейчас вернётся.'), 2400); if (H.meals > 2) return tell(say('Quite full. Thank you!', 'Наелся. Спасибо!').replace('Наелся', k === 'robin' ? 'Наелась' : 'Наелся'), 2600);
     if (d.act && /^(eat|change|wx|treat|call|fridge|push|count)$/.test(d.act.name)) return tell(say('One after the other!', 'Всё по порядку!'), 2000); ask.act('treat'); tell(PAL[k].give[ru()], 3000); }
   /** Called: by name, or whoever is near. He whistles, and somebody comes, or nobody does. */
   async function call(name) {

@@ -2,7 +2,7 @@
 import * as T from './three-1cf3b209.js';
 import { info, data } from './domo-shape-da7b8990.js';
 import { skin } from './domo-skin-fc7bf85a.js';
-import { drape, bank, meadow, lamp, AT, LOW, bend, bent, TALL } from './domo-place-490fa8b5.js'; import { Rays, HOURS } from './domo-light-490fa8b5.js'; import { arm, reach, long, inside } from './domo-arms-490fa8b5.js'; import { Pace } from './domo-pace-490fa8b5.js';
+import { drape, bank, meadow, lamp, AT, LOW, bend, bent, TALL } from './domo-place-dccd07bf.js'; import { Rays, HOURS } from './domo-light-dccd07bf.js'; import { arm, reach, long, inside } from './domo-arms-dccd07bf.js'; import { Pace } from './domo-pace-dccd07bf.js';
 const { sin, cos, abs, max, min, PI, hypot, random, sqrt } = Math;
 const clamp = (x, a = 0, b = 1) => min(b, max(a, x)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 const RISE = info.rise, NECK = .63, UP = RISE - 1.51; // his face is the origin of the drawing; the ground is RISE below it; his moves were written when his legs were UP shorter
@@ -220,7 +220,7 @@ const EARTH = { morning: [.8, .83, .87], day: [1, 1, 1], evening: [.88, .77, .66
 const MORE = /^(ice|chili|lemon|melon|corn|pizza|donut|banana|carrot|cocoa)$/; // these live in domo-snack.js
 export class Domo {
   constructor(canvas, { calm = false, known } = {}) { this.known = known;
-    this.kit = kit; this.grips = [null, null]; this.tip = V(AT[0], 2, AT[2]); this.bow = { value: V(AT[0], 0, 0) }; this.earth = { value: V(1, 1, 1) }; this.haze = { value: { x: .6, y: .75, z: .9, w: 0 } }; this.canvas = canvas; this.calm = calm; const r = this.r = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' }); r.debug.checkShaderErrors = false; r.setClearColor(0, 0);
+    this.kit = kit; this.grips = [null, null]; this.tip = V(AT[0], 2, AT[2]); this.perch = V(AT[0], 2, AT[2]); this.bow = { value: V(AT[0], 0, 0) }; this.earth = { value: V(1, 1, 1) }; this.haze = { value: { x: .6, y: .75, z: .9, w: 0 } }; this.canvas = canvas; this.calm = calm; const r = this.r = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' }); r.debug.checkShaderErrors = false; r.setClearColor(0, 0);
     this.scene = new T.Scene(); this.cam = new T.PerspectiveCamera(24, 1, .1, 60); this.bars = this.dots = this.long = 0; this.sun = V(3.2, 5, 5).normalize();
     this.s = {}; this.v = {}; this.t = 0; this.last = 0; this.act = null; this.snow = this.snowR = this.slip = 0; this.warm = .5; this.mood = 'idle'; this.look = null; this.nextIdle = 3; this.blink = 2; this.lip = 34; this.view = { x: -.62, h: 3.75, w: 0, top: 0 }; this.goal = { ...this.view }; this.wear = { party: 0, suit: '' }; this.closet = {}; this.cut = {}; this.at = { x: 0, z: 0 };
   }
@@ -294,7 +294,7 @@ void main() { vec3 c = texture2D(map, vU.xy).rgb; const vec2 at = vec2(.47, .33)
     const rim = this.mesh(new T.TorusGeometry(.248, .024, 14, 60), this.clay('#6E3C4A', { felt: 1 }), g, [0, .008, 0]); rim.rotation.set(PI / 2, .1, 0); this.mesh(new T.IcosahedronGeometry(.074, 5), this.clay('#EADCC3'), g, [0, .5, 0]);
   }
   /** The snow that settles on him has its own small file, loaded only when it snows. */
-  load(n) { return this.got[n] || (this.got[n] = import('./domo-snow-490fa8b5.js').then(async ({ settle }) => { const g = this.headG, h = info.parts.head, q = settle([g.attributes.position.array, g.attributes.normal.array, h.nu, h.nv], info.chimney); let k; while (!(k = q.next()).done) await new Promise(f => setTimeout(f)); const all = k.value; this.snowOn = all.map((p, i) => { const b = new T.BufferGeometry(), put = (n, a, k, f) => b.setAttribute(n, new T.BufferAttribute(a, k, f)); put('position', p.pos, 3); put('aFrom', p.from, 3); put('normal', p.nor, 3, true); put('aAO', p.ao, 2, true); b.setIndex(new T.BufferAttribute(p.idx, 1)); return this.mesh(b, this.clay('#F1EDE4', { pale: .8, grow: 1, lit: 1, bump: .45 }), i ? this.chimney : this.head); }); this.dirty = true; }).catch(e => { this.got[n] = null; console.warn(e.message); })); }
+  load(n) { return this.got[n] || (this.got[n] = import('./domo-snow-dccd07bf.js').then(async ({ settle }) => { const g = this.headG, h = info.parts.head, q = settle([g.attributes.position.array, g.attributes.normal.array, h.nu, h.nv], info.chimney); let k; while (!(k = q.next()).done) await new Promise(f => setTimeout(f)); const all = k.value; this.snowOn = all.map((p, i) => { const b = new T.BufferGeometry(), put = (n, a, k, f) => b.setAttribute(n, new T.BufferAttribute(a, k, f)); put('position', p.pos, 3); put('aFrom', p.from, 3); put('normal', p.nor, 3, true); put('aAO', p.ao, 2, true); b.setIndex(new T.BufferAttribute(p.idx, 1)); return this.mesh(b, this.clay('#F1EDE4', { pale: .8, grow: 1, lit: 1, bump: .45 }), i ? this.chimney : this.head); }); this.dirty = true; }).catch(e => { this.got[n] = null; console.warn(e.message); })); }
 /** What glows and glitters on a suit: small warm lights, glass balls, the shine of a star, a sparkler for each hand. */
   trim(w, { lights = [], shine, sparklers }, par) {
     const own = this.glitter || (this.glitter = {}), get = (k, f) => own[k] || (own[k] = f()), keep = (m, at, to = par) => { m.position.set(...at); to.add(m); m.visible = false; w.all.push(m); if (to !== this.head) (w.low || (w.low = [])).push(m); return m; }, glow = get('glow', () => soft([[0, 'rgba(255,248,214,1)'], [.16, 'rgba(255,232,160,.8)'], [.36, 'rgba(255,205,110,.34)'], [.66, 'rgba(250,185,90,.1)'], [1, 'rgba(250,180,80,0)']], 96));
@@ -326,7 +326,7 @@ void main() { vec3 c = texture2D(map, vU.xy).rgb; const vec2 at = vec2(.47, .33)
   /** Food is sculpted the first time somebody offers it, one bite after the other, in small steps between two pictures. */
   taste(n) {
     const o = this.F[n]; if (o) return o.done; const q = this.F[n] = { g: new T.Group(), stage: [] }; q.g.visible = false; this.P.food.add(q.g); if (n.startsWith('pic:')) return q.done = this.cutOut(+n.slice(4), q).catch(e => { delete this.F[n]; console.warn(e.message); });
-    return q.done = (MORE.test(n) ? import('./domo-snack-490fa8b5.js') : import('./domo-food-490fa8b5.js')).then(async ({ FOOD, sculpt }) => { q.is = FOOD[n]; const skin = this.clay('#FFFFFF', { lit: 1, hue: 1, milk: q.is.straw, gloss: q.is.gloss }), rest = () => new Promise(f => setTimeout(f, 8)); for (let i = 0; i < (q.is.stages || q.is.bites.length + 1); i++) { const w = new T.Group(); q.is.build?.(this, w, i); for (const p of sculpt(n, i)) { if (!p) { await rest(); continue; } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p.pos, 3)); g.setAttribute('normal', new T.BufferAttribute(p.nor, 3, true)); g.setAttribute('aAO', new T.BufferAttribute(p.ao, 2, true)); g.setAttribute('aTone', new T.BufferAttribute(p.tone, 4, true)); g.setIndex(new T.BufferAttribute(p.idx, 1)); this.mesh(g, skin, w); await rest(); }
+    return q.done = (MORE.test(n) ? import('./domo-snack-dccd07bf.js') : import('./domo-food-dccd07bf.js')).then(async ({ FOOD, sculpt }) => { q.is = FOOD[n]; const skin = this.clay('#FFFFFF', { lit: 1, hue: 1, milk: q.is.straw, gloss: q.is.gloss }), rest = () => new Promise(f => setTimeout(f, 8)); for (let i = 0; i < (q.is.stages || q.is.bites.length + 1); i++) { const w = new T.Group(); q.is.build?.(this, w, i); for (const p of sculpt(n, i)) { if (!p) { await rest(); continue; } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p.pos, 3)); g.setAttribute('normal', new T.BufferAttribute(p.nor, 3, true)); g.setAttribute('aAO', new T.BufferAttribute(p.ao, 2, true)); g.setAttribute('aTone', new T.BufferAttribute(p.tone, 4, true)); g.setIndex(new T.BufferAttribute(p.idx, 1)); this.mesh(g, skin, w); await rest(); }
         if (q.is.straw) this.mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[.03, .1, .1], [.02, .3, .125], [.008, .45, .125], [0, .515, .07], q.is.tip].map(a => V(...a))), 30, .017, 12), this.clay('#FBF6EC', { stripe: ['#D43A3F', 1, 8, .08] }), w); w.visible = !i; q.g.add(w); q.stage.push(w); } }).catch(e => { delete this.F[n]; console.warn(e.message); });
   }
   /** Any other food is given to him as it is drawn: a flat picture, out of which he bites real pieces. From a bottle, a jar or a cup he drinks. */
@@ -354,12 +354,12 @@ void main() { vec3 c = texture2D(map, vU.xy).rgb; const vec2 at = vec2(.47, .33)
   tuck(dt) { const L = this.post; if (!L?.g) return; const want = this.framed === 'peek' && this.h < 330 ? 1 : 0; this.tucked = mix(this.tucked ?? want, want, 1 - Math.exp(-dt * 9)); const u = this.tucked; L.g.scale.setScalar(LOW * max(.001, 1 - u * u)); L.g.visible = u < .985 && L.kind === this.kind; this.foot.visible = u < .5; this.away = u; }
   reframe() { if (this.framed) this.frame(this.framed); }
   /** What the forecast says. The weather, the umbrella and the cat live in their own files and come only when they are needed. */
-  async forecast(kind, show = true) { this.wx = kind; if (!this.sky) { if (!kind || kind === 'clear' && !show) return; const { Sky } = await (this.got.sky || (this.got.sky = import('./domo-sky-490fa8b5.js'))); this.sky || (this.sky = new Sky(this)); } return this.sky.set(this.wx, show); }
+  async forecast(kind, show = true) { this.wx = kind; if (!this.sky) { if (!kind || kind === 'clear' && !show) return; const { Sky } = await (this.got.sky || (this.got.sky = import('./domo-sky-dccd07bf.js'))); this.sky || (this.sky = new Sky(this)); } return this.sky.set(this.wx, show); }
   /** The post is springy: whoever hangs on it bends it, and when they let go it swings to and fro for a while. */
   spring(dt) {
     const L = this.post; if (!L?.g) return; const on = this.tugs || 0, want = on + (this.gust || 0) * (.045 + .02 * sin(this.t * 4.3)), w = on > .1 ? 9.5 : 12, z = on > .1 ? .3 : .075;
     let n = Math.ceil(dt / .01); for (const h = dt / n; n-- > 0;) { L.v += ((want - L.B) * w * w - 2 * z * w * L.v) * h; L.B = clamp(L.B + L.v * h, -.7, 1.3); }
-    bend(L); if (this.bow) this.bow.value.set(AT[0], L.g.position.y, L.B / (TALL * LOW)); this.along(L.tip[1], this.tip, L.tip[0], L.tip[2]);
+    bend(L); if (this.bow) this.bow.value.set(AT[0], L.g.position.y, L.B / (TALL * LOW)); this.along(L.tip[1], this.tip, L.tip[0], L.tip[2]); this.along(L.perch[1], this.perch, L.perch[0], L.perch[2]);
   }
   /** A point of the post, at a height, however far it bends. */
   along(y, to = V(), x = 0, z = 0) { const L = this.post, [a, b] = bent(L.B, x, y); return to.set(AT[0] + a * LOW, L.g.position.y + b * LOW, AT[2] + z * LOW); }
@@ -374,7 +374,7 @@ void main() { vec3 c = texture2D(map, vU.xy).rgb; const vec2 at = vec2(.47, .33)
   /** Clothes are sewn to his measures the first time he wears them, piece by piece between two pictures, so there is nothing to download. */
   sewn(n) {
     if (!n || n === 'party') return Promise.resolve(); if (this.closet[n]) return this.closet[n].done; const w = this.closet[n] = { all: [] };
-    return w.done = import('./domo-wear-490fa8b5.js').then(async ({ sew, WEAR }) => {
+    return w.done = import('./domo-wear-dccd07bf.js').then(async ({ sew, WEAR }) => {
       const raw = (g, m) => ({ P: g.attributes.position.array, N: g.attributes.normal.array, nu: m.nu, nv: m.nv }), G = this.grids || (this.grids = { info, head: raw(this.headG, info.parts.head), body: raw(this.bodyG, info.parts.body), arm: raw(this.armG, info.parts.arm), arm2: raw(this.armG2, info.parts.arm2) }), rest = () => new Promise(f => setTimeout(f, 6)), A = (a, k, norm) => new T.BufferAttribute(a, k, norm);
       for (const p of sew(n, G)) { if (!p) { await rest(); continue; } if (p.tick || p.brim) { Object.assign(w, p); continue; } if (p.trim) { this.trim(w, p.trim, p.on === 'head' ? this.head : this.torso); continue; }
         const g = new T.BufferGeometry(); g.setAttribute('position', A(p.pos, 3)); g.setAttribute('normal', A(p.nor, 3, true)); g.setAttribute('aAO', A(p.ao, 2, true)); g.setIndex(A(p.idx, 1)); if (!p.c) g.setAttribute('aTone', A(p.tone, 4, true)); if (p.uv) g.setAttribute('uv', A(p.uv, 2)); if (p.full) { g.setAttribute('aFull', A(p.full, 3)); g.setAttribute('aFullN', A(p.fullN, 3, true)); }
@@ -443,14 +443,14 @@ void main() { vec3 c = texture2D(map, vU.xy).rgb; const vec2 at = vec2(.47, .33)
   spot() { const h = this.head.getWorldPosition(V()), u = max(this.view.h, this.view.w / this.cam.aspect) * this.deep, k = this.h / u, p = h.clone().project(this.cam); return { x: (p.x + 1) / 2 * this.w, y: (1 - p.y) / 2 * this.h, r: k }; }
   sleep() { this.mood = 'sleep'; this.stop(); } wake() { if (this.mood === 'sleep') { this.mood = 'idle'; this.v.by = 1.6; } }
   /** Games: lifting him, high five, snowballs, bubbles, fireworks. */
-  async toys() { const { Toys } = await (this.got.toys || (this.got.toys = import('./domo-play-490fa8b5.js'))); return this.playbox || (this.playbox = new Toys(this)); }
+  async toys() { const { Toys } = await (this.got.toys || (this.got.toys = import('./domo-play-dccd07bf.js'))); return this.playbox || (this.playbox = new Toys(this)); }
   /** What he does by himself when nobody needs him. */
-  hobbies() { return this.got.hobby || (this.got.hobby = import('./domo-hobby-490fa8b5.js')); }
+  hobbies() { return this.got.hobby || (this.got.hobby = import('./domo-hobby-dccd07bf.js')); }
   /** The cloth bundle with what he brought home from his walk. */
-  async grows() { const { Garden } = await (this.got.grow || (this.got.grow = import('./domo-grow-490fa8b5.js'))); return this.garden || (this.garden = new Garden(this)); }
-  async finds() { const { Finds } = await (this.got.finds || (this.got.finds = import('./domo-finds-490fa8b5.js'))); return this.bag || (this.bag = new Finds(this)); }
+  async grows() { const { Garden } = await (this.got.grow || (this.got.grow = import('./domo-grow-dccd07bf.js'))); return this.garden || (this.garden = new Garden(this)); }
+  async finds() { const { Finds } = await (this.got.finds || (this.got.finds = import('./domo-finds-dccd07bf.js'))); return this.bag || (this.bag = new Finds(this)); }
   /** The family's fridge, built when the first note arrives. */
-  async cooler() { const { Fridge } = await (this.got.fridge || (this.got.fridge = import('./domo-fridge-490fa8b5.js'))); return this.fridge || (this.fridge = new Fridge(this)); }
+  async cooler() { const { Fridge } = await (this.got.fridge || (this.got.fridge = import('./domo-fridge-dccd07bf.js'))); return this.fridge || (this.fridge = new Fridge(this)); }
   play(on) { if (on) { this.at = { x: 0, z: 0 }; this.drop(); } if (on && this.fridge?.on) this.fridge.set(false); if (/play|ball/.test(this.framed)) this.frame(on ? 'ball' : 'play'); this.mood = on ? 'ball' : 'idle'; this.P.ball.visible = !!on; this.score = 0; this.bp.set(.5, 4.4, .55); this.bv.set(-.25, 0, 0); if (on) this.stop(); }
   /** Glowing hearts rise on both sides of his face, in front of him so that none cuts into his head. */
   hearts(n = 8, spread = 1) { const h = this.head.getWorldPosition(V()); for (let i = 0; i < n; i++) { const m = this.love.find(q => !q.visible); if (!m) return; const k = i % 2 ? 1 : -1; m.visible = true; m.life = -random() * .7; m.max = 1.7 + random() * 1.1; m.size = .13 + random() * random() * .3; m.x0 = h.x + k * (.98 + random() * .5 * spread); m.y0 = h.y + .1 + random() * .7; m.position.set(m.x0, m.y0, h.z + .76 + random() * .12); m.w = random() * 6; m.material.opacity = 0; m.material.rotation = (random() - .5) * .6; } }
@@ -461,9 +461,9 @@ void main() { vec3 c = texture2D(map, vU.xy).rgb; const vec2 at = vec2(.47, .33)
   /** A thick roof: the cat comes to sit beside him, and then one side slips. */
   heavy() { const S = this.sky, t = this.t, free = !this.act && !this.fridge?.on && this.mood === 'idle' && !this.look && !(this.petting > 0) && !(this.away > .1) && /home|play/.test(this.framed); if (!free) return; if (!S?.sits || !S.lump) { if (t > (this.asked || 0)) { this.asked = t + 12; this.pal().then(S => S.visit()).catch(() => 0); } } else if (this.snowR >= 1 && !S.wet() && !this.idle && t > (this.rest || 0)) this.do('slide'); }
   /** Whoever comes to visit: a robin, an owl, a duckling, a bunny, a hedgehog, a frog. */
-  async guests() { const S = await this.pal(), { Guests } = await (this.got.guests || (this.got.guests = import('./domo-guests-490fa8b5.js'))); return this.house || (this.house = new Guests(this, S)); }
+  async guests() { const S = await this.pal(), { Guests } = await (this.got.guests || (this.got.guests = import('./domo-guests-dccd07bf.js'))); return this.house || (this.house = new Guests(this, S)); }
   /** The cat, and all that the two do together. */
-  async pal() { const { Sky } = await (this.got.sky || (this.got.sky = import('./domo-sky-490fa8b5.js'))); this.sky || (this.sky = new Sky(this)); await this.sky.need('pal'); return this.sky; }
+  async pal() { const { Sky } = await (this.got.sky || (this.got.sky = import('./domo-sky-dccd07bf.js'))); this.sky || (this.sky = new Sky(this)); await this.sky.need('pal'); return this.sky; }
   puff(n = 1, k = {}) { for (let i = 0; i < n; i++) { const m = this.smoke.find(s => s.life > s.max || s.life === 9); if (!m) return; const p = this.top.getWorldPosition(V()); m.position.set(p.x + (random() - .5) * .08, p.y + .1, p.z); m.life = -i * .14; m.max = k.max || 2.4; m.size = k.size || .34; m.material.color.set(k.color || (this.night ? '#8F8AB8' : '#FFFFFF')); m.a = k.a || .55; m.dx = .1 + random() * .16; } }
   pose() {
     const t = this.t, br = sin(t * 1.9), sway = sin(t * .83), p = { hx: br * .012, hy: 0, hz: sway * .018, by: 0, sq: br * .009, bz: -sway * .012, bx: 0, ry: -.16, rz: 0, uy: 0, pz: this.at.z, zl: 0, zr: 0, elbow: 0, palm: 0, kick: 0, yaw: 0, lx: 0, ly: 0, open: 1, blush: 0, ear: 0, tick: 0, px: this.at.x + sway * .012, fl: 0, fr: 0, squint: 0, puff: 0, mx: 0, drip: 0, wink: 0, peek: 0, ...FACES.happy, Lx: REST[0], Ly: REST[1] + br * .006, Lz: REST[2], Rx: REST[0], Ry: REST[1] + br * .006, Rz: REST[2] }; this.talk = '';

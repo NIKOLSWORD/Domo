@@ -1,7 +1,7 @@
 // The weather around Domo, and what he and the cat do in it: rain and the umbrella, storm, wind, fog, clouds, sun, snow.
 import * as T from './three-1cf3b209.js';
-import { Domo } from './domo-490fa8b5.js';
-import { Cat } from './domo-cat-490fa8b5.js';
+import { Domo } from './domo-dccd07bf.js';
+import { Cat } from './domo-cat-dccd07bf.js';
 import { clamp, mix, ss, smin, hex, blend, stick, net, pack } from './domo-make-5bdda191.js';
 const { sin, cos, abs, max, min, PI, hypot, sqrt, random } = Math, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rest = () => new Promise(f => setTimeout(f));
 const { face, hands, once, up, MOVES, AIR, AT, RISE } = Domo.kit;
@@ -67,7 +67,7 @@ export class Sky {
   }
   /** Everything that a kind of weather needs, made in small steps when it is first wanted. */
   async need(kind) {
-    const d = this.d, jobs = []; if (/rain|storm/.test(kind)) jobs.push(this.brolly || (this.brolly = this.sew())); if (/rain|storm|clouds|snow/.test(kind)) jobs.push(this.puffs || (this.puffs = this.cotton())); if (kind === 'fog') jobs.push(this.haze || (this.haze = this.mist())); if (kind) jobs.push(this.friend || (this.friend = Promise.all([Cat.make(d), import('./domo-kitty-490fa8b5.js'), import('./domo-pal-490fa8b5.js')]).then(([c, K]) => { this.cat = d.cat = c; d.rays.heed(c.g, 'cat', .3); c.at = V(9, .1, .6); c.ry = 0; c.go = null; this.hat(d.on); this.mind = d.kitty = new K.Kitty(d, this); this.watch = K.watch; return c; }))); if (d.kind === 'snow' && !d.calm) jobs.push(this.fallen || (this.fallen = Promise.all([this.friend, import('./domo-pal-490fa8b5.js')]).then(([, m]) => m.snowfall(d, this)))); await Promise.all(jobs);
+    const d = this.d, jobs = []; if (/rain|storm/.test(kind)) jobs.push(this.brolly || (this.brolly = this.sew())); if (/rain|storm|clouds|snow/.test(kind)) jobs.push(this.puffs || (this.puffs = this.cotton())); if (kind === 'fog') jobs.push(this.haze || (this.haze = this.mist())); if (kind) jobs.push(this.friend || (this.friend = Promise.all([Cat.make(d), import('./domo-kitty-dccd07bf.js'), import('./domo-pal-dccd07bf.js')]).then(([c, K]) => { this.cat = d.cat = c; d.rays.heed(c.g, 'cat', .3); c.at = V(9, .1, .6); c.ry = 0; c.go = null; this.hat(d.on); this.mind = d.kitty = new K.Kitty(d, this); this.watch = K.watch; return c; }))); if (d.kind === 'snow' && !d.calm) jobs.push(this.fallen || (this.fallen = Promise.all([this.friend, import('./domo-pal-dccd07bf.js')]).then(([, m]) => m.snowfall(d, this)))); await Promise.all(jobs);
   }
   async sew() {
     const d = this.d, g = this.umb = new T.Group(); g.visible = false; d.scene.add(g); await rest(); const top = this.top = new T.Group(); top.position.y = LONG; g.add(top); solid(d, canopy(), top, { felt: 1 }); await rest(); const wood = d.clay('#C99561'), dark = d.clay('#8A5A2B');
@@ -104,7 +104,7 @@ export class Sky {
   /** The cat comes to stay, whatever the weather. */
   visit() { const d = this.d, c = this.cat; this.stay = 1; if (!d.guest) { d.guest = 1; d.reframe(); } if (c && !this.sits && !c.go && !this.arms && !this.leap && !this.mind?.on) this.come(d.calm); }
   /** A small hat to match what Domo wears; with `wait` it is only made ready. */
-  async hat(n, wait) { if (!wait) this.hatNow = n; const c = this.cat; if (!c) return; const L = c.hats || (c.hats = {}); if (n) await (L[n] || (L[n] = import('./domo-pal-490fa8b5.js').then(m => m.hat(this.d, n, c.P.head)).then(g => L[n].g = g))); for (const k in L) if (L[k].g) L[k].g.visible = k === this.hatNow; this.d.dirty = true; }
+  async hat(n, wait) { if (!wait) this.hatNow = n; const c = this.cat; if (!c) return; const L = c.hats || (c.hats = {}); if (n) await (L[n] || (L[n] = import('./domo-pal-dccd07bf.js').then(m => m.hat(this.d, n, c.P.head)).then(g => L[n].g = g))); for (const k in L) if (L[k].g) L[k].g.visible = k === this.hatNow; this.d.dirty = true; }
   /** Into his arms: its back against his belly, the legs dangling. */
   take(now) { this.mind?.end(1); const c = this.cat, s = this.floor(); c.go = this.leap = null; this.sits = false; this.busy = 0; this.calmed(); c.k = 1; c.grip = null; c.rx = c.rz = 0; c.puff = 1; c.floor = s; c.want = undefined; this.from = now ? null : { at: c.at.clone(), ry: c.ry }; this.arms = now ? 1 : .01; if (!c.g.visible) { c.g.visible = true; c.s = {}; c.v = {}; } }
   /** Out of his arms and onto its place, in one leap. */
@@ -170,6 +170,8 @@ export class Sky {
 // ---------- the shows ----------
 /** The free stretch of every post below its lantern, where he can hold on. */
 const CLASP = { snow: 1.36, winter: 1.36, spring: 1.42, summer: 1.4, autumn: 1.22 };
+/** How he swings up to the post and down again without his roof meeting the lantern or his feet the ground: how far out, how high, how much longer his arms are, and how much a hat raises the arc (measured with tools/clip.js). */
+const ARC = { snow: [2.6, 2.1, .16, .5], winter: [2.9, 1.8, .1, .5], autumn: [2.9, 1.8, .06, .2], other: [2.7, 1.95, .06, .2] };
 const SHOW = {
   /** The cat holds on to the edge of the screen, slips, catches the lamp and bends it like a fishing rod, until the wind carries it off, smaller and smaller. He struggles to the lamp with his hands before his face, holds on, and the next gust lifts him off his feet: he flies from the post like a flag until it is over. */
   wind(p, k, d, a, S) {
@@ -190,7 +192,7 @@ const SHOW = {
       // both hands on the post; the gust takes his feet away, and he streams out behind it
       // his elbows slide out as far as they go, every gust pulls them longer, and between two gusts he draws himself in again
       const q = ss(OFF, OFF + .8, k) * (1 - ss(CALM, DOWN - .1, k)), air = q > .02, pull = way(k, [[OFF, .2], [OFF + .7, 1], [8.45, .3], [8.95, 1], [9.6, .2], [10.15, .95], [CALM, .3], [DOWN, 0]]); a.long = 1.5; a.far = air ? 9 : 0; p.px = near; p.pz = far; p.ry = mix(-.2, 0, ss(UPTO, OFF, k)) * (1 - q); p.rz = q * (1.7 + .1 * sin(k * 5.3) + .05 * sin(k * 9.1)) + (k < OFF ? .05 * fl * ss(UPTO, OFF, k) : 0); p.sq = -.07 * q; p.hz = -.1 * q + .05 * fl * q; p.hy = -.08; p.kick = q * 1.1;
-      const e = ss(OFF - .1, OFF + .06, k), y = mix(low, at, q), i = 1 - q, to = (x, y, z) => i * i * x + 2 * i * q * y + q * q * z, over = 2.72 + .7 * pull; if (air) { d.s.rz = p.rz; d.v.rz = 0; } d.hung = e > 0 ? { e, h: [to(1.02 + 1.2 * (d.cut.wide || 0), 1.75 + (d.cut.wide || 0), .14), to(low * .9 - .02, 2.1, over), to(.76, .3, -.34)], at: d.along(y, m.T || (m.T = V())) } : null; S.clasp(y); if (q > .8 || d.grips[1]) { const G = d.grips[1] || (d.grips[1] = { k: 0 }); G.fast = 20; G.on = q > .8 && k < CALM ? 1 : 0; G.at = d.along(y - .17, m.T2 || (m.T2 = V())); } hands(p, null, [1.02, .84 + .16 * sin(k * 15), .16 + .06 * sl], q);
+      const e = ss(OFF - .1, OFF + .06, k), y = mix(low, at, q), i = 1 - q, to = (x, y, z) => i * i * x + 2 * i * q * y + q * q * z, hat = d.cut.tall || 0, [ax, ay, ao, ah] = ARC[d.kind] || ARC.other, over = 2.72 + .7 * pull + ao + hat; if (air) { d.s.rz = p.rz; d.v.rz = 0; } d.hung = e > 0 ? { e, h: [to(1.02 + 1.2 * (d.cut.wide || 0), ax + 2 * hat + (d.cut.wide || 0), .14), to(low * .9 - .02, ay + ah * hat, over), to(.76, .3, -.34)], at: d.along(y, m.T || (m.T = V())) } : null; S.clasp(y); if (q > .8 || d.grips[1]) { const G = d.grips[1] || (d.grips[1] = { k: 0 }); G.fast = 20; G.on = q > .8 && k < CALM ? 1 : 0; G.at = d.along(y - .17, m.T2 || (m.T2 = V())); } hands(p, null, [1.02, .84 + .16 * sin(k * 15), .16 + .06 * sl], q);
       if (k < OFF) { face(p, k < 6.9 ? 'happy' : 'open'); p.lx = -.7; p.ly = .2; } else if (k < OFF + .5 || k > 8.8 && k < 9.4 || k > CALM + .2) { face(p, 'wide'); p.ly = .3; } else { p.squint = 1; p.mw = 17 + 4 * fl; p.mt = -7; p.mb = 24 + 5 * sl; }
       if (k > OFF + .05) once(d, 'lift', () => { S.dust(d.s.px, 4); d.shed(); }); if (k > DOWN - .22) once(d, 'plop', () => { d.v.sq = 3.4; S.dust(d.s.px, 8); });
     } else if (k < HOME) { d.hung = null; for (const G of d.grips) if (G && !G.umb) G.on = 0; a.long = 0; const u = k - DOWN; p.px = near; p.pz = far; p.hz = sin(u * 9) * .13 * (1 - ss(.6, 1.1, u)); p.hy = cos(u * 9) * .1 * (1 - ss(.6, 1.1, u)); face(p, u < .3 ? 'wide' : u < .85 ? 'sorry' : 'open'); if (u > .8) { p.lx = .8; p.hy += .3 * ss(.8, 1.1, u); } hands(p, [.95, .56, .22], [.95, .56, .22], 1 - ss(.7, 1.05, u)); }
