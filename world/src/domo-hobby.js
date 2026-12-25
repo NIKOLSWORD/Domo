@@ -159,4 +159,4 @@ MOVES.strum = {
   } };
 
 /** What fits now. The rest of him decides when. */
-export const fits = d => { const k = d.kind, L = ['tea', 'read', 'strum', 'juggle']; if (/snow|autumn/.test(k)) L.push('sweep'); if (/summer/.test(k)) L.splice(0, 1); if (d.night) return ['tea', 'read', 'read']; return L; };
+export const fits = d => { const k = d.kind, L = ['tea', 'read', 'strum', 'juggle']; if (/snow|autumn/.test(k)) L.push('sweep'); if (/summer/.test(k)) L.splice(0, 1); if (d.night) return ['tea', 'read', 'read']; return d.house?.here ? L.filter(n => !/juggle|sweep/.test(n)) : L; }; // with a guest beside him he does something quiet

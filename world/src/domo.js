@@ -433,7 +433,7 @@ void main() { vec3 c = texture2D(map, vU.xy).rgb; const vec2 at = vec2(.47, .33)
   /** A place on the ground, in CSS pixels of the drawing. */
   /** The place at the lower edge of the picture below a point of the page, so and so deep. */
   under(px, z) { const c = this.cam.position, q = V(px / this.w * 2 - 1, -1, .5).unproject(this.cam).sub(c); return V().copy(c).addScaledVector(q, (z - c.z) / q.z); }
-  onPage(x, z) { const p = V(x, .1, z + .1).project(this.cam); return { x: (p.x + 1) / 2 * this.w, y: (1 - p.y) / 2 * this.h }; }
+  onPage(x, z, y = .1) { const p = V(x, y, z + .1).project(this.cam); return { x: (p.x + 1) / 2 * this.w, y: (1 - p.y) / 2 * this.h }; }
   /** The mark of a foot in the snow. New snow fills it. */
   print(i) {
     if (this.kind !== 'snow') return; const L = this.prints || (this.prints = []), f = this.feet[i].getWorldPosition(V()); let m = L.find(q => !q.visible) || (L.length > 21 ? L.shift() : null); if (!m) { m = this.mesh(new T.PlaneGeometry(.46, .62, 5, 6), flat({ map: this.sole || (this.sole = soft([[0, 'rgba(34,50,70,.34)'], [.5, 'rgba(34,50,70,.44)'], [.7, 'rgba(34,50,70,.3)'], [.8, 'rgba(255,255,255,.2)'], [.9, 'rgba(255,255,255,.1)'], [1, 'rgba(255,255,255,0)']], 96)) }), this.scene); m.rotation.x = -PI / 2; m.renderOrder = 1; } else { const k = L.indexOf(m); if (k >= 0) L.splice(k, 1); }
