@@ -1,5 +1,5 @@
 // Nest service worker: the app opens instantly from the phone, and updates itself in the background.
-const CACHE = 'domo-v160';
+const CACHE = 'domo-v161';
 const WAKE_CACHE = 'wake-model-1'; // the 17 MB wake-word model: kept across app versions
 const WORLD_CACHE = 'world-1'; // the 3D Domo and his views: each file has its own unchanging name, so it is downloaded once and kept
 const WORLD_FILES = ["three-1cf3b209.js","domo-make-5bdda191.js","domo-shape-da7b8990.js","domo-skin-fc7bf85a.js","domo-04da7576.js","domo-pace-04da7576.js","domo-arms-04da7576.js","domo-place-04da7576.js","domo-light-04da7576.js","domo-snow-04da7576.js","domo-food-04da7576.js","domo-snack-04da7576.js","domo-wear-04da7576.js","domo-sky-04da7576.js","domo-cat-04da7576.js","domo-pal-04da7576.js","domo-kitty-04da7576.js","domo-forms-04da7576.js","domo-soft-04da7576.js","domo-beasts-04da7576.js","domo-guests-04da7576.js","domo-fridge-04da7576.js","domo-sound-04da7576.js","domo-play-04da7576.js","domo-hobby-04da7576.js","domo-finds-04da7576.js","domo-grow-04da7576.js","domo-tree-04da7576.js","domo-letters-04da7576.js","finds-04da7576.js","grow-04da7576.js","guests-04da7576.js","letters-04da7576.js","tree-04da7576.js","today-04da7576.js","cooler-04da7576.js","scene-04da7576.js"]; // written by tools/build-world.mjs

@@ -942,7 +942,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke
 .close .hello h1,.close #when,.close .lampTx{opacity:0}.daytx{position:absolute;z-index:4;pointer-events:none;left:22px;top:calc(18px + var(--sat));color:var(--sky);text-shadow:var(--halo);font-size:16px;font-weight:550;line-height:1.35;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .4s cubic-bezier(.3,1.5,.5,1)}.daytx b{display:block;font-size:min(32px,8.4vw);font-weight:640;letter-spacing:-.022em;line-height:1.1}.close .daytx.on{opacity:1;transform:none}#sky img{transform-origin:62% 78%}.close #sky img{transform:scale(1.1)}
 .ping{position:absolute;z-index:1;width:58px;height:20px;margin:-10px 0 0 -29px;border-radius:50%;border:2.5px solid rgba(255,255,255,.92);pointer-events:none;animation:ping .85s cubic-bezier(.2,.7,.3,1) forwards}@keyframes ping{from{transform:scale(.25);opacity:1}60%{opacity:.8}to{transform:scale(1.15);opacity:0}}
 #stage canvas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block;touch-action:pan-y;opacity:0;transition:opacity .4s}
-#stage img{position:absolute;left:50%;bottom:calc((330px - var(--h))*.115);height:100%;width:auto;max-width:none;transform:translateX(-50%);transition:opacity .4s}.peek #stage img{bottom:calc((212px - var(--h))*.115)}
+#stage img{position:absolute;left:50%;bottom:calc((330px - var(--h))*.115);height:100%;width:auto;max-width:none;transform:translateX(-50%);transition:opacity .4s}.peek #stage img{bottom:calc((212px - var(--h))*.115)}.visiting #stage img{left:0;bottom:0;width:100%;height:100%;transform:none;object-fit:contain;object-position:50% 100%}
 .live #stage canvas{opacity:1}.live #stage img{opacity:0}
 [data-time=morning] #stage img{filter:saturate(.9) hue-rotate(-4deg) brightness(.96)}
 /* Domo himself: a clear place to tap (talk) and hold (weather) until the living one takes over */
@@ -1089,7 +1089,7 @@ body.peek:not(.live) #sky{-webkit-mask-image:linear-gradient(#000 80%,transparen
 .two{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}.two .pb{flex:0 1 auto}.two.eq .pb{flex:1 1 auto}
 .pg .ask2{flex-wrap:wrap;gap:0 10px;padding:4px 0 10px;transition:transform .22s ease-in,opacity .22s}.pg .ask2 .t{flex:1 1 auto;max-width:100%}.pg .ask2 .yn{display:flex;gap:8px;margin-left:auto}.ask2.okd{transform:translateX(40px);opacity:0}.ask2.out{transform:translateX(-40px);opacity:0}
 .newsrow{margin-top:14px}.newsrow .row .t{display:flex;align-items:center;gap:12px;padding:6px 0;min-width:0}.newsrow .t b{color:var(--orange-t);font-weight:620}.newsrow .nwi{--s:52px}
-.nwi{--s:76px;flex:none;width:var(--s);height:var(--s);background:url(world/v1/news10.webp) calc(var(--n)*var(--s)*-1) 0/calc(var(--s)*15) var(--s) no-repeat}
+.nwi{--s:76px;flex:none;width:var(--s);height:var(--s);background:url(world/v1/news11.webp) calc(var(--n)*var(--s)*-1) 0/calc(var(--s)*16) var(--s) no-repeat}
 /* what Domo brings home: the find close up, and the album */
 .fnd{text-align:center;padding:6px 0 4px}.fnp{position:relative;width:min(236px,62vw);aspect-ratio:1;margin:0 auto;background:radial-gradient(closest-side,rgba(255,206,120,.55),rgba(255,206,120,.2) 58%,rgba(255,206,120,0))}
 .fnp i,.fnp img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;background-repeat:no-repeat}.fnp img{opacity:0;transition:opacity .25s}.fnp.on img{opacity:1}.fnp.on i{opacity:0;transition:opacity .2s .15s}
@@ -1438,7 +1438,7 @@ try {
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.25-aed';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.25-aee';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -7664,8 +7664,10 @@ document.addEventListener('visibilitychange', () => {
 setInterval(() => { if (!document.hidden && !busy && S) call('state', null, { silent: true }).then(prefetch).catch(() => {}); }, 30000);
 
 // ---------- what's new, versions, the Android app ----------
-/** What changed, newest first: [version, picture in news10.webp, title, text, where its button leads]. Shown once after an update and any time from the menu. */
+/** What changed, newest first: [version, picture in news11.webp, title, text, where its button leads]. Shown once after an update and any time from the menu. */
 const NEWS = [
+  ['2026.12.25-aee', 15, ['Your own tangerine tree', 'Ваше мандариновое дерево'], ['Domo has found a seed. Tap the pot beside him and he plants it. From then on he looks after it with you once a day: he wipes the frost off its glass, waters it or sings to it, and each time it grows a little. It gets a name, blossoms, and from day 20 there are tangerines to pick. A missed day does it no harm.', 'Домо нашёл косточку. Коснитесь горшка рядом с ним, и он её посадит. А дальше раз в день вы ухаживаете за деревцем вместе: он протирает стекло от инея, поливает его или поёт ему, и каждый раз оно чуть подрастает. У него будет имя, потом цветы, а с двадцатого дня мандарины. Пропущенный день ему не вредит.'], 'tree'],
+  ['2026.12.25-aee', 6, ['Today with Domo', 'Сегодня с Домо'], ['Visit him, and small pictures show what the day has in store: his find, two letters, new words, a treat and the tree. Tap one to start, and it gets its tick. Hold the phone sideways and he has the whole height, with his shelf beside him.', 'Загляните к нему в гости: маленькие картинки покажут, что ждёт вас сегодня. Находка, две буквы, новые слова, угощение и дерево. Коснитесь любой, и у неё появится галочка. А если повернуть телефон набок, Домо займёт всю высоту, и его полка встанет рядом.'], 'play'],
   ['2026.12.25-aed', 14, ['Teach Domo to speak', 'Научите Домо говорить'], ['Two letters hide around him every day, and a third floats past on a balloon. Tap one: he picks it up and says it aloud. Then put his letters together into words, up to three a day. He says each word and does something with it.', 'Каждый день рядом с ним прячутся две буквы, а третья пролетает на шарике. Коснитесь буквы: он достанет её и скажет вслух. А потом складывайте из его букв слова, до трёх в день. Каждое он произнесёт и что-нибудь с ним сделает.'], 'play'],
   ['2026.12.25-aec', 13, ['Domo has visitors', 'К Домо приходят гости'], ['A robin in winter, a bunny in spring, a duckling in summer, a hedgehog in autumn, a frog when it rains and an owl at night. Tap one to feed it, stroke it, and it will come back more and more often.', 'Зимой малиновка, весной зайчик, летом утёнок, осенью ёжик, в дождь лягушонок, а ночью совёнок. Угостите гостя касанием, погладьте его, и он станет приходить всё чаще.'], 'cat'],
   ['2026.12.25-aeb', 12, ['A new cat', 'Новый котик'], ['Softer fur, bigger ears, pink pads on its paws and a much friendlier face. It still loves wool, milk and having its belly rubbed.', 'Шёрстка мягче, ушки больше, на лапках розовые подушечки, а мордочка намного добрее. Клубок, молоко и почёсывание пузика он любит по-прежнему.'], 'cat'],
@@ -7713,7 +7715,7 @@ function openNews(all) {
 $('infoBody').addEventListener('click', e => {
   const b = e.target.closest('[data-try]'); if (!b) return;
   menuParent = false; closeInfo(); goTab('today', true); window.scrollTo(0, 0);
-  if (b.dataset.try === 'fridge') SCN.go.door(true); else if (b.dataset.try === 'grown') SCN.go.finds('grown'); else if (b.dataset.try === 'finds') { if (SCN.go.found.due) SCN.go.unwrap(); else SCN.go.finds(); } else SCN.go.visit(true, b.dataset.try);
+  if (b.dataset.try === 'fridge') SCN.go.door(true); else if (b.dataset.try === 'grown') SCN.go.finds('grown'); else if (b.dataset.try === 'tree') SCN.go.visit(true, 'cozy'); else if (b.dataset.try === 'finds') { if (SCN.go.found.due) SCN.go.unwrap(); else SCN.go.finds(); } else SCN.go.visit(true, b.dataset.try);
 });
 /** Someone held Domo's icon and chose something: straight there, as soon as the family is loaded. */
 function goDo(kind, left = 100) {
