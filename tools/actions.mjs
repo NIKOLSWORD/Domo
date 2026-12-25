@@ -114,7 +114,7 @@ const tests = {
   },
   async 'the view: what is new'() {
     const { page, errors } = await app({ world: true, read: true }); await page.waitForFunction(() => typeof SCN !== 'undefined' && SCN.go && SCN.d, null, { timeout: 45000 }); await page.waitForTimeout(400);
-    await page.click('[data-news]'); await page.waitForTimeout(500); is('the things to try have a button', await page.locator('#infoBody [data-try]').count() === 3, await page.locator('#infoBody [data-try]').count());
+    await page.click('[data-news]'); await page.waitForTimeout(500); is('the things to try have a button', await page.locator('#infoBody [data-try]').count() === await page.evaluate(() => NEWS.filter(n => n[4]).length), await page.locator('#infoBody [data-try]').count());
     await page.click('#infoBody [data-try=fridge]'); is('“Open it” opens the fridge', await page.waitForFunction(() => SCN.go.open === 'door' && document.querySelector('.door.open'), null, { timeout: 15000 }).catch(() => 0)); await page.evaluate(() => { SCN.go.shut(); SCN.go.shut(); }); await page.waitForTimeout(1200);
     await page.evaluate(() => openNews(true)); await page.waitForTimeout(400); await page.click('#infoBody [data-try=play] >> nth=0'); await page.waitForTimeout(900); is('“Play now” opens the games', await page.evaluate(() => SCN.go.open === 'visit' && document.querySelectorAll('#dShelf .game').length > 2 && document.querySelector('#dActs [data-id=play]').getAttribute('aria-pressed') === 'true'), await page.evaluate(() => [SCN.go.open, document.querySelector('#dShelf')?.innerText])); is('no script errors', !errors.length, errors);
   },

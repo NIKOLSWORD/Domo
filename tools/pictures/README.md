@@ -11,7 +11,9 @@ scripts in this folder, so that they have the same soft clay look as Domo. The f
 | `food.webp` 1920 x 1440 | 12 x 9 foods of 160 x 160; `PICS` in `index.html` names them in this order |
 | `games.webp` 870 x 174 | the buttons under Play: snowballs, ball, high five, bubbles, fireworks (order of `GAMES` in `world/src/scene.js`) |
 | `splat.webp` 1152 x 384 | three snowballs that hit the glass of the screen |
-| `news.webp` 880 x 176 | "New in Domo": Domo waving, the games, the fridge, Domo singing, the phone (numbers 0 to 4 in `NEWS` in `index.html`). Domo and the fridge are cut out of the running app; the phone and the notes come from `news.py` |
+| `news2.webp` 1056 x 176 | "New in Domo": Domo waving, the games, the fridge, Domo singing, the phone, Domo with his panduri (numbers 0 to 5 in `NEWS` in `index.html`). Domo and the fridge are cut out of the running app; the phone and the notes come from `news.py` |
+| `news.webp` 880 x 176 | the row before, for pages of the last version that are still open; may go with the next release |
+| `cozy.webp` 1566 x 174 | the buttons under Cozy: dance, panduri, tea, book, broom, then the fruit he juggles in winter, autumn, spring and summer. All cut out of the running app (the things of `world/src/domo-hobby.js`), then laid out by `cozy.py <folder with the cut-outs> <cozy.webp>` |
 
 ## Making them again
 

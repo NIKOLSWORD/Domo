@@ -22,6 +22,9 @@ measure where a phone's decoder really starts. The three `voice-*.wav` files are
 
 The scripts need the recordings below, `flite` (voice `slt`) and the Python packages `numpy`, `scipy`, `soundfile`, `pyworld`:
 `SND=<folder with the recordings> python3 final.py` writes the packs and `map.json`.
+`SND=<folder> python3 hobby.py` writes `world/s2/hobby.mp3`: Domo's panduri and the pages of his book. Nothing in it is recorded: the
+strings, the fingertip and the box are calculated, and the tune is his own (`MEL` and `BASS`, six bars of 6/8). `TUNE` in
+`world/src/domo-hobby.js` and `MAP.hobby` in `world/src/domo-sound.js` hold its times.
 A changed sound after a release goes into a new folder (`world/s2/`): phones keep the files of a folder for good.
 
 ## Where the sounds come from
