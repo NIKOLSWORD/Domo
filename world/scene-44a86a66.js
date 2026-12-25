@@ -47,7 +47,7 @@ const I = { book: '<path d="M12 6.300C10.300 5 7.700 4.500 4.500 4.700v13.200c3.
   loud: '<path d="M4 9.8v4.4h3.2L11.5 18V6L7.2 9.8zM15 9.3a4 4 0 0 1 0 5.4M17.6 6.8a7.5 7.5 0 0 1 0 10.4"/>', mute: '<path d="M4 9.8v4.4h3.2L11.5 18V6L7.2 9.8zM15.5 9.7l4.8 4.8M20.3 9.7l-4.8 4.8"/>' };
 const ico = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`, clip = (v, a, b) => Math.max(a, Math.min(b, v)), el = (tag, cls, html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
 
-import { fridge, PAPER, hue } from './cooler-df237ab0.js'; import { finds, dayOf, shuffle } from './finds-df237ab0.js'; import { growing } from './grow-df237ab0.js';
+import { fridge, PAPER, hue } from './cooler-44a86a66.js'; import { finds, dayOf, shuffle } from './finds-44a86a66.js'; import { growing } from './grow-44a86a66.js';
 
 export async function start(app) {
   const { $, SCN, store, say, esc } = app, cv = $('domo'), hero = document.querySelector('.scene'), read = (k, v) => { try { return JSON.parse(store.get(k)) ?? v; } catch { return v; } }, keep = (k, v) => store.set(k, JSON.stringify(v));
@@ -223,7 +223,7 @@ export async function start(app) {
 
   // ---------- he wakes up ----------
   try {
-    const { Domo } = await import('./domo-df237ab0.js');
+    const { Domo } = await import('./domo-44a86a66.js');
     const me = await Domo.make(cv, { calm }, x => { x.season(SCN.season, SCN.time); x.frame(where(), true); });
     d = SCN.d = me; warm(0); d.warmNow = d.warm; scene(); d.frame(where(), true); d.off = store.get('nest_lamp') === 'off'; snowed();
     if (app.birthday() && !calm) { wear = worn = 'party'; await d.sewn('party'); d.put('party'); }
@@ -253,7 +253,7 @@ export async function start(app) {
       if (k === 'tada' && visiting() && care === 'dress') words(WEAR[to][app.ru ? 3 : 2], 950); const S = { ...SAYS, note: F.mine ? ['On the fridge!', 'На холодильник!', 1500] : ['A note for you!', 'Записка для вас!', 1500], tada: to ? ['Ta-da!', 'Та-дам!', 2300] : ['Just me again!', 'Снова просто я!', 2300] }[k], t = S ? S[app.ru ? 1 : 0] : '';
       if (F.el) return t ? K.talk(t, S[2] || 2600, true) : 0; bub(t, S?.[2] || 0); };
     d.onFridge = k => { if (k === 'thud') { E.thud(); app.feel?.(18); } else if (k === 'look' && F.busy) { F.busy = false; clearTimeout(F.guard); F.till = Date.now() + 75000; if (today() && !visiting() && !app.busy() && scrollY < 200) door(F.mine); } };
-    import('./domo-sound-df237ab0.js').then(m => { E = m.ears(d, app.snd, { on: () => app.hear(), visit: () => visiting() || !!F.el, near: () => visiting() || !!F.el || d.visible !== false && Date.now() - touched < 6500, waiting: () => app.waiting(), late: () => { const h = new Date().getHours(); return h > 21 || h < 8; } }); if (visiting() || heard) E.ready(); else if (app.sounds.on && !navigator.connection?.saveData) setTimeout(() => E.ready(), 3000); }).catch(e => console.warn('Domo makes no sounds:', e.message));
+    import('./domo-sound-44a86a66.js').then(m => { E = m.ears(d, app.snd, { on: () => app.hear(), visit: () => visiting() || !!F.el, near: () => visiting() || !!F.el || d.visible !== false && Date.now() - touched < 6500, waiting: () => app.waiting(), late: () => { const h = new Date().getHours(); return h > 21 || h < 8; } }); if (visiting() || heard) E.ready(); else if (app.sounds.on && !navigator.connection?.saveData) setTimeout(() => E.ready(), 3000); }).catch(e => console.warn('Domo makes no sounds:', e.message));
     d.run(); setTimeout(() => K.warm(false), 2500); setTimeout(() => G.lay().catch(e => console.warn('No finds today:', e.message)), 1600); setTimeout(() => peel().catch(() => 0), 4200); new IntersectionObserver(e => { seenStage = e[0].isIntersecting; if (!F.el) d.visible = seenStage; }).observe($('stage')); document.addEventListener('visibilitychange', () => document.hidden ? roof() : snowed()); addEventListener('pagehide', roof);
     requestAnimationFrame(() => requestAnimationFrame(() => { body.classList.add('live'); if (today() && !d.act) act('wave'); if (SCN.ask) { const s = SCN.ask; SCN.ask = null; setTimeout(() => report(s.show && today()), 1700); } else if (SCN.sky !== 'clear') report(false); }));
     setInterval(() => {

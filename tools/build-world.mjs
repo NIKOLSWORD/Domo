@@ -8,14 +8,13 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 const PIC = 'v1', src = 'world/src/', out = 'world/';
 const SOLO = ['three', 'domo-make', 'domo-shape', 'domo-skin'];              // big, change rarely: one hash each
-const GROUP = ['domo', 'domo-arms', 'domo-place', 'domo-light', 'domo-snow', 'domo-food', 'domo-snack', 'domo-wear', 'domo-sky', 'domo-cat', 'domo-pal', 'domo-kitty', 'domo-forms', 'domo-beasts', 'domo-guests', 'domo-fridge', 'domo-sound', 'domo-play', 'domo-hobby', 'domo-finds', 'domo-grow', 'finds', 'grow', 'cooler', 'scene']; // import each other in circles: one hash together
+const GROUP = ['domo', 'domo-arms', 'domo-place', 'domo-light', 'domo-snow', 'domo-food', 'domo-snack', 'domo-wear', 'domo-sky', 'domo-cat', 'domo-pal', 'domo-kitty', 'domo-forms', 'domo-soft', 'domo-beasts', 'domo-guests', 'domo-fridge', 'domo-sound', 'domo-play', 'domo-hobby', 'domo-finds', 'domo-grow', 'finds', 'grow', 'cooler', 'scene']; // import each other in circles: one hash together
 const hash = s => createHash('sha256').update(s).digest('hex').slice(0, 8), text = {}, name = {};
 for (const n of [...SOLO, ...GROUP]) text[n] = readFileSync(src + n + '.js', 'utf8').replace(/\r\n/g, '\n');
 // pictures are found next to the scripts, wherever the page itself is
 const once = (n, a, b) => { if (text[n].split(a).length !== 2) throw Error(`${n}: expected exactly one ${a}`); text[n] = text[n].replace(a, () => b); };
-once('domo-cat', "'coat.webp'", `new URL('${PIC}/coat.webp', import.meta.url).href`);
 once('domo-place', '`p-${kind}.webp`', '`${new URL(\'' + PIC + '/\', import.meta.url).href}p-${kind}.webp`');
-once('domo-beasts', '`coat-${name}.webp`', '`${new URL(\'' + PIC + '/\', import.meta.url).href}coat-${name}.webp`');
+once('domo-soft', '`coat-${name}.webp`', '`${new URL(\'' + PIC + '/\', import.meta.url).href}coat-${name}.webp`');
 once('domo', "'food.webp'", `new URL('${PIC}/food.webp', import.meta.url).href`);
 once('cooler', "const AT = './';", `const AT = new URL('${PIC}/', import.meta.url).href;`);
 const link = s => s.replace(/(['"])\.\/([\w-]+)\.js\1/g, (m, q, n) => { if (!name[n]) throw Error('unknown file ' + n); return `${q}./${name[n]}${q}`; });

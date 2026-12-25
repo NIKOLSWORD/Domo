@@ -89,4 +89,43 @@ const HOG = {
   HOG.shapes = { body: HOG.body.f, head: (x, y, z) => smin(h(x, y, z), egg(x, y, z, 0, .588, .33, .108, .084, .122) * .85, .075) };
   /** How far inside the cloak of spines a point is (below 0: cream). */
   HOG.cloak = { body: (x, y, z) => edge(y) - z, head: (x, y, z) => max(y - up(abs(x)), edge(y) - z) }; }
-export const FORMS = { robin: BIRD, owl: BIRD, duck: DUCK, bunny: BUNNY, hedgehog: HOG };
+const FROG = {
+  size: [W, 512], coat: { head: LAY.head, body: LAY.body }, cuts: {},
+  body: round([0, .3, -.07], [[.002, 0, -.12, -.12], [.016, .11, 0, -.2], [.05, .185, .09, -.265], [.1, .235, .15, -.315], [.15, .262, .19, -.36], [.2, .28, .215, -.385], [.26, .294, .236, -.399], [.32, .303, .25, -.4], [.38, .303, .255, -.39], [.44, .29, .25, -.367], [.5, .262, .2, -.332], [.55, .225, .13, -.295], [.6, .17, .05, -.25], [.64, .09, -.05, -.2], [.655, 0, -.13, -.13]], .006),
+  head: round([0, .67, .09], [[.42, 0, .1, .1], [.432, .12, .2, -.05], [.45, .2, .262, -.1], [.48, .262, .313, -.14], [.52, .303, .352, -.175], [.56, .333, .374, -.2], [.6, .35, .391, -.215], [.64, .357, .402, -.222], [.68, .354, .404, -.217], [.72, .344, .395, -.207], [.76, .325, .377, -.191], [.8, .298, .35, -.171], [.84, .26, .312, -.142], [.88, .205, .255, -.102], [.91, .145, .19, -.06], [.93, .075, .12, -.01], [.94, 0, .05, .05]], .006),
+};
+{ const h = FROG.head.f; FROG.shapes = { body: FROG.body.f, /** two domes for the eyes */ head: (x, y, z) => smin(h(x, y, z), egg(abs(x), y, z, .203, .876, .092, .107, .122, .124) * .9, .035) };
+  /** The yellow buttons in which its eyes sit. */
+  FROG.button = (x, y, z) => { const X = abs(x) - .203, Z = z - .18, c = .966, s = .259; return egg(X * c - Z * s, y, X * s + Z * c, 0, .884, 0, .09, .092, .056) * .85; }; }
+/** A body as its own joint sees it: `at` is the joint, `turn` how far the part leans forward there. */
+const own = (B, { at: [X, Y, Z], turn = [0] }) => { const c = cos(turn[0]), s = sin(turn[0]), into = (x, y, z) => [x, y * c - z * s, y * s + z * c], q = [B.c[0] - X, B.c[1] - Y, B.c[2] - Z]; return { c: [q[0], q[1] * c + q[2] * s, q[2] * c - q[1] * s], reach: (x, y, z) => B.reach(...into(x, y, z)), f: (x, y, z) => B.f(x + X, y * c - z * s + Y, y * s + z * c + Z) }; };
+/** Numbers that run softly from row to row; the first of a row is the height. */
+const track = L => y => { let i = 0; while (i < L.length - 2 && y > L[i + 1][0]) i++; const A = L[i], B = L[i + 1], P = L[max(i - 1, 0)], Q = L[min(i + 2, L.length - 1)], w = B[0] - A[0], t = clamp((y - A[0]) / w), t2 = t * t, t3 = t2 * t, m = (U, V, k) => U === V ? 0 : (V[k] - U[k]) / (V[0] - U[0]) * w; return A.map((v, k) => (2 * t3 - 3 * t2 + 1) * v + (t3 - 2 * t2 + t) * m(P, B, k) + (3 * t2 - 2 * t3) * B[k] + (t3 - t2) * m(A, Q, k)); };
+const PILE = .0065;
+/** The family's cat, measured in its character sheet. `rest` is how the drawing puts it together when it sits; every part is described as its own joint sees it. */
+const CAT = {
+  size: [W, 768], rest: { head: { at: [0, .658, .019] }, body: { at: [0, .185, -.115], turn: [.12, 0, 0] }, arm: { at: [.0986, .3068, .0052], turn: [-.25, 0, -.12] }, leg: { at: [.1568, .135, -.1378], turn: [-1.45, .33, .12] } },
+  coat: { head: { f: [250, 250, 246], b: [628, 128, 124] }, body: { f: [888, 128, 124], b: [628, 384, 124] }, leg: { f: [888, 384, 124], b: [888, 640, 124] }, arm: { f: [628, 640, 124], b: [416, 616, 84] }, tail: [2, 726, 496, 40] }, cuts: {},
+  head: round([0, .655, .03], [[.413, 0, .06, .06], [.42, .1, .14, .005], [.433, .157, .19, -.05], [.453, .205, .233, -.1], [.473, .241, .2565, -.15], [.493, .265, .271, -.183], [.518, .288, .2805, -.2035, .02], [.543, .3025, .286, -.2165, .04], [.568, .3125, .288, -.2265, .06], [.593, .3175, .2875, -.2345, .07], [.618, .3172, .2855, -.2385, .08], [.643, .3145, .2825, -.2405, .08], [.668, .3095, .2785, -.2395, .08], [.693, .302, .2755, -.2365, .07], [.718, .292, .271, -.231, .06], [.743, .28, .265, -.2235, .05], [.768, .2645, .2555, -.2125, .04], [.793, .2465, .242, -.198, .03], [.818, .225, .2215, -.1805, .02], [.843, .198, .193, -.1575], [.868, .162, .155, -.1275], [.888, .118, .112, -.089], [.9, .073, .07, -.05], [.906, 0, .008, .008]], PILE),
+  body: round([0, .24, -.1], [[.008, 0, -.1, -.1], [.022, .115, -.01, -.21], [.05, .165, .045, -.275], [.1, .197, .08, -.325], [.15, .21, .1, -.343], [.2, .2145, .112, -.3475], [.25, .21, .1205, -.341], [.3, .199, .1285, -.3245], [.35, .188, .1335, -.297], [.4, .177, .131, -.2575], [.44, .163, .121, -.213], [.48, .138, .098, -.162], [.51, .095, .055, -.11], [.53, 0, -.03, -.03]], PILE),
+  arm: { c: [0, -.15, .025], r: [.075, .2, .09] }, leg: { c: [.004, -.1, 0], r: [.1, .21, .13] },
+};
+{ const h = CAT.head.f, exp = Math.exp, soft = (x, y, z, a, b, c, A, B, C, p) => { const u = abs((x - a) / A), v = abs((y - b) / B), w = abs((z - c) / C), k = (u ** p + v ** p + w ** p) ** (1 / p); return hypot(x - a, y - b, z - c) * (1 - 1 / max(k, 1e-4)) * .92; };
+  const toes = (x, z0, z1, z, y0, y1, y) => .005 * exp(-(((abs(x) - .0255) / .006) ** 2)) * ss(z0, z1, z) * ss(y1, y0, y);
+  // the ear, row by row from the head up: from where to where it reaches sideways, where its edge lies, how deep it is behind that edge; then the same for the hollow
+  const out = track([[.69, 0, .235, -.004, .06], [.72, 0, .272, -.01, .1], [.76, .01, .2965, -.012, .1466], [.8, .03, .3005, -.018, .138], [.85, .055, .302, -.021, .1217], [.9, .1, .2985, -.0105, .1075], [.94, .162, .2915, -.002, .0795], [.96, .1925, .287, .003, .0646], [.98, .2245, .2815, .007, .0395], [.9925, .245, .2735, .0095, .018], [1, .256, .265, .01, .005]]), cup = track([[.69, 0, .25, .1], [.76, .05, .276, .1], [.8, .09, .281, .095], [.85, .135, .285, .083], [.9, .18, .283, .064], [.94, .222, .274, .038], [.96, .2335, .262, .02], [.972, .2435, .2485, .006]]);
+  const bowl = (x, v, a, b, deep, flat) => { const q = max((b - a) / 2, .003); return (hypot((x - (a + b) / 2) / q, v / (v > 0 ? deep : flat)) - 1) * min(q, deep) * .9; };
+  /** How far a point is from the pink hollow of the ear (less than nothing: in it). */
+  const hollow = CAT.hollow = (x, y, z) => { const [, a, b, e] = out(y), [, p, q, deep] = cup(y); return max(bowl(x, e + (b - x) * .44 - z, p, q, deep, 9), y - .972); };
+  CAT.shapes = {
+    /** Its muzzle: one soft cushion with a dent under the nose. */
+    head: (x, y, z) => { const Y = y + CAT.rest.head.at[1], Z = z + CAT.rest.head.at[2]; return smin(h(x, Y, Z), egg(x, Y, Z, 0, .566, .2, .118, .066, .1145) * .8, .045) + .004 * exp(-((x / .012) ** 2)) * ss(.6, .57, Y) * ss(.535, .55, Y) * ss(.2, .27, Z); },
+    /** An ear like a cup, grown out of the head behind it. */
+    ear: (x, y, z) => { const [, a, b, e, deep] = out(y), o = smax(bowl(x, e + (b - x) * .44 - z, a, b, deep, .02), y - 1, .006), g = h(x, y, z) + .004; return max(smax(smin(o, g, .001 + .036 * ss(.02, -.03, z - .02)), -hollow(x, y, z), .011), o - .034); },
+    /** A front leg down from the shoulder, with a round paw. */
+    arm: (x, y, z) => smin(smin(stick(x, y, z, [.004, .012, -.012], [.004, -.13, .012], .074, .066), stick(x, y, z, [.004, -.13, .012], [0, -.25, .044], .066, .0535), .03), soft(x, y, z, 0, -.2855, .0665, .061, .0495, .079, 2.5), .03) + toes(x, .11, .135, z, -.27, -.245, y),
+    /** A hind leg: the big soft thigh, then the long foot with its toes to the front. */
+    leg: (x, y, z) => { const foot = soft(x * (1 - .9 * (z - .015)), y, z, 0, -.263, .018, .0655, .05, .103, 2.6); return smin(smin(soft(x, y, z, .006, -.04, -.008, .1, .158, .122, 2.15), stick(x, y, z, [.004, -.1, -.004], [0, -.235, -.002], .088, .064), .05), foot, .035) + toes(x, .085, .115, z, -.235, -.205, y); },
+  };
+  CAT.head = own(CAT.head, CAT.rest.head); CAT.body = own(CAT.body, CAT.rest.body); CAT.shapes.body = CAT.body.f; }
+export const FORMS = { cat: CAT, robin: BIRD, owl: BIRD, duck: DUCK, bunny: BUNNY, hedgehog: HOG, frog: FROG };

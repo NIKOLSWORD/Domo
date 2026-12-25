@@ -1,6 +1,6 @@
 // Games with Domo: lift him up and let him drop, high five, snowballs, soap bubbles, fireworks and the countdown to New Year.
 // This file comes with the first visit, or when there is something to celebrate. It plays; the page (scene.js) counts and talks.
-import * as T from './three-1cf3b209.js'; import { Domo } from './domo-df237ab0.js'; import { clamp, mix, ss } from './domo-make-2035624a.js'; import { AT, ball, snowAt, stickG } from './domo-place-df237ab0.js';
+import * as T from './three-1cf3b209.js'; import { Domo } from './domo-44a86a66.js'; import { clamp, mix, ss } from './domo-make-2035624a.js'; import { AT, ball, snowAt, stickG } from './domo-place-44a86a66.js';
 const { face, hands, once, up, MOVES, UP, V, AIR, info } = Domo.kit, { sin, cos, abs, max, min, exp, PI, hypot, random, sqrt, round } = Math;
 const G = 15, HOLD = .55, MID = 1.25; // how fast things fall; how far in front he hangs; the height he turns around in the air
 const some = L => L[random() * L.length | 0];
