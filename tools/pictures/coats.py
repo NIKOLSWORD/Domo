@@ -67,7 +67,9 @@ def main(cut, maps, out, name):
             chroma = c / np.maximum(c.sum(-1, keepdims=True), 1); pc = pal / pal.sum(1, keepdims=True); lum = c.mean(-1); pl = pal.mean(1); dist = ((chroma[..., None, :] - pc) ** 2).sum(-1) * 900 + ((lum[..., None] - pl) / 255) ** 2 * S.get('light', 1.2); cls = dist.argmin(-1)
             M = np.eye(3); 
             Nv = N.copy(); Nv[..., 0] = np.abs(N[..., 0]) * half; lo, hi = S.get('span', {}).get(t['part'], (-9, 9)); own = (P[..., 1] > lo) & (P[..., 1] < hi); t[v] = dict(c=c, good=good & seen & own, f=f, cls=cls, N=Nv); g = t[v]['good'] & (f > .25); X.append(harm(Nv[g])); Y.append(np.log(np.maximum(c[g].mean(-1), 8))); K.append(cls[g])
-        X, Y, K = np.concatenate(X), np.concatenate(Y), np.concatenate(K); n = len(pal); A = np.concatenate([X, np.eye(n)[K]], 1); w = np.ones(len(Y))
+        X, Y, K = np.concatenate(X), np.concatenate(Y), np.concatenate(K); n = len(pal)
+        if len(Y) < 50: res[v] = None; continue
+        A = np.concatenate([X, np.eye(n)[K]], 1); w = np.ones(len(Y))
         for _ in range(4):
             sol = np.linalg.lstsq(A * w[:, None], Y * w, rcond=None)[0]; r = Y - A @ sol; w = 1 / np.maximum(np.abs(r) / .08, 1)
         ref = np.array(S.get('facing', {}).get(v, dict(front=[0, .35, .94], side=[half * .94, .35, 0], back=[0, .35, -.94])[v])); res[v] = (sol, harm(ref) @ sol[:8]); print(name, v, 'light', np.round(sol[:8], 2), 'colours', np.round(np.exp(sol[8:] + res[v][1])).astype(int), 'left over', round(float(np.std(r)), 3), 'spots', np.bincount(K, minlength=n))
@@ -75,13 +77,17 @@ def main(cut, maps, out, name):
     for t in T:
         num = np.zeros((t['n'], t['n'], 3)); den = np.zeros((t['n'], t['n'])); 
         for v in views:
+            if not res[v]: continue
             q = t[v]; sol, base = res[v]; c = q['c'] / np.exp(np.clip(harm(q['N']) @ sol[:8] - base, -.5, .28))[..., None]; turn = q['f'] / np.maximum(np.hypot(q['N'][..., 0], q['N'][..., 2]), 1e-3); k = ss(*S.get('least', (.38, .58)), turn) * ss(.12, .3, q['f']) * np.exp(S.get('sharp', 7) * (q['f'] - 1 + S.get('trust', {}).get(v, 0))) * q['good']; num += c * k[..., None]; den += k
-        ok = den > 1e-6; c = fill(num / np.maximum(den, 1e-9)[..., None], ok); x, y, r = t['at']; o = r + 2; e = t['n'] // 2 - o; atlas[y - o:y + o, x - o:x + o] = c[e:-e, e:-e]; full[y - o:y + o, x - o:x + o] = True; t['ok'] = ok
+        ok = den > 1e-6; c = fill(num / np.maximum(den, 1e-9)[..., None], ok); x, y, r = t['at']
+        if 'paint' in S:  # plain colours by a rule, only the fine hair from the drawing
+            blur = lambda a: nd.gaussian_filter(a, S.get('soft', 5)); w = np.maximum(blur(ok.astype(float)), 1e-3); hair = np.where(ok, c.mean(-1), 0); hair = np.where(ok, hair / np.maximum(blur(hair) / w, 1), 1); far = ss(1, 6, nd.distance_transform_edt(ok)); hair = 1 + (np.clip(hair, .72, 1.3) - 1) * far; c = S['paint'](t['part'], *[t['m'][..., q] for q in range(3)]) * hair[..., None] ** S.get('detail', 1)
+        o = r + 2; e = t['n'] // 2 - o; atlas[y - o:y + o, x - o:x + o] = c[e:-e, e:-e]; full[y - o:y + o, x - o:x + o] = True; t['ok'] = ok
     for part, spec in S.get('flat', {}).items():  # wings and ears: cut straight out of a view
-        x, y, w, h = info['coat'][part]; k, cx, g = spec['view']; im = np.asarray(Image.open(f'{cut}/{name}-{k}.png')).astype(float); un = spec.get('unit', U); piece = info['cuts'][part]; (x0, y0), (x1, y1) = piece['box']; jj = (np.arange(w) + .5) / w * (x1 - x0) + x0; ii = y1 - (np.arange(h) + .5) / h * (y1 - y0); J, I = np.meshgrid(cx + jj * un, g - ii * un); d = Image.new('L', (im.shape[1], im.shape[0]), 0); ImageDraw.Draw(d).polygon([(cx + a * un, g - b * un) for a, b in piece['line']], fill=255); dd = ImageDraw.Draw(d); [dd.polygon([(cx + a * un, g - b * un) for a, b in q], fill=0) for q in spec.get('hide', [])]; ok = nd.binary_erosion((np.asarray(d) > 0) & (im[..., 3] > 200), iterations=spec.get('in', 9))
+        x, y, w, h = info['coat'][part]; k, cx, g = spec['view']; im = np.asarray(Image.open(f'{cut}/{name}-{k}.png')).astype(float); un = spec.get('unit', U); piece = info['cuts'][part]; (x0, y0), (x1, y1) = piece['box']; sx = -1 if spec.get('flip') else 1; mx, my = spec.get('shift', (0, 0)); jj = (np.arange(w) + .5) / w * (x1 - x0) + x0; ii = y1 - (np.arange(h) + .5) / h * (y1 - y0); J, I = np.meshgrid(cx + (sx * jj + mx) * un, g - (ii + my) * un); d = Image.new('L', (im.shape[1], im.shape[0]), 0); ImageDraw.Draw(d).polygon([(cx + (sx * a + mx) * un, g - (b + my) * un) for a, b in piece['line']], fill=255); dd = ImageDraw.Draw(d); [dd.polygon([(cx + a * un, g - b * un) for a, b in q], fill=0) for q in spec.get('hide', [])]; ok = nd.binary_erosion((np.asarray(d) > 0) & (im[..., 3] > 200), iterations=spec.get('in', 9))
         c = fill(im[..., :3], ok); lum = c.mean(-1); soft = nd.gaussian_filter(np.where(ok, lum, 0), 38) / np.maximum(nd.gaussian_filter(ok.astype(float), 38), 1e-3); c = fill(c * (np.median(lum[ok]) / np.maximum(soft, 20))[..., None] ** spec.get('even', .75), ok); c = np.stack([nd.map_coordinates(nd.gaussian_filter(c[..., q], .8), [I - .5, J - .5], order=1, mode='nearest') for q in range(3)], -1)
         if 'tint' in spec: l = c.mean(-1, keepdims=True); m = np.median(l); c = hexc(spec['tint']) * np.clip(l / m, .6, 1.35) ** spec.get('deep', .8)
-        atlas[y:y + h, x:x + w] = c; full[y:y + h, x:x + w] = True
+        atlas[y:y + h, x:x + w] = c * (lambda a, b: (a + (b - a) * np.linspace(1, 0, h)[:, None])[:, None, :])(*[np.array(q, float) for q in spec.get('lift', ([1, 1, 1], [1, 1, 1]))]); full[y:y + h, x:x + w] = True
     atlas = fill(atlas, full) * np.array(S.get('gain', [1, 1, 1])); os.makedirs(out, exist_ok=True); im = Image.fromarray(atlas.clip(0, 255).astype(np.uint8)); im.save(f'{out}/coat-{name}.png'); im.save(f'{out}/coat-{name}.webp', quality=86, method=6); print(name, im.size, os.path.getsize(f'{out}/coat-{name}.webp') // 1024, 'KB')
     if S.get('show'): pass
 for n in sys.argv[4:]: main(*sys.argv[1:4], n)
