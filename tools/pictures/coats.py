@@ -83,6 +83,7 @@ def main(cut, maps, out, name):
         if 'paint' in S:  # plain colours by a rule, only the fine hair from the drawing
             blur = lambda a: nd.gaussian_filter(a, S.get('soft', 5)); w = np.maximum(blur(ok.astype(float)), 1e-3); hair = np.where(ok, c.mean(-1), 0); hair = np.where(ok, hair / np.maximum(blur(hair) / w, 1), 1); far = ss(1, 6, nd.distance_transform_edt(ok)); hair = 1 + (np.clip(hair, .72, 1.3) - 1) * far; c = S['paint'](t['part'], *[t['m'][..., q] for q in range(3)]) * hair[..., None] ** S.get('detail', 1)
         if 'base' in S: c = c + (S['base'](t['part'], *[t['m'][..., q] for q in range(3)]) - c) * ss(0, S.get('reach', 9), nd.distance_transform_edt(~ok))[..., None]  # far from everything drawn: a colour by rule
+        if S.get('parting', 1) and t['m'][t['n'] // 2, t['n'] // 2, 2] < 0: c = parting(c)  # seen from behind
         if 'retouch' in S: c = S['retouch'](t['part'], c, *[t['m'][..., q] for q in range(3)])
         o = r + 2; e = t['n'] // 2 - o; atlas[y - o:y + o, x - o:x + o] = c[e:-e, e:-e]; full[y - o:y + o, x - o:x + o] = True; t['ok'] = ok
     for part, spec in S.get('flat', {}).items():  # wings and ears: cut straight out of a view
@@ -98,4 +99,9 @@ def main(cut, maps, out, name):
         atlas[y:y + h, x:x + w] = c; full[y:y + h, x:x + w] = True
     atlas = fill(atlas, full) * np.array(S.get('gain', [1, 1, 1])); os.makedirs(out, exist_ok=True); im = Image.fromarray(atlas.clip(0, 255).astype(np.uint8)); im.save(f'{out}/coat-{name}.png'); im.save(f'{out}/coat-{name}.webp', quality=86, method=6); print(name, im.size, os.path.getsize(f'{out}/coat-{name}.webp') // 1024, 'KB')
     if S.get('show'): pass
+def parting(c, w=10):
+    """The drawings have a fold down the middle of the back view; on a round head it looks like a seam. Only the brightness of that strip is evened out, the hair stays."""
+    m = c.shape[1] // 2; L = nd.gaussian_filter(c, (4, 1.2, 0)); a, b = L[:, m - w - 4:m - w].mean(1), L[:, m + w:m + w + 4].mean(1); u = (np.arange(-w, w) + .5 + w) / (2 * w); want = a[:, None] * (1 - u)[None, :, None] + b[:, None] * u[None, :, None]; k = np.clip(want / np.maximum(L[:, m - w:m + w], 6), .8, 1.9); e = ss(0, .25, np.minimum(u, 1 - u))[None, :, None]; c = c.copy(); c[:, m - w:m + w] *= 1 + (k - 1) * e; return c
+
+
 for n in sys.argv[4:]: main(*sys.argv[1:4], n)

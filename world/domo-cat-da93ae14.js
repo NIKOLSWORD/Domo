@@ -1,9 +1,9 @@
 // The cat. Shape, coat and faces follow the family's own character sheet: a small plush tabby who lives with Domo.
 import * as T from './three-1cf3b209.js';
 import { clamp, mix, ss, smin, smax, hex, blend, net } from './domo-make-5bdda191.js';
-import { FORMS, skin, egg, front as meet } from './domo-forms-44b882af.js';
-import { solid, coat, dressed, on, lump, stroke, eyes } from './domo-soft-44b882af.js';
-import { drape } from './domo-place-44b882af.js';
+import { FORMS, skin, egg, front as meet } from './domo-forms-da93ae14.js';
+import { solid, coat, dressed, on, lump, stroke, eyes } from './domo-soft-da93ae14.js';
+import { drape } from './domo-place-da93ae14.js';
 const { sin, cos, abs, max, min, PI, hypot, sqrt } = Math, CAT = FORMS.cat;
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rest = () => new Promise(f => setTimeout(f)), INK = '#2A1F1B', FUR = { len: .0078, dense: 196, shells: 5, lean: 1.2 }, UP = .0068;
 /** Its head, seen from the head's own middle. One unit is its height when it sits. */

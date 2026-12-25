@@ -220,7 +220,7 @@ const EARTH = { morning: [.8, .83, .87], day: [1, 1, 1], evening: [.88, .77, .66
 const MORE = /^(ice|chili|lemon|melon|corn|pizza|donut|banana|carrot|cocoa)$/; // these live in domo-snack.js
 export class Domo {
   constructor(canvas, { calm = false, known } = {}) { this.known = known;
-    this.kit = kit; this.grips = [null, null]; this.tip = V(AT[0], 2, AT[2]); this.bow = { value: V(AT[0], 0, 0) }; this.earth = { value: V(1, 1, 1) }; this.haze = { value: { x: .6, y: .75, z: .9, w: 0 } }; this.canvas = canvas; this.calm = calm; const r = this.r = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' }); r.debug.checkShaderErrors = false; r.setClearColor(0, 0);
+    this.kit = kit; this.grips = [null, null]; this.tip = V(AT[0], 2, AT[2]); this.perch = V(AT[0], 2, AT[2]); this.bow = { value: V(AT[0], 0, 0) }; this.earth = { value: V(1, 1, 1) }; this.haze = { value: { x: .6, y: .75, z: .9, w: 0 } }; this.canvas = canvas; this.calm = calm; const r = this.r = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' }); r.debug.checkShaderErrors = false; r.setClearColor(0, 0);
     this.scene = new T.Scene(); this.cam = new T.PerspectiveCamera(24, 1, .1, 60); this.bars = this.dots = this.long = 0; this.sun = V(3.2, 5, 5).normalize();
     this.s = {}; this.v = {}; this.t = 0; this.last = 0; this.act = null; this.snow = this.snowR = this.slip = 0; this.warm = .5; this.mood = 'idle'; this.look = null; this.nextIdle = 3; this.blink = 2; this.lip = 34; this.view = { x: -.62, h: 3.75, w: 0, top: 0 }; this.goal = { ...this.view }; this.wear = { party: 0, suit: '' }; this.closet = {}; this.cut = {}; this.at = { x: 0, z: 0 };
   }
@@ -359,7 +359,7 @@ void main() { vec3 c = texture2D(map, vU.xy).rgb; const vec2 at = vec2(.47, .33)
   spring(dt) {
     const L = this.post; if (!L?.g) return; const on = this.tugs || 0, want = on + (this.gust || 0) * (.045 + .02 * sin(this.t * 4.3)), w = on > .1 ? 9.5 : 12, z = on > .1 ? .3 : .075;
     let n = Math.ceil(dt / .01); for (const h = dt / n; n-- > 0;) { L.v += ((want - L.B) * w * w - 2 * z * w * L.v) * h; L.B = clamp(L.B + L.v * h, -.7, 1.3); }
-    bend(L); if (this.bow) this.bow.value.set(AT[0], L.g.position.y, L.B / (TALL * LOW)); this.along(L.tip[1], this.tip, L.tip[0], L.tip[2]);
+    bend(L); if (this.bow) this.bow.value.set(AT[0], L.g.position.y, L.B / (TALL * LOW)); this.along(L.tip[1], this.tip, L.tip[0], L.tip[2]); this.along(L.perch[1], this.perch, L.perch[0], L.perch[2]);
   }
   /** A point of the post, at a height, however far it bends. */
   along(y, to = V(), x = 0, z = 0) { const L = this.post, [a, b] = bent(L.B, x, y); return to.set(AT[0] + a * LOW, L.g.position.y + b * LOW, AT[2] + z * LOW); }
