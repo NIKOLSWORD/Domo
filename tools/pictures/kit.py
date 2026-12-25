@@ -81,7 +81,7 @@ def tube(name, P, r, m, n=20, k=6, at=(0, 0, 0)):
     """A bent rod through points; r may be a list of radii."""
     R = r if hasattr(r, '__len__') else [r] * len(P); Q = spline([tuple(p) + (q,) for p, q in zip(P, R)], k); V, F = [], []; up = Vector((0, 1, 0))
     for i, q in enumerate(Q):
-        a = Vector(Q[max(0, i - 1)][:3]); b = Vector(Q[min(len(Q) - 1, i + 1)][:3]); t = (b - a).normalized(); u = t.cross(up); u = (u if u.length > 1e-4 else t.cross(Vector((0, 0, 1)))).normalized(); v = t.cross(u)
+        a = Vector(Q[max(0, i - 1)][:3]); b = Vector(Q[min(len(Q) - 1, i + 1)][:3]); t = (b - a).normalized(); u = t.cross(up) if not i else u - t * u.dot(t); u = (u if u.length > 1e-4 else t.cross(Vector((0, 0, 1)))).normalized(); v = t.cross(u)  # carried along, so that a bend never twists it
         for j in range(n): c = 2 * pi * j / n; p = Vector(q[:3]) + (u * cos(c) + v * sin(c)) * q[3]; V.append(tuple(p + Vector(at)))
     for i in range(len(Q) - 1):
         for j in range(n): a = i * n + j; b = i * n + (j + 1) % n; F.append((a, b, b + n, a + n))
