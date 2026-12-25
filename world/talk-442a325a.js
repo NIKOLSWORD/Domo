@@ -1,6 +1,6 @@
 // He can speak: what the day brings ("Our day"), the notes on the fridge, and whatever somebody types.
 // The day is told in sentences that were recorded for him (tongue.js). Notes and typed words are read with the voice of the phone itself, while he wears his glasses; without such a voice they are not offered.
-import { dayOf } from './finds-c4b6e162.js';
+import { dayOf } from './finds-442a325a.js';
 
 const N = { one: [['The shopping is done.', 'Всё куплено.'], ['One thing to buy.', 'Нужно купить одну вещь.'], ['Two things to buy.', 'Нужно купить две вещи.'], ['Three things to buy.', 'Нужно купить три вещи.'], ['Four things to buy.', 'Нужно купить четыре вещи.'], ['Five things to buy.', 'Нужно купить пять вещей.'], ['Six things to buy.', 'Нужно купить шесть вещей.'], ['Seven things to buy.', 'Нужно купить семь вещей.'], ['Eight things to buy.', 'Нужно купить восемь вещей.'], ['Nine things to buy.', 'Нужно купить девять вещей.'], ['Ten things to buy.', 'Нужно купить десять вещей.'], ['A whole mountain to buy!', 'Покупок целая гора!']],
   rem: [['', ''], ['One reminder today.', 'Сегодня одно напоминание.'], ['Two reminders today.', 'Сегодня два напоминания.'], ['Three reminders today.', 'Сегодня три напоминания.'], ['Four reminders today.', 'Сегодня четыре напоминания.'], ['Five reminders today.', 'Сегодня пять напоминаний.'], ['So many reminders today!', 'Напоминаний сегодня много!']] };

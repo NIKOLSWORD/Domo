@@ -1,6 +1,6 @@
 // "Today with Domo": the few little things that wait every day, as five pictures under the title of a visit. Whatever is done gets a tick; nothing of it can be missed or lost.
 // On the button that leads there a dot says that something waits. Only the days on which something was done are counted, on this phone (nest_day).
-import { dayOf } from './finds-c4b6e162.js';
+import { dayOf } from './finds-442a325a.js';
 
 const KINDS = { find: [0, 'The find of the day', 'Находка дня'], abc: [1, 'Letters', 'Буквы'], word: [2, 'Words', 'Слова'], treat: [3, 'A treat for Domo', 'Угощение для Домо'], tree: [4, 'Our tree', 'Наше дерево'], talk: [0, 'Our day', 'Наш день', 'tlk'] };
 

@@ -1,7 +1,7 @@
 // Who drops in on Domo and when: the page's side of domo-guests.js. Each animal has its season and its hours; the frog comes with the rain, the owl at night.
 // They come on their own, and more often the better friends they are: every visit with a meal adds a heart, up to five. Whoever has all five comes when it is
 // called by name, unless it sleeps. The first call of a day is always answered. Kept on this phone (nest_pals).
-import { dayOf } from './finds-c4b6e162.js';
+import { dayOf } from './finds-442a325a.js';
 
 /** Name; the same as somebody who is called or fed; what he says when it comes, and when it is an old friend; its treat, what he says with it; when it is to be seen. The order is the order of the pictures in pals.webp and of the treats in kitty3.webp. */
 const T = `robin|Robin|Малиновка|the robin|малиновку|Look, a robin!|Смотрите, малиновка!|The robin is back!|Малиновка снова тут!|Seeds|Зёрнышки|Come, eat out of my hand.|Лети сюда, ешь прямо с ладошки.|in winter|зимой

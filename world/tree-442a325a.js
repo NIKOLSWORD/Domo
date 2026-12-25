@@ -1,6 +1,6 @@
 // The family's tangerine tree: what happens on which day, what he says about it, and what is kept. It is looked after once a day (a day begins at five); a day
 // that was missed never harms it, it simply waits. Counted on this phone (nest_tree). The tree itself, and the way he looks after it: domo-tree.js
-import { dayOf } from './finds-c4b6e162.js';
+import { dayOf } from './finds-442a325a.js';
 
 /** The days that have something of their own. */
 const T = `0|There. Now it sleeps, and tomorrow we look.|Вот так. Теперь она поспит, а завтра посмотрим.

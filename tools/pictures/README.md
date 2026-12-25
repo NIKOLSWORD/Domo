@@ -1,6 +1,6 @@
 # The pictures of the fridge, the food and the games
 
-The fridge in the close view (`world/v1/cooler-*.webp`) and the 102 foods (`world/v1/food.webp`) are rendered with Blender from the
+The fridge in the close view (`world/v1/cooler-*.webp`) and the 139 things a family buys (`world/v1/food2.webp`) are rendered with Blender from the
 scripts in this folder, so that they have the same soft clay look as Domo. The fridge follows the family's own drawing of it.
 
 | Picture | What it is |
@@ -8,12 +8,12 @@ scripts in this folder, so that they have the same soft clay look as Domo. The f
 | `cooler-open.webp` 964 x 1991 | the fridge without its doors: shelves, drawer, freezer |
 | `cooler-up.webp`, `cooler-low.webp` | the two doors from outside |
 | `cooler-up-in.webp`, `cooler-low-in.webp` | the two doors from inside |
-| `food.webp` 1920 x 1440 | 12 x 9 foods of 160 x 160; `PICS` in `index.html` names them in this order |
+| `food2.webp` 1920 x 1920 | 12 x 12 of 160 x 160; `PICS` in `index.html` names them in this order. New ones go to the end, so that the others keep their numbers. `listpics.py <folder with the large pictures> <index.html> <food2.webp> fridge` |
 | `games2.webp` 1218 x 174 | the buttons under Play: snowballs, ball, high five, bubbles, fireworks, letters, words (order of `GAMES` in `world/src/scene.js`) |
-| `list.webp` 1344 x 1008 | the same foods for the rows of the shopping list and for Domo's basket, 112 x 112 each, all about equally large and with a faint warm edge, so that milk and flour show on the light page. `listpics.py <folder with the large pictures> <index.html> <list.webp>` |
+| `list2.webp` 1344 x 1344 | the same things for the rows of the shopping list and for Domo's basket, 112 x 112 each, all about equally large and with a faint warm edge, so that milk and flour show on the light page. `listpics.py <folder with the large pictures> <index.html> <list2.webp>` |
 | `splat.webp` 1152 x 384 | three snowballs that hit the glass of the screen |
-| `news13.webp` 3168 x 176 | "New in Domo": Domo waving, the games, the fridge, Domo singing, the phone, Domo with his guitar, his bundle, the lamp, what grows beside him, Domo with pizza, his long arms, the cat with its wool, the cat, the robin with the bunny, a letter on its balloon, the tangerine tree, Domo reading with his glasses, Domo with his shopping basket (numbers 0 to 17 in `NEWS` in `index.html`). Domo, the cat, the visitors and the fridge are cut out of the running app; the phone and the notes come from `news.py` |
-| `news12.webp` | the row of the last version, for its pages that are still open; may go with the next release |
+| `news14.webp` 3344 x 176 | "New in Domo": Domo waving, the games, the fridge, Domo singing, the phone, Domo with his guitar, his bundle, the lamp, what grows beside him, Domo with pizza, his long arms, the cat with its wool, the cat, the robin with the bunny, a letter on its balloon, the tangerine tree, Domo reading with his glasses, Domo with his shopping basket, popcorn with socks and sugar (numbers 0 to 18 in `NEWS` in `index.html`). Domo, the cat, the visitors and the fridge are cut out of the running app; the phone and the notes come from `news.py` |
+| `news13.webp`, `food.webp`, `list.webp` | the pictures of the last version, for its pages that are still open; may go with the next release |
 | `wait-still*.webp`, `wait-peek*.webp` | Domo before the 3D view is awake: `still` on Today, `peek` on the other pages, `-snow`, `-wide` for wide phones and tablets, `-evening`, `-night`; photographed from the running app |
 | `finds-<page>.webp`, `../f1/<name>.webp` | what Domo brings home, a hundred things: the album's sheets (stickers of 200 x 200, four in a row) and each thing large (440 x 440). `finds.py` makes the pictures, `pack.py` cuts them to size; names, lines and special days are in `world/src/finds.js`. The large ones are not in the Android app: it loads them from the site |
 | `grown.webp` 1980 x 330 | what grows beside Domo, whole: snowman, fir tree, snowdrops, tulips, sunflower, pumpkin (order of `KINDS` in `world/src/grow.js`). Photographed from the running app with `picture()` in `world/src/domo-grow.js` |

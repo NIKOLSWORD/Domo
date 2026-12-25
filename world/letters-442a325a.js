@@ -1,6 +1,6 @@
 // The letters Domo learns and the words he makes of them: what hides today, what he knows already, what he says about it, the page in the album.
 // The clay letters, the balloons and his moves are in domo-letters.js, his recorded voice in domo-sound.js (world/s5).
-import { dayOf, shuffle } from './finds-c4b6e162.js';
+import { dayOf, shuffle } from './finds-442a325a.js';
 
 /** Three letters a day: two hide around him, the third is won with the balloons. In this order every day brings at least two new words. */
 const ORDER = { en: 'MAPBELNOWCHTKRSDFUIJQGXZVY', ru: 'МАПДКОЛТУБИНГЕРВЗСЁЖЦЙЧЮФЫЯХШЬЩЪЭ' }, SHEET = { en: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', ru: 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ' };
@@ -92,7 +92,7 @@ export function letters(app, ask) {
     /** A letter of the word was chosen: `b` its button, `x` where it stands under the picture. */
     put(i, b, x) {
       const t = now?.tiles[i], d = ask.d(); if (!t || t.used || now.at >= now.w.length) return; if (t.c !== now.w[now.at]) { now.miss++; ask.feel('soft'); ask.fx('pop2', { v: .5, rate: .7 }); d?.abc?.no(); b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); if (now.miss > 1) { const j = now.tiles.findIndex(q => !q.used && q.c === now.w[now.at]), e = b.parentElement.children[j]; e?.classList.remove('here'); void e?.offsetWidth; e?.classList.add('here'); } return; }
-      t.used = 1; now.miss = 0; b.classList.add('used'); b.classList.remove('here', 'nope'); ask.feel('light'); ask.fx('pop1', { v: .55, rate: 1 + now.at * .06 }); const n = now.at++; d?.abc?.set(n, x); if (document.activeElement === b) b.parentElement.querySelector('button:not(.used)')?.focus({ preventScroll: true }); b.disabled = true; if (!d) ask.words([...now.w].map((c, j) => j < now.at ? c : '_').join(' '), false);
+      t.used = 1; now.miss = 0; b.classList.add('used'); b.classList.remove('here', 'nope'); ask.feel('light'); ask.fx('pop1', { v: .55, rate: 1 + now.at * .06 }); const n = now.at++; d?.abc?.set(n, x, b); if (document.activeElement === b) b.parentElement.querySelector('button:not(.used)')?.focus({ preventScroll: true }); b.disabled = true; if (!d) ask.words([...now.w].map((c, j) => j < now.at ? c : '_').join(' '), false);
       if (now.at < now.w.length) return; const v = read(), mine = now; if (now.isNew && !v.words[now.w]) { v.words[now.w] = v.on; save(); } /* it counts from here on */ ask.feel('ok'); setTimeout(() => { if (now !== mine) return; if (d) ask.act('speak', { text: mine.w }); if (!d || d.act?.name !== 'speak') end(); }, d ? 1250 : 500);
     },
     /** Whatever was going on is over. */

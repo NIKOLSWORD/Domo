@@ -15,8 +15,8 @@ for (const n of [...SOLO, ...GROUP]) text[n] = readFileSync(src + n + '.js', 'ut
 const once = (n, a, b) => { if (text[n].split(a).length !== 2) throw Error(`${n}: expected exactly one ${a}`); text[n] = text[n].replace(a, () => b); };
 once('domo-place', '`p-${kind}.webp`', '`${new URL(\'' + PIC + '/\', import.meta.url).href}p-${kind}.webp`');
 once('domo-soft', '`coat-${name}.webp`', '`${new URL(\'' + PIC + '/\', import.meta.url).href}coat-${name}.webp`');
-once('domo', "'food.webp'", `new URL('${PIC}/food.webp', import.meta.url).href`);
-once('domo-cart', "'list.webp'", `new URL('${PIC}/list.webp', import.meta.url).href`);
+once('domo', "'food2.webp'", `new URL('${PIC}/food2.webp', import.meta.url).href`);
+once('domo-cart', "'list2.webp'", `new URL('${PIC}/list2.webp', import.meta.url).href`);
 once('cooler', "const AT = './';", `const AT = new URL('${PIC}/', import.meta.url).href;`);
 const link = s => s.replace(/(['"])\.\/([\w-]+)\.js\1/g, (m, q, n) => { if (!name[n]) throw Error('unknown file ' + n); return `${q}./${name[n]}${q}`; });
 for (const n of SOLO) { if (/['"]\.\//.test(text[n].slice(0, 2000)) && /^\s*import /m.test(text[n].slice(0, 2000))) throw Error(n + ' imports something: it cannot stand alone'); name[n] = `${n}-${hash(text[n])}.js`; }

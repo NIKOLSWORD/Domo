@@ -269,9 +269,9 @@ def pizza():
     T = [(-.4, .32), (.4, .32), (.02, -.48), (-.02, -.48)]; L = [slab(T, .07, .025, c('#E9B568', .6)), slab([(x * .93, y * .95 + .0) for x, y in T], .095, .03, c('#FBCB52', .35, .4, .2, bump=.25, bsize=12)), tube('k', [(-.45, .31, .06), (-.3, .37, .08), (0, .4, .085), (.3, .37, .08), (.45, .31, .06)], [.05, .075, .08, .075, .05], c('#C9833E', .55, .1), 20, 8)]
     for x, y in ((-.18, .16), (.17, .13), (-.0, -.1), (.02, .26)): L += [turn([(0, 0), (.1, 0), (.105, .01), (.095, .022), (0, .018)], shine('#C8402F'), .006, (x, y, .09))]
     L += [leaf((.04, .06, .115), .5, .2, .13, .08), leaf((-.1, -.02, .11), 2.2, .2, .11, .07), ball('o', .035, c('#3A3A3A', .3, .6), (.1, .0, .1), (1, 1, .5), n=16), ball('o', .035, c('#3A3A3A', .3, .6), (-.05, .12, .1), (1, 1, .5), n=16)]; tilt(L, .95, (0, .0, .42))
-def sack(col, grain, sign, seed=1, r=.022, sc=(1, 1, 1.7)):
+def sack(col, grain, sign, seed=1, r=.022, sc=(1, 1, 1.7), n=420, wide=.255):
     m = c(col, .85, 0, .1, bump=.25, bsize=80); fruit('s', [(0, 0), (.27, .0), (.34, .08), (.345, .3), (.3, .48), (.27, .56), (.3, .64), (.33, .66), (.3, .67), (.24, .6), (0, .58)], m, nu=200, wob=lambda a, t: 1 + .022 * sin(9 * a + 4 * t) * step(.2, .6, t) + .014 * sin(5 * a)); rnd.seed(seed); q = c(grain, .5, .15, .3); ball('m', .25, q, (0, 0, .58), (1, 1, .55)); 
-    for i in range(420): a = rnd.uniform(0, 2 * pi); t = math.sqrt(rnd.random()); ball('g', r, q, (.255 * t * cos(a), .255 * t * sin(a), .58 + .142 * math.sqrt(1 - .93 * t * t)), sc, (rnd.uniform(0, 3), rnd.uniform(0, 3), 0), 8)
+    for i in range(n): a = rnd.uniform(0, 2 * pi); t = math.sqrt(rnd.random()); ball('g', r, q, (wide * t * cos(a), wide * t * sin(a), .58 + .142 * math.sqrt(1 - .93 * t * t)), sc, (rnd.uniform(0, 3), rnd.uniform(0, 3), 0), 8)
     sign(.345)
 @food
 def rice(): sack('#E8D3AE', '#FFFBF0', lambda r: [decal(circ(.14), r, .28, c('#6A9BC4', .6))] + [decal(turned(leafP(.13), a), r + .012, .28 + z, c('#FFFBF0', .5), dx=x) for x, z, a in ((-.05, -.01, 1.2), (.01, .035, 1.7), (.055, -.03, 1.0))])
@@ -405,9 +405,232 @@ def petfood():
     group([turn([(0, 0), (.28, 0), (.3, .02), (.25, .17), (.235, .175), (.21, .13), (0, .12)], shine('#6FA3C9'), .02)] + [ball('k', .042, c('#9A5F36', .6, .1), (.18 * math.sqrt((i + .5) / 40) * cos(i * 2.4), .18 * math.sqrt((i + .5) / 40) * sin(i * 2.4), .17 + .05 * (1 - i / 40)), (1, 1, .7), n=12) for i in range(40)], (.17, -.3, 0), (0, 0, 0), .95)
 @food
 def gift(): rbox('b', .68, .5, .46, .03, c('#D9553F', .5, .2)); rbox('l', .74, .56, .14, .03, c('#E2634B', .5, .2), (0, 0, .44)); g = c('#FBE3A6', .4, .3); rbox('r', .12, .52, .47, .012, g, (0, 0, 0), n=16); rbox('r', .12, .58, .15, .012, g, (0, 0, .438), n=16); [tube('b', [(0, 0, .58), (s * .12, -.02, .7), (s * .27, -.02, .74), (s * .29, -.0, .64), (s * .14, 0, .585), (0, 0, .585)], [.025, .045, .05, .05, .04, .025], g, 16, 7) for s in (-1, 1)]; ball('k', .06, g, (0, -.01, .6), n=24)
+# ---- what used to share one paper bag: the kitchen
+def heap(m, at, r=.17, h=.09, n=0, grain=None): return [turn([(0, 0), (r, 0), (r * .8, h * .35), (r * .4, h * .85), (0, h)], m, .05, at)] + [ball('g', rnd.uniform(.008, .015), grain or m, (at[0] + rnd.gauss(0, r * .8), at[1] + rnd.gauss(0, r * .45), .008), n=8) for _ in range(n)]
+@food
+def sugar():
+    bowl(c('#E8836B', .3, .5), .4, .27); m = mat('sugar', '#FFFFFF', .6, coat=.1, sss=.3, bump=.7, bsize=150)
+    for x, y, z, a, b, k in ((-.17, .02, .2, .15, .1, .2), (.04, .1, .2, -.1, .1, .9), (.2, -.0, .19, .2, -.15, .4), (.0, -.14, .2, .3, .1, -.3), (-.07, .0, .36, .35, .2, .6), (.12, .02, .35, -.2, .3, .15), (.02, .04, .5, .3, -.25, .5)): rbox('q', .165, .165, .165, .02, m, (x, y, z), (a, b, k), 14)
+    for x, y, k in ((.4, -.26, .5), (.24, -.42, -.25)): rbox('q', .15, .15, .15, .02, m, (x, y, 0), (0, 0, k), 14)
+@food
+def salt():
+    rnd.seed(3); w = mat('salt', '#FFFFFF', .8, sss=.3, bump=.5, bsize=160); s = c('#CDD3D8', .25, .3, 0, metal=.9); L = [turn([(0, .03), (.21, .03), (.215, .06), (.19, .36), (0, .385)], w, .03), turn([(0, 0), (.24, 0), (.25, .03), (.2, .55), (0, .55)], clear('saltglass', '#DDEBF2', .14, .55, .06), .03), turn([(0, .52), (.21, .52), (.218, .54), (.218, .62), (.18, .72), (.09, .775), (0, .78)], s, .04), band(.222, .222, .555, .6, c('#5C93CF', .4, .3), .003)]
+    group(L, (-.1, .06, 0)); heap(w, (.3, -.2, 0), .17, .1, 60); o = tube('sp', [(.12, -.36, .05), (.3, -.27, .1), (.5, -.16, .17), (.62, -.1, .24)], [.02, .018, .017, .026], c('#C8925A', .6, .1), 14, 6); ball('sb', .075, c('#C8925A', .6, .1), (.1, -.37, .045), (1.25, .9, .42), n=24); ball('sw', .06, w, (.1, -.375, .066), (1.2, .85, .5), n=20)
+def chip(r, at, rot, k=1.1):
+    o = surf('chip', lambda u, v: (r * v * cos(2 * pi * u), .8 * r * v * sin(2 * pi * u), k * ((r * v * cos(2 * pi * u)) ** 2 - .7 * (.8 * r * v * sin(2 * pi * u)) ** 2) / r + .006 * sin(r * v * cos(2 * pi * u) * 95)), painted('chip', .5, .2, .25), 120, 26); paint(o, lambda x, y, z: mixc('#FBD67C', '#E3A03A', step(.55, 1, math.hypot(x, y / .8) / r) * .8 + .12 * sin(x * 95))); o.modifiers.new('t', 'SOLIDIFY').thickness = .014; return group([o], at, rot)
+@food
+def chips():
+    H = .86
+    def f(u, v): a = 2 * pi * u; t = abs(2 * v - 1); d = .165 * (1 - min(1, t / .88) ** 2.6) ** .75 + .011; w = .33 - .035 * (1 - t ** 3); q, s = cos(a), sin(a); x = w * math.copysign(abs(q) ** .6, q); return (x, d * math.copysign(abs(s) ** .85, s) + (.007 * sin(x * 95) if t > .88 else .006 * sin(x * 16 + v * 9)), H * v)
+    b = surf('bag', f, painted('cbag', .26, .55, .05), 200, 110); paint(b, lambda x, y, z: '#F7C443' if z > H * .93 or z < H * .07 else '#FFF3D6' if abs(z - .27 - .06 * sin(x * 8)) < .014 else '#F7C443' if z < .27 + .06 * sin(x * 8) else '#DD4438'); b.location = (-.06, .12, 0); decal(circ(.165), -.175, .5, c('#FFF1CF', .45, .2), at=(-.06, .12, 0)); chip(.12, (-.06, -.085, .5), (pi / 2 - .1, .5, 0), .7)
+    chip(.185, (.4, -.2, .165), (1.12, .1, -.3), .42); chip(.165, (.13, -.34, .1), (.72, .05, .35), .42); chip(.155, (.45, -.4, .085), (.62, -.1, -.5), .42)
+@food
+def popcorn():
+    rnd.seed(5); K = lambda z: .76 + .42 * z; b = rbox('b', .6, .46, .56, .02, painted('pcb', .5, .15, .05), (0, .04, 0), n=80, shape=lambda x, y, z: (x * K(z), y * K(z), z)); paint(b, lambda x, y, z: '#DD4438' if sin((x if y < -.1 else y) / K(z) * 31.5 + 1.57) > 0 else '#FFF8EC'); decal(circ(.125, .1), -.215, .29, c('#FFF1CF', .45, .2))
+    def corn(x, y, z, k=1): [ball('p', k * rnd.uniform(.042, .062), c(('#FFF6DC', '#FFEDBE', '#FFFBF0')[i % 3], .6, .1, .35), (x + rnd.uniform(-.042, .042) * k, y + rnd.uniform(-.042, .042) * k, z + rnd.uniform(-.035, .04) * k), n=16) for i in range(6)]; ball('q', .02 * k, c('#D9953C', .5, .2), (x + rnd.uniform(-.04, .04), y - .055, z), n=10)
+    corn(0, -.17, .29, .8); mound(46, .33, .56, .23, lambda x, y, z: corn(x, .04 + y * .74, z)); corn(.42, -.28, .055); corn(-.4, -.3, .05, .9); corn(.27, -.4, .045, .85)
+@food
+def fries():
+    rnd.seed(9); H = lambda a: .44 + .11 * sin(a) + .05 * cos(2 * a); o = surf('cup', lambda u, v: ((.21 + .1 * v) * cos(2 * pi * u), (.12 + .055 * v) * sin(2 * pi * u), H(2 * pi * u) * v), c('#DD4438', .45, .2), 120, 30); o.modifiers.new('t', 'SOLIDIFY').thickness = .012; turn([(0, 0), (.21, 0), (.21, .01), (0, .012)], c('#C23A30', .5), .003, scale=(1, .57, 1)); decal(circ(.1), -.16, .22, c('#FBD67C', .4, .3)); decal(heart(.12), -.172, .225, c('#DD4438', .4, .3))
+    for i in range(30): x = rnd.uniform(-.2, .2); y = rnd.uniform(-.06, .1); l = rnd.uniform(.38, .58) + y * .7; rbox('f', .052, .052, l, .012, c(('#F9CF62', '#F6C04C', '#FBDB82')[i % 3], .5, .15, .2, bump=.1, bsize=30), (x * .75, y, .22), (rnd.uniform(-.07, .05), x * 1.0 + rnd.uniform(-.12, .12), rnd.uniform(-.5, .5)), 10)
+@food
+def bacon():
+    def strip(at, s, e):
+        rnd.seed(s); q = [rnd.uniform(0, 6) for _ in range(4)]; W = lambda x: .02 * sin(x * 9 + q[0]) + .012 * sin(x * 21 + q[1])
+        o = surf('b', lambda u, v: (-.5 + u, .235 * (v - .5) + W(-.5 + u), .034 * sin(u * 21 + q[2]) + .012 * sin(u * 9 + v * 5)), painted('bacon', .38, .4, .25), 170, 44, closed=False)
+        def f(x, y, z): k = (y - W(x)) / .235 + .5 + .035 * sin(x * 13 + q[3]) + .02 * sin(x * 31); return mixc('#F9DFCB', '#C5453A' if k < .72 else '#A93A33', max(step(.1, .16, k) * step(.44, .37, k), step(.56, .61, k) * step(.94, .89, k)))
+        paint(o, f); o.modifiers.new('t', 'SOLIDIFY').thickness = .022; return group([o], at, (1.05, e, .0))
+    strip((.01, .16, .74), 1, .07); strip((-.02, -.02, .47), 2, -.05); strip((.02, -.2, .2), 4, .04)
+@food
+def tuna():
+    s = c('#D5D8DA', .25, .2, 0, metal=.9); L = [fruit('c', [(0, 0), (.42, 0), (.445, .018), (.43, .036), (.43, .3), (.445, .318), (.42, .335), (.4, .315), (0, .315)], s, k=3), band(.431, .431, .045, .29, c('#3F7FB8', .4, .3)), band(.432, .432, .07, .265, c('#EAF4FA', .5), .006)]
+    F = spline([(-.15, .0), (-.08, .062), (.04, .066), (.12, .02), (.2, .07), (.19, 0), (.2, -.07), (.12, -.02), (.04, -.066), (-.08, -.062)], 6, True); L += [decal(F, .442, .168, c('#3F7FB8', .4, .3)), decal(circ(.012), .455, .185, c('#FFFFFF', .4), dx=-.09), tube('r', [(0, -.08, .325), (.075, -.13, .345), (.07, -.25, .355), (0, -.29, .355), (-.07, -.25, .355), (-.075, -.13, .345), (0, -.08, .325)], .018, s, 12, 6), turn([(0, .31), (.045, .31), (.045, .33), (0, .335)], s, .008, (0, -.07, 0))]; group(L, (0, .02, .1), (.42, 0, 0))
+@food
+def mustard():
+    y = shine('#F3BC2E'); turn([(0, 0), (.2, 0), (.22, .03), (.22, .46), (.18, .57), (.09, .62), (0, .62)], y, .04); turn([(0, .6), (.1, .6), (.105, .62), (.105, .68), (.05, .73), (.026, .89), (0, .895)], c('#D9553F', .4, .3), .014); band(.22, .22, .1, .42, c('#FFF6E0', .55)); p = c('#F3BC2E', .4, .3)
+    [decal(turned([(q + .062, z) for q, z in leafP(.12)], a), .226, .27, p) for a in (.785, 2.356, 3.927, 5.498)]; decal(circ(.032), .24, .27, c('#C8842A', .4, .3)); tube('l', [(-.03, -.232, .2), (.0, -.235, .16), (.02, -.234, .125)], .008, c('#5E9A48', .5), 8, 4)
+@food
+def peanut():
+    jar(c('#C68745', .5, .2, .2), c('#D9553F', .4, .3), .27, .5, sign=lambda r: [decal(turned([((.075 + .022 * cos(2 * t)) * cos(t) * 1.55, (.075 + .03 * cos(2 * t)) * sin(t) * .95) for t in (2 * pi * i / 50 for i in range(50))], .5), r, .24, c('#D9A45E', .5, .1))]); m = painted('pnut', .75, 0, .15, bump=.3, bsize=30)
+    for x, y, z, r, k in ((.36, -.27, .095, .5, 1), (.18, -.4, .09, -.5, .92)): o = surf('n', lambda u, v: ((-.17 + .34 * v), (.088 - .024 * math.exp(-((v - .5) / .12) ** 2)) * math.sqrt(max(0, 1 - abs(2 * v - 1) ** 3.2)) * cos(2 * pi * u) * (1 + .05 * sin(10 * 2 * pi * u) + .04 * sin(v * 60)), (.088 - .024 * math.exp(-((v - .5) / .12) ** 2)) * math.sqrt(max(0, 1 - abs(2 * v - 1) ** 3.2)) * sin(2 * pi * u) * (1 + .05 * sin(10 * 2 * pi * u) + .04 * sin(v * 60))), m, 100, 70); paint(o, lambda x, y, z: mixc('#E3B778', '#BE8A4A', .5 + .5 * sin(math.atan2(z, y) * 10) * .8)); group([o], (x, y, z), (0, 0, r), k)
+@food
+def beans(): sack('#D8C49C', '#A33D33', lambda r: [decal(circ(.14), r, .28, c('#FBEBCB', .6)), decal(turned([(.098 * cos(t), .066 * sin(t) - (.036 * math.exp(-(2.6 * cos(t)) ** 2) if sin(t) > 0 else 0)) for t in (2 * pi * i / 60 for i in range(60))], .3), r + .012, .28, c('#A33D33', .4, .4))], 5, .046, (.78, .72, 1.4), 190, .215)
+@food
+def cereal():
+    b = rbox('b', .56, .2, .8, .018, painted('cer', .5, .15, .05), (-.05, .12, 0), (0, 0, -.12), n=70); paint(b, lambda x, y, z: '#F6B73C' if z > .3 + .05 * sin(x * 7) else '#E8674A'); L = [decal(circ(.2), -.105, .42, c('#FFF4DD', .5)), decal([(-.15, .0), (.15, .0), (.13, -.06), (.07, -.11), (-.07, -.11), (-.13, -.06)], -.115, .41, c('#5C93CF', .4, .3))]; rnd.seed(4); L += [decal(circ(rnd.uniform(.026, .034)), -.12, .43 + .06 * (1 - (q / .12) ** 2) * rnd.random(), c(('#E9A23B', '#D98A2C')[i % 2], .5, .1), dx=q) for i, q in enumerate((-.11, -.07, -.03, .01, .05, .09, .115, -.05, .03))]; group(L, (-.05, .12, 0), (0, 0, -.12))
+    for i, (x, y, z) in enumerate(((.3, -.24, .035), (.42, -.12, .035), (.2, -.36, .035), (.38, -.34, .035), (.3, -.2, .1))): turn([(.034, .012), (.052, -.03), (.082, -.02), (.09, .01), (.08, .036), (.052, .04), (.034, .012)], c(('#E9A23B', '#F2B95A')[i % 2], .6, .1, .2, bump=.3, bsize=60), .01, (x, y, z), (.5 * (i % 2), .3 * (i % 3 - 1), 0), n=36)
+@food
+def spice():
+    m = painted('cinn', .7, .05, .1, bump=.25, bsize=40); rnd.seed(2)
+    for y, z, d, r in ((.1, .1, .02, .04), (-.1, .1, -.03, -.03), (0, .27, .01, .02)):
+        for s in (-1, 1): o = surf('c', lambda u, v, s=s: (-.44 + .88 * v + d, s * .045 + (.053 - .012 * u) * cos(2 * pi * u * 1.5 + 1.2 * s), (.075 - .016 * u) * sin(2 * pi * u * 1.5 + 1.2 * s)), m, 60, 40, closed=False); paint(o, lambda x, y, z: mixc('#B0673A', '#84451F', .5 + .5 * sin(x * 26 + y * 60) * sin(z * 70))); o.modifiers.new('t', 'SOLIDIFY').thickness = .013; group([o], (0, y + .05, z), (0, 0, r))
+    for x in (-.03, .03): tube('s', [(x + .02 * cos(a), .05 + .235 * cos(a), .165 + .215 * sin(a)) for a in (2 * pi * i / 12 for i in range(13))], .012, c('#EBDCBE', .8), 8, 4)
+    a_ = c('#8A4A26', .55, .15); L = [leafy('p', .17, .075, a_, (0, 0, 0), (0, -.25, 2 * pi * i / 8), -.1, .5) for i in range(8)] + [ball('b', .02, shine('#5A2A14'), (.1 * cos(2 * pi * i / 8), .1 * sin(2 * pi * i / 8), .035), (1.3, .8, .6), (0, 0, 2 * pi * i / 8), 12) for i in range(8)]; group(L, (.3, -.3, .13), (1.0, .1, .2), 1.05)
+@food
+def yeast():
+    m = painted('sach', .4, .3, .05); rnd.seed(6)
+    def f(u, v): a = 2 * pi * u; t = abs(2 * v - 1); d = .075 * (1 - min(1, t / .86) ** 3) + .01; q, s = cos(a), sin(a); x = .27 * math.copysign(abs(q) ** .45, q); return (x, d * math.copysign(abs(s) ** .8, s) + (.005 * sin(x * 110) if t > .86 else 0), .72 * v)
+    b = surf('s', f, m, 180, 90); paint(b, lambda x, y, z: '#E9A23B' if z > .655 or z < .2 + .03 * sin(x * 9) else '#FFF6E2'); D = [b, decal([(.13 * cos(t), .085 * max(-.35, sin(t))) for t in (2 * pi * i / 48 for i in range(48))], -.088, .4, c('#D9954A', .5, .15)), *[tube('k', [(x - .02, -.1, .425), (x, -.105, .447), (x + .02, -.102, .462)], .007, c('#FBE3B8', .6), 8, 4) for x in (-.055, 0, .055)]]; group(D, (-.1, .08, .0), (-.08, .05, .1))
+    heap(c('#CFA268', .8, 0, .1, bump=.9, bsize=60), (.3, -.2, 0), .2, .12, 90, c('#C2945A', .8))
+@food
+def croissant():
+    m = painted('croi', .42, .3, .2, bump=.1, bsize=30); K = 7
+    def f(u, v): t = 2 * v - 1; th = t * 1.42; q = (v * K) % 1; r = (.205 * max(0, 1 - abs(t) ** 2.1) ** .72 + .02) * (.9 + .17 * (1 - q) ** .7 * (abs(t) < .93)); a = 2 * pi * u; R = .36; return ((R + r * cos(a)) * sin(th), r * .92 * sin(a), (R + r * cos(a)) * cos(th))
+    o = surf('c', f, m, 72, 280)
+    def g(x, y, z): t = math.atan2(x, z) / 1.42; q = ((t + 1) / 2 * K) % 1; return mixc('#EBB161', '#A9602A', .62 * step(.55, .98, q) + .25 * step(.0, .5, q) * step(.3, .7, math.hypot(x, z) - .1) + .12 * sin(x * 40 + z * 33))
+    paint(o, g); group([o], (0, 0, .3), (-.25, .3, 0), 1.12)
+@food
+def raisins():
+    bowl(c('#F6E7CB', .35, .4), .43, .27); rnd.seed(8); A = [c(q, .5, .25, .15, bump=1.0, bsize=34) for q in ('#5B2E40', '#472234', '#6E3A34')]; O = c('#EE9A3C', .45, .3, .35, bump=.5, bsize=26)
+    mound(74, .345, .25, .17, lambda x, y, z: ball('r', rnd.uniform(.05, .062), A[rnd.randrange(3)], (x, y, z), (1.15, .85, .72), (rnd.uniform(-.6, .6), rnd.uniform(-.6, .6), rnd.uniform(0, 3)), 18)); [ball('a', .1, O, p, (1.1, 1, .4), r, 28) for p, r in (((-.17, -.2, .36), (.75, .2, 0)), ((.16, -.14, .41), (.55, -.2, .4)), ((.0, .08, .47), (.4, .1, .2)))]; [ball('r', .055, A[0], p, (1.15, .85, .7), (0, 0, k), 18) for p, k in (((.44, -.26, .04), .4), ((.34, -.36, .04), 1.6))]
+@food
+def olives():
+    bowl(c('#F6E7CB', .35, .4), .43, .27); rnd.seed(12); g = shine('#93A03A'); k = shine('#33242F'); r_ = c('#D9472F', .35, .5)
+    def ol(x, y, z):
+        a, b = rnd.uniform(-.5, .5), rnd.uniform(-.9, .9); dark = rnd.random() < .36; L = [ball('o', .088, k if dark else g, (0, 0, 0), (.92, 1.22, .92), n=26)] + ([] if dark else [ball('p', .032, r_, (0, -.101, 0), (1, .5, 1), n=14)]); group(L, (x, y, z), (a * .6, 0, b))
+    mound(26, .3, .3, .17, ol); ol(.45, -.3, .08); [leaf(p, a, .5, .3, .07, '#6F8F4A', .2, .4) for p, a in (((-.12, -.1, .47), 2.5), ((-.08, -.08, .48), 1.5))]
+@food
+def tofu():
+    w = c('#FFF9EA', .55, .1, .45, bump=.12, bsize=24); rbox('bd', 1.04, .56, .06, .025, c('#D2A46C', .6, .1, .1, bump=.15, bsize=14), (0, 0, 0)); rbox('b', .5, .36, .3, .025, w, (-.2, .05, .06), (0, 0, .1)); rbox('s', .09, .36, .3, .02, w, (.17, .02, .065), (0, .42, .06), n=20); [rbox('q', .14, .14, .14, .02, w, p, (0, 0, k), 14) for p, k in (((.38, -.13, .06), .3), ((.22, -.2, .06), -.3), ((.31, -.14, .2), .8))]
+    for i, (x, y, z) in enumerate(((-.3, -.05, .37), (-.2, .02, .37), (-.12, -.06, .37), (-.24, -.1, .37), (.33, -.16, .345))): turn([(.018, 0), (.036, 0), (.036, .022), (.018, .022), (.018, 0)], c(('#7DB851', '#5E9A48')[i % 2], .5, .2, .2), .004, (x, y, z), (.2, .1, 0), n=28)
+# ---- vegetables and fruit that had no picture of their own
+@food
+def radish():
+    m = painted('rad', .32, .45, .2)
+    for x, y, r, k in ((-.25, .06, -.22, .95), (.25, .05, .22, .95), (0, -.13, 0, 1.08)):
+        o = fruit('r', [(0, -.2), (.008, -.15), (.022, -.09), (.07, -.02), (.175, .1), (.185, .22), (.12, .32), (.04, .345), (0, .345)], m, nu=90); paint(o, lambda x, y, z: mixc('#FFF6F2', '#D22F5C', step(-.03, .055, z + .012 * sin(math.atan2(y, x) * 6)))); L = [o]
+        for i, (a, l) in enumerate(((-.5, .3), (-.1, .36), (.35, .31))): X = sin(a); L += [tube('s', [(0, 0, .33), (X * .08, 0, .42), (X * .17, 0, .5)], [.02, .016, .012], c('#A9CB6E', .5), 10, 4), leafy('l', l * .92, .25, c(('#5E9A48', '#6FAE52')[i % 2], .5, .1, .25), (X * .15, 0, .46), (0, -1.35 + abs(a) * .5, 0 if X > 0 else pi), .35, .16)]
+        group(L, (x, y, .22), (0, r, 0), k)
+@food
+def cauliflower():
+    rnd.seed(6); m = c('#FFF6E2', .7, 0, .35, bump=.6, bsize=60); turn([(0, 0), (.13, 0), (.16, .04), (.21, .2), (0, .3)], c('#DCE8B8', .5, .1, .25), .05); g = painted('cleaf', .5, .12, .25)
+    def leaf_(a, h, w):
+        def f(u, v): q = 2 * u - 1; n = math.sin(pi * min(1, .16 + .84 * v) ** .8) ** .55; b = a + q * w * n; R = .17 + .235 * sin(min(1, v * 1.15) * pi / 2) + .1 * v ** 5 - .03 * q * q * v + .012 * sin(q * 11) * v; return (R * cos(b), R * sin(b), .05 + h * v - .03 * q * q * v)
+        o = surf('leaf', f, g, 40, 36, closed=False); o.modifiers.new('t', 'SOLIDIFY').thickness = .012
+        def h_(x, y, z): d = abs((math.atan2(y, x) - a + pi) % (2 * pi) - pi) / w; return mixc('#E4EFC0' if d < .09 else mixc('#A6CC74', '#78A94C', min(1, d * 1.1)), '#DCE8B8', 1 - step(.05, .24, z))
+        paint(o, h_)
+    for i in range(6): leaf_(2 * pi * (i + .5) / 6 + pi / 2, .5, .62)
+    for i in range(5): leaf_(2 * pi * i / 5 - pi / 2, .37 if i in (0, 1, 4) else .46, .6)
+    for i in range(40):
+        a = i * 2.39996; t = math.sqrt((i + .5) / 40); x, y, z = .335 * t * cos(a), .31 * t * sin(a), .42 + .36 * math.sqrt(max(0, 1 - .9 * t * t))
+        for j in range(17): p = Vector((rnd.gauss(0, 1), rnd.gauss(0, 1), rnd.gauss(.4, 1))).normalized() * .088; ball('f', rnd.uniform(.028, .044), m, (x + p.x, y + p.y, z + p.z * .8), n=10)
+        ball('k', .085, m, (x, y, z - .02), n=16)
+@food
+def ginger():
+    m = painted('ging', .7, .05, .2, bump=.35, bsize=26); P = [(-.44, .02, .16), (-.3, 0, .2), (-.12, .0, .17), (.05, 0, .24), (.2, 0, .21), (.36, 0, .3), (.45, 0, .42)]; T = [tube('g', P, [.05, .125, .1, .145, .11, .125, .05], m, 40, 10), tube('g', [(-.24, 0, .24), (-.29, -.02, .4), (-.25, -.02, .54), (-.2, 0, .6)], [.085, .1, .085, .035], m, 34, 9), tube('g', [(.08, .02, .28), (.1, .03, .44), (.17, .02, .56), (.2, .02, .64)], [.09, .1, .085, .035], m, 34, 9), tube('g', [(.0, -.03, .16), (-.03, -.14, .1), (-.06, -.2, .08)], [.08, .085, .06], m, 34, 8)]
+    [paint(o, lambda x, y, z: mixc('#DDB67E', '#B28850', .75 * step(.8, 1, sin((x * 1.0 + z * .75) * 62 + 1.4 * sin(y * 22))) + .12 * sin(x * 31 + z * 23))) for o in T]
+    for x, y, r, k in ((.3, -.3, .35, 1), (.12, -.4, -.4, .85)): s = surf('s', lambda u, v: (.13 * v * (1 + .1 * sin(3 * 2 * pi * u + 1)) * cos(2 * pi * u), .1 * v * (1 + .1 * sin(3 * 2 * pi * u + 1)) * sin(2 * pi * u), .035), painted('gins', .5, .15, .35), 80, 24); paint(s, lambda x, y, z: mixc('#FBE7A2', '#E9C560', step(.55, .95, math.hypot(x, y * 1.3) / .13) + .15 * sin(math.hypot(x, y) * 160))); e = surf('e', lambda u, v: (.132 * (1 + .1 * sin(3 * 2 * pi * u + 1)) * cos(2 * pi * u), .102 * (1 + .1 * sin(3 * 2 * pi * u + 1)) * sin(2 * pi * u), .035 * v), c('#C99E63', .7), 80, 3); group([s, e], (x, y, .07), (.85, 0, r), k)
+@food
+def mango():
+    o = fruit('m', [(0, -.02), (.1, -.01), (.22, .06), (.29, .2), (.29, .36), (.22, .51), (.1, .59), (0, .6)], painted('man', .36, .35, .25), nu=120, wob=lambda a, t: 1 + .07 * sin(a + 2.2 * t)); paint(o, lambda x, y, z: mixc(mixc('#F8B638', '#E4563C', step(-.02, .3, x * .8 + z - .28)), '#93B24C', .75 * step(.1, -.24, x + .25 * z))); L = [o, tube('s', [(0, 0, .58), (.01, 0, .64)], [.022, .018], '#7A5A38' and c('#7A5A38', .7), 10, 3)]; group(L, (-.13, .13, .12), (0, .42, 0), 1.08); leaf((.1, .13, .72), .15, .25, .3, .1, '#5E9A48', .3)
+    y = c('#FCB530', .32, .4, .4); q = [surf('k', lambda u, v: (.27 * sin(v * pi / 2) * cos(2 * pi * u), .185 * sin(v * pi / 2) * sin(2 * pi * u), -.13 * cos(v * pi / 2)), c('#E98A3C', .4, .3, .2), 80, 20), turn([(0, -.03), (.262, -.02), (.262, .0), (0, .01)], y, .01, scale=(1, .685, 1))]
+    for i in range(-2, 3):
+        for j in range(-1, 2):
+            X, Y = i * .098, j * .104
+            if (X / .27) ** 2 + (Y / .185) ** 2 < .93: q.append(rbox('q', .083, .088, .13, .016, y, (X, Y, .0), (-Y * 2.2, X * 1.7, 0), 12))
+    group(q, (.22, -.27, .2), (.8, 0, .16), 1.12)
+@food
+def coconut():
+    h = painted('coc', .9, 0, .05, bump=1.0, bsize=36); o = ball('w', .31, h, (-.17, .16, .32), (1, 1, 1.04), n=80); paint(o, lambda x, y, z: mixc('#8A5A34', '#5F3A20', .5 + .5 * sin(math.atan2(z, x) * 26 + 7 * y))); w = c('#FFFEFA', .4, .3, .4)
+    q = turn([(0, -.29), (.12, -.268), (.22, -.19), (.28, -.08), (.292, 0), (.268, .006), (.262, .0), (.252, -.08), (.2, -.17), (.11, -.235), (0, -.255)], h, .01, n=96); paint(q, lambda x, y, z: mixc('#8A5A34', '#5F3A20', .5 + .5 * sin(math.atan2(y, x) * 26 + 9 * z))); f = turn([(0, -.2), (.1, -.185), (.17, -.125), (.208, -.05), (.216, .004), (.268, .004), (.256, -.08), (.2, -.175), (.11, -.24), (0, -.26)], w, .012, n=96); group([q, f], (.2, -.17, .28), (.95, 0, .18), 1.03)
+@food
+def lime():
+    m = c('#86B83C', .36, .4, .15, bump=.3, bsize=36); fruit('l', [(0, -.32), (.04, -.31), (.1, -.27), (.23, -.15), (.265, 0), (.23, .15), (.1, .27), (.045, .31), (0, .32)], m, at=(-.16, .12, .27), rot=(0, 1.25, .25)); halfcut(.225, '#CFE58B', '#F4FAD9', 10, (.19, -.2, .235), (1.05, 0, .28), m); leaf((-.42, .1, .38), 2.6, .7, .28, .13)
+# ---- the household
+@food
+def diapers():
+    W = c('#FFFFFF', .75, 0, .35, bump=.12, bsize=40); B = c('#8CC7E8', .6, .05, .1); arc = lambda s: [(s * (.47 - .3 * sin(t * pi / 2) ** 1.0), .46 - .37 * (1 - cos(t * pi / 2)) ** .8) for t in [i / 10 for i in range(11)]]
+    P = [(-.47, .74), (.47, .74)] + arc(1) + arc(-1)[::-1]; L = [slab(P, .38, .11, W, res=8)]
+    for s in (-1, 1): Q = arc(s); [L.append(tube('f', [(x + s * (.0 + d), y - .012, z + .012 * sin(i * 3.1 + z * 20)) for i, (x, y) in enumerate(Q)], [.022 + .007 * (i % 2) for i in range(len(Q))], W, 12, 3)) for d, z in ((0, .08), (0, .3))]
+    L += [slab([(-.4, .63), (.4, .63), (.4, .7), (-.4, .7)], .02, .008, B, (0, 0, .372))] + [slab([(s * .43, .5), (s * .27, .505), (s * .25, .545), (s * .27, .585), (s * .43, .59)][::s], .02, .008, B, (0, 0, .374)) for s in (-1, 1)] + [slab([(x, y + .36) for x, y in heart(.2)], .022, .009, c('#F49BB0', .5, .1, .1), (0, 0, .372))]
+    group(L, (0, .19, .05), (pi / 2 - .06, 0, 0), 1.14)
+@food
+def babyfood():
+    sk = c('#FBD5B5', .5, .1, .2); d = c('#5A3A2A', .5); jar(c('#F2A046', .5, .2, .3), c('#7CC0B4', .4, .3), .29, .52, sign=lambda r: [decal(circ(.135, .125), r, .245, sk), *[decal(circ(.03), r, .245, sk, dx=x) for x in (-.14, .14)], *[decal(circ(.0145, .018), r + .012, .262, d, dx=x) for x in (-.05, .05)], *[decal(circ(.024, .016), r + .012, .222, c('#F49B8C', .5), dx=x) for x in (-.082, .082)]])
+    tube('m', [(x, -math.sqrt(.316 ** 2 - x * x) - .008, .218 - .02 * cos(x / .04 * 1.57)) for x in (-.04, -.02, 0, .02, .04)], .0065, d, 8, 4); tube('h', [(.0, -.314, .368), (.022, -.322, .385), (.012, -.326, .4), (-.012, -.324, .392)], .008, d, 8, 5)
+    s = c('#F2933C', .35, .4); group([tube('t', [(0, 0, 0), (.0, 0, .25), (.02, 0, .5)], [.026, .018, .02], s, 14, 5), ball('b', .085, s, (0, 0, -.06), (.8, .42, 1.15), n=30)], (.41, -.2, .17), (-.1, .16, -.2))
+@food
+def candles():
+    w = [c(q, .5, .15, .45) for q in ('#FFF6E4', '#F6D9A6', '#F3B0A0')]; turn([(0, 0), (.44, 0), (.5, .03), (.52, .065), (.5, .07), (.44, .045), (0, .04)], c('#8CC7BE', .3, .5), .015); F = mat('flame', '#FF9A30', .5, emit='#FF9A30', glow=1.0); I = mat('flame2', '#FFE79A', .5, emit='#FFE79A', glow=1.0)
+    for (x, y), h, r, m in (((-.24, .05), .42, .13, w[1]), ((.0, .1), .62, .135, w[0]), ((.24, -.03), .3, .14, w[2])):
+        turn([(0, .04), (r, .04), (r, .04 + h), (r * .86, .055 + h), (r * .5, .035 + h), (0, .03 + h)], m, .025, (x, y, 0)); [ball('d', .024, m, (x + (r - .004) * sin(a), y - (r - .004) * cos(a), .04 + h - q), (1, .7, 2.6), n=16) for a, q in ((-.6, .06), (.35, .09), (.9, .05))]; tube('w', [(x, y, .02 + h), (x + .004, y, .11 + h)], .009, c('#4A3A30', .8), 8, 3); fruit('f', [(0, 0), (.035, .015), (.058, .06), (.045, .115), (.018, .17), (0, .2)], F, at=(x, y, .085 + h), nu=32); fruit('f', [(0, 0), (.02, .01), (.03, .04), (.018, .08), (0, .1)], I, at=(x, y - .035, .095 + h), nu=24)
+@food
+def matches():
+    R = c('#D9553F', .55, .12); K = c('#FFF1CF', .55, .1); w = c('#E9C48C', .7, 0, .15); h = c('#C2382E', .5, .15); rnd.seed(3); L = [rbox('s', .56, .2, .56, .016, R, n=20), rbox('t', .52, .165, .24, .01, K, (0, 0, .5), n=16), rbox('i', .49, .13, .02, .004, c('#8A5A34', .9), (0, 0, .735), n=8), rbox('g', .012, .16, .5, .004, c('#6B4A3E', .95, bump=.6, bsize=90), (.282, 0, .03), n=6)]
+    for i in range(9): x = -.21 + .0525 * i; q = rnd.uniform(.0, .06); y = -.04 + .04 * (i % 3); L += [rbox('m', .024, .024, .2 + q, .003, w, (x, y, .7), n=5), ball('h', .026, h, (x, y, .915 + q), (1, 1, 1.35), n=18)]
+    L += [decal(circ(.17), -.1, .29, K), decal([(x * 1.0, z) for x, z in spline([(0, -.115), (-.07, -.08), (-.08, .0), (-.03, .05), (-.01, .125), (.05, .06), (.085, -.01), (.065, -.085)], 7, True)], -.11, .285, c('#F2933C', .4, .3)), decal(drop(.12), -.122, .245, c('#FBD35C', .4, .3))]; group(L, (0, .04, .02), (-.05, -.12, .12), .98)
+@food
+def razor():
+    b = c('#4F9BB8', .35, .4); g = c('#EAF1F3', .4, .3); s = c('#DDE2E6', .2, .3, 0, metal=.95); L = [tube('h', [(0, 0, .02), (0, .0, .1), (0, -.012, .3), (0, .004, .5), (0, .03, .66)], [.045, .062, .05, .056, .036], b, 28, 8)] + [rbox('r', .075, .02, .022, .008, g, (0, -.058, .2 + .045 * i), n=8) for i in range(5)] + [rbox('k', .1, .07, .09, .025, g, (0, .02, .63), n=12)]
+    H = [rbox('f', .5, .1, .2, .03, b, n=20), rbox('i', .44, .02, .16, .008, g, (0, -.048, .02), n=8)] + [rbox('b', .4, .022, .022, .004, s, (0, -.06, .042 + .038 * i), n=6) for i in range(3)] + [rbox('t', .42, .026, .026, .01, c('#9AD0C4', .5), (0, -.056, .158), n=8)]; L.append(group(H, (0, -.01, .7), (-.12, 0, 0))); group(L, (-.22, .02, .06), (0, .5, 0), .98)
+    f = c('#FFFFFF', .6, .1, .35); [ball('f', r, f, p, (1, 1, .82), n=28) for p, r in (((.3, -.16, .08), .13), ((.42, -.1, .07), .1), ((.2, -.2, .06), .09), ((.32, -.14, .17), .09), ((.35, -.17, .24), .05))]
+@food
+def foil():
+    m = mat('foil', '#DDE3E8', .24, metal=1, bump=.3, bsize=14); b = c('#C39A68', .85); L = [turn([(.075, 0), (.17, 0), (.18, .012), (.18, .86), (.17, .872), (.075, .872)], m, .008), turn([(.06, -.012), (.082, -.012), (.082, .884), (.06, .884)], b, .003)]
+    roll = group(L, (-.43, 0, .18), (0, pi / 2, 0))
+    def f(u, v): q = v * .56; x = -.43 + .86 * u; y = -.1 - q; z = .33 * max(0, 1 - q / .5) ** 1.35 + .012 + .012 * sin(u * 9 + v * 5) * v + .007 * sin(u * 23 - v * 17) + (.0 if v < .97 else 0); return (x, y - (.03 * abs(((u * 20) % 1) * 2 - 1) if v > .985 else 0), z)
+    z = surf('sheet', f, mat('foil3', '#DDE3E8', .2, metal=1, bump=.55, bsize=9), 160, 60, closed=False); z.modifiers.new('t', 'SOLIDIFY').thickness = .005; group([roll, z], (.02, .16, 0), (0, 0, .5), 1.02)
+@food
+def plaster():
+    s = c('#EBB489', .6, .08, .2, bump=.15, bsize=60); p = c('#F9DDC2', .7, 0, .2); C = [(.4 * k + .14 * cos(a), .14 * sin(a)) for k, b in ((1, -pi / 2), (-1, pi / 2)) for a in [b + pi * i / 16 for i in range(17)]]; q = [(-.15, -.115), (.15, -.115), (.15, .115), (-.15, .115)]
+    for y, r in ((.05, .72), (-.03, -.72)): L = [slab(C, .034, .012, s), slab(q, .05, .014, p)] + [ball('d', .011, c('#D0936A', .8), (.2 * k + .06 * i * k, .055 * j, .034), (1, 1, .4), n=10) for k in (-1, 1) for i in range(3) for j in (-1, 0, 1)]; group(L, (0, y, .5), (pi / 2, r, 0), 1.0)
+@food
+def cotton():
+    w = c('#FFFFFF', .95, 0, .4, bump=.35, bsize=26); e = c('#F4F1EC', .95, 0, .3); [turn([(0, 0), (.225, 0), (.25, .022), (.25, .034), (.225, .056), (0, .058)], w if i % 2 else e, .015, (-.14 + .006 * sin(i * 2), .1 + .006 * cos(i * 3), .06 * i)) for i in range(8)]; group([turn([(0, 0), (.21, 0), (.24, .02), (.24, .04), (.21, .06), (0, .056)], w, .015)] + [tube('r', [(q * cos(t), q * sin(t), .059) for t in (2 * pi * i / 40 for i in range(41))], .006, e, 8, 2) for q in (.07, .13, .185)], (.21, -.2, .235), (1.2, 0, .22))
+    for a, x, k in ((.35, -.42, '#8CC7E8'), (-.1, -.3, '#F49BB0')): group([tube('s', [(-.24, 0, 0), (0, 0, 0), (.24, 0, 0)], .0135, c(k, .4, .2), 10, 3)] + [ball('t', .036, w, (s * .25, 0, 0), (1.7, 1, 1), n=18) for s in (-1, 1)], (x + .14, -.36, .04), (0, 0, a))
+@food
+def notebook():
+    L = [rbox('p', .55, .07, .72, .012, c('#FFFDF6', .8), (.015, .0, .01), n=12), rbox('c', .58, .02, .76, .01, c('#4F9BB8', .5, .15), (0, -.045, -.01), n=14), rbox('b', .58, .02, .76, .01, c('#3E7F99', .5, .15), (0, .045, -.01), n=14), rbox('l', .32, .008, .17, .004, c('#FFF4DD', .6), (.03, -.058, .46), n=8)] + [tube('k', [(-.13 + .32 * t, -.064, z) for t in (0, .5, 1 if z > .55 else .7)], .006, c('#C3B79C', .6), 6, 3) for z in (.575, .52)]; s = c('#D5DADD', .25, .3, 0, metal=.9)
+    L += [tube('r', [(-.265 + .045 * cos(a) - .03, .085 * sin(a), .05 + .072 * i) for a in (2 * pi * j / 12 for j in range(13))], .0105, s, 8, 3) for i in range(10)]; group(L, (-.06, .08, .02), (-.06, 0, .12)); y = c('#F2B33A', .4, .3); P = [turn([(0, 0), (.0, 0), (.012, .035), (.0, .036)], c('#4A4A4E', .5), .002), turn([(0, .03), (.011, .03), (.043, .12), (0, .121)], c('#EBCB9A', .7), .004), fruit('b', [(0, .118), (.044, .12), (.045, .3), (.045, .6), (0, .602)], y, lobes=6, deep=.12, nu=60, k=3), turn([(0, .595), (.046, .595), (.047, .65), (0, .652)], s, .004), turn([(0, .645), (.043, .645), (.044, .7), (.03, .718), (0, .72)], c('#F08A8A', .6), .012)]; group(P, (.52, -.2, .055), (.1, -.62, .1), 1.0)
+@food
+def socks():
+    def sock(at, rot, a, b, k=1):
+        P = [(0, 0, .88), (0, 0, .7), (0, 0, .5), (-.005, 0, .33), (.03, 0, .2), (.14, 0, .135), (.28, 0, .125), (.4, 0, .13), (.455, 0, .135)]; o = tube('s', P, [.125, .128, .12, .125, .142, .135, .125, .11, .045], painted('sock', .95, 0, .2, bump=.5, bsize=90, sheen=.5), 220, 48); paint(o, lambda x, y, z: b if z > .77 or x > .36 or (math.hypot(x + .06, z - .13) < .125) else ('#FFF4DD' if z > .33 and sin(z * 52) > .35 else a)); u = tube('c', [(0, 0, .775), (0, 0, .83), (0, 0, .895)], [.137, .141, .136], c(b, .95, 0, .2, bump=.5, bsize=90), 60, 5); i = turn([(0, .893), (.105, .893), (.105, .899), (0, .9)], c('#5A4038', .95), .002); group([o, u, i], at, rot, k)
+    sock((-.13, .14, .05), (0, -.1, .1), '#E8674A', '#F2B33A', .98); sock((-.1, -.14, .0), (0, .08, -.06), '#E8674A', '#F2B33A', 1)
+@food
+def screws():
+    s = c('#C9CED3', .25, .3, 0, metal=.95); r = shine('#E0523E'); y = shine('#F2B33A'); L = [fruit('h', [(0, 0), (.05, .0), (.085, .04), (.09, .14), (.075, .26), (.09, .33), (.06, .4), (0, .4)], r, lobes=6, deep=.16, nu=100), turn([(0, .385), (.058, .385), (.05, .43), (0, .435)], y, .01), turn([(0, .42), (.026, .42), (.026, .78), (0, .78)], s, .004), rbox('t', .07, .018, .09, .006, s, (0, 0, .76), n=8)]; group(L, (-.36, .08, .14), (0, .62, 0), 1.1)
+    def screw(at, rot, k=1):
+        R = lambda z: .045 * min(1, .12 + z / .11); q = turn([(0, 0), (.008, .012), (.04, .1), (.042, .36), (0, .36)], s, .006); N = 150; Z = [.02 + .29 * i / N for i in range(N + 1)]; w = tube('t', [(R(z) * cos(2 * pi * 7.5 * i / N), R(z) * sin(2 * pi * 7.5 * i / N), z) for i, z in enumerate(Z)], [.005 + .0085 * min(1, z / .1) for z in Z], s, 8, 1)
+        h = turn([(0, .33), (.042, .33), (.1, .395), (.103, .41), (.09, .424), (.05, .432), (0, .434)], s, .006); x = [rbox('x', .115, .024, .014, .003, c('#5A6068', .7), (0, 0, .426), (0, 0, a), n=6) for a in (0, pi / 2)]; group([q, w, h] + x, at, rot, k)
+    screw((.33, .02, .06), (.34, -.12, 0), 1.35); screw((-.06, -.3, .115), (-.5, 1.2, .5), 1.25)
+    group([slab(circ(.115, n=6), .07, .012, s, holes=[circ(.055)])], (.44, -.3, .02), (.3, 0, .4), 1)
+@food
+def lipstick():
+    g = c('#E3B766', .22, .4, 0, metal=.95); k = c('#3A2D34', .3, .5); p = shine('#CF2F4B'); turn([(0, 0), (.165, 0), (.17, .012), (.17, .34), (.165, .35), (0, .35)], k, .012, (-.13, .04, 0)); turn([(0, .34), (.172, .34), (.172, .385), (0, .386)], g, .006, (-.13, .04, 0)); turn([(0, .38), (.135, .38), (.135, .54), (0, .541)], g, .008, (-.13, .04, 0)); T = lambda x: .8 + .95 * x
+    def f(u, v): a = 2 * pi * u; e = min(1, v / .7); q = 1 if v < .66 else 1 - .09 * ((v - .66) / .04) if v < .7 else .91 * (1 - v) / .3; x, y = .108 * q * cos(a), .108 * q * sin(a); return (x, y, .52 + (T(x) - .52 - (.012 if .66 < v < .7 else 0)) * e if v < .7 else T(x) + .008)
+    surf('s', f, p, 90, 60, (-.13, .04, 0)); group([turn([(0, 0), (.165, 0), (.17, .012), (.17, .42), (.15, .44), (0, .44)], k, .02), band(.17, .17, .03, .06, g, .004)], (.12, -.16, .165), (0, pi / 2 - .0, .32), .92)
+@food
+def shirt():
+    m = c('#4FA3A5', .85, 0, .2, bump=.2, bsize=70, sheen=.3); N = [(.15 * cos(t), .845 - .11 * sin(t)) for t in [pi * i / 12 for i in range(13)]]; P = N[::1] + [(-.27, .82), (-.55, .6), (-.43, .44), (-.32, .52), (-.32, .04), (.32, .04), (.32, .52), (.43, .44), (.55, .6), (.27, .82)]; L = [slab(P, .16, .055, m, res=6), tube('n', [(.152 * cos(t), .845 - .115 * sin(t), .15) for t in [pi * i / 14 for i in range(15)]], .017, c('#FFF4DD', .8), 10, 3), slab([(x, y + .4) for x, y in heart(.26)], .024, .01, c('#F7C443', .6, .1), (0, 0, .15))]
+    L += [tube('h', [(-.3, .085, .152), (0, .08, .158), (.3, .085, .152)], .006, c('#3B8587', .8), 6, 5)] + [tube('h', [(s * .425, .475, .145), (s * .53, .615, .145)], .006, c('#3B8587', .8), 6, 3) for s in (-1, 1)]; group(L, (0, .1, .02), (pi / 2 - .05, 0, 0), 1.03)
+@food
+def logs():
+    b = painted('bark', .95, 0, .05, bump=1.0, bsize=16); e = painted('ring', .75, 0, .15)
+    for x, z, r, s in ((-.24, .2, .2, 1), (.24, .2, .2, 2), (.0, .56, .21, 3)):
+        o = surf('l', lambda u, v: (r * (1 + .035 * sin(5 * 2 * pi * u + s) + .02 * sin(13 * 2 * pi * u)) * cos(2 * pi * u), -.3 + .62 * v, r * (1 + .035 * sin(5 * 2 * pi * u + s) + .02 * sin(13 * 2 * pi * u)) * sin(2 * pi * u)), b, 160, 40, (x, .02, z)); paint(o, lambda x, y, z: mixc('#8A5D3B', '#5C3A22', .5 + .5 * sin(math.atan2(z, x) * 21 + 2 * sin(y * 14)))); q = surf('e', lambda u, v: (.985 * r * v * (1 + .035 * sin(5 * 2 * pi * u + s) + .02 * sin(13 * 2 * pi * u)) * cos(2 * pi * u), 0, .985 * r * v * (1 + .035 * sin(5 * 2 * pi * u + s) + .02 * sin(13 * 2 * pi * u)) * sin(2 * pi * u)), e, 120, 60, (x, -.283, z)); paint(q, lambda x, y, z: mixc('#F0CD95', '#CF9A58', (.5 + .5 * sin(math.hypot(x * 1.0 + .012 * s, z) * 190 + sin(math.atan2(z, x) * 3))) * .75 + .3 * step(.9, 1, math.hypot(x, z) / r)))
+NEW = set('sugar salt chips popcorn fries bacon tuna mustard peanut beans cereal spice yeast croissant raisins olives tofu radish cauliflower ginger mango coconut lime diapers babyfood candles matches razor foil plaster cotton notebook socks screws lipstick shirt logs carrot petfood sulguni'.split())
+def fit(side=.94, high=.9, foot=.07):
+    """Nothing is cut off at the edge: the camera steps back or aside until the whole thing is in the picture."""
+    import numpy as np
+    from bpy_extras.object_utils import world_to_camera_view as see
+    s = bpy.context.scene; cam = s.camera; bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); B = []; I = np.array(cam.matrix_world.inverted()); w = cam.data.ortho_scale if cam.data.type == 'ORTHO' else None
+    for o in s.objects:
+        if o.type not in ('MESH', 'CURVE') or o.hide_render: continue
+        e = o.evaluated_get(dg); me = e.to_mesh(); n = len(me.vertices)
+        if not n: continue
+        q = np.empty(n * 3, 'f'); me.vertices.foreach_get('co', q); q = np.c_[q.reshape(-1, 3), np.ones(n)] @ np.array(o.matrix_world).T @ I.T
+        if w: X, Y = q[:, 0] / w + .5, q[:, 1] / w + .5
+        else: f = cam.data.lens / cam.data.sensor_width; X, Y = q[:, 0] / -q[:, 2] * f + .5, q[:, 1] / -q[:, 2] * f + .5
+        B.append((X.min(), X.max(), Y.min(), Y.max())); e.to_mesh_clear()
+    B = np.array(B); x0, x1, y0, y1 = B[:, 0].min(), B[:, 1].max(), B[:, 2].min(), B[:, 3].max(); k = max(1, (x1 - x0) / side, (y1 - y0) / high)
+    if w: cam.data.ortho_scale = w * k
+    else: cam.data.lens /= k
+    cam.data.shift_x += ((x0 + x1) / 2 - .5) / k; cam.data.shift_y += (y0 - .5) / k + .5 - foot
+    print('FIT', round(k, 3), [round(float(v), 3) for v in (x0, x1, y0, y1)], flush=True)
 if __name__ == '__main__':
     OUT, PX, N, WHAT = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]; L = list(G) if WHAT == 'all' else WHAT.split(','); a, b = map(int, sys.argv[5].split('/')) if len(sys.argv) > 5 else (1, 1)
     if WHAT == 'names': print(' '.join(G)); sys.exit()
     for q in L[a - 1::b]:
-        try: scene(); G[q](); shoot(f'{OUT}/{q}.png', PX, PX, N)
+        try: scene(); G[q](); q in NEW and fit(); shoot(f'{OUT}/{q}.png', PX, PX, N)
         except Exception as e: import traceback; print('FAILED', q, repr(e), traceback.format_exc().split('\n')[-3][:300], flush=True)

@@ -1,9 +1,9 @@
 // The cat. Shape, coat and faces follow the family's own character sheet: a small plush tabby who lives with Domo.
 import * as T from './three-1cf3b209.js';
 import { clamp, mix, ss, smin, smax, hex, blend, net } from './domo-make-5bdda191.js';
-import { FORMS, skin, egg, front as meet } from './domo-forms-c4b6e162.js';
-import { solid, coat, dressed, on, lump, stroke, eyes } from './domo-soft-c4b6e162.js';
-import { drape } from './domo-place-c4b6e162.js';
+import { FORMS, skin, egg, front as meet } from './domo-forms-442a325a.js';
+import { solid, coat, dressed, on, lump, stroke, eyes } from './domo-soft-442a325a.js';
+import { drape } from './domo-place-442a325a.js';
 const { sin, cos, abs, max, min, PI, hypot, sqrt } = Math, CAT = FORMS.cat;
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rest = () => new Promise(f => setTimeout(f)), INK = '#2A1F1B', FUR = { len: .0078, dense: 196, shells: 5, lean: 1.2 }, UP = .0068;
 /** Its head, seen from the head's own middle. One unit is its height when it sits. */
@@ -71,15 +71,15 @@ const POSE = {
   fly: (c, t) => ({ by: 0, bz: -.2, lean: 1.15, long: 1.04, hu: .12, hf: -.08, hx: -.1, hy: c.eye ?? .3, hz: .1 * sin(t * 7), fl: -1.5 + .3 * sin(t * 17), fr: -1.3 - .3 * sin(t * 15), fs: .35, fx: .1, fd: 0, fz: 0, hip: 0, hb: 0, rl: .75 + .3 * sin(t * 16), rr: .45 - .3 * sin(t * 14), ho: 0, hs: .4, reach: 1.05, tp: .7, tc: .7, ty: .2, tz: .4, tw: .4, tv: 12, tl: 1 }),
   sun: (c, t) => ({ by: .2, bz: -.24, lean: -1.42, roll: .12 * sin(t * 1.1), long: 1.04, hu: .02, hf: .06, hx: -.45, hy: .5 + (c.eye || 0), hz: .35 + .1 * sin(t * 1.1), fl: -2.45 + .12 * sin(t * 2.1), fr: -2.2 - .12 * sin(t * 1.7), fs: .35, fx: .1, fd: 0, fz: 0, hip: 0, hb: 0, rl: -2.35 + .1 * sin(t * 1.9), rr: -2.6, ho: 0, hs: .4, reach: .95, tp: .02, tc: .1, ty: .5, tz: 1.1, ts: .5, tq: 1.7, tw: 0, tl: 1 }),
   /** Paws before its breast, nose on them: a nap. */
-  nap: (c, t) => { const b = sin(t * 1.35); return { by: .186 + .004 * b, bz: -.3, lean: 1.5, long: 1.17 + .012 * b, hu: .1 + .006 * b, hf: -.075, hx: .13 + .012 * b, hy: c.eye || 0, hz: .1 + (c.tip || 0), fl: -1.75, fr: -1.7, fs: -.32, fx: .12, fd: -.045, fz: -.09, rl: -1.5, rr: -1.5, ho: .2, hs: .1, hip: -.075, hb: .03, reach: .72, tp: -.1, tc: .13, ty: .85, tz: 2.35, ts: .1, tq: .9, tl: 1 }; },
+  nap: (c, t) => { const b = sin(t * 1.35); return { by: .186 + .004 * b, bz: -.3, lean: 1.5, long: 1.17 + .012 * b, hu: .1 + .006 * b, hf: -.075, hx: .13 + .012 * b, hy: c.eye || 0, hz: .1 + (c.tip || 0), fl: -1.75, fr: -1.7, fs: -.32, fx: .12, fd: -.045, fz: -.09, rl: -1.5, rr: -1.5, ho: .2, hs: .1, hip: -.075, hb: .03, reach: .72, tp: -.1, tc: .13, ty: .9, tz: 2.9, ts: .1, tq: .9, tl: 1 }; },
   /** On its belly with the head up. */
-  lie: (c, t) => { const b = sin(t * 1.7), l = c.up || 0; return { by: .19 + .003 * b, bz: -.3, lean: 1.45, long: 1.2 + .008 * b, hu: .3, hf: -.14, hx: .02 - .5 * l + .02 * sin(t * .8), hy: c.eye || 0, hz: .04 * sin(t * .6) + (c.tip || 0), fl: -1.5, fr: -1.46, fs: -.04, fx: .1, fd: -.075, fz: 0, rl: -1.5, rr: -1.5, ho: .24, hs: .14, hip: -.08, hb: .02, reach: .96, tp: -.08, tc: .1, ty: .5, tz: 1.35, ts: .4, tq: 1.6, tl: 1 }; },
+  lie: (c, t) => { const b = sin(t * 1.7), l = c.up || 0; return { by: .19 + .003 * b, bz: -.3, lean: 1.45, long: 1.2 + .008 * b, hu: .3, hf: -.14, hx: .02 - .5 * l + .02 * sin(t * .8), hy: c.eye || 0, hz: .04 * sin(t * .6) + (c.tip || 0), fl: -1.5, fr: -1.46, fs: -.04, fx: .1, fd: -.075, fz: 0, rl: -1.5, rr: -1.5, ho: .24, hs: .14, hip: -.08, hb: .02, reach: .96, tp: -.08, tc: .1, ty: .8, tz: 2.7, ts: .4, tq: 1.6, tl: 1 }; }, /* the tail lies around it: straight out it would leave the picture */
   /** Low, eyes on the prey, and the rear cannot keep still. */
   crouch: (c, t) => { const w = c.wag ?? 1, q = sin(t * 17) * .034 * w; return { by: .285 + .006 * w * sin(t * 17), bz: -.33, bx: q, lean: 1.72, roll: -q * 2, long: 1.2, hu: .1, hf: -.1, hx: -.02 - .4 * (c.up || 0), hy: c.eye || 0, hz: 0, fl: -.95, fr: -.8, fs: -.06, fx: .115, fd: .0, fz: .02, rl: .12, rr: .05, ho: .1, hs: .06, hip: -.02, hb: .02, reach: .74, tp: .32, tc: .22, ty: 0, tz: .1, tw: .3 + .15 * w, tv: 8, tl: 1 }; },
   /** Rear up, chest down, paws far ahead: good morning. */
   stretch: (c, t) => ({ by: .335, bz: -.34, lean: 1.98, long: 1.27, hu: .15, hf: -.1, hx: -.28 + .03 * sin(t * 3), hy: c.eye || 0, hz: .05 * sin(t * 2), fl: -1.32, fr: -1.27, fs: -.03, fx: .11, fd: -.02, fz: .02, rl: -.1, rr: -.02, ho: 0, hs: .05, hip: -.02, hb: 0, reach: 1.08, tp: 1.2, tc: .9, ty: 0, tz: .1, ts: .2, tq: 2, tw: .12, tv: 5, tl: 1 }),
   /** On its hind legs; `grab`: both paws up to something above. */
-  beg: (c, t) => { const g = c.grab ?? 1, w = sin(t * 9); return { by: .345 + .012 * abs(sin(t * 4.5)) * g, bz: -.09, lean: -.04 + .05 * sin(t * 2.3), roll: .04 * sin(t * 3.1), long: 1.17, hu: .0, hf: .03, hx: -.3 - .32 * g, hy: c.eye || 0, hz: .05 * sin(t * 3.1), fl: mix(-1.15, -2.15 + .24 * w, g), fr: mix(-1.05, -2.0 - .24 * w, g), fs: .02 + .5 * g, fx: .115 + .03 * g, fd: -.03, fz: .05 + .12 * g, rl: -.06, rr: -.02, ho: .12, hs: .1, hip: -.04, hb: .02, reach: 1, tp: -.5, tc: .6, ty: 0, tz: .5, ts: .5, tq: 3, tl: 1 }; },
+  beg: (c, t) => { const g = c.grab ?? 1, w = sin(t * 9); return { by: .345 + .012 * abs(sin(t * 4.5)) * g, bz: -.09, lean: -.04 + .05 * sin(t * 2.3), roll: .04 * sin(t * 3.1), long: 1.17, hu: .0, hf: .03, hx: -.3 - .32 * g, hy: c.eye || 0, hz: .05 * sin(t * 3.1), fl: mix(-1.15, -2.15 + .24 * w, g), fr: mix(-1.05, -2.0 - .24 * w, g), fs: .02 + .5 * g, fx: .115 + .03 * g, fd: -.03, fz: .05 + .12 * g, rl: -.06, rr: -.02, ho: .12, hs: .1, hip: -.04, hb: .02, reach: 1, tp: -.4, tc: .5, ty: .95, tz: 1.5, ts: .4, tq: 3, tl: .95 }; },
   /** First it licks its paw, then (`rub`) it wipes behind the ear with it. */
   wash: (c, t) => { const u = c.rub || 0, s = sin(t * 8), q = sin(t * 4.2); return { ...POSE.sit(c, t), hx: mix(.17 + .07 * s, .16 + .1 * q, u), hy: mix(-.16, -.2, u), hz: mix(.1, -.3 + .06 * q, u), fl: mix(-1.72 - .07 * s, -1.98 + .16 * q, u), fa: mix(.16, -.5 + .1 * sin(t * 4.2 + 1.4), u), az: mix(.13, .085, u), ay: mix(.03 + .012 * s, .1 + .02 * q, u) }; },
   /** Sitting, one paw out: a knock from one side to the other (`swat` -1 to 1), or held up to you (`lift`). */

@@ -1,6 +1,6 @@
 // What Domo brings home from his walks. Once a day a cloth bundle waits beside him; tapped, it hops into his arms, he unwraps it
 // and the find stands next to him for the rest of the day. Which find it is, its words and the album: finds.js. This file only plays.
-import * as T from './three-1cf3b209.js'; import { Domo } from './domo-c4b6e162.js'; import { clamp, mix, ss, hex, blend } from './domo-make-5bdda191.js'; import { ball, pot, add as join, done } from './domo-place-c4b6e162.js';
+import * as T from './three-1cf3b209.js'; import { Domo } from './domo-442a325a.js'; import { clamp, mix, ss, hex, blend } from './domo-make-5bdda191.js'; import { ball, pot, add as join, done } from './domo-place-442a325a.js';
 const { face, hands, once, MOVES, UP, V } = Domo.kit, { sin, cos, abs, max, min, PI, hypot, random, atan2 } = Math;
 const SPOT = V(-1.69, 0, .3), SIZE = .66, BIG = .8, MID = .2, NEAR = .98; // where it waits; how large a find stands there and in his hands; the middle of the bundle above its foot; how close he may come before it makes room
 const RED = hex('#DC5B41'), DEEP = hex('#AE3B2B'), CREAM = hex('#FFF1DC'), back = q => { const c = 2.2, u = clamp(q) - 1; return 1 + (c + 1) * u * u * u + c * u * u; }; // comes a little too far and settles

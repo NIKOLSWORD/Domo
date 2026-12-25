@@ -6,7 +6,7 @@ const H = .3, wide = y => .25 + .1 * (y / H) ** .8, FLAT = .78, TILE = 112, SLOT
 /** Where the things stand, the back ones first: x, height of the middle, z, lean. */
 const PLACE = [[-.14, .43, -.11, .16], [.12, .45, -.12, -.1], [-.005, .47, -.06, .04], [-.2, .36, .01, .24], [.2, .37, 0, -.22], [.015, .385, .06, -.05], [-.12, .345, .12, .13], [.13, .34, .13, -.14]];
 const ORDER = [5, 3, 4, 6, 7, 2, 0, 1]; // the middle first, so that two things do not hide at the back
-const HEAVY = /^(watermelon|pumpkin|potato|melon|cabbage|water|flour|petfood)$/, TASTY = /^(chocolate|cookies|icecream|icepop|candy|cake|strawberry|cheese|pizza|honey|khachapuri)$/, CATS = /^(fish|cheese|sausages|salami|chicken|milk|shrimp|petfood)$/;
+const HEAVY = /^(watermelon|pumpkin|potato|melon|cabbage|water|flour|petfood|logs|beans|coconut)$/, TASTY = /^(chocolate|cookies|icecream|icepop|candy|cake|strawberry|cheese|pizza|honey|khachapuri|chips|popcorn|fries|croissant|mango)$/, CATS = /^(fish|cheese|sausages|salami|chicken|milk|shrimp|petfood|tuna|bacon)$/;
 
 /** Woven willow: every row of rods runs in front of one stake and behind the next. */
 function weave() {
@@ -32,7 +32,7 @@ export class Cart {
     this.L = PLACE.map((p, i) => { const q = new T.PlaneGeometry(.34, .34), u = q.attributes.uv; for (let k = 0; k < 4; k++) u.setXY(k, (i % 4 + (u.getX(k) * .98 + .01)) / 4, (1 - floor(i / 4) + (u.getY(k) * .98 + .01)) / 2); const s = new T.Mesh(q, m); s.renderOrder = 3 + i * .01; s.visible = false; s.h = 9; g.add(s); return s; });
   }
   /** The sheet with the pictures, the same one that the rows of the list use. */
-  sheet() { return this.img || (this.img = new Promise((ok, no) => { const m = new Image(); m.onload = () => ok(m); m.onerror = () => { this.img = null; no(Error('no pictures of the list')); }; m.src = 'list.webp'; })); }
+  sheet() { return this.img || (this.img = new Promise((ok, no) => { const m = new Image(); m.onload = () => ok(m); m.onerror = () => { this.img = null; no(Error('no pictures of the list')); }; m.src = 'list2.webp'; })); }
   paint(i, n, img) { const x = this.c.getContext('2d'); x.clearRect(i % 4 * 128, floor(i / 4) * 128, 128, 128); x.drawImage(img, n % 12 * TILE, floor(n / 12) * TILE, TILE, TILE, i % 4 * 128 + 3, floor(i / 4) * 128 + 3, 122, 122); this.t.needsUpdate = true; }
   /** What lies in it already, the newest first (as the page has it). */
   async fill(list) { const img = await this.sheet(); this.has = []; for (const s of this.L) s.visible = false; list.slice(0, SLOTS - 1).reverse().forEach((n, k) => { const i = ORDER[k]; this.put(i, n, img); this.L[i].h = this.L[i].v = 0; }); this.d.dirty = true; }

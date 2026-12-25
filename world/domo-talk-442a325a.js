@@ -1,5 +1,5 @@
 // How Domo looks while he talks: what his hands do with a sentence, and for reading aloud a sheet of paper and his round glasses.
-import * as T from './three-1cf3b209.js'; import { Domo, kit } from './domo-c4b6e162.js'; import { clamp, mix, ss, hex } from './domo-make-5bdda191.js'; import { pot, add as join, done, tube } from './domo-place-c4b6e162.js';
+import * as T from './three-1cf3b209.js'; import { Domo, kit } from './domo-442a325a.js'; import { clamp, mix, ss, hex } from './domo-make-5bdda191.js'; import { pot, add as join, done, tube } from './domo-place-442a325a.js';
 const { face, hands, once, up, MOVES, UP, V } = Domo.kit, { sin, cos, max, PI } = Math, add = (B, g, c) => join(B, g, () => c);
 
 /** [face, his hands and body at second k; e: how far he is in it, b: a small beat with every word]. x of a hand counts outwards, y from the ground, z towards us. */
