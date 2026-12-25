@@ -31,6 +31,9 @@ const SHOW = {
   fog: [[.45, '~hmm'], [3.95, '~ooh'], [5.3, 'meow1'], [7.7, '~aww']], clouds: [[.5, '~ooh'], [2.4, 'gust', .7], [4.25, '~yay']], sun: [[.4, '~yawn'], [3.6, '~la'], [5.4, '~aww']],
   stars: [[1.95, 'twinkle', .7], [2.2, '~wow'], [3.95, '~aww']], snow: [[.4, '~ooh'], [1.85, '~wow'], [3.4, '~aww|laugh']] };
 
+/** The cat at play (domo-kitty.js): what is heard, how loud, how fast. */
+const CAT = { bump: [['wool1|wool2', .5]], hop: [['hop', .3, 1.35]], land: [['@', .4, 1.2]], got: [['pat1', .45, 1.2], ['?mrrp1|mrrp2', .7]], bat: [['pat2', .5, 1.3], ['wool1', .45, 1.1]], purr: [['purr', .7, 1, 2.2]], belly: [['mrrp1', .8], ['purr', .6, 1, 2.6]], gotcha: [['mrrp2', .85], ['pat1', .5, 1.2]], mew: [['meow1|meow2', 1]], paw: [['mrrp1', .75]], boop: [['pop1', .3, 1.5]], sneeze: [['kchoo', .8]], yawn: [['kyawn', .5]], nap: [['purr', .3, .92, 3]], dizzy: [['mrrp2', .6, .85]], bowl: [['bowl', .6]], lap: [['lap1|lap2|lap3', .55]], milk: [['mrrp1', .8]], crunch: [['crisp1|crisp2', .4, 1.35]], gone: [['twinkle', .32, 1.5]], oof: [['pat1', .7], ['~oof', .9]], hum: [['~mm1|mm2|la', .7]], hug: [['~aww', .8], ['cloth', .3, 1.2]], offer: [['~hey|ooh', .8]] };
+
 /** `to` answers for the page: may there be sound, is somebody with him right now, are they visiting, does the page listen for its name, is it late? */
 export function ears(d, snd, to) {
   Object.assign(snd.at, MAP); const PACK = {}; for (const p in MAP) for (const n in MAP[p]) PACK[n] = p;
@@ -44,6 +47,7 @@ export function ears(d, snd, to) {
     return voice = snd.play(PACK[said] || 'domo', said, { v: .95 * v * soft(), rate: .97 + random() * .06, wait, pan: side() });
   };
   const mew = (n, v = 1, wait = 0) => { if (d.t - cat < 1.2) return; cat = d.t; fx(n, { v: 1.1 * v, wait, pan: side(d.sky?.cat?.at.x), rate: .96 + random() * .08 }); };
+  const cat3 = (what, x, k = 1) => { for (const [name, v = 1, rate = 1, long] of CAT[what] || []) { const c = name[0], n = c === '?' ? name.slice(1) : c === '@' ? FEET[d.kind === 'snow' ? 'snow' : 'grass'] : name; if (c === '?' && random() < .55) continue; if (c === '~') say(n.slice(1), { v, over: false }); else if (/^meow/.test(n)) mew(n, v); else fx(n, { v: v * k, rate: rate * (.96 + random() * .08), pan: side(x), ...long ? { long, rise: .2 } : {} }); } };
   const cue = ([, name, v = 1, rate = 1]) => { const c = name[0]; if (c === '~') say(name.slice(1), { v }); else if (c === '?') { if (random() < .4 && d.t - spoke > 6) say(name.slice(1), { v }); } else if (/^meow/.test(name)) mew(name, v); else fx(name, { v, rate }); };
   /** Moves whose sounds follow what happens and not the clock. */
   const LIVE = {
@@ -72,6 +76,7 @@ export function ears(d, snd, to) {
 
   const babble = (n, from = 0, ask) => { let w = from || (voice?.till > now() ? min(1.2, voice.till - now()) + .1 : .12); const a = w; for (let i = 0; i < n; i++) { snd.play('domo', one(BABBLE), { v: .62 * soft(), rate: (i === n - 1 ? ask ? 1.16 : .9 : 1) * (.95 + random() * .12), wait: w, pan: side() }); w += .13 + random() * .05; } E.babbling = 1; d.chat = { a: d.t + a, b: d.t + w + .1 }; };
   const E = {
+    cat: cat3,
     say, fx, babbling: 0,
     /** Words on the screen are spoken in his own tongue, one syllable after the other. */
     talk(text) { if (!text || !to.visit() || !open()) return; babble(clamp(Math.round(text.trim().split(/\s+/).length * .8), 2, 6), 0, /\?\s*$/.test(text)); },
@@ -80,7 +85,7 @@ export function ears(d, snd, to) {
     /** He goes quiet at once, for instance because somebody begins to speak to him. */
     hush() { voice = null; heard = false; snd.hush(); },
     /** Everything he may need soon, fetched while nothing else is going on. */
-    ready() { snd.load('domo'); if (to.visit()) { snd.load('party'); snd.load('hobby'); snd.load('treats'); if (d.sky?.wet()) snd.load('rain'); else if (/spring|summer/.test(d.kind)) snd.load(d.night ? 'night' : 'birds'); snd.load('wind'); } },
+    ready() { snd.load('domo'); if (to.visit()) { snd.load('party'); snd.load('hobby'); snd.load('treats'); snd.load('pets'); if (d.sky?.wet()) snd.load('rain'); else if (/spring|summer/.test(d.kind)) snd.load(d.night ? 'night' : 'birds'); snd.load('wind'); } },
     step() {
       const t = d.t, a = d.act, s = d.s; if (a !== act) begin(a);
       if (act) { const k = t - act.t0 + (act.late || 0), L = act.name === 'wx' ? SHOW[act.opt.kind] : SCORE[act.name]; if (L) play(L, k, ''); LIVE[act.name]?.(act); k0 = k; }
