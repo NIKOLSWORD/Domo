@@ -1,6 +1,6 @@
 // What Domo does by himself while nobody needs him: a cup of tea, a book, three tangerines, the broom, his guitar.
 // The file comes when he has been left in peace for a while. Any touch, any word and any change on the page ends a hobby at once.
-import * as T from './three-1cf3b209.js'; import { Domo, kit } from './domo-28a5c53c.js'; import { clamp, mix, ss, hex, blend } from './domo-make-2035624a.js'; import { ball, stickG, tube, pot, add as join, done } from './domo-place-28a5c53c.js';
+import * as T from './three-1cf3b209.js'; import { Domo, kit } from './domo-ab7d88d3.js'; import { clamp, mix, ss, hex, blend } from './domo-make-2035624a.js'; import { ball, stickG, tube, pot, add as join, done } from './domo-place-ab7d88d3.js';
 const { face, hands, once, up, MOVES, UP, V } = Domo.kit, { sin, cos, abs, max, min, exp, PI, hypot, random, floor, atan2 } = Math;
 const lathe = (L, n = 40) => new T.LatheGeometry(L.map(q => new T.Vector2(...q)), n), box = (...a) => kit.rbox(...a), add = (B, g, c, ...o) => join(B, g, Array.isArray(c) ? () => c : c, ...o), E = new T.Euler();
 
@@ -119,7 +119,7 @@ MOVES.sweep = {
   d: 9.6, long: .42, hobby: 1, start: d => { d.idle = null; }, end: d => { broom(d).visible = false; },
   f(p, k, d, a) {
     const g = broom(d), m = a.mem, e = ss(0, .35, k) * (1 - ss(9.2, 9.6, k)), go = ss(.6, 1, k) * (1 - ss(7.5, 7.9, k)), w = (k - .6) * 3.5, s = sin(w), c = cos(w), lean = go * .06; face(p, k > 7.8 ? 'proud' : 'happy'); p.yaw += .2 * s * go; p.bz -= .045 * s * go; p.bx += lean; p.px += .1 * sin((k - .6) * .8) * go; p.lx = s * .55 * go; p.ly = -.6 * go; p.hx = .1 * go; p.fl = max(0, s) * .04 * go; p.fr = max(0, -s) * .04 * go;
-    const wipe = wave(k, 7.95, 9, .22), x = mix(.62, .62 + .23 * s, go), ground = d.kind === 'snow' ? .1 : .02, low = V(x, ground + .05 * max(0, -c) * go, .73 + d.front + .05 * c * go), top = V(mix(-.05, -.05 + .1 * s, go), .92, .57 + d.front), D = top.clone().sub(low).normalize(); g.position.copy(low); g.quaternion.setFromUnitVectors(V(0, 1, 0), D); pop(g, k, 9.6);
+    const wipe = wave(k, 7.95, 9, .22), x = mix(.62, .62 + .23 * s, go), ground = d.kind === 'snow' ? .1 : .09, low = V(x, ground + .05 * max(0, -c) * go, .73 + d.front + .05 * c * go), top = V(mix(-.05, -.05 + .1 * s, go), .92, .57 + d.front), D = top.clone().sub(low).normalize(); g.position.copy(low); g.quaternion.setFromUnitVectors(V(0, 1, 0), D); pop(g, k, 9.6);
     const L = top.distanceTo(low), hi = low.clone().addScaledVector(D, L - .04), lo = low.clone().addScaledVector(D, clamp(V(.46, .783, .02).sub(low).dot(D), .4, L - .32)), by = ss(.25, .6, k) * (1 - ss(9, 9.25, k)); hands(p, [-hi.x, hi.y - UP, hi.z - .03], [lo.x, lo.y - UP, lo.z - .03], e); put(d, p, 'L', -hi.x, hi.y - UP, hi.z - .03, by); put(d, p, 'R', lo.x, lo.y - UP, lo.z - .03, by); if (wipe) { p.hz = -.06 * wipe; p.hx = -.05 * wipe; }
     const dir = c > 0 ? 1 : -1; if (go > .6 && dir !== m.dir) { m.dir = dir; d.onStroke?.(); } if (go > .6 && k > (m.at || 0) && abs(c) > .55) { m.at = k + .07; const q = g.localToWorld(V(0, .02, .04)); q.push = dir * .8; dust(d, q, 2, .8); }
     if (k > 8.1) once(d, 'ok', () => { d.v.sq -= 1.4; d.v.by = 1.6; });

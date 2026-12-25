@@ -71,7 +71,7 @@ export class Sky {
   }
   async sew() {
     const d = this.d, g = this.umb = new T.Group(); g.visible = false; d.scene.add(g); await rest(); const top = this.top = new T.Group(); top.position.y = LONG; g.add(top); solid(d, canopy(), top, { felt: 1 }); await rest(); const wood = d.clay('#C99561'), dark = d.clay('#8A5A2B');
-    d.mesh(tube([[0, .1, 0], [0, -.15, 0], [0, -.3, 0], [0, -.42, 0], [.035, -.51, 0], [.115, -.545, 0], [.19, -.5, 0], [.205, -.42, 0]], .031, 40), wood, g); d.mesh(new T.SphereGeometry(.034, 14, 10), wood, g, [.205, -.42, 0]); { const k = new T.CylinderGeometry(.031, .031, 1, 12, 1, true); k.translate(0, .5, 0); this.stem = d.mesh(k, wood, g); } const tip = this.tip = new T.Group(); g.add(tip); d.mesh(new T.SphereGeometry(.05, 16, 12), dark, tip, [0, .03, 0]); d.mesh(new T.ConeGeometry(.028, .13, 12), dark, tip, [0, .1, 0]);
+    d.mesh(tube([[0, .1, 0], [0, -.1, 0], [0, -.2, 0], [0, -.3, 0], [-.032, -.385, 0], [-.105, -.418, 0], [-.174, -.376, 0], [-.188, -.3, 0]], .031, 40), wood, g); d.mesh(new T.SphereGeometry(.034, 14, 10), wood, g, [-.188, -.3, 0]); { const k = new T.CylinderGeometry(.031, .031, 1, 12, 1, true); k.translate(0, .5, 0); this.stem = d.mesh(k, wood, g); } const tip = this.tip = new T.Group(); g.add(tip); d.mesh(new T.SphereGeometry(.05, 16, 12), dark, tip, [0, .03, 0]); d.mesh(new T.ConeGeometry(.028, .13, 12), dark, tip, [0, .1, 0]);
     const n = { x: WIDE * .98, y: HIGH, z: 1, w: 0 }, U = this.U; this.hits = swarm(2, 26, () => [0, 0], { ...U, uDry: { value: n } }); top.add(this.hits); this.drip = swarm(3, 24, i => { const a = (i % 8 + .5) / 8 * 2 * PI - PI / 8; return [sin(a) * WIDE * .985, cos(a) * WIDE * .985]; }, { ...U, uDry: { value: { x: 0, y: -HIGH - .03, z: 1, w: 0 } } }); top.add(this.drip);
   }
   async cotton() {
@@ -84,7 +84,7 @@ export class Sky {
 
   /** A new forecast. With `show` he and the cat act it out once; without, it is simply there. */
   async set(kind, show = true) {
-    const d = this.d, was = this.on, mine = this.ask = {}; if (kind === 'clear' && !show) kind = ''; this.on = kind; const A = AIRS[kind] || AIRS.clear; this.aim = A; this.here = false; this.dressed(); if (d.act?.name === 'wx') d.stop(); d.guest = kind || this.stay ? 1 : 0; d.over = this.wet() ? 1.27 : 0; d.reframe(); if (!kind) return this.stay ? this.quiet() : this.leave(); await this.need(kind); if (this.ask !== mine) return; this.here = true;
+    const d = this.d, was = this.on, mine = this.ask = {}; if (kind === 'clear' && !show) kind = ''; this.on = kind; const A = AIRS[kind] || AIRS.clear; this.aim = A; this.here = false; this.dressed(); if (d.act?.name === 'wx') d.stop(); d.guest = kind || this.stay ? 1 : 0; d.over = this.wet() ? 1.27 : 0; if (this.wet() && d.fridge?.mode === 'stand') { d.fridge.mode = 'slide'; d.fridge.v = .5; } /* nobody leaves a fridge out in the rain, and the umbrella needs its place */ d.reframe(); if (!kind) return this.stay ? this.quiet() : this.leave(); await this.need(kind); if (this.ask !== mine) return; this.here = true;
     if (show && !d.calm && !(d.away > .3)) { d.idle = null; d.do('wx', { kind: kind === 'clear' ? (d.time === 'night' ? 'stars' : 'sun') : kind }); } else this.quiet();
   }
   /** Without a show: the umbrella is open and the cat sits beside him. */
@@ -98,7 +98,8 @@ export class Sky {
   /** The upper edge of the picture, at a depth. */
   ceiling(z = 0) { const p = this.d.cam.position; return p.y + (p.z - z) * Math.tan(12 * PI / 180 - Math.atan(.55 / p.z)); }
   right(z = 0) { return 2 * this.d.view.x - this.left(z); }
-  seat() { return V(this.wet() ? 1.48 : 1.38, this.floor(), .56); }
+  /** The cat's place; when he runs about after a ball or a snowball it watches from further back, out of his way. */
+  seat() { return /ball|snow/.test(this.d.mood) ? V(1.5, this.floor(), -1.06) : V(this.wet() ? 1.48 : 1.38, this.floor(), .56); }
   floor() { return this.d.kind === 'snow' ? .12 : 0; }
   /** The cat comes to stay, whatever the weather. */
   visit() { const d = this.d, c = this.cat; this.stay = 1; if (!d.guest) { d.guest = 1; d.reframe(); } if (c && !this.sits && !c.go && !this.arms && !this.leap) this.come(d.calm); }
@@ -112,7 +113,7 @@ export class Sky {
   calmed() { const c = this.cat; this.busy = 0; if (this.lump) this.lump.visible = this.heap.visible = false; if (c) { c.sunk = c.up = c.near = c.chew = c.quick = 0; if (this.sits) c.want = -.35; } }
   walk(x, z, v, then) { this.cat.go = { x, z, v, then }; this.sits = false; }
   /** He trots in from the right and sits down beside Domo. */
-  come(now) { const c = this.cat, s = this.seat(); if (!c) return; if (this.arms || this.leap) { this.arms = 0; this.leap = null; c.g.visible = false; } c.sunk = c.up = c.near = c.chew = 0; c.k = 1; c.grip = null; c.rx = c.rz = 0; c.floor = s.y; c.quick = 0; c.puff = 1; c.face('happy'); if (!c.g.visible || now) { c.at.set(now ? s.x : this.right(s.z) + .6, s.y, s.z); c.ry = now ? -.35 : -1.5; c.g.visible = true; } c.at.y = s.y; if (now) { c.go = null; c.to = 'sit'; c.want = -.35; this.sits = true; } else this.walk(s.x, s.z, 1.7, () => { c.want = -.35; this.sits = true; this.d.onCat?.('here'); }); }
+  come(now) { const c = this.cat, s = this.seat(); if (!c) return; if (this.arms || this.leap) { this.arms = 0; this.leap = null; c.g.visible = false; } c.sunk = c.up = c.near = c.chew = 0; c.k = 1; c.grip = null; c.rx = c.rz = 0; c.floor = s.y; c.quick = 0; c.puff = 1; c.face('happy'); if (!c.g.visible || now) { c.at.set(now ? s.x : this.right(s.z) + .6, s.y, s.z); c.ry = now ? -.35 : -1.5; c.g.visible = true; c.fresh = 1; } c.at.y = s.y; if (now) { c.go = null; c.to = 'sit'; c.want = -.35; this.sits = true; } else this.walk(s.x, s.z, 1.7, () => { c.want = -.35; this.sits = true; this.d.onCat?.('here'); }); }
   leave() { const c = this.cat; if (!c?.g.visible || this.arms) return; this.leap = null; this.walk(this.right(.62) + .9, .62, 2, () => { c.g.visible = false; }); }
   /** Someone strokes him. */
   purr() { const c = this.cat, d = this.d; if (!c?.g.visible) return; c.glad = this.t + 2.2; const h = V().copy(c.at).add(V(0, .75, .1)); for (let i = 0; i < 4; i++) { const m = d.love.find(q => !q.visible); if (!m) break; const k = i % 2 ? 1 : -1; m.visible = true; m.life = -random() * .5; m.max = 1.5 + random() * .6; m.size = .1 + random() * .12; m.x0 = h.x + k * (.3 + random() * .2); m.y0 = h.y + random() * .2; m.position.set(m.x0, m.y0, h.z + .4); m.w = random() * 6; m.material.opacity = 0; m.material.rotation = 0; } d.look = null; }
@@ -121,6 +122,7 @@ export class Sky {
     if (this.arms) { const r = d.root, a = r.rotation.y, f = .66 + .9 * d.front, e = this.arms = min(1, this.arms + dt * 5.5), w = ss(0, 1, e), F = this.from; c.to = 'held'; c.swing = clamp(abs(d.v.px || 0) / 3); c.at.set(r.position.x + sin(a) * f, r.position.y + d.body.position.y + .05 + .03 * w, r.position.z + cos(a) * f); c.ry = a; if (F && w < 1) { c.at.lerpVectors(F.at, V().copy(c.at), w); c.ry = turn(F.ry, a, 1e3 * w); } c.eye = mix(c.eye || 0, 0, .1); c.tip = 0; c.face(c.swing > .5 ? 'wide' : 'happy'); return; }
     if (this.leap) { const L = this.leap, s = this.seat(), u = L.k = min(1, L.k + dt / .5); c.at.lerpVectors(L.A, s, u); c.at.y += 1.5 * u * (1 - u); c.to = u < .8 ? 'leap' : 'sit'; c.want = u < .55 ? .95 : -.35; c.face('happy'); if (u >= 1) { this.leap = null; c.quick = 0; c.at.copy(s); c.floor = s.y; this.sits = true; this.dust(s.x, 3, s.z); } }
     if (c.go) { const g = c.go, dx = g.x - c.at.x, dz = g.z - c.at.z, D = hypot(dx, dz), m = g.v * dt; c.eye = 0; if (D <= m) { c.at.x = g.x; c.at.z = g.z; c.go = null; c.to = 'sit'; g.then?.(); } else { c.at.x += dx / D * m; c.at.z += dz / D * m; c.to = 'walk'; c.pace = 5 + g.v * 4.2; c.want = Math.atan2(dx, dz); } }
+    if (this.sits && !this.busy && !d.act && c.to === 'sit') { const s = this.seat(); if (hypot(s.x - c.at.x, s.z - c.at.z) > .06) { if (d.calm) c.at.copy(s); else this.walk(s.x, s.z, 1.5, () => { c.want = -.35; this.sits = true; }); } } /* its place has moved */
     if (c.want !== undefined) c.ry = turn(c.ry, c.want, 7);
     if (this.sits && c.to === 'sit' && !this.busy) { if (t > (c.next || 0)) { c.next = t + 1.6 + random() * 3; c.wish = [-.75, -.5, 0, .3, .55][random() * 5 | 0]; c.nod = random() < .2 ? 1 : 0; } c.eye = mix(c.eye || 0, c.glad > t ? -.2 : c.wish || 0, 1 - Math.exp(-dt * 4)); c.tip = mix(c.tip || 0, c.glad > t ? .22 + .05 * sin(t * 5) : 0, 1 - Math.exp(-dt * 6)); c.face(c.glad > t || c.nod ? 'sleep' : 'happy'); }
   }
@@ -177,7 +179,7 @@ const SHOW = {
     { if (m.ref !== d.goal) { m.ref = d.goal; m.G = { ...d.goal }; } const q = ss(5.9, 7.4, k) * (1 - ss(DOWN - .1, HOME, k)), A = d.cam.aspect, w = max(m.G.w, 5.6), half = max(w, m.G.h * A) / 2; d.goal.w = mix(m.G.w, w, q); d.goal.x = mix(m.G.x, min(m.G.x, half - 3.56), q); }
     if (k < 1.1) { const e = ss(.1, .45, k); face(p, 'open'); p.lx = -.95 * e; p.ly = .3 * e; p.hy -= .42 * e; p.hx -= .05 * e; p.bz += .03 * sl; }
     else if (k < UPTO) {
-      const x = way(k, [[1.1, 0], [1.8, .74], [2.15, .72], [2.7, .42], [3, .4], [3.35, .6], [3.9, .22], [4.3, -.06], [4.55, -.04], [4.95, .2], [5.4, -.3], [5.9, -.72], [6.05, -.7], [UPTO, near]]), back = x > (m.x ?? 0) + .0008, u = ss(1.9, 2.4, k), st = sin(k * 9.5), peek = ss(4.55, 4.75, k) * (1 - ss(5.25, 5.5, k)), grab = ss(6.05, 6.35, k); m.x = x; p.px = x; p.pz = way(k, [[3, 0], [UPTO - .1, far]]); a.long = 1.5 * u;
+      const x = way(k, [[1.1, 0], [1.8, .74], [2.15, .72], [2.7, .42], [3, .4], [3.35, .76], [3.9, .6], [4.3, .53], [4.55, .52], [4.95, .5], [5.4, -.1], [5.9, -.66], [6.05, -.7], [UPTO, near]]), back = x > (m.x ?? 0) + .0008, u = ss(1.9, 2.4, k), st = sin(k * 9.5), peek = ss(4.55, 4.75, k) * (1 - ss(5.25, 5.5, k)), grab = ss(6.05, 6.35, k); m.x = x; p.px = x; p.pz = way(k, [[3, 0], [UPTO - .1, far]]); a.long = 1.5 * u;
       // leaning into it, one heavy step after the other; every gust pushes him back a little
       m.back = mix(m.back || 0, back ? 1 : 0, .1); p.ry = mix(-.3, -.4, u) + .16 * grab; p.bz = mix(-.16, .1 - .16 * m.back, u) + .02 * fl; p.bx = u * (.26 - .16 * m.back) * (1 - grab); p.hx += .2 * u * (1 - peek) * (1 - grab); p.hz = .03 * fl; p.hy -= .1 * u; p.fl = max(0, st) * (back ? .04 : .15); p.fr = max(0, -st) * (back ? .04 : .15); p.sq += .025 * abs(st) * (back ? 0 : 1);
       if (u < .5) { face(p, 'wide'); p.lx = -.6; hands(p, [.95, .98 + .08 * fl, .25], [.95, .98 - .08 * fl, .25]); } else { const w = .03 * fl; p.squint = 1 - peek; if (peek > .4) { face(p, 'wide'); p.lx = mix(-.6, .9, ss(4.7, 5.1, k)); p.ly = .8; p.hy += .5 * ss(4.7, 5.1, k); p.hx -= .1; } p.mw = 15; p.mb = 15; p.mt = -3; p.elbow = .12 * (1 - peek) * (1 - grab); hands(p, [mix(.42, .7, peek), mix(1.38, .94, peek) + w, mix(.86, .6, peek)], [mix(.42, .7, peek), mix(1.33, .93, peek) - w, mix(.86, .6, peek)]); if (grab > 0) { p.squint = 1 - grab; if (grab > .5) face(p, 'open'); p.lx = -.8; hands(p, [.98, .96, .7], [.7, .66, .5], grab); } }
@@ -221,7 +223,7 @@ const SHOW = {
   /** He cannot see a thing, feels his way to the lamp and turns it up. Two bright eyes appear: the cat. */
   fog(p, k, d, a, S) {
     const c = S.cat, st = sin(k * 11), go = ss(1.9, 3.1, k) * (1 - ss(6.2, 7.3, k)), w = k > 1.9 && k < 3.1 || k > 6.2 && k < 7.3 ? 1 : 0; if (k < .05) { a.mem.off = d.off; d.off = true; if (c) { c.g.visible = false; S.sits = false; } }
-    p.px = (AT[0] + (d.post?.bead || [.1])[0] + 1.02) * go; if (w) { p.fl = max(0, st) * .1; p.fr = max(0, -st) * .1; p.bz = st * .04; }
+    p.px = (AT[0] + (d.post?.bead || [.1])[0] + 1.06 + .12 * ss(4.6, 5.3, k)) * go; if (w) { p.fl = max(0, st) * .1; p.fr = max(0, -st) * .1; p.bz = st * .04; }
     if (k < 1.9) { const e = ss(.2, .6, k); face(p, 'focus'); p.er = 8; hands(p, null, [.62, 1.16, .55], e); p.bx = .08 * e; p.hy = sin(k * 2.7) * .42 * e; p.lx = sin(k * 2.7) * .8; }
     else if (k < 3.2) { face(p, 'focus'); hands(p, [.7 + .1 * st, .92, .62], [.62 - .1 * st, .86, .66]); p.ry = -.6; }
     else if (k < 5) { p.ry = -.6; const L = d.post, b = L?.bead || [.1, 1.2, .2], tug = ss(3.75, 3.9, k) * (1 - ss(4, 4.25, k)); if (k < 4.4) { const G = d.grips[0] || (d.grips[0] = { k: 0 }); G.on = 1; G.at = V(AT[0] + b[0], b[1] - .1 * tug, AT[2] + b[2]); if (L) L.tug = tug; d.tugs = .07 * tug; } else if (d.grips[0]) d.grips[0].on = 0; if (k > 3.9) once(d, 'on', () => { d.off = false; d.v.sq = 1.5; }); face(p, k < 3.9 ? 'open' : 'grin'); p.lx = -.6; p.ly = .4; }

@@ -1,6 +1,6 @@
 // Games with Domo: lift him up and let him drop, high five, snowballs, soap bubbles, fireworks and the countdown to New Year.
 // This file comes with the first visit, or when there is something to celebrate. It plays; the page (scene.js) counts and talks.
-import * as T from './three-1cf3b209.js'; import { Domo } from './domo-0e65db14.js'; import { clamp, mix, ss } from './domo-make-2035624a.js'; import { AT, ball, snowAt, stickG } from './domo-place-0e65db14.js';
+import * as T from './three-1cf3b209.js'; import { Domo } from './domo-ab7d88d3.js'; import { clamp, mix, ss } from './domo-make-2035624a.js'; import { AT, ball, snowAt, stickG } from './domo-place-ab7d88d3.js';
 const { face, hands, once, up, MOVES, UP, V, AIR, info } = Domo.kit, { sin, cos, abs, max, min, exp, PI, hypot, random, sqrt, round } = Math;
 const G = 15, HOLD = .55, MID = 1.25; // how fast things fall; how far in front he hangs; the height he turns around in the air
 const some = L => L[random() * L.length | 0];
@@ -12,7 +12,7 @@ export class Toys {
   /** A place in the world, in CSS pixels of the drawing, and how many of them one unit takes there. */
   page(p) { const d = this.d, q = V().copy(p).project(d.cam); return { x: (q.x + 1) / 2 * d.w, y: (1 - q.y) / 2 * d.h, k: d.h / 2 / Math.tan(12 * PI / 180) / max(.2, d.cam.position.z - p.z) }; }
   /** Where he fits between the lamp and the cat, or the fridge. */
-  room() { const d = this.d, c = d.cam, half = Math.tan(12 * PI / 180) * c.position.z * c.aspect; let lo = max(c.position.x - half + 1.2, AT[0] + 1.14), hi = c.position.x + half - 1.2; if (d.sky?.sits || d.guest) hi = min(hi, .16); if (d.fridge?.on) hi = min(hi, d.fridge.x - 1.5); return [min(lo, hi), max(lo, hi)]; }
+  room() { const d = this.d, c = d.cam, half = Math.tan(12 * PI / 180) * c.position.z * c.aspect; let lo = max(c.position.x - half + 1.2, AT[0] + 1.24), hi = c.position.x + half - 1.2; if (d.sky?.sits || d.guest) hi = min(hi, .05); if (d.fridge?.on) hi = min(hi, d.fridge.x - 1.5); return [min(lo, hi), max(lo, hi)]; }
 
   /** Something moves that he does not carry himself: the picture must not slow down. */
   get busy() { return !!(this.game || this.shots.length || this.fires.length || this.plan.length || this.skies?.some(m => m.visible) || this.foam.some(b => b.m.visible)); }
@@ -136,7 +136,7 @@ void main() { float u = uT / uLife, lag = max(0., aL) * uTail * smoothstep(0., .
   /** What a game asks of him on top of everything else. */
   pose(p) {
     const d = this.d; if (this.game !== 'snow' || d.act && d.act.name !== 'throw') return; const t = this.t, D = this.dodge; p.ry = 0; if (!d.act) { face(p, this.t - (this.ouch ?? -9) < .3 ? 'happy' : 'grin'); if (this.t - (this.ouch ?? -9) < .3) p.squint = 1; p.lx = -d.s.px * .4; p.ly = .1; hands(p, [.72, .62 + .03 * sin(t * 7), .42], [.72, .62 - .03 * sin(t * 7), .42]); }
-    p.px = .34 * sin(t * .9) + .2 * sin(t * 2.3); if (D && t > D.t) { const q = t - D.t; if (q > .8) this.dodge = null; else if (D.low) { const e = ss(0, .1, q) * (1 - ss(.45, .7, q)); p.sq += .24 * e; p.hx += .2 * e; p.bx += .16 * e; hands(p, [.62, 1.0, .5], [.62, 1.0, .5], e); } else { once2(this, D, () => { d.v.px += D.dir * 5.2; }); p.px = D.dir * .8; p.bz -= D.dir * .16 * (1 - ss(.4, .8, q)); } }
+    p.px = .34 * sin(t * .9) + .2 * sin(t * 2.3); if (D && t > D.t) { const q = t - D.t; if (q > .8) this.dodge = null; else if (D.low) { const e = ss(0, .1, q) * (1 - ss(.45, .7, q)); p.sq += .24 * e; p.hx += .2 * e; p.bx += .16 * e; hands(p, [.62, 1.0, .5], [.62, 1.0, .5], e); } else { const L = D.dir < 0 ? .72 : 1; once2(this, D, () => { d.v.px += D.dir * 5.2 * L; }); p.px = D.dir * .8 * L; p.bz -= D.dir * .16 * L * (1 - ss(.4, .8, q)); } } /* on his left stands the lamp */
     const v = d.v.px || 0, st = sin(t * 15) * min(1, abs(v) * 2.2); p.fl = max(p.fl, max(0, st) * .1); p.fr = max(p.fr, max(0, -st) * .1);
   }
   step(dt) {
