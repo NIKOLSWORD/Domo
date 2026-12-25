@@ -1,4 +1,4 @@
-# treats.py : what Domo's ten later snacks sound like. Everything is calculated, his voice comes from the same syllables as before.
+# treats.py : what Domo's ten later snacks sound like. Most of it is calculated, his voice comes from the same syllables as before.
 # SND=<folder with the recordings> python3 treats.py   ->   out/packs/treats.mp3 and its map
 import os; SND = os.environ.get('SND', os.getcwd()) + '/'
 import sys, json, subprocess; sys.path[:0] = [SND + 'src', os.path.dirname(os.path.abspath(__file__))]; from foley import *; from voice import say, join, bus, trim; from ear import hear
@@ -22,6 +22,13 @@ def ticks(d, n, lo, hi, v=1, fall=.6):
     L = []
     for i in range(n): t = d * i / n + Q.uniform(0, d / n * .8); a = v * Q.uniform(.4, 1) * (1 - fall * t / d); c = bp(nz(.03), lo, hi) * np.exp(-T_(.03) * Q.uniform(160, 330)); L.append((t, a * c / np.abs(c).max())); L.append((t, .3 * a * modes([(Q.uniform(500, 900), .03, 1)], .05, .001)))
     return mixat(L, d + .06)
+def slip():
+    """What a banana peel does: a squish, and a whistle on the way down. And how he whistles when he hopes that nobody saw it."""
+    H = {}
+    d = .2; t = T_(d); q = sweep(d, 420, 1900, .5, 2.4); H['squish'] = mixat([(0, .8 * q / np.abs(q).max() * np.sin(pi * t / d) ** .5), (0, .5 * hiss(d, 700, 3200, .02, .12)), (.02, .5 * wood(330, .05))])
+    d = .62; w = glide([(0, 1720), (.7, 980), (1, 760)], d, ((1, 1), (2, .07)), (.004, 7)); H['fallw'] = w * curve([(0, 0), (.12, .7), (.85, 1), (1, 0)], len(w)) + .05 * hiss(d, 900, 2600, .1, .1)
+    def note(f0, f1, d): w = glide([(0, f0), (.25, f1), (1, f1 * .985)], d, ((1, 1), (2, .05)), (.007, 6.2)); return w * curve([(0, 0), (.1, 1), (.75, .8), (1, 0)], len(w)) + .1 * bp(nz(d), f1 * .9, f1 * 1.12)[:len(w)] * curve([(0, 0), (.1, 1), (1, 0)], len(w))
+    H['whistle'] = mixat([(0, note(hz(86), hz(88), .2)), (.23, note(hz(88), hz(91), .2)), (.46, note(hz(91), hz(88), .3)), (.86, note(hz(88), hz(84), .26)), (1.16, note(hz(83), hz(86), .42))]); return H
 def world():
     H = {}
     H.update(bites())
@@ -41,11 +48,13 @@ def world():
     d = .5; q = sweep(d, 520, 2300, .75, 2.2); t = T_(d); q = q / np.abs(q).max(); H['slurp'] = mixat([(0, q * (.45 + .55 * np.clip(np.sin(2 * pi * (24 + 14 * t / d) * t), 0, 1))), (.47, .8 * wood(520, .05))])
     x = bp(nz(.42), 700, 4600); g = np.interp(np.arange(len(x)), np.linspace(0, len(x), 70), Q.uniform(.1, 1, 70) ** 1.5); H['peel'] = x / np.abs(x).max() * g * np.sin(pi * np.linspace(0, 1, len(x)) ** .7) ** .6
     H['ice'] = mixat([(i * .06, (.9 - .07 * i) * modes([(hz(m), .5, 1), (hz(m) * 2.76, .16, .3), (hz(m) * 5.4, .05, .12)], .6, .0008)) for i, m in enumerate((100, 98, 95, 93, 91, 88))] + [(.05, .3 * crisp(.4, 16, 2600, 7000, .1, .4))]); H['steam'] = hiss(1.1, 1900, 7600, .13, .85)
+    H.update(slip())
     return {k: trim(fade(room(v, .05 if k in ('crisp1', 'crisp2', 'nib', 'rub', 'ptoo') else .1)), -46) for k, v in H.items()}
 def talk():
     H = {}
     H['hot'] = join([say('f-ah', .2, [(0, 560), (.4, 640), (1, 560)], 0, .6, breath=.3)] + [q for i in range(5) for q in (.045, say('f-ha', .1, [(0, 590 - 14 * i), (1, 500 - 14 * i)], .02, .85, breath=.42, amp=[(0, .7), (.3, 1), (1, .1)]))])
     H['sour'] = join([say('f-eeh', .62, [(0, 470), (.25, 600), (.7, 560), (1, 430)], .05, .9, breath=.2, vib=(.05, 13), small=1.44, amp=[(0, .5), (.3, 1), (1, .2)])]); H['ow'] = join([say('f-ow', .24, [(0, 600), (1, 430)], 0, .8, breath=.2), .05, say('f-ow', .36, [(0, 640), (.4, 560), (1, 360)], 0, .95, breath=.2, vib=(.03, 8))])
+    H['whoaoa'] = join([say('f-whoa', .42, [(0, 400), (.5, 640), (1, 470)], 0, .9, breath=.15), say('f-oh', .3, [(0, 470), (.5, 690), (1, 500)], .01, .95, breath=.15), say('f-ah', .52, [(0, 500), (.3, 760), (1, 620)], .01, 1, breath=.2, vib=(.05, 11), amp=[(0, .8), (.4, 1), (1, .2)])])
     H['hello'] = say('f-hello', .6, [(0, 400), (.35, 450), (.6, 420), (1, 660)], vib=(.01, 6)); H['yummy'] = say('f-yummy', .62, [(0, 420), (.3, 560), (.6, 520), (1, 380)], vib=(.012, 6)); H['blow'] = say('f-hoo', .42, [(0, 340), (1, 300)], .2, .8, breath=.95, voiced=False, amp=[(0, .2), (.35, 1), (1, .05)])
     return {k: trim(bus(v)) for k, v in H.items()}
 if __name__ == '__main__':

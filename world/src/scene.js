@@ -22,7 +22,7 @@ const FOOD = { // the order is the order of the pictures in snacks2.webp
 /** The ten that have a story of their own. Three of them come to him every morning, the same for the whole family; the first time there is one of each. */
 const NEW = ['ice', 'banana', 'chili', 'pizza', 'cocoa', 'corn', 'donut', 'melon', 'lemon', 'carrot'], treatsOf = day => { const L = shuffle(NEW, 'treats' + Math.floor(day / 10)); return [0, 1, 2].map(k => L[(day % 10 * 3 + k) % 10]); };
 /** What he says while he does something, and for how long it stands there. */
-const SAYS = { wait: ['Wait here, one moment!', 'Минутку, я сейчас!', 0], oops: ['Oops!', 'Ой!', 1500], share: ['And one for you!', 'А это тебе!', 1800], freeze: ['Brain freeze!', 'Мозг замёрз!', 2000], hot: ['Hot! Hot! Hot!', 'Ой, как остро!', 2300], again: ['Again!', 'Ещё!', 1300], sour: ['So sour!', 'Кисло-то как!', 1500], seeds: ['Ptoo!', 'Тьфу!', 1500],
+const SAYS = { wait: ['Wait here, one moment!', 'Минутку, я сейчас!', 0], oops: ['Oops!', 'Ой!', 1500], later: ['I’ll tidy that up later!', 'Потом уберу!', 2100], whoa: ['Whoa-oa-oa!', 'Ой-ой-ой!', 1300], whose: ['Who left that here?', 'Кто это тут бросил?', 2300], share: ['And one for you!', 'А это тебе!', 1800], freeze: ['Brain freeze!', 'Мозг замёрз!', 2000], hot: ['Hot! Hot! Hot!', 'Ой, как остро!', 2300], again: ['Again!', 'Ещё!', 1300], sour: ['So sour!', 'Кисло-то как!', 1500], seeds: ['Ptoo!', 'Тьфу!', 1500],
   watch: ['Watch this!', 'Смотрите!', 1700], see: ['I can see you!', 'Я вас вижу!', 1700], hello: ['Hello? Yes…', 'Алло? Да…', 2000], foryou: ['It’s for you!', 'Это вас!', 1500], fog: ['I can’t see! Wipe my glass?', 'Ничего не вижу! Протрёте стекло?', 5600], clear: ['Ah, there you are!', 'А, вот вы где!', 1700] };
 const WEAR = { // the order is the order of the pictures in wear.webp
   '': ['Just Domo', 'Просто Домо', 'Just me again.', 'Снова просто я.'], tree: ['Christmas tree', 'Ёлка', 'Do I twinkle?', 'Я сверкаю?'], santa: ['Santa', 'Санта', 'Ho ho ho!', 'Хо-хо-хо!'],
@@ -96,9 +96,12 @@ export async function start(app) {
     wearAt = Date.now() + 70000 + Math.random() * 25000; await d.sewn(to); if (!quiet()) return void (wearAt = Date.now() + 12000); worn = to || worn; wear = to; d.do('change', { to }); if (visiting()) room();
   }
   // ---------- what he does for himself, once he has been left in peace for a while ----------
-  let ownAt = Date.now() + 22000, own = '';
+  let ownAt = Date.now() + 22000, own = '', peelAt = 0;
+  /** The banana peel he meant to tidy away stays where it is until he steps on it, tomorrow if need be. */
+  const peel = async () => { if (calm || !(read('nest_peel', 0) > dayOf(Date.now()) - 3)) return; await d.taste('banana'); if (!d.peel?.on) { d.rind().lie(1); peelAt = Date.now() + 6000; } };
   async function leisure() {
     const here = visiting(), idle = () => !calm && !goal && !d.astray && !d.later && !d.fridge?.on && !d.sky?.wet() && !(d.petting > 0) && Date.now() - last > (here ? 9000 : 11000) && quiet(); if (!d || Date.now() < ownAt || !idle()) return;
+    if (d.peel?.on === 1 && !d.sky?.on && Date.now() > peelAt) { ownAt = Date.now() + 40000; return void d.do('walk', { x: d.peel.x - .1, z: .34 }); }
     ownAt = Date.now() + 15000; const H = await d.hobbies(); if (!idle()) return; const L = H.fits(d).filter(n => n !== own); own = L[Math.random() * L.length | 0]; d.do(own); ownAt = Date.now() + (here ? 26000 : 46000) + Math.random() * 20000; }
   /** Snow goes on falling while nobody looks: about three hours from a bare roof to a thick one. */
   const snowed = () => { if (!d || SCN.season !== 'snow') return; const [a = .3, b = .3, t = Date.now()] = read('nest_roof', []), h = Math.max(0, Date.now() - t) / 36e5; d.snow = Math.min(.93, a + h * .3); d.snowR = Math.min(.93, b + h * .3); };
@@ -225,6 +228,7 @@ export async function start(app) {
     d.onBlow = () => E.fx('gust', { v: .12, rate: 1.9, long: .5 });
     d.onFive = k => { if (k === 'ask') words(say('Down low!', 'А теперь снизу!')); else if (k === 'slow') { E.say('giggle1|giggle2|giggle3|laugh'); words(say('Too slow!', 'Не успели!'), false); } else { E.fx('clap', { v: 1 }); app.feel?.(18); bub(''); const n = read('nest_fives', 0) + 1; keep('nest_fives', n); did('five'); E.say(k === 'low' ? 'yay|laugh|wow' : 'yay|wee|ooh', { wait: .08 }); if (visiting()) words(k === 'low' ? say(`Quick! That was high five number ${n}.`, `Вот это скорость! Это уже «пять» номер ${n}.`) : say('Yes!', 'Есть!'), false); } };
     d.onLand = hard => { E.fx(SCN.season === 'snow' ? 'flump' : 'land', { v: Math.min(1, .35 + hard * .09) }); if (hard > 3) E.fx('land', { v: .5 }); E.say(hard > 5.2 ? 'oof|uhoh' : hard > 1.2 ? 'ooh|hup' : 'mhm'); if (hard > 3) app.feel?.(Math.min(40, hard * 5)); };
+    d.onPeel = on => { keep('nest_peel', on ? dayOf(Date.now()) : 0); if (on) { peelAt = Date.now() + 14000; ownAt = Math.min(Math.max(ownAt, peelAt), Date.now() + 24000); } }; d.onThud = () => { app.feel?.('heavy'); if (visiting()) words(say('Ouch. That was my bottom.', 'Ай. Это была моя попа.'), 700); };
     d.onDone = (n, hard) => { if (n === 'lift') { E.say(hard > 5.2 ? 'laugh|yay|giggle2' : 'giggle1|giggle3'); words(hard > 5.2 ? say('Again, again!', 'Ещё, ещё!') : say('Hee hee. Higher!', 'Хи-хи. Выше!'), false); } };
     d.onRocket = pan => E.fx('throw', { v: .3, rate: .62, pan });
     d.onBurst = (x, y, color) => { if (app.sounds.on) app.snd.play('party', Math.random() < .5 ? 'boom1' : 'boom2', { v: .3 + Math.random() * .16, rate: .88 + Math.random() * .26, pan: clip(x / cv.clientWidth * 1.6 - .8, -.8, .8), wait: .09 }); if (SCN.time !== 'night' && SCN.time !== 'evening') return; const r = cv.getBoundingClientRect(), i = el('i', 'burst'); i.style.cssText = `left:${x + r.left}px;top:${y + r.top}px;--c:${color}`; $('sky').append(i); setTimeout(() => i.remove(), 1100); };
@@ -236,7 +240,7 @@ export async function start(app) {
       if (F.el) return t ? K.talk(t, S[2] || 2600, true) : 0; bub(t, S?.[2] || 0); };
     d.onFridge = k => { if (k === 'thud') { E.thud(); app.feel?.(18); } else if (k === 'look' && F.busy) { F.busy = false; clearTimeout(F.guard); F.till = Date.now() + 75000; if (today() && !visiting() && !app.busy() && scrollY < 200) door(F.mine); } };
     import('./domo-sound.js').then(m => { E = m.ears(d, app.snd, { on: () => app.hear(), visit: () => visiting() || !!F.el, near: () => visiting() || !!F.el || d.visible !== false && Date.now() - touched < 6500, waiting: () => app.waiting(), late: () => { const h = new Date().getHours(); return h > 21 || h < 8; } }); if (visiting() || heard) E.ready(); else if (app.sounds.on && !navigator.connection?.saveData) setTimeout(() => E.ready(), 3000); }).catch(e => console.warn('Domo makes no sounds:', e.message));
-    d.run(); setTimeout(() => K.warm(false), 2500); setTimeout(() => G.lay().catch(e => console.warn('No finds today:', e.message)), 1600); new IntersectionObserver(e => { seenStage = e[0].isIntersecting; if (!F.el) d.visible = seenStage; }).observe($('stage')); document.addEventListener('visibilitychange', () => document.hidden ? roof() : snowed()); addEventListener('pagehide', roof);
+    d.run(); setTimeout(() => K.warm(false), 2500); setTimeout(() => G.lay().catch(e => console.warn('No finds today:', e.message)), 1600); setTimeout(() => peel().catch(() => 0), 4200); new IntersectionObserver(e => { seenStage = e[0].isIntersecting; if (!F.el) d.visible = seenStage; }).observe($('stage')); document.addEventListener('visibilitychange', () => document.hidden ? roof() : snowed()); addEventListener('pagehide', roof);
     requestAnimationFrame(() => requestAnimationFrame(() => { body.classList.add('live'); if (today() && !d.act) act('wave'); if (SCN.ask) { const s = SCN.ask; SCN.ask = null; setTimeout(() => report(s.show && today()), 1700); } else if (SCN.sky !== 'clear') report(false); }));
     setInterval(() => {
       if (document.hidden) return; SCN.paint(); midnight(); G.turn();

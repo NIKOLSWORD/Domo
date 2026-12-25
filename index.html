@@ -7641,7 +7641,7 @@ setInterval(() => { if (!document.hidden && !busy && S) call('state', null, { si
 // ---------- what's new, versions, the Android app ----------
 /** What changed, newest first: [version, picture in news6.webp, title, text, where its button leads]. Shown once after an update and any time from the menu. */
 const NEWS = [
-  ['2026.12.25-ady', 9, ['Ten new treats', 'Десять новых угощений'], ['Ice cream gives him brain freeze, chilli sets his chimney on fire, and after cocoa you have to wipe his glass. Three treats come every morning.', 'От мороженого у него мёрзнет лоб, от острого перца из трубы летит огонь, а после какао нужно протереть ему стекло. Три угощения приходят каждое утро.'], 'feed'],
+  ['2026.12.25-ady', 9, ['Ten new treats', 'Десять новых угощений'], ['Ice cream gives him brain freeze, chilli sets his chimney on fire, and after cocoa you have to wipe his glass. And watch out for the banana peel. Three treats come every morning.', 'От мороженого у него мёрзнет лоб, от острого перца из трубы летит огонь, а после какао нужно протереть ему стекло. И осторожно с банановой кожурой! Три угощения приходят каждое утро.'], 'feed'],
   ['2026.12.25-ady', 5, ['Domo plays the guitar', 'Домо играет на гитаре'], ['He has swapped his panduri for a real guitar. Ask for a tune under Cozy.', 'Вместо пандури у него теперь настоящая гитара. Попросите сыграть в разделе «Уют».'], 'cozy'],
   ['2026.12.25-ady', 4, ['Vibration as strong as you like', 'Вибрация по вашему вкусу'], ['Menu, Preferences: off, soft, medium or strong. Soft is barely noticeable.', 'Меню, «Опции»: без вибрации, слабая, средняя или сильная. Слабая едва заметна.']],
   ['2026.12.25-adx', 8, ['Something grows beside Domo', 'Рядом с Домо что-то растёт'], ['Buy something, pay a bill or finish a reminder, and it gets one piece bigger: a snowman while there is snow, later flowers, a sunflower and a pumpkin. Tap it to see how far you are.', 'Купите что-нибудь из списка, оплатите счёт или выполните напоминание, и прибавится кусочек: пока лежит снег, это снеговик, потом цветы, подсолнух и тыква. Коснитесь, чтобы узнать, сколько уже готово.'], 'grown'],
@@ -8844,7 +8844,7 @@ function googleButton(el, link) {
 
 try { history.scrollRestoration = 'manual'; } catch (e) {} // Back closes a window; the page under it stays where it is
 // ---------- 🏠 the view with Domo: his files come once the page is usable, and nothing waits for them ----------
-const WORLD = {"three":"three-1cf3b209.js","domo-make":"domo-make-2035624a.js","domo-shape":"domo-shape-da7b8990.js","domo-skin":"domo-skin-fc7bf85a.js","domo":"domo-28a5c53c.js","domo-place":"domo-place-28a5c53c.js","domo-light":"domo-light-28a5c53c.js","domo-snow":"domo-snow-28a5c53c.js","scene":"scene-28a5c53c.js"}; // written by tools/build-world.mjs
+const WORLD = {"three":"three-1cf3b209.js","domo-make":"domo-make-2035624a.js","domo-shape":"domo-shape-da7b8990.js","domo-skin":"domo-skin-fc7bf85a.js","domo":"domo-4abe7469.js","domo-place":"domo-place-4abe7469.js","domo-light":"domo-light-4abe7469.js","domo-snow":"domo-snow-4abe7469.js","scene":"scene-4abe7469.js"}; // written by tools/build-world.mjs
 function startWorld() {
   if (startWorld.on || !WORLD.scene) return; startWorld.on = 1;
   const go = () => {
