@@ -9,7 +9,7 @@ const SCORE = {
   wave: [[.12, '~hey|la']], write: [[.36, 'pencil', .55], [1.85, '?mhm|hm']], tick: [[.16, '?yay|wee|ooh|la|mhm']], pay: [[1.3, 'coins', .9], [1.56, 'coins', .5, 1.12], [1.85, '?ooh|mhm']], ring: [[.08, 'bell', .8], [1.05, 'bell', .55]],
   lamp: [[2.15, '~ooh|mhm|la']], warm: [[.2, '~brr', .8], [1.7, '~ah']], cook: [[.4, 'pot', .7], [.95, '~la|hm'], [1.95, 'pot', .5, 1.07], [3.2, '~yum1|yum2']], no: [[.08, '~nuhuh']], love: [[.12, '~aww|laugh|wee']],
   party: [[.2, '~ooh|wow'], [2.45, '~yay|wee']], shake: [[.04, '~brr']], giggle: [[.02, '~' + LAUGH]], fridge: [[.12, 'fall', .6], [.42, '~whoa|ooh|uhoh']], push: [[.1, '~hm|mhm']],
-  slide: [[.95, 'brush', .5]], change: [[.12, '~ooh|hm|mhm']] };
+  five: [[.1, '~hey|ooh']], blow: [[.5, '?hm']], gaze: [[.55, '?ooh|wow']], slide: [[.95, 'brush', .5]], change: [[.12, '~ooh|hm|mhm']] };
 /** The weather shows. */
 const SHOW = {
   wind: [[.35, '~ooh|hm'], [1.45, 'meow2'], [2.45, 'gust', .7], [3.1, '~hup'], [4.35, 'gust', .9], [4.78, 'meow1', 1, 1.12], [4.95, '~uhoh'], [6.25, '~hup'], [6.95, 'gust', 1], [7.2, '~whoa'], [8.9, '~wee'], [11.72, '~oof'], [12.7, '~ah'], [15.2, '~aww']],
@@ -33,6 +33,7 @@ export function ears(d, snd, to) {
   const cue = ([, name, v = 1, rate = 1]) => { const c = name[0]; if (c === '~') say(name.slice(1), { v }); else if (c === '?') { if (random() < .4 && d.t - spoke > 6) say(name.slice(1), { v }); } else if (/^meow/.test(name)) mew(name, v); else fx(name, { v, rate }); };
   /** Moves whose sounds follow what happens and not the clock. */
   const LIVE = {
+    lift(a) { const m = a.mem, w = Math.abs(m.w || 0); if (m.ph === 'held') { at('w', .12, () => say('whoa|ooh|wee')); if (w > 2.4 && d.t - (was.w || -9) > 2.2 && a.mem.k > 1) { was.w = d.t; say('wee|laugh|giggle1', { over: false }); fx('gust', { v: .22, rate: 1.6, long: .6 }); } } else if (m.ph === 'fly' && !was.f) { was.f = 1; if (m.dry) say('wee|ooh|wow', { wait: .25 }); else if (m.turn || m.v0 > 3) { say('wee|whoa'); fx('gust', { v: .4, rate: 1.5, long: .8 }); } } },
     eat(a) { const F = d.F[a.opt.food]?.is; if (F?.drink) { for (const [i, t] of [1.12, 1.72, 2.3, 2.86].entries()) at('g' + i, t, () => fx('gulp', { v: .75, rate: .95 + .05 * i })); at('a', 3.3, () => say('ah')); } else if (!a.mem.two) at('y', 3.98, () => say('yum1|yum2')); },
     push() { const F = d.fridge, v = F?.v || 0; if (F?.mode === 'push') { if (v > .75 && !was.h) { was.h = 1; fx('push', { v: .6, long: .6 }); say('hup|oof', { v: .8, over: false }); } if (v < .45) was.h = 0; } else if (F?.mode === 'slide' && !was.s) { was.s = 1; fx('push', { v: .8, rate: 1.1 }); say('wee', { wait: .3 }); at('o', 0, () => say('ah', { wait: 1.6 })); } },
     slide(a) { const w = a.mem.hit; if (!w) return; at('f', w, () => { fx('flump'); mew('meow2', 1, .18); }); at('o', w + .32, () => say('uhoh')); at('s', w + 1.8, () => fx('brush', { v: .8, rate: 1.15 })); at('l', w + 2.8, () => say(LAUGH + '|laugh')); },

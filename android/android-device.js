@@ -88,6 +88,9 @@ let clearAndroidReminders = function () {
   AndroidDevice.syncReminders('[]');
 }
 
+/** The bars changed (turned, keyboard, split screen): app 18 tells the new room at the top and at the bottom. */
+window.domoInsets = (t, b) => { const r = document.documentElement.style; r.setProperty('--sat', t + 'px'); r.setProperty('--sab', b + 'px'); dispatchEvent(new Event('resize')); };
+
 window.domoNativeEvent = kind => {
   if (kind === 'background') {
 
@@ -193,14 +196,14 @@ function androidApplyUpdate(manual) {
   for (const el of androidDrafts) if (!el.isConnected || !el.getClientRects().length || el.closest('.sheet:not(.on)') || !el.value) androidDrafts.delete(el);
   if (busy || document.querySelector('[aria-busy=true]') || voiceInProgress() || wakeTraining || androidDrafts.size ||
       document.querySelector('.sheet.on,dialog[open],input:focus,textarea:focus') || (!manual && Date.now() - androidLastTouch < 3000)) {
-    toast(t('updReady'));
+    if ($('menuSheet').classList.contains('on')) paintUpd(); else toast(t('updReady'));
     return;
   }
   AndroidDevice.applyUpdate();
 }
 window.swCheck = (manual = false) => {
   if (manual) androidPullUntil = Date.now() + 30000;
-  updateReady = AndroidDevice.updateReady();
+  updateReady = AndroidDevice.updateReady(); if (manual && !updateReady) void androidCheckApk(true);
   if (updateReady) androidApplyUpdate(manual);
   else AndroidDevice.checkUpdate(manual);
   return Promise.resolve();
@@ -209,38 +212,63 @@ window.addEventListener('load', () => setTimeout(() => {
   if (typeof render === 'function' && typeof S !== 'undefined' && document.getElementById('tabs')) AndroidDevice.bundleBooted();
 }, 1500));
 
-// New APK: offer it once a day when GitHub Releases has a newer app than the one installed.
-// APKs before 13 have no nativeVersion(), so they count as 0 and are offered the update too.
-async function androidCheckApk() {
-  try {
-    const info = await (await fetch('https://nikolsword.github.io/Domo/android/manifest.json', {cache:'no-store'})).json();
-    const installed = Number(AndroidDevice.nativeVersion?.() || 0), seen = Number(store.get('nest_apk_offer_v') || 0);
-    // Apps before 17 were signed with a key that is lost, so 17 can't install over them. reinstallNative is a separate
-    // field so that pages that only know the old "tap Update" text never offer it.
-    const reinstall = installed < 17 && info.reinstallNative > installed;
-    if (reinstall) info.latestNative = info.reinstallNative;
-    // a version not offered yet → ask now; one already offered → ask again at most once a day
-    if (seen >= info.latestNative && Date.now() - Number(store.get('nest_apk_offer') || 0) < 864e5) return;
-    if (!info.apkUrl || !(info.latestNative > installed) || document.hidden || document.querySelector('.sheet.on')) return;
-    store.set('nest_apk_offer', String(Date.now())); store.set('nest_apk_offer_v', String(info.latestNative));
-    openInfo(reinstall ? `<h3>${localLabel('New Domo app: reinstall once', 'Новое приложение Домо: переустановите один раз')}</h3>
-      <p>${localLabel('It can hear “Hello Domo” with the screen off. This one time Android can’t update over the old app, so:',
-        'Теперь слышит «Привет, Домо» и с выключенным экраном. В этот раз Android не сможет обновить старое приложение, поэтому:')}</p>
-      <ol style="margin:8px 0;padding-inline-start:22px;line-height:1.5"><li>${localLabel('Tap Download and wait until it finishes.', 'Нажмите «Скачать» и дождитесь загрузки.')}</li>
-      <li>${localLabel('Uninstall this Domo app.', 'Удалите это приложение Домо.')}</li>
-      <li>${localLabel('Open DOMO-Android.apk in Downloads and install it.', 'Откройте DOMO-Android.apk в «Загрузках» и установите.')}</li>
-      <li>${localLabel('Sign in again, best with Telegram.', 'Войдите снова, лучше через Telegram.')}</li></ol>
-      <p class="sub">${localLabel('Lists, money and reminders are kept. If Android asks, allow installing apps from your browser.',
-        'Списки, деньги и напоминания сохранятся. Если Android спросит, разрешите установку приложений из браузера.')}</p>` : `<h3>${localLabel('New version of the Domo app', 'Новая версия приложения Домо')}</h3>
-      <p>${localLabel('An updated Android app is ready. Download it, open the file and tap Update. Your data stays.',
-        'Готово обновлённое приложение для Android. Скачайте, откройте файл и нажмите «Обновить». Данные сохранятся.')}</p>
-      <p class="sub">${localLabel('If Android asks, allow installing apps from your browser.', 'Если Android спросит, разрешите установку приложений из браузера.')}</p>`, [
-      {label: localLabel('Later', 'Позже'), fn: closeInfo},
-      {label: localLabel('Download', 'Скачать'), main: true, fn: () => { closeInfo(); location.href = info.apkUrl; }}
-    ]);
-  } catch (_) {}
+// ---------- a newer Android app ----------
+// The release on GitHub carries its own number (android-18), so putting one out is all it takes. From app 18 on Domo fetches the file himself and hands it
+// to Android; 17 leaves the download to the browser; apps before 17 (before 13 they do not even know their number) were signed with a key that is lost and need one reinstall.
+let androidAsked = 0;
+async function androidCheckApk(manual) {
+  if (manual && Date.now() - androidAsked < 6e5) return; // pulled down again within ten minutes: no need to ask twice
+  const n = await newestDomo().catch(() => null), here = appHere(); if (!n) return;
+  UPD.n = n; paintApk(); if (!n.url || !(n.app > here)) return;
+  AndroidDevice.apkGet?.(n.app, true); // over Wi-Fi it is fetched quietly, so that later one tap is enough
+  // by itself: a version not offered yet at once, one already offered at most once a day. Pulling down always asks.
+  if (!manual && Number(store.get('nest_apk_offer_v') || 0) >= n.app && Date.now() - Number(store.get('nest_apk_offer') || 0) < 864e5) return;
+  if (document.hidden || voiceInProgress() || WXP.open || SCN.go?.open || document.querySelector('.sheet.on,dialog[open],input:focus,textarea:focus')) return;
+  androidAsked = Date.now(); store.set('nest_apk_offer', String(Date.now())); store.set('nest_apk_offer_v', String(n.app));
+  androidOffer(n);
+}
+function androidOffer(n) {
+  if (!n?.url) return; const ru = LANG === 'ru', once = appHere() < 17, self = !once && !!AndroidDevice.apkGet, how = L => `<ol class="how">${L.map(x => `<li>${x}</li>`).join('')}</ol>`;
+  openInfo(`<div class="news"><div class="nw"><i class="nwi" style="--n:4"></i><span><h3>${ru ? 'Новое приложение Домо' : 'New Domo app'}</h3><small>${once ? (ru ? 'Один раз его нужно переустановить: Android не сможет обновить старое приложение.' : 'This one time it needs a reinstall: Android can’t update over the old app.') : (ru ? `Версия ${n.app} для Android. Ваши данные останутся.` : `Version ${n.app} for Android. Your data stays.`)}</small></span></div></div>`
+    + (once ? how(ru ? ['Нажмите «Скачать» и дождитесь загрузки.', 'Удалите это приложение Домо.', 'Откройте DOMO-Android.apk в «Загрузках» и установите.', 'Войдите снова, лучше через Telegram.'] : ['Tap Download and wait until it is done.', 'Uninstall this Domo app.', 'Open DOMO-Android.apk in Downloads and install it.', 'Sign in again, best with Telegram.'])
+        + `<p class="sub">${ru ? 'Списки, деньги и напоминания сохранятся. Если Android спросит, разрешите установку приложений из браузера.' : 'Lists, money and reminders are kept. If Android asks, allow installing apps from your browser.'}</p>`
+      : self ? '<div id="apkBox" hidden><span class="meter big"><i class="fill"></i></span></div><p class="sub" id="apkSay" role="status"></p>'
+      : how(ru ? ['Нажмите «Скачать» и дождитесь загрузки.', 'Откройте файл DOMO-Android.apk и нажмите «Обновить».'] : ['Tap Download and wait until it is done.', 'Open the file DOMO-Android.apk and tap Update.'])
+        + `<p class="sub">${ru ? 'Если Android спросит, разрешите установку приложений из браузера.' : 'If Android asks, allow installing apps from your browser.'}</p>`),
+    [{ label: ru ? 'Позже' : 'Later', fn: closeInfo }, { label: self ? (ru ? 'Обновить' : 'Update') : ru ? 'Скачать' : 'Download', main: true, fn: () => { if (self) return androidGetApk(n); uiSound('ok'); closeInfo(); location.href = n.url; } }]);
+  if (self) paintAndroidApk(n);
+}
+const androidApk = () => { try { return JSON.parse(AndroidDevice.apkState()); } catch (e) { return {}; } };
+let androidApkGo = false;
+function androidGetApk(n) {
+  const a = androidApk(); uiSound('ok');
+  if (a.s === 'ready' && a.code >= n.app) AndroidDevice.apkInstall(); else { androidApkGo = true; AndroidDevice.apkGet(n.app, false); }
+  paintAndroidApk(n);
+}
+/** Follows the download while the page about it is open; when the file is there and checked, Android itself asks the last question. */
+function paintAndroidApk(n) {
+  clearTimeout(paintAndroidApk.t); const say = $('apkSay'), box = $('apkBox'), b = $('infoActs').querySelector('.main'); if (!say || !b || !$('infoSheet').classList.contains('on')) { androidApkGo = false; return; }
+  const a = androidApk(), ru = LANG === 'ru', mb = x => (x / 1e6).toFixed(x < 1e7 ? 1 : 0), size = a.size || n.size, load = a.s === 'loading' && (androidApkGo || !a.quiet), ready = a.s === 'ready' && a.code >= n.app;
+  box.hidden = !load; if (load) box.querySelector('.fill').style.width = (size ? Math.min(100, a.done / size * 100) : 4) + '%';
+  b.disabled = load; b.textContent = load ? (ru ? 'Загружаю…' : 'Downloading…') : ready ? (ru ? 'Установить' : 'Install') : a.s === 'failed' && androidApkGo ? (ru ? 'Ещё раз' : 'Try again') : ru ? 'Обновить' : 'Update';
+  say.textContent = load ? (ru ? `${mb(a.done)} из ${mb(size)} МБ` : `${mb(a.done)} of ${mb(size)} MB`) : ready ? (ru ? 'Уже загружено. Android спросит ещё раз, затем нажмите «Открыть».' : 'Already downloaded. Android asks once more, then tap Open.')
+    : a.s === 'failed' && androidApkGo ? ({ space: ru ? 'На телефоне мало места.' : 'There is not enough space on the phone.', file: ru ? 'Файл повреждён. Попробуйте ещё раз.' : 'The file is damaged. Please try again.' }[a.why] || (ru ? 'Нет связи. Загрузка продолжится с того же места.' : 'No connection. The download goes on from where it stopped.'))
+    : size ? (ru ? `Загрузка ${mb(size)} МБ` : `${mb(size)} MB to download`) : '';
+  if (ready && androidApkGo) { androidApkGo = false; AndroidDevice.apkInstall(); }
+  paintAndroidApk.t = setTimeout(paintAndroidApk, load ? 300 : 900, n);
 }
 window.addEventListener('load', () => setTimeout(androidCheckApk, 6000));
+
+// ---------- "Hello Domo" with the screen off (app 17+): its switch sits right under the one for listening ----------
+document.addEventListener('DOMContentLoaded', () => { // this file is read before the page's own script
+  if (!AndroidDevice.listening || document.getElementById('nativeListen')) return;
+  const row = document.createElement('div'); row.className = 'mrow'; row.innerHTML = '<span><b></b><i></i></span><button type="button" class="switch" id="nativeListen"><i></i></button>'; $('heyBtn').closest('.mrow').after(row);
+  window.domoPaintListen = () => {
+    const on = !!AndroidDevice.listening(), name = localLabel('Listen with the screen off', 'Слушать с выключенным экраном'), b = row.querySelector('button');
+    row.querySelector('b').textContent = name; row.querySelector('span i').textContent = localLabel('Uses more battery', 'Расходует больше заряда'); b.setAttribute('aria-label', name); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); };
+  row.querySelector('button').addEventListener('click', () => { uiSound('light'); AndroidDevice.setListening(!AndroidDevice.listening()); });
+  $('menuBtn').addEventListener('click', () => setTimeout(domoPaintListen, 0)); domoPaintListen();
+});
 
 // Home-screen widget (APK 14+): the open list items, sent to Android whenever they change. Android talks to Google itself, so it gets Google's numbers.
 let lastAndroidWidget = '', lastAndroidPlaces = '', lastAndroidAuth = '';

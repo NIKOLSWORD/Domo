@@ -11,6 +11,7 @@ scripts in this folder, so that they have the same soft clay look as Domo. The f
 | `food.webp` 1920 x 1440 | 12 x 9 foods of 160 x 160; `PICS` in `index.html` names them in this order |
 | `games.webp` 870 x 174 | the buttons under Play: snowballs, ball, high five, bubbles, fireworks (order of `GAMES` in `world/src/scene.js`) |
 | `splat.webp` 1152 x 384 | three snowballs that hit the glass of the screen |
+| `news.webp` 880 x 176 | "New in Domo": Domo waving, the games, the fridge, Domo singing, the phone (numbers 0 to 4 in `NEWS` in `index.html`). Domo and the fridge are cut out of the running app; the phone and the notes come from `news.py` |
 
 ## Making them again
 
@@ -19,6 +20,7 @@ scripts in this folder, so that they have the same soft clay look as Domo. The f
     python3 fridge.py <folder> <pixels> <samples> [part]
     python3 food.py <folder> <pixels> <samples> <names, or all> [k/n]
     python3 games.py <folder> <pixels> <samples> <names, or all>
+    python3 news.py <folder> <pixels> <samples> phone|tune|all
     python3 splat.py <picture.webp> <size of one>        (no Blender; needs scipy)
 
 `k/n` splits the work among several processes. Then crop the fridge to its box (964 wide), lay the foods out in the order of `PICS`, and
