@@ -60,6 +60,7 @@ export class Rays {
     const C = d.sky?.cat; if (C?.g.visible) mark('cat', () => { const k = C.k ?? 1, P = C.P; this.put(w(P.body, 0, -.08, -.02), .2 * k, w(P.body, 0, .26, .02), .17 * k); this.put(w(P.head, -.07, 0, 0), .24 * k, w(P.head, .07, 0, 0), .24 * k); });
     const F = d.fridge; if (F?.g.visible) mark('fridge', () => both(k => this.put(w(F.g, k * .26, .36, 0), .31, w(F.g, k * .26, 2.08, 0), .31)));
     const b = d.P.ball; if (b?.visible) this.put(b.getWorldPosition(V()), .27); const g = d.bag; if (g?.vis > .3 && g.at) mark('bag', () => this.put(V(g.at.x, g.at.y + .2, g.at.z), .21));
+    const W = d.garden; if (W?.kind && W.vis > .3) mark('grow', () => W.sticks((...q) => this.put(...q)));
     const T0 = d.sky?.umb; if (T0?.visible && d.sky.top) this.put(w(d.sky.top, -.62, -.16, 0), .3 * (d.sky.open || .2), w(d.sky.top, .62, -.16, 0), .3 * (d.sky.open || .2));
     this.U.uFew.value = this.few = this.n; const L = d.post; // the lamp stands in the way of the sun only
     if (L?.g && L.g.visible && !(d.away > .5)) { const q = L.g.position.y, [x, y] = bent(L.B || 0, 0, TALL), l = L.now || L.light, a = V(AT[0], q, AT[2]), m = V(AT[0] + x * .5 * LOW, q + y * .52 * LOW, AT[2]); this.put(a, .05, m, .045); this.put(m, .045, V(AT[0] + x * LOW * .96, q + y * .9 * LOW, AT[2]), .045); this.put(V(AT[0] + l[0], q + l[1] - .04, AT[2] + l[2]), .17, V(AT[0] + l[0], q + l[1] + .1, AT[2] + l[2]), .15); }
