@@ -91,7 +91,7 @@ export const SPOTS = {
   front: { at: [.68, 0, .86], size: .44, turn: [-.12, -.26, .24], far: .24, sink: .06 },
   behind: { at: [-1.14, 0, -.6], size: .5, turn: [0, .1, .12], far: .02 },
   roof: { on: 'head', at: [-.5, .72, .06], size: .36, turn: [0, .12, .3], far: 0 },
-  sky: { at: [-1.6, 1.74, -.7], size: .4, turn: [0, 0, 0], far: 0, fly: 1 }
+  sky: { at: [-1.62, 1.6, -.7], size: .4, turn: [0, 0, 0], far: 0, fly: 1 }
 };
 
 export class Abc {
