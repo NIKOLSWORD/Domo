@@ -45,7 +45,17 @@ def call():
         n = int(d * SR); x = np.linspace(0, 1, n); f = np.interp(x, [q[0] for q in pts], [q[1] for q in pts]) * (1 + .006 * np.sin(2 * pi * 6.5 * np.arange(n) / SR)); p = 2 * pi * np.cumsum(f) / SR; air = bp(nz(d)[:n], 1500, 5200); air = air / (np.abs(air).max() + 1e-9)
         y = np.sin(p) + .03 * np.sin(2 * p) + .012 * np.sin(3 * p) + .07 * air[:n]; return fade(y * (.82 + .18 * np.sin(pi * x)), .025, .05)
     return {'fweet': mixat([(0, note([(0, 1180), (.35, 1560), (1, 1900)], .2) * .7), (.27, note([(0, 1500), (.3, 2150), (.55, 2050), (1, 1330)], .44) * .8)])}
-def all_(): D = {**cat(), **bird(), **duck(), **frog(), **hog(), **bun(), **owl(), **call()}; dry = ('flap', 'softflap', 'roll', 'lap1', 'lap2', 'lap3', 'splash', 'frog1', 'frog2', 'snuff1', 'snuff2', 'sniff', 'munch'); return {k: trim(fade(v if k in dry else room(v, .09), .002, .03), -46) for k, v in D.items()}
+def tele():
+    """Domo's elbow: tubes slide out of each other like a small spyglass, and back in. Soft clicks, a breath of air, and a clay stop at the end."""
+    def slide(d, up, n, end):
+        t = T_(d); m = 8; x = nz(d)[:len(t)]; a, b = (480, 1900) if up else (1800, 420); y = np.zeros(len(t))
+        for i in range(m): f = a * (b / a) ** ((i + .5) / m); y += bp(x, f * .75, f * 1.35) * np.clip(1 - abs(t / d - (i + .5) / m) * m * .7, 0, 1)
+        L = [(0, norm(y * np.sin(np.pi * np.clip(t / d, 0, 1)) ** .7, .12))]
+        for i in range(n):
+            u = (i + .5) / n; f = 820 * (1 + .6 * (u if up else 1 - u)); L.append((d * (1 - (1 - u) ** 1.5 if up else u ** 1.4), modes([(f, .02, .6), (f * 2.41, .012, .3), (f * 4.1, .006, .14)], .064) * (.23 + .11 * u)))
+        return norm(mixat(L + [(d * .97, felt(end, .07) * .5)]), .8)
+    return {'teleout': slide(.32, 1, 9, 205), 'telein': slide(.24, 0, 8, 132)}
+def all_(): D = {**cat(), **bird(), **duck(), **frog(), **hog(), **bun(), **owl(), **call(), **tele()}; dry = ('flap', 'softflap', 'roll', 'lap1', 'lap2', 'lap3', 'splash', 'frog1', 'frog2', 'snuff1', 'snuff2', 'sniff', 'munch'); return {k: trim(fade(v if k in dry else room(v, .09), .002, .03), -46) for k, v in D.items()}
 if __name__ == '__main__':
     import final as F; from ear import hear; O = SND + 'out/packs/'; os.makedirs(O, exist_ok=True); D = all_(); L = [np.zeros(int(.05 * SR)), .9 * np.sin(2 * pi * 2500 * T_(.003)), np.zeros(int(.147 * SR))]; at = .2; M = {}
     for k, v in D.items(): v = F.even_loud(v); M[k] = [round(at, 4), round(len(v) / SR, 4)]; L += [v, np.zeros(int(.09 * SR))]; at += (len(v) + int(.09 * SR)) / SR

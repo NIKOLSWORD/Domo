@@ -78,7 +78,7 @@ export function reach(d, a, x, y, z, vx = 0, vy = 0, rest) {
   t.set(a.k * x, y, z).sub(a.S); const far = t.length() || 1; t.divideScalar(far); const ahead = t.z; let len = L * clamp(far / L, .82, max(mix(1.14, 1.7 + d.long, ss(.4, .85, ahead)), mix(1.14, 1.36, ss(.2, .7, t.y)), d.far || 0));
   H.copy(a.S).addScaledVector(t, len); glide(a, H, ss(.2, .6, ahead), S); t.copy(H).sub(S); len = t.length() || 1; t.divideScalar(len); a.s.copy(S);
   // is it too far for clay? then the elbow opens, in a tenth of a second
-  const need = hypot(len, elbow) / L; if (need > OPEN) a.on = 1; else if (need < SHUT) a.on = 0; a.o = clamp(a.o + (a.on ? 1 : -1) * (d.beat || 0) * 9); const o = ss(0, 1, a.o);
+  const need = hypot(len, elbow) / L; if (need > OPEN) a.on = 1; else if (need < SHUT) a.on = 0; if (a.loud ? need < 1.4 : need > 1.8) { a.loud = !a.loud; d.onTele?.(a.loud, a.k); } a.o = clamp(a.o + (a.on ? 1 : -1) * (d.beat || 0) * 9); const o = ss(0, 1, a.o);
   const st = (len + C) / (L + C), along = (st - 1) * (1 - o), across = mix((1 / sqrt(min(st, 1.7)) - 1) * ss(.3, .8, t.z) * (1 - min(.7, elbow * 1.3)) + .06 * ss(.1, .6, t.y), -.04, o);
   const round = o > 0 ? detour(S, H, (d.arc || 0) * len, B).lengthSq() > 1e-6 : false; e0.copy(t); if (round) { B.multiplyScalar(2.2 * o); e0.multiplyScalar(len / 2).add(B).normalize(); }
   Q.setFromUnitVectors(a.D, e0); shape(a.g.matrix, a.D, Q, along, across).setPosition(S.x + t.x * C * along, S.y + t.y * C * along, S.z + t.z * C * along); a.hand.copy(S).addScaledVector(t, len); a.hand.y += elbow;
@@ -93,4 +93,9 @@ export function reach(d, a, x, y, z, vx = 0, vy = 0, rest) {
   for (let j = 0; j < 3; j++) for (let i = 1; i < 24; i++) LINE[i].multiplyScalar(2).add(LINE[i - 1]).add(LINE[i + 1]).multiplyScalar(.25); let run = 0; for (let i = 0; i < 25; i++) { if (i) run += LINE[i].distanceTo(LINE[i - 1]); RUN[i] = run; } a.run = run;
   const step = max(STEP, (run - .02) / (MOST - 1)); let n = 0; for (let i = 1; n < MOST; n++) { const s = .02 + n * step; if (s > run + .004) break; while (i < 24 && RUN[i] < s) i++; const q = clamp((s - RUN[i - 1]) / (RUN[i] - RUN[i - 1] || 1)); v.copy(LINE[i - 1]).lerp(LINE[i], q); w.copy(LINE[i - 1]).sub(LINE[i]).normalize(); const r = min(.101, .083 + n * .003); M.compose(v, Q2.setFromUnitVectors(UP, w), H.set(r, 1, r)); a.tube.setMatrixAt(n, M); }
   a.tube.count = n; a.tube.instanceMatrix.needsUpdate = true;
+}
+
+/** A long reach: hand i (0: on our left) shoots from where it is to a place in the world, a little beyond it, and stays there. q: 0 to 1, how far it has got. Let go with d.grips[i].on = 0 and it comes back by itself. */
+export function long(d, i, to, q) {
+  let G = d.grips[i]; if (!G?.from) { d.root.updateMatrixWorld(true); G = d.grips[i] = { from: d.body.localToWorld(d.arms[i].hand.clone()), at: V() }; } G.k = 1; G.on = 1; const e = q < 1 ? 1 + 2.3 * (q - 1) ** 3 + 1.3 * (q - 1) ** 2 : 1; G.at.copy(G.from).lerp(to, e); return G;
 }

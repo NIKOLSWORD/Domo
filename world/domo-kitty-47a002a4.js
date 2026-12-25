@@ -1,14 +1,14 @@
 // The cat at play. It chases a ball of wool or a little light, drinks milk, takes a fish from Domo's hand, is stroked and cuddled;
 // and when nobody wants anything of it, it washes, stretches, chases its tail and naps, as cats do.
 import * as T from './three-1cf3b209.js';
-import { Domo } from './domo-6b91bbf4.js';
-import { skull } from './domo-cat-6b91bbf4.js';
-import { AT, pot, add, done, ball, snowAt } from './domo-place-6b91bbf4.js';
-import { piece } from './domo-pal-6b91bbf4.js';
+import { Domo } from './domo-47a002a4.js';
+import { skull } from './domo-cat-47a002a4.js';
+import { AT, pot, add, done, ball, snowAt } from './domo-place-47a002a4.js';
+import { piece } from './domo-pal-47a002a4.js';
 import { clamp, mix, ss, smin, smax, hex, blend, stick, dots } from './domo-make-2035624a.js';
 const { sin, cos, abs, max, min, PI, hypot, atan2, exp, random, sqrt, sign } = Math, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
-const { face, hands, once, MOVES, UP } = Domo.kit;
-const WHO = /^(wx|change|slide|fish|cuddle|oof)$/, R = .15, far = (a, b) => hypot(a.x - b.x, a.z - b.z), toward = (a, b) => atan2(b.x - a.x, b.z - a.z), hop = u => 4 * u * (1 - u);
+const { face, hands, once, long, MOVES, UP } = Domo.kit;
+const WHO = /^(wx|change|slide|fish|cuddle|oof|pat)$/, R = .15, far = (a, b) => hypot(a.x - b.x, a.z - b.z), toward = (a, b) => atan2(b.x - a.x, b.z - a.z), hop = u => 4 * u * (1 - u);
 /** How much more room his costume takes. */
 export const girth = d => .9 * (d.cut.wide || 0) + .5 * (d.cut.front || 0);
 /** How far out the cat's face lies at a point. */
@@ -211,7 +211,7 @@ const here = (d, a, k, f) => { const m = a.mem, S = d.sky; if (m.at !== undefine
 const hold = (p, a, e = 1) => { a.long = .8; hands(p, [.2, .64 - UP, .64], [.2, .64 - UP, .64], e); };
 
 /** The light sat on his belly, and the cat has jumped. He catches it, a little surprised. */
-MOVES.oof = { d: 3.4, start: d => { d.sky.take(); d.sky.mind.glow.hid = 0; }, end: d => { if (d.sky?.arms) d.sky.hop(); }, f: (p, k, d, a) => { p.alone = 1; once(d, 'hit', () => { d.v.sq += 2.6; d.v.bz -= .7; d.v.hx -= 1.2; d.sky.mind.tell('oof'); }); face(p, k < .7 ? 'wide' : 'grin'); hold(p, a, 1 - ss(2.35, 2.6, k)); p.hx += .16 * ss(.6, 1, k); p.ly = -.6 * ss(.5, .9, k); p.bz += .05 * sin(k * 5) * ss(.7, 1.1, k); p.blush = .7 * ss(.7, 1.2, k); if (k > 1) once(d, 'l', () => d.hearts(4, .8)); if (k > 2.4) { once(d, 'h', () => { d.sky.hop(); d.v.sq -= 1.2; }); hands(p, [.5, .62, .56], [.62, .7, .56], ss(2.4, 2.6, k) * (1 - ss(2.9, 3.3, k))); } } };
+MOVES.oof = { d: 3.4, start: d => { d.sky.take(); d.sky.mind.glow.hid = 0; }, end: d => { if (d.sky?.arms) d.sky.hop(); }, f: (p, k, d, a) => { p.alone = 1; once(d, 'hit', () => { d.v.sq += 2.6; d.v.bz -= .7; d.v.hx -= 1.2; d.sky.mind.tell('oof'); }); face(p, k < .7 ? 'wide' : 'grin'); hold(p, a, 1 - ss(2.2, 2.42, k)); p.hx += .16 * ss(.6, 1, k); p.ly = -.6 * ss(.5, .9, k); p.bz += .05 * sin(k * 5) * ss(.7, 1.1, k); p.blush = .7 * ss(.7, 1.2, k); if (k > 1) once(d, 'l', () => d.hearts(4, .8)); if (k > 2.2) { if (k > 2.44) once(d, 'h', () => { d.sky.hop(); d.v.sq -= 1.2; }); hands(p, [.56, .6, .52], [.82, .34, .14], ss(2.2, 2.4, k) * (1 - ss(2.95, 3.3, k))); } } };
 
 /** He takes it into his arms and rocks it. */
 MOVES.cuddle = {
@@ -221,6 +221,19 @@ MOVES.cuddle = {
     const X = S.seat().x - .7 - .8 * d.front, st = sin(k * 19), go = ss(0, .42, w), g = 1 - ss(.4, .5, w), u = ss(.56, .8, w), home = ss(.95, 1.5, w), q = w - 1.5, T = 6.4, out = ss(T, T + .32, q), let1 = ss(T + .34, T + .5, q), fin = ss(T + .6, T + .85, q), r = ss(0, .8, q) * (1 - out);
     p.px = X * go * (1 - home); p.pz = .1 * go * (1 - home); const step = g + (w > .95 && w < 1.45 ? 1 : 0); p.fl = max(0, st) * .15 * step; p.fr = max(0, -st) * .15 * step; p.ry = mix(mix(-.16, .98, go), -.1, home) + mix(0, .72, out * (1 - fin)); p.bx = .3 * ss(.3, .5, w) * (1 - u); p.hx += .16 * go * (1 - u) + .17 * r; face(p, q < .2 ? 'happy' : q < T ? 'bliss' : 'grin'); if (q < 0) p.ly = -.7 * (1 - u); hold(p, a, ss(.25, .5, w) * (1 - let1)); if (w > .52) once(d, 'up', () => { S.take(); d.v.sq += 1.6; S.mind.tell('hug', 0); }); S.doze = q > .5 && q < T ? 1 : 0;
     const s = sin(q * 2.1); p.bz += .1 * s * r; p.hz += (-.06 * s + .1) * r; p.sq += .016 * sin(q * 4.2) * r; p.blush = .8 * r; p.fl = max(p.fl, .05 * max(0, s) * r); p.fr = max(p.fr, .05 * max(0, -s) * r); for (const [i, t] of [1, 2.9, 4.9].entries()) if (q > t) once(d, 'l' + i, () => { d.hearts(3, .8); S.mind.tell('purr', 0); if (i < 2) S.mind.tell('hum', 0); }); hands(p, [.5, .62, .56], [.62, .7, .56], let1 * (1 - fin)); if (q > T + .34) once(d, 'hop', () => { S.hop(); d.v.sq -= 1.2; }); if (q > T + 1.1) d.stop();
+  } };
+
+/** Too far away for a cuddle? His arm is long: it comes down on the cat's head from above and strokes it, from the forehead to the neck. */
+MOVES.pat = {
+  d: 99, far: 6, arc: .3, start: () => {}, end: d => { const c = d.sky?.cat; if (c) { c.near = c.up = c.tip = 0; c.face('happy'); } },
+  f: (p, k, d, a) => {
+    const w = here(d, a, k), S = d.sky, T = .78, N = 4, IN = .95, OUT = IN + N * T; p.alone = 1; if (w < 0) { const e = ss(0, .4, k); face(p, 'open'); p.lx = .8 * e; p.ly = -.2 * e; p.hy += .26 * e; if (k > 6) d.stop(); return; }
+    const c = S.cat, e = ss(.05, .4, w) * (1 - ss(OUT + .5, OUT + 1, w)), on = ss(IN - .1, IN + .1, w) * (1 - ss(OUT - .1, OUT, w)), u = clamp((w - IN) / T, 0, N), q = u - Math.floor(u), down = on * ss(0, .16, q) * (1 - ss(.62, .74, q)), z = mix(.17, -.19, ss(.06, .66, q) * (1 - ss(.7, 1, q))), top = [.243, -1.25];
+    const h = c.P.head.localToWorld(V(0, top[0] + top[1] * z * z + .1 + .09 * (1 - down), z)); if (w < IN) h.y += .16 * (1 - ss(.55, IN, w));
+    p.ry = mix(-.16, .16, e); p.hy += .3 * e; p.hz -= .05 * e; p.bz -= .045 * e; p.px += .05 * e; p.lx = .7 * e; p.ly = -.45 * e; face(p, w < .9 ? 'happy' : w < OUT ? 'bliss' : 'grin'); p.blush = .7 * ss(1, 1.6, w) * e; p.sq += .012 * sin(w * 8) * on; hands(p, [.52, .56, .46], null, e);
+    if (w > .35 && w < OUT) long(d, 1, h, (w - .35) / .42); else if (w >= OUT && d.grips[1]) d.grips[1].on = 0;
+    const g = ss(IN, IN + .25, w) * (1 - ss(OUT + .7, OUT + 1.1, w)); c.face(w > IN && w < OUT + .35 ? 'sleep' : 'happy'); c.near = .26 * g; c.up = mix(.2, .06, down) * g; c.tip = -.1 * g + .05 * sin(w * 2.6) * g;
+    for (const i of [1, 3]) if (w > IN + i * T) once(d, 'p' + i, () => { S.purr(); S.mind.tell('purr', c.at.x); }); if (w > IN + 2 * T) once(d, 'hum', () => S.mind.tell('hum', 0)); if (w > OUT + .1) once(d, 'out', () => { d.v.sq -= 1; d.hearts(2, .6); S.mind.tell('paw', c.at.x); }); if (w > OUT + 1.3) d.stop();
   } };
 
 /** A small fish by its tail. First a little higher, then a little lower. */
