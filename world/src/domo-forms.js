@@ -89,4 +89,12 @@ const HOG = {
   HOG.shapes = { body: HOG.body.f, head: (x, y, z) => smin(h(x, y, z), egg(x, y, z, 0, .588, .33, .108, .084, .122) * .85, .075) };
   /** How far inside the cloak of spines a point is (below 0: cream). */
   HOG.cloak = { body: (x, y, z) => edge(y) - z, head: (x, y, z) => max(y - up(abs(x)), edge(y) - z) }; }
-export const FORMS = { robin: BIRD, owl: BIRD, duck: DUCK, bunny: BUNNY, hedgehog: HOG };
+const FROG = {
+  size: [W, 512], coat: { head: LAY.head, body: LAY.body }, cuts: {},
+  body: round([0, .3, -.07], [[.002, 0, -.12, -.12], [.016, .11, 0, -.2], [.05, .185, .09, -.265], [.1, .235, .15, -.315], [.15, .262, .19, -.36], [.2, .28, .215, -.385], [.26, .294, .236, -.399], [.32, .303, .25, -.4], [.38, .303, .255, -.39], [.44, .29, .25, -.367], [.5, .262, .2, -.332], [.55, .225, .13, -.295], [.6, .17, .05, -.25], [.64, .09, -.05, -.2], [.655, 0, -.13, -.13]], .006),
+  head: round([0, .67, .09], [[.42, 0, .1, .1], [.432, .12, .2, -.05], [.45, .2, .262, -.1], [.48, .262, .313, -.14], [.52, .303, .352, -.175], [.56, .333, .374, -.2], [.6, .35, .391, -.215], [.64, .357, .402, -.222], [.68, .354, .404, -.217], [.72, .344, .395, -.207], [.76, .325, .377, -.191], [.8, .298, .35, -.171], [.84, .26, .312, -.142], [.88, .205, .255, -.102], [.91, .145, .19, -.06], [.93, .075, .12, -.01], [.94, 0, .05, .05]], .006),
+};
+{ const h = FROG.head.f; FROG.shapes = { body: FROG.body.f, /** two domes for the eyes */ head: (x, y, z) => smin(h(x, y, z), egg(abs(x), y, z, .203, .876, .092, .107, .122, .124) * .9, .035) };
+  /** The yellow buttons in which its eyes sit. */
+  FROG.button = (x, y, z) => { const X = abs(x) - .203, Z = z - .18, c = .966, s = .259; return egg(X * c - Z * s, y, X * s + Z * c, 0, .884, 0, .09, .092, .056) * .85; }; }
+export const FORMS = { robin: BIRD, owl: BIRD, duck: DUCK, bunny: BUNNY, hedgehog: HOG, frog: FROG };
