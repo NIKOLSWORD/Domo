@@ -5239,14 +5239,14 @@ const PICS = 'milk juice kefir yogurt sourcream curd cheese sulguni butter eggs 
 // "<" and ">" are the ends of a word. The first line that fits wins, so "sour cream" comes before "cream" and "виноград" before "вино".
 const LARDER = `babyfood baby (food|puree|formula|milk|cereal)|infant (formula|milk)|детск.* (питан|пюре|смес|каш|вод)|прикорм|<агуш|фрутонян
 diapers diaper|napp(y|ies)|pampers|huggies|подгузник|памперс|<пеленк
-cotton cotton|q-?tips?|<tampon|sanitary (pad|towel|napkin)|<pads>|<вата>|<ваты>|<ватн|ушн.* палочк|<прокладк|тампон|ежедневк
+cotton cotton (pad|bud|swab|wool|ball|round)|^cotton$|q-?tips?|<tampon|(sanitary|menstrual|period) (pad|towel|napkin)|^pads$|<вата>|<ваты>|<ватн|ушн.* палочк|<прокладк|тампон|ежедневк
 plaster <plasters?>|band-?aid|bandage|<бинт|пластыр
-razor razor|<shav|gillette|<бритв|<брить|<лезви|<станок>|<станки>|<пена для бр
-lipstick lipstick|mascara|make-?up|cosmetic|nail polish|eyeliner|губн.* помад|<помад[аы]>|<тушь|космети|лак для ногт|тональн
+razor razor|<shaving (foam|gel|cream)|<shaver|gillette|<бритв|<брить|<лезви|<станок>|<станки>|<пена для бр
+lipstick lipstick|mascara|make-?up|cosmetic|nail (polish|varnish|file|scissor|clipper)|eyeliner|(eye|lip|brow) ?pencil|manicure|маникюр|для ногт|карандаш для (глаз|губ|бров)|губн.* помад|<помад[аы]>|<тушь|космети|тональн
 candles candle|<свеч(а|и|у|ей|к)
 matches <match(es)?>|matchbox|<lighter|<спичк|зажигалк
 medicine активир|activated
-logs firewood|charcoal|<logs?>|<дрова|<дров>|<уголь>|<угля>|розжиг
+logs firewood|charcoal(?!.*(tooth|soap|mask))|<logs?>|<дрова|<дров>|<уголь>|<угля>|розжиг
 socks <socks?>|tights|stockings|<носк|колготк|<гольфы|<чулк
 shirt t-?shirt|<shirt|<dress>|<clothes|<pants>|<jeans|sweater|<jacket|p[ay]jama|underwear|<футболк|<рубаш|<одежд|<джинс|<свитер|<куртк|<пижам|<бель[её]>|<трус|<плать|<штан|<кофт|<майк
 notebook notebook|<pens?>|pencil|copybook|<marker|<glue>|<тетрад|блокнот|<ручк[аиу]>|карандаш|фломастер|<клей>|<ластик|бумага (а4|для (принтер|рисов))|printer paper
@@ -5294,7 +5294,7 @@ ketchup ketchup|passata|tomato (paste|sauce)|кетчуп|томатн.* (пас
 oil <oils?>|(олив|подсолн|растит|кукурузн|льнян|кокос|кунжут).* масл|масл.* (олив|подсолн|растит|кукурузн|льнян|кокос|кунжут)
 butter butter|<масл[оа]>|маргарин|<ghee
 coconut coconut|кокос
-sauce sauce|vinegar|tkemali|adjika|ajika|pesto|syrup|<соус|<уксус|ткемали|аджик|<песто|сацебел|<сироп
+sauce sauce|dressing|заправк|horseradish|<хрен>|vinegar|tkemali|adjika|ajika|pesto|syrup|<соус|<уксус|ткемали|аджик|<песто|сацебел|<сироп
 olives <olives?>|маслин|<оливк(и|а|у|ов)>
 pickles pickle|sauerkraut|capers|солены[ей]|соленье|маринован|квашен|каперс|корнишон|жонжоли|джонджоли
 eggs <eggs?>|<яйц|<яиц|<яичк
@@ -5321,7 +5321,7 @@ cabbage <капуст
 cucumber cucumber|zucchini|courgette|<огур|кабач|цукини
 tomato tomato|помидор|<томат|<черри
 tofu <tofu>|<тофу>
-radish radish|<редис|<редьк|daikon|дайкон|turnip|<репа>
+radish <radish|<редис|<редьк|daikon|дайкон|turnip|<репа>
 beet <beet|<свекл|<свеколь|<буряк
 box leftover|<lunch|<dinner|остатк|контейнер|вчерашн|<обед|<ужин
 chili chill?i|jalape|hot pepper|<чили>|остр.* перец|перец.* остр
