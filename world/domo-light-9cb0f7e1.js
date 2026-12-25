@@ -1,8 +1,8 @@
 // The light of the place. Everybody throws a shadow on the ground: from the sun or the moon, which stand on the left in every background picture, and from the lamp, whose warm light lies around its foot.
 // A shadow here is no picture and needs no second drawing. Every corner of a fine net on the ground looks towards the light and asks how closely the others pass by: a few rounded sticks stand for each figure.
 // So it follows every move, is sharp at the feet and soft far away, and costs a phone next to nothing.
-import * as T from './three-1cf3b209.js'; import { AIR } from './domo-dec2d34e.js';
-import { AT, LOW, TALL, bent, snowAt } from './domo-place-dec2d34e.js';
+import * as T from './three-1cf3b209.js'; import { AIR } from './domo-9cb0f7e1.js';
+import { AT, LOW, TALL, bent, snowAt } from './domo-place-9cb0f7e1.js';
 const { min, max, sqrt } = Math, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), ss = (a, b, x) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, N = 24;
 /** Where the light comes from at each hour, how soft its edges are, how dark its shadow is, and the thin edge it draws on everybody. */
 export const HOURS = {
@@ -56,7 +56,7 @@ export class Rays {
     if (d.root.visible) {
       const B = d.body, H = d.head, S = SUITS[d.wear.suit] || (d.wear.party ? SUITS.party : null); this.put(w(B, 0, .44, 0), .47, w(B, 0, .84, 0), .44); this.put(w(H, -.31, -.05, 0), .57, w(H, .31, -.05, 0), .57);
       both(k => this.put(w(H, k * .74, .37, 0), .14, w(H, k * .04, .86, 0), .15)); this.put(w(H, .568, .5, 0), .14, w(H, .568, .9, 0), .14); both((k, i) => this.put(w(d.feet[i], 0, .13, -.09), .15, w(d.feet[i], 0, .12, .12), .15));
-      both((k, i) => { const a = d.arms[i]; this.put(a.S.clone().applyMatrix4(B.matrixWorld), .17, a.hand.clone().applyMatrix4(B.matrixWorld), .15); }); if (S) for (const [on, a, r, b, q] of S) this.put(w(d[on], ...a), r, w(d[on], ...b), q);
+      both((k, i) => { const a = d.arms[i]; this.put(a.s.clone().applyMatrix4(B.matrixWorld), a.o ? .13 : .17, a.hand.clone().applyMatrix4(B.matrixWorld), .15); }); if (S) for (const [on, a, r, b, q] of S) this.put(w(d[on], ...a), r, w(d[on], ...b), q);
     }
     const C = d.sky?.cat; if (here(C?.g)) mark('cat', () => { const k = C.k ?? 1, P = C.P; this.put(w(P.body, 0, -.08, -.02), .2 * k, w(P.body, 0, .26, .02), .17 * k); this.put(w(P.head, -.07, 0, 0), .24 * k, w(P.head, .07, 0, 0), .24 * k); });
     const Q = d.house?.g; if (here(Q?.g)) mark('guest', () => { const h = Q.is.tall * Q.is.k * Q.k, r = .3 * h; this.put(V(Q.at.x, Q.at.y + r, Q.at.z), r, V(Q.at.x, Q.at.y + h - r, Q.at.z), r * .85); });
