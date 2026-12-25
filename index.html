@@ -103,7 +103,7 @@ html.locked body{left:0;right:0} /* page is pinned in place while a sheet is ope
 .ptr{position:fixed;left:50%;top:calc(6px + var(--sat));width:44px;height:44px;margin-left:-22px;border-radius:50%;z-index:30;
   background:var(--cream);box-shadow:var(--clay);display:grid;place-items:center;transform:translateY(-70px);opacity:0;pointer-events:none}
 .ptr svg{width:22px;height:22px;stroke:var(--orange-d);fill:none;stroke-width:2.6;stroke-linecap:round}
-.ptr.go svg{animation:spin .8s linear infinite}
+.ptr.go{transition:transform .34s cubic-bezier(.5,-.3,.7,1),opacity .2s .14s} /* let go: up it flies and becomes the thin line */
 .app.pulling{transition:none}.app{transition:transform .35s cubic-bezier(.2,1.3,.4,1)}
 html{background:var(--lav)}  /* the newest Safari paints its own bars with this colour, the Android app uses the same one */
 body{font-family:Nunito,system-ui,-apple-system,sans-serif;color:var(--plum);font-weight:700;background:transparent;min-height:100vh;min-height:100dvh;
@@ -203,15 +203,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .rec .ok{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;
   background:var(--btn);box-shadow:var(--puff)}
 .rec .ok svg{width:22px;height:22px;stroke:var(--on-orange);fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
-.sync{position:fixed;left:50%;top:calc(10px + var(--sat));z-index:40;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border-radius:999px;
-  background:var(--cream);color:var(--plum);font-weight:900;font-size:13px;box-shadow:0 8px 20px rgb(var(--sh)/.22);
-  transform:translate(-50%,calc(-100% - 30px - var(--sat)));transition:transform .35s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
-.sync.on{transform:translate(-50%,0)}
-.sync:not(.on) svg{animation:none!important} /* it used to spin forever off-screen, on every page */
-.sync .ic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--btn);box-shadow:var(--puff)}
-.sync svg{width:14px;height:14px;stroke:var(--on-orange);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;animation:spin .9s cubic-bezier(.45,.05,.55,.95) infinite}
-.sync.done .ic{background:var(--green)}.sync.done svg{animation:spop .35s cubic-bezier(.2,1.6,.4,1)}
-@keyframes spop{0%{transform:scale(.3)}100%{transform:scale(1)}}
 .toast{position:fixed;left:50%;top:calc(14px + var(--sat));transform:translate(-50%,calc(-100% - 40px - var(--sat)));opacity:0;visibility:hidden;transition:transform .3s cubic-bezier(.2,1.4,.4,1),opacity .25s,visibility 0s .3s;background:var(--plum);color:var(--cream);padding:10px 18px;border-radius:999px;
   font-size:14px;box-shadow:0 8px 20px rgb(var(--sh)/.35);z-index:50;max-width:90%;text-align:center}
 #payPick :disabled{opacity:.45;cursor:wait}
@@ -446,6 +437,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .gen.busy{pointer-events:none}
 #workBar{position:fixed;left:0;right:0;top:var(--sat);height:3px;z-index:9999;overflow:hidden;opacity:0;transition:opacity .25s;pointer-events:none}
 body.working #workBar{opacity:1}#workBar::before{content:'';position:absolute;top:0;bottom:0;left:-40%;width:40%;border-radius:3px;background:linear-gradient(90deg,transparent,var(--orange),transparent);animation:workbar 1s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){#workBar::before{left:0;width:100%;background:var(--orange)}}
 @keyframes workbar{to{left:100%}}
 .is-busy{pointer-events:none;opacity:.85}.is-busy-rel{position:relative}
 .is-busy::after{content:'';position:absolute;right:12px;top:50%;width:15px;height:15px;margin-top:-9px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite;opacity:.75;background:none!important}
@@ -939,9 +931,9 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke
 .splat{position:fixed;z-index:21;pointer-events:none;margin:0;transform:translate(-50%,-50%) rotate(var(--r));background:url(world/v1/splat.webp) calc(var(--n)*50%) 0/300% 100% no-repeat;animation:splat 3.2s linear both}@keyframes splat{0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--r)) scale(.3)}3%{opacity:1;transform:translate(-50%,-50%) rotate(var(--r)) scale(1.07)}6%{transform:translate(-50%,-50%) rotate(var(--r)) scale(1)}30%{opacity:1;transform:translate(-50%,-49%) rotate(var(--r)) scale(1)}100%{opacity:0;transform:translate(-50%,-14%) rotate(var(--r)) scale(.97,1.12)}}
 #sky u{position:absolute;z-index:3;left:12%;top:16%;width:92px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgb(255 255 255/0),#fff);opacity:0;transform:rotate(17deg)}#sky u.on{animation:star 1.25s cubic-bezier(.3,.1,.6,1)}@keyframes star{0%{opacity:0;transform:rotate(17deg) translateX(-60px) scaleX(.3)}20%{opacity:1}70%{opacity:.9}100%{opacity:0;transform:rotate(17deg) translateX(62vw) scaleX(1)}}
 .scene{position:relative;height:calc(var(--h) + var(--sat));transition:height .5s cubic-bezier(.3,.9,.3,1);z-index:2}
-.scene::before{content:"";position:absolute;top:0;right:0;bottom:auto;left:0;height:calc(min(236px,var(--h)) + var(--sat));pointer-events:none;background:linear-gradient(180deg,rgb(8 14 34/.4),rgb(8 14 34/.3) 40%,rgb(8 14 34/0))}
-.pale .scene::before{right:auto;width:min(100%,520px);background:radial-gradient(100% 82% at 0 18%,rgb(255 251 246/.46),rgb(255 251 246/.34) 48%,rgb(255 251 246/0))}
-[data-sky=rain] .scene::before,[data-sky=storm] .scene::before{background:linear-gradient(180deg,rgb(24 31 46/.58),rgb(24 31 46/.52) 42%,rgb(24 31 46/0))}
+.scene::before{--v:calc(min(236px,var(--h)) + var(--sat));content:"";position:absolute;top:-110px;right:0;bottom:auto;left:0;height:calc(110px + var(--v));pointer-events:none;background:linear-gradient(180deg,rgb(8 14 34/.4) 110px,rgb(8 14 34/.3) calc(110px + var(--v)*.4),rgb(8 14 34/0))} /* it begins above the page, so that pulling the page down shows no edge */
+.pale .scene::before{right:auto;width:min(100%,520px);background:radial-gradient(100% calc(var(--v)*.82) at 0 calc(110px + var(--v)*.18),rgb(255 251 246/.46),rgb(255 251 246/.34) 48%,rgb(255 251 246/0))}
+[data-sky=rain] .scene::before,[data-sky=storm] .scene::before{background:linear-gradient(180deg,rgb(24 31 46/.58) 110px,rgb(24 31 46/.52) calc(110px + var(--v)*.42),rgb(24 31 46/0))}
 #stage{--lip:34px;position:absolute;left:0;right:0;bottom:calc(0px - var(--lip));height:calc(var(--h) + var(--lip));overflow:hidden}
 .ping{position:absolute;z-index:1;width:58px;height:20px;margin:-10px 0 0 -29px;border-radius:50%;border:2.5px solid rgba(255,255,255,.92);pointer-events:none;animation:ping .85s cubic-bezier(.2,.7,.3,1) forwards}@keyframes ping{from{transform:scale(.25);opacity:1}60%{opacity:.8}to{transform:scale(1.15);opacity:0}}
 #stage canvas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block;touch-action:pan-y;opacity:0;transition:opacity .4s}
@@ -1096,6 +1088,7 @@ body.peek:not(.live) #sky{-webkit-mask-image:linear-gradient(#000 80%,transparen
 .grw{display:flex;align-items:center;gap:16px;margin:6px 8px 0}.grp.soon{opacity:.45}.grw>i,.grpc{flex:none;width:128px;height:128px}.grw>div{flex:1;min-width:0}.grw b{display:block;font-size:20px;font-weight:650;line-height:1.2}.grw span,.grw small{display:block;color:var(--mute);font-size:16px;line-height:1.35}.grw span{font-variant-numeric:tabular-nums}.grb{display:flex;margin:9px 0}.grb i{flex:1;height:9px;margin-right:3px;border-radius:5px;background:var(--line)}.grb i.on{background:var(--fill)}
 .grp{background-image:url(world/v1/grown.webp);background-size:600% 100%;background-position:calc(var(--n)*20%) 50%;background-repeat:no-repeat}.albg.gr3{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px}.albg .grp,.near .albg .grp{background-image:url(world/v1/grown.webp)!important}.albg .has .grp{filter:none;opacity:1}
 .albs p{margin:8px 8px 2px;text-align:center;color:var(--mute);font-size:15px}.albs .grt{margin:14px 8px 4px;text-align:left;font-size:16px;line-height:1.4}
+#mFinds[hidden]{display:none}
 .findrow{width:100%;justify-content:flex-start;gap:14px;text-align:start;margin:12px 0 4px}.findrow .nwi{--s:48px}.findrow>span:not(.chev){flex:1;min-width:0}.vbook{top:calc(120px + var(--sat));width:44px;padding:0;align-items:center;justify-content:center}.vbook svg{width:23px;height:23px}.vbook em{position:absolute;top:-3px;right:-3px;width:14px;height:14px;border-radius:7px;background:var(--orange)}
 .news{margin-top:8px}.nw{display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--line)}.nw:first-child{border-top:0}.nw>span{flex:1;min-width:0}.nw h3{margin:0 0 4px}.nw b{display:block;font-weight:600;font-size:17px}.nw small{display:block;color:var(--mute);font-size:14.5px;line-height:1.38;margin-top:2px;text-wrap:pretty}.nw button{min-height:44px;margin:0 0 -10px;padding:0 14px 0 0;font-weight:600;font-size:16px;color:var(--orange-t)}.nw button:active{opacity:.6}
 .how{margin:14px 0 4px;padding-left:22px;line-height:1.5}.how li{padding:3px 0 3px 4px}.how li::marker{color:var(--orange-t);font-weight:600}
@@ -1299,7 +1292,6 @@ try {
 </script>
 <div class="toast" id="toast" role="status"></div>
 <div class="toast" id="domoProgress" role="status"></div>
-<div class="sync" id="sync"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></span><span id="syncTx"></span></div>
 <div class="ptr" id="ptr"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></div>
 <div class="shade" id="shade"></div>
 <div class="sheet" id="menuSheet"><div class="grab"></div>
@@ -1516,7 +1508,6 @@ const T = {
     inviteT: 'Invite to Domo', qrHint: 'Scan with the phone camera — or share the link', copyL: 'Copy', shareL: 'Share',
     nameL: 'Name', swEdit: 'Edit', swDel: 'Delete', deleted: 'Deleted', amountL: 'Amount', noteL: 'Note', renameT: 'Rename or merge',
     mergeHint: 'Type another person’s name to join them into one', merged: 'Merged', editEntry: 'Edit entry', editSpend: 'Edit spending',
-    syncing: 'Updating…', synced: 'Up to date',
     shareProg: 'Share my progress',
     thisWeek: 'this week', toGoalPct: '{n}% to goal', noteNew: 'Leave a note', noteFor: 'For', everyone: 'Everyone',
     notePh: 'Write a little note…', noteSend: 'Stick it', noteDel: 'Remove', progShared: 'shared progress', quickNotes: ['Have a good day ☀️', 'Love you ❤️', 'Call me 📞', 'Miss you 🥰', 'Don’t forget 🛒'],
@@ -1640,7 +1631,6 @@ const T = {
     inviteT: 'Пригласить в Домо', qrHint: 'Наведите камеру телефона — или отправьте ссылку', copyL: 'Копировать', shareL: 'Отправить',
     nameL: 'Имя', swEdit: 'Изм.', swDel: 'Удалить', deleted: 'Удалено', amountL: 'Сумма', noteL: 'Заметка', renameT: 'Переименовать или объединить',
     mergeHint: 'Впишите имя другого человека, чтобы объединить их', merged: 'Объединено', editEntry: 'Изменить запись', editSpend: 'Изменить расход',
-    syncing: 'Обновляю…', synced: 'Всё свежее',
     shareProg: 'Делиться прогрессом',
     thisWeek: 'за неделю', toGoalPct: '{n}% до цели', noteNew: 'Записка', noteFor: 'Кому', everyone: 'Всем',
     notePh: 'Напишите записку…', noteSend: 'Приклеить', noteDel: 'Убрать', progShared: 'делится прогрессом', quickNotes: ['Хорошего дня ☀️', 'Люблю тебя ❤️', 'Позвони мне 📞', 'Скучаю 🥰', 'Не забудь 🛒'],
@@ -2279,28 +2269,27 @@ async function submitToDomo(action, data, onResult, processingSound = true, onOf
   if (result.note) toast(result.note);
   onResult(result);
 }
-function syncPill(on, ok) {
-  // Only slow refreshes show the pill (it covers the greeting); quick ones finish before it appears and stay silent.
-  const el = $('sync'); syncPill.n = (syncPill.n || 0) + (on ? 1 : -1); clearTimeout(syncPill.h);
-  const arrow = '<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/>', tick = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
-  if (syncPill.n > 0) { el.classList.remove('done'); el.querySelector('svg').innerHTML = arrow; $('syncTx').textContent = t('syncing');
-    if (!el.classList.contains('on')) syncPill.h = setTimeout(() => el.classList.add('on'), 700); return; }
-  syncPill.n = 0;
-  if (!el.classList.contains('on')) return;
-  if (ok) { el.classList.add('done'); el.querySelector('svg').innerHTML = tick; $('syncTx').textContent = t('synced'); }
-  syncPill.h = setTimeout(() => el.classList.remove('on'), ok ? 900 : 0);
+/** Asking what is new shows the same thin line as a tap that sends something: it covers nothing. Quick answers are there before it appears. */
+function syncLine(on) {
+  syncLine.n = Math.max(0, (syncLine.n || 0) + (on ? 1 : -1)); clearTimeout(syncLine.h);
+  if (syncLine.n) { if (!syncLine.on) syncLine.h = setTimeout(() => workLine(syncLine.on = true), 700); }
+  else if (syncLine.on) workLine(syncLine.on = false);
 }
 // Every tap that starts work on the server shows it: the tapped button spins and a thin bar runs across the top.
 const TAP = { el: null, t: 0 }; let workN = 0;
 document.addEventListener('click', e => { const b = e.target.closest('button,[role="button"],a,label.mrow,summary'); TAP.el = b; TAP.t = Date.now(); }, true);
+function workLine(on) {
+  if (!$('workBar')) { const bar = document.createElement('div'); bar.id = 'workBar'; bar.setAttribute('aria-hidden', 'true'); document.body.appendChild(bar); }
+  workN = Math.max(0, workN + (on ? 1 : -1)); document.body.classList.toggle('working', workN > 0);
+}
 function workStart() {
-  if (!workN++) { let bar = $('workBar'); if (!bar) { bar = document.createElement('div'); bar.id = 'workBar'; bar.setAttribute('aria-hidden', 'true'); document.body.appendChild(bar); } document.body.classList.add('working'); }
+  workLine(true);
   const el = TAP.el && Date.now() - TAP.t < 800 && TAP.el.isConnected ? TAP.el : null;
   if (el) { el.classList.add('is-busy'); if (getComputedStyle(el).position === 'static') el.classList.add('is-busy-rel'); if (el.getBoundingClientRect().width < 90) el.classList.add('is-busy-sm'); el.setAttribute('aria-busy', 'true'); }
   return el;
 }
 function workEnd(el) {
-  if (--workN <= 0) { workN = 0; document.body.classList.remove('working'); }
+  workLine(false);
   if (el) { el.classList.remove('is-busy', 'is-busy-sm', 'is-busy-rel'); el.removeAttribute('aria-busy'); }
 }
 function thinking(on) {
@@ -2984,13 +2973,13 @@ async function call(action, extra, opt) {
   if (opt?.rowWrite) domoWriteEpoch++;
   if (showSync) thinking(true);
   const categoryContext = action === 'expenses' ? spentMonthContext() : '';
-  const pill = action === 'state' && !(opt && opt.silent); let fine = false;
-  if (pill) syncPill(true);
+  const line = action === 'state' && !(opt && opt.silent);
+  if (line) syncLine(true);
   const tapped = action !== 'state' && !opt?.background && !opt?.silent && Date.now() - TAP.t < 800, tapEl = tapped ? workStart() : null;
   try {
     if (LIVE.active()) {
       if (action !== 'state') extra = await LIVE.before(action, extra);
-      else { const live = await LIVE.look(opt); if (live) { fine = true; return live; } }
+      else { const live = await LIVE.look(opt); if (live) return live; }
     }
     const since = action === 'state' && S && STATE_TAG.tag && Date.now() - STATE_TAG.at < 4 * 60000 ? STATE_TAG.tag : undefined, began = Date.now();
     const r = await (takeEarly(auth, action, extra, since) || fetch(API, { method: 'POST', body: JSON.stringify(Object.assign(auth, { action, lang: LANG, since }, extra || {})) }));
@@ -2999,7 +2988,7 @@ async function call(action, extra, opt) {
       if (/connect (Nest|Domo) again/i.test(j.error || '') && !inTG) { store.set('nest_token', null); showConnect(); }
       throw new Error(j.error || 'Something went wrong');
     }
-    if (action === 'state' && j.same) { fine = true; LIVE.takeBack(); return j; } // nothing changed since our copy
+    if (action === 'state' && j.same) { LIVE.takeBack(); return j; } // nothing changed since our copy
     let appliedState = false;
     if (j.state) {
       if (opt?.rowWrite) {
@@ -3031,7 +3020,6 @@ async function call(action, extra, opt) {
     if (j.expenses?.ym) cacheSet(categoryCacheKey(j.expenses.cat, j.expenses.ym, categoryContext), j.expenses);
     if (j.food) { cacheSet('food', j.food); if (!quiet) FOOD.data = j.food; }
     if (j.body) { cacheSet('body', j.body); const was = BODY.data && BODY.data.current; BODY.data = j.body; if (was !== j.body.current && j.go === 'food') DIARY.scope = 'me'; }
-    fine = true;
     if (quiet) return j;
     if (j.note && !(opt && opt.suppressNote)) toast(j.note);
     if (appliedState && SPENT_MONTH.month && tab === 'spent' && /^(state$|expense_|receipt|voice_undo$|fin$)/.test(action)) {
@@ -3042,7 +3030,7 @@ async function call(action, extra, opt) {
       if (skySalaryCode) setTimeout(offerSkySalary, 0);
     }
     return j;
-  } finally { if (showSync) thinking(false); if (pill) syncPill(false, fine); if (tapped) workEnd(tapEl); }
+  } finally { if (showSync) thinking(false); if (line) syncLine(false); if (tapped) workEnd(tapEl); }
 }
 
 /** After the app opens: quietly fetch the things you're likely to tap next. */
@@ -8437,11 +8425,11 @@ $('adminBox').addEventListener('click', e => {
     if (y0 === null) return;
     app.classList.remove('pulling'); app.style.transform = '';
     if (dy * 0.45 > 65) {
-      uiSound('soft'); ptr.classList.add('go'); ptr.style.transform = 'translateY(10px)';
+      uiSound('soft'); ptr.classList.add('go'); ptr.style.opacity = 0; ptr.style.transform = 'translateY(-30px) scale(.4)'; setTimeout(() => ptr.classList.remove('go'), 400); workLine(true);
       if (window.swCheck && !busy) void swCheck(true);
       call('state', null, { fresh: true }).then(prefetch).catch(e => toast(e.message)).finally(() => {
         if (updateReady && window.swCheck) void swCheck(true);
-        ptr.classList.remove('go'); ptr.style.opacity = 0; ptr.style.transform = ''; if (tab === 'meals') loadMeals(); });
+        workLine(false); if (tab === 'meals') loadMeals(); });
     } else { ptr.style.opacity = 0; ptr.style.transform = ''; }
     y0 = null;
   });
@@ -8812,7 +8800,7 @@ function googleButton(el, link) {
 
 try { history.scrollRestoration = 'manual'; } catch (e) {} // Back closes a window; the page under it stays where it is
 // ---------- 🏠 the view with Domo: his files come once the page is usable, and nothing waits for them ----------
-const WORLD = {"three":"three-1cf3b209.js","domo-make":"domo-make-2035624a.js","domo-shape":"domo-shape-da7b8990.js","domo-skin":"domo-skin-fc7bf85a.js","domo":"domo-1f4be94b.js","domo-place":"domo-place-1f4be94b.js","domo-light":"domo-light-1f4be94b.js","domo-snow":"domo-snow-1f4be94b.js","scene":"scene-1f4be94b.js"}; // written by tools/build-world.mjs
+const WORLD = {"three":"three-1cf3b209.js","domo-make":"domo-make-2035624a.js","domo-shape":"domo-shape-da7b8990.js","domo-skin":"domo-skin-fc7bf85a.js","domo":"domo-0e65db14.js","domo-place":"domo-place-0e65db14.js","domo-light":"domo-light-0e65db14.js","domo-snow":"domo-snow-0e65db14.js","scene":"scene-0e65db14.js"}; // written by tools/build-world.mjs
 function startWorld() {
   if (startWorld.on || !WORLD.scene) return; startWorld.on = 1;
   const go = () => {

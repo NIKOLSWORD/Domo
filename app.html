@@ -82,7 +82,7 @@ ol{margin:14px 0 0;padding-left:24px}li{padding:4px 0 4px 4px}li::marker{color:v
   var d = new Date(), m = d.getMonth(), h = d.getHours(), snow = m === 11 && d.getDate() > 14 || m === 0 && d.getDate() < 15, night = h < 7 || h > 20;
   var season = snow ? 'snow' : ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'][m], P = document.querySelectorAll('.pic img');
   P[0].src = 'world/v1/v-' + season + '-' + (night ? 'night' : h < 10 ? 'morning' : h > 17 ? 'evening' : 'day') + '.webp';
-  P[1].src = 'world/v1/domo-still' + (snow ? '-snow' : '') + (night ? '-night' : '') + '.webp';
+  P[1].src = 'world/v1/wait-still' + (snow ? '-snow' : '') + (night ? '-night' : h > 17 ? '-evening' : '') + '.webp'; // the same picture that stands in for him in the app
   // your own phone first
   var ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
   if (/android/i.test(ua)) $('iphone').remove(); else if (ios) $('android').remove();
