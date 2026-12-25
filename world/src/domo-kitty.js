@@ -25,13 +25,17 @@ class Wool {
     this.shade = d.mesh(new T.PlaneGeometry(1, 1), d.shade.material, d.scene); this.shade.rotation.x = -PI / 2; this.shade.renderOrder = 2; this.shade.visible = false;
   }
   low(x, z) { return this.d.kind === 'snow' ? snowAt(x, z) - .015 : 0; }
-  /** Thrown in from the front. */
-  lay() { this.on = 1; this.held = this.to = null; this.path = []; this.p.set(this.S.right(1) - .2, 1.1, 1.02); this.v.set(-2.1, .6, -.1); this.still = 0; }
-  away() { this.on = 0; this.held = this.to = null; }
+  /** It hops from its tile over the edge of the page into the snow, or is thrown in from the front. */
+  lay(tile) {
+    this.on = 1; this.held = this.to = this.fly = null; this.path = []; this.still = 0; const d = this.d, O = d.out, e = O && !d.calm && tile?.querySelector('i')?.getBoundingClientRect(); if (!e?.height) { this.p.set(this.S.right(1) - .2, 1.1, 1.02); this.v.set(-2.1, .6, -.1); return; }
+    const v = d.canvas.getBoundingClientRect(), z = d.cam.position.z * .36, a = O.at(e.left + e.width / 2 - v.left, e.top + e.height / 2 - v.top, z), b = V(clamp(a.x * 1.2, -.1, .5), 0, 1.04); b.y = this.low(b.x, b.z) + R; this.fly = { t: 0, a, b, c: V(mix(a.x, b.x, .6), b.y + 2.1, 1.9), s: e.height * .74 / O.dots(z) / (2 * R) }; this.k = 1; this.p.copy(a); this.g.position.copy(a); this.g.scale.setScalar(this.fly.s); this.g.visible = true; O.high = 0; O.take(this.g, R * 1.15, tile.closest('.care'));
+  }
+  away() { this.on = 0; this.held = this.to = this.fly = null; }
   /** The finger pushes it, holds it, lets it fly. */
   push(x, z, v = 2.6) { const a = atan2(x - this.p.x, z - this.p.z), D = hypot(x - this.p.x, z - this.p.z); v = min(v, .7 + D * 1.7); this.v.set(sin(a) * v, .5 + v * .22, cos(a) * v); this.still = 0; }
   step(dt) {
     this.k += ((this.on ? 1 : 0) - this.k) * (1 - exp(-dt * 9)); const see = this.g.visible = this.thread.visible = this.shade.visible = this.k > .02; if (!see) { this.path = []; return; } const { p, v, d, S } = this, n = 1 + (dt / .01 | 0), h = dt / n;
+    if (this.fly) { const F = this.fly, u = min(1, (F.t += dt) / .62), w = 1 - u; p.set(w * w * F.a.x + 2 * u * w * F.c.x + u * u * F.b.x, w * w * F.a.y + 2 * u * w * F.c.y + u * u * F.b.y, w * w * F.a.z + 2 * u * w * F.c.z + u * u * F.b.z); this.q.premultiply(Q.setFromAxisAngle(AX.set(-1, 0, .3).normalize(), dt * 9)); if (d.out) d.out.high = max(0, min(1, u * 3.4)); this.g.position.copy(p); this.g.quaternion.copy(this.q); this.g.scale.setScalar(mix(F.s, 1, u)); this.thread.visible = false; { const y = this.low(p.x, p.z), k = ss(.45, 1, u) * (1 - .3 * min(1, p.y - y)); this.shade.visible = k > .02; this.shade.position.set(p.x, y + .016, p.z + .02); this.shade.scale.set(R * 4.6 * k, R * 3.2 * k, 1); } if (u === 1) { this.fly = null; v.set((F.b.x - F.c.x) * 1.1 - .9, -3.4, -1.1); } return; }
     for (let i = 0; i < n; i++) {
       const y0 = this.low(p.x, p.z) + R; if (this.held) { const H = this.held(); v.subVectors(H, p).multiplyScalar(22); } else if (this.to) { v.x = clamp((this.to.x - p.x) * 13, -6, 6); v.z = clamp((this.to.z - p.z) * 13, -6, 6); v.y = clamp((this.to.y - p.y) * 13, -6, 6); } else { v.y -= 9.5 * h; const f = p.y < y0 + .02 ? exp(-1.25 * h) : 1; v.x *= f; v.z *= f; }
       const x0 = p.x, z0 = p.z; p.addScaledVector(v, h); if (!this.held) { if (p.y < y0) { p.y = y0; if (v.y < -.6) { v.y *= -.42; this.S.mind.tell('bump', p.x, min(1, -v.y)); } else v.y = 0; } this.wall(); } const a = hypot(p.x - x0, p.z - z0); if (a > 1e-5) this.q.premultiply(Q.setFromAxisAngle(AX.set(p.z - z0, 0, x0 - p.x).normalize(), a / R));
@@ -94,7 +98,7 @@ export class Kitty {
   /** The cat's own time: more ground in front of him to play on. */
   stage(on) { this.d.ample = on ? 1 : 0; this.d.reframe(); if (!on) this.play(''); }
   /** A toy comes out, or is put away. */
-  play(toy) { this.used = this.t; if (this.toy === toy) return; this.toy = toy; if (toy !== 'wool') this.wool.away(); if (toy !== 'light') this.glow.away(); if (toy === 'wool') this.wool.lay(); if (toy === 'light') this.glow.lay(); if (/hunt|chase/.test(this.name)) this.end(); }
+  play(toy, tile) { this.used = this.t; if (this.toy === toy) return; this.toy = toy; if (toy !== 'wool') this.wool.away(); if (toy !== 'light') this.glow.away(); if (toy === 'wool') this.wool.lay(tile); if (toy === 'light') this.glow.lay(); if (/hunt|chase/.test(this.name)) this.end(); }
   /** Where something of this size may be: not in Domo, the plants or the bundle, and not outside the picture. */
   keep(p, r) {
     const { d, S } = this; p.z = clamp(p.z, mix(.84, -.02, ss(.62, 1.05, p.x)), r > .2 ? 1.06 : 1.18); { const H = d.house, g = H?.here && !H.on && H.g; p.x = clamp(p.x, max(S.left(p.z) + r + .12, g && g.at.x < d.s.px ? g.at.x + g.is.r + r + .04 : -2.1), min(S.right(p.z) - r - .1, 2)); } const X = d.s.px, Z = d.s.pz || 0, D = hypot(p.x - X, p.z - Z) || .01, G = .64 + girth(d) + r; if (D < G && !(d.s.uy > .5)) { p.x = X + (p.x - X) / D * G; p.z = max(Z + (p.z - Z) / D * G, p.x < X + .6 ? Z + sqrt(max(0, G * G - (p.x - X) ** 2)) : -9); p.z = min(p.z, 1.36); } return p; }
@@ -112,7 +116,7 @@ export class Kitty {
 
   // ---------- the ball of wool ----------
   *chase() {
-    const { c, S, wool: W, d } = this; let n = 0, alone = 0; const paws = () => V(c.at.x + sin(c.ry) * .48, W.low(c.at.x, c.at.z) + R, c.at.z + cos(c.ry) * .48); c.face('wide'); c.up = -.3; for (let t = 0; t < .5;) { this.turn(W.p); this.look(W.p); t += yield; } c.up = 0;
+    const { c, S, wool: W, d } = this; let n = 0, alone = 0; const paws = () => V(c.at.x + sin(c.ry) * .48, W.low(c.at.x, c.at.z) + R, c.at.z + cos(c.ry) * .48); c.face('wide'); c.up = -.3; for (let t = 0; t < .5 || W.fly;) { this.turn(W.p); this.look(W.p); t += yield; } c.up = 0;
     while (this.toy === 'wool') {
       if (W.still > 3 && alone >= 3) { // nobody plays along: it lies down beside its ball and waits
         yield* this.run(() => V(W.p.x + .5, 0, W.p.z), 1.1, .05, 3); c.to = 'lie'; c.face('happy'); this.turn(W.p); while (this.toy === 'wool' && W.still > 0) { this.look(W.p); c.face(sin(this.t * .7) > .6 ? 'sleep' : 'happy'); yield; } alone = 0; c.face('wide'); continue; }
