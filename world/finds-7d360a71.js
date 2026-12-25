@@ -141,24 +141,26 @@ export function finds(app, ask) {
   const cell = (f, later) => { const { page, at } = NAME[f], r = rows(page); return `${later ? '--p' : 'background-image'}:url(${sheet(page)});background-size:400% ${r * 100}%;background-position:${at % 4 / 3 * 100}% ${r > 1 ? (at / 4 | 0) / (r - 1) * 100 : 0}%`; };
   const picture = async (src, cors) => { const im = new Image(); if (cors) im.crossOrigin = 'anonymous'; im.src = src; await im.decode(); return im; }, soon = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(no, ms, new Error('too slow')))]);
   /** The large picture; without a connection its sticker from the album. */
-  const large = async f => { try { return await soon(picture(src(f), !!far), 3000); } catch (e) { const { page, at } = NAME[f], im = await soon(picture(sheet(page)), 4000), c = document.createElement('canvas'), w = im.naturalWidth / 4; c.width = c.height = w; c.getContext('2d').drawImage(im, at % 4 * w, (at / 4 | 0) * w, w, w, 0, 0, w, w); return c; } };
+  const large = async f => { try { return await picture(src(f), !!far); } catch (e) { const { page, at } = NAME[f], im = await picture(sheet(page)), c = document.createElement('canvas'), w = im.naturalWidth / 4; c.width = c.height = w; c.getContext('2d').drawImage(im, at % 4 * w, (at / 4 | 0) * w, w, w, 0, 0, w, w); return c; } };
 
   // ---------- the bundle ----------
-  let bag = null, told = 0, busy = 0, out = 0, laid = 0, stands = '';
+  let bag = null, told = 0, busy = 0, out = 0, laid = 0, stands = '', ahead = null;
+  /** The picture of the thing that comes next is loaded ahead, so that a tap needs no waiting and no connection. */
+  const next = () => { const L = due(), f = L.length && of(L[0]); if (!f) ahead = null; else if (ahead?.f !== f) { const a = ahead = { f, pic: large(f).catch(() => { if (ahead === a) ahead = null; return null; }) }; } return ahead?.pic; };
   /** Puts beside him what belongs there now: the full bundle, or the last thing he brought. */
   const lay = async () => {
-    laid = today(); const d = ask.d(); if (!d?.finds) return ask.paint(); bag ||= await d.finds(); const n = due().length, f = n ? '' : last();
+    laid = today(); next(); const d = ask.d(); if (!d?.finds) return ask.paint(); bag ||= await d.finds(); const n = due().length, f = n ? '' : last();
     if (f && f !== stands) { try { const pic = bag.make(await large(f)); if (due().length) return; stands = f; bag.lay(0, pic); } catch (e) { bag.lay(0, null); } } else { if (!f) stands = ''; bag.lay(n, f ? undefined : null); } ask.paint(); };
   /** Takes the oldest thing out of the bundle: written down first, shown afterwards. */
   const take = () => { const L = due(); if (!L.length) return null; const n = L[0], f = of(n), v = read(), old = v.got[f]; v.got[f] = [(old?.[0] || 0) + 1, old?.[1] || n]; v.on = n; v.last = f; store.set(KEY, JSON.stringify(v)); return { f, n, fresh: !old, left: L.length - 1 }; };
   async function unwrap() {
     if (busy) return; busy = 1;
     try {
-      const d = ask.d(), show = ask.here() && !calm, pic = show && due().length ? large(of(due()[0])).catch(() => null) : null; if (show) { ask.load('hobby'); bag ||= await d.finds(); if (d.astray) await soon(d.home(true), 5000).catch(() => 0); }
-      const img = await pic, t = take(); if (!t) return card(last()); ask.paint();
+      const d = ask.d(), show = ask.here() && !calm, pic = show ? next() : null; if (show) { if (due().length) bag?.stir(); ask.load('hobby'); bag ||= await d.finds(); if (d.astray) await soon(d.home(true), 5000).catch(() => 0); }
+      const img = await soon(Promise.resolve(pic), 3500).catch(() => null), t = take(); if (!t) return card(last()); next(); ask.paint();
       if (img && ask.here()) {
-        ask.bub(''); d.stop(); out = 0; bag.wait = 0; stands = t.f; ask.act('unwrap', { pic: bag.make(img) }); const from = Date.now(); await new Promise(ok => { const w = setInterval(() => { if (out || d.act?.name !== 'unwrap' || Date.now() - from > 4500) { clearInterval(w); ok(); } }, 50); });
-        if (!out) return; ask.bub(name(t.f) + '!', 2600); await new Promise(ok => setTimeout(ok, 1500));
+        ask.bub(''); d.stop(); out = 0; bag.wait = 0; stands = t.f; ask.act('unwrap', { pic: bag.make(img) }); const from = Date.now(); await new Promise(ok => { const w = setInterval(() => { if (out || d.act?.name !== 'unwrap' || Date.now() - from > 9500) { clearInterval(w); ok(); } }, 50); });
+        if (out) { ask.bub(name(t.f) + '!', 2600); await new Promise(ok => setTimeout(ok, 1500)); } // else something came between: the card comes at once
       } else lay();
       if (!app.busy() && (!img || ask.here())) card(t.f, t); // whoever has gone to another page meanwhile finds it in the album
     } finally { busy = 0; }

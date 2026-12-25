@@ -67,7 +67,7 @@ export class Sky {
   }
   /** Everything that a kind of weather needs, made in small steps when it is first wanted. */
   async need(kind) {
-    const d = this.d, jobs = []; if (/rain|storm/.test(kind)) jobs.push(this.brolly ||= this.sew()); if (/rain|storm|clouds|snow/.test(kind)) jobs.push(this.puffs ||= this.cotton()); if (kind === 'fog') jobs.push(this.haze ||= this.mist()); if (kind) jobs.push(this.friend ||= Promise.all([Cat.make(d), import('./domo-pal.js')]).then(([c]) => { this.cat = d.cat = c; c.at = V(9, .1, .6); c.ry = 0; c.go = null; this.hat(d.on); return c; })); if (d.kind === 'snow' && !d.calm) jobs.push(this.fallen ||= Promise.all([this.friend, import('./domo-pal.js')]).then(([, m]) => m.snowfall(d, this))); await Promise.all(jobs);
+    const d = this.d, jobs = []; if (/rain|storm/.test(kind)) jobs.push(this.brolly ||= this.sew()); if (/rain|storm|clouds|snow/.test(kind)) jobs.push(this.puffs ||= this.cotton()); if (kind === 'fog') jobs.push(this.haze ||= this.mist()); if (kind) jobs.push(this.friend ||= Promise.all([Cat.make(d), import('./domo-pal.js')]).then(([c]) => { this.cat = d.cat = c; d.rays.heed(c.g, 'cat', .3); c.at = V(9, .1, .6); c.ry = 0; c.go = null; this.hat(d.on); return c; })); if (d.kind === 'snow' && !d.calm) jobs.push(this.fallen ||= Promise.all([this.friend, import('./domo-pal.js')]).then(([, m]) => m.snowfall(d, this))); await Promise.all(jobs);
   }
   async sew() {
     const d = this.d, g = this.umb = new T.Group(); g.visible = false; d.scene.add(g); await rest(); const top = this.top = new T.Group(); top.position.y = LONG; g.add(top); solid(d, canopy(), top, { felt: 1 }); await rest(); const wood = d.clay('#C99561'), dark = d.clay('#8A5A2B');

@@ -1,5 +1,5 @@
 // The family's fridge. When somebody leaves a note it drops out of the sky beside Domo, with the notes on its door, and after a while he pushes it away again.
-import * as T from './three-1cf3b209.js'; import { Domo } from './domo-b50d3258.js'; import { clamp, mix, ss, hex } from './domo-make-2035624a.js'; import { pot, add, done, ball, stickG, tube, drape, snowAt } from './domo-place-b50d3258.js';
+import * as T from './three-1cf3b209.js'; import { Domo } from './domo-7d360a71.js'; import { clamp, mix, ss, hex } from './domo-make-2035624a.js'; import { pot, add, done, ball, stickG, tube, drape, snowAt } from './domo-place-7d360a71.js';
 const { face, hands, once, MOVES, UP, V } = Domo.kit, { sin, cos, abs, max, min, exp, PI, random, tan } = Math;
 export const W = 1.12, TOP = 2.4, LOW = .1, SPLIT = .957, SPOT = [1.28, -.95], FRONT = .475, SKY = 5.6;
 
@@ -25,7 +25,7 @@ export class Fridge {
     for (const y of [2.08, 1.06, .84, .34]) add(B, stickG(.017, .017, .12, 10), STEEL, [W / 2 + .004, y, .272]);
     for (const x of [-1, 1]) for (const z of [-.33, .3]) add(B, stickG(.05, .07, .13, 18), '#DDD0B6', [x * .4, 0, z]); // four short feet
     this.body = done(B, d, h, { gloss: .42, bump: .05 });
-    const blob = d.kit.soft([[0, 'rgba(48,34,44,.66)'], [.45, 'rgba(48,34,44,.46)'], [.78, 'rgba(48,34,44,.1)'], [1, 'rgba(48,34,44,0)']], 128); this.shade = d.mesh(new T.PlaneGeometry(2.1, 1.75, 16, 10), d.kit.flat({ map: blob, opacity: 0 }), d.scene, [this.x, .013, this.z]); this.shade.rotation.x = -PI / 2; this.shade.renderOrder = 2; this.shade.visible = false;
+    const blob = d.kit.soft([[0, 'rgba(255,255,255,.66)'], [.45, 'rgba(255,255,255,.46)'], [.78, 'rgba(255,255,255,.1)'], [1, 'rgba(255,255,255,0)']], 128); this.shade = d.mesh(new T.PlaneGeometry(2.1, 1.75, 16, 10), d.kit.flat({ map: blob, opacity: 0 }), d.scene, [this.x, .013, this.z]); this.shade.rotation.x = -PI / 2; this.shade.renderOrder = 2; this.shade.visible = false; this.shade.material.color = d.shade.material.color; d.rays.heed(g, 'fridge', 1.2);
   }
   get on() { return this.mode !== 'gone'; }
   /** How far he stands aside while it is there. */

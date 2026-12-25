@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 const PIC = 'v1', src = 'world/src/', out = 'world/';
 const SOLO = ['three', 'domo-make', 'domo-shape', 'domo-skin'];              // big, change rarely: one hash each
-const GROUP = ['domo', 'domo-place', 'domo-snow', 'domo-food', 'domo-wear', 'domo-sky', 'domo-cat', 'domo-pal', 'domo-fridge', 'domo-sound', 'domo-play', 'domo-hobby', 'domo-finds', 'finds', 'cooler', 'scene']; // import each other in circles: one hash together
+const GROUP = ['domo', 'domo-place', 'domo-light', 'domo-snow', 'domo-food', 'domo-wear', 'domo-sky', 'domo-cat', 'domo-pal', 'domo-fridge', 'domo-sound', 'domo-play', 'domo-hobby', 'domo-finds', 'finds', 'cooler', 'scene']; // import each other in circles: one hash together
 const hash = s => createHash('sha256').update(s).digest('hex').slice(0, 8), text = {}, name = {};
 for (const n of [...SOLO, ...GROUP]) text[n] = readFileSync(src + n + '.js', 'utf8').replace(/\r\n/g, '\n');
 // pictures are found next to the scripts, wherever the page itself is
@@ -28,7 +28,7 @@ const live = ['origin/main', 'HEAD'].map(v => spawnSync('git', ['show', v + ':sw
 for (const f of readdirSync(out)) if (/-[0-9a-f]{8}\.js$/.test(f) && !keep.has(f) && live.trim() && !live.includes(JSON.stringify(f))) unlinkSync(out + f);
 for (const n in name) { const t = SOLO.includes(n) ? text[n] : link(text[n]); if (!existsSync(out + name[n]) || readFileSync(out + name[n], 'utf8') !== t) writeFileSync(out + name[n], t); }
 const mark = (file, re, line) => { const t = readFileSync(file, 'utf8'); if (!re.test(t)) throw Error(`${file}: no place for the names of the world files`); writeFileSync(file, t.replace(re, () => line)); };
-const short = Object.fromEntries(Object.entries(name).filter(([n]) => ['scene', 'three', 'domo', 'domo-shape', 'domo-skin', 'domo-make', 'domo-place', 'domo-snow'].includes(n)).map(([n, f]) => [n, f]));
+const short = Object.fromEntries(Object.entries(name).filter(([n]) => ['scene', 'three', 'domo', 'domo-shape', 'domo-skin', 'domo-make', 'domo-place', 'domo-light', 'domo-snow'].includes(n)).map(([n, f]) => [n, f]));
 mark('index.html', /^const WORLD = .*$/m, `const WORLD = ${JSON.stringify(short)}; // written by tools/build-world.mjs`);
 mark('sw.js', /^const WORLD_FILES = .*$/m, `const WORLD_FILES = ${JSON.stringify(Object.values(name))}; // written by tools/build-world.mjs`);
 console.log('world:', together, Object.values(name).length, 'files');
