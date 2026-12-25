@@ -1414,7 +1414,7 @@ try {
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.25-adz';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.25-aea';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -7642,6 +7642,7 @@ setInterval(() => { if (!document.hidden && !busy && S) call('state', null, { si
 // ---------- what's new, versions, the Android app ----------
 /** What changed, newest first: [version, picture in news7.webp, title, text, where its button leads]. Shown once after an update and any time from the menu. */
 const NEWS = [
+  ['2026.12.25-aea', 4, ['Domo looks sharper', 'Домо стал чётче'], ['He, the cat and everything around them are now drawn with every point of your screen. On some phones the picture turned coarse while loading and stayed that way. That no longer happens.', 'Он сам, кот и всё вокруг теперь рисуются каждой точкой вашего экрана. На некоторых телефонах картинка при загрузке становилась грубой и такой оставалась. Больше этого не будет.']],
   ['2026.12.25-adz', 10, ['Domo has long arms', 'У Домо длинные руки'], ['Most of the time you won’t notice. But when something is far away, his elbows slide open: he pulls the lamp’s cord from where he stands, takes his treat out of the shelf himself and strokes the cat. In a strong wind he hangs on to the post and flies like a flag.', 'Обычно этого не видно. Но если что-то далеко, локти выдвигаются: он дёргает шнурок фонаря, не сходя с места, сам берёт угощение с полки и гладит кота. А в сильный ветер держится за столб и развевается, как флаг.'], 'feed'],
   ['2026.12.25-adz', 11, ['Play with the cat', 'Поиграйте с котом'], ['Roll the wool, let the firefly follow your finger, pour some milk or have Domo give it a fish or a cuddle. Stroke the cat for a while and it rolls over for its belly.', 'Катните клубок, ведите пальцем светлячка, налейте молока или попросите Домо угостить кота рыбкой и обнять его. Погладьте кота подольше, и он подставит пузико.'], 'cat'],
   ['2026.12.25-ady', 9, ['Ten new treats', 'Десять новых угощений'], ['Ice cream gives him brain freeze, chilli sets his chimney on fire, and after cocoa you have to wipe his glass. And watch out for the banana peel. Three treats come every morning.', 'От мороженого у него мёрзнет лоб, от острого перца из трубы летит огонь, а после какао нужно протереть ему стекло. И осторожно с банановой кожурой! Три угощения приходят каждое утро.'], 'feed'],
@@ -8414,7 +8415,7 @@ function adminRender() {
       <button data-su="open" class="${A.signups === 'open' ? 'on' : ''}">${t('openSignup')}</button><button data-su="invite" class="${A.signups === 'invite' ? 'on' : ''}">${t('inviteOnly')}</button></div>
       <i style="font-style:normal;font-size:13px;color:var(--plum-2)">${t('accessHint')}</i></div>
     <div class="card">${kv(t('adminAccts'), esc((A.adminEmail || '—') + (A.adminTelegram ? ', Telegram' : '')))}${kv('Google', A.google ? t('googleOn') : t('googleOff'))}</div>`;
-  v.innerHTML += `<div class="card"><div class="tap" id="forceUpd">${kv('App', esc(APP_VERSION))}</div>${kv('Code.gs', esc((S && S.serverVersion) || 'old — update Code.gs'))}</div>`;
+  v.innerHTML += `<div class="card"><div class="tap" id="forceUpd">${kv('App', esc(APP_VERSION))}</div>${kv('Code.gs', esc((S && S.serverVersion) || 'old — update Code.gs'))}${SCN.d?.sharp ? kv(localLabel('Domo is drawn at', 'Домо рисуется с чёткостью'), localLabel(`${+(SCN.d.r.getPixelRatio()).toFixed(1)} of ${+(devicePixelRatio || 1).toFixed(1)}`, `${+(SCN.d.r.getPixelRatio()).toFixed(1)} из ${+(devicePixelRatio || 1).toFixed(1)}`)) : ''}</div>`;
   { const f = $('forceUpd'); if (f) f.addEventListener('click', async () => { uiSound('soft'); toast(t('updGetting')); // wipe the saved copy and load the newest version
     try { (await caches.keys()).filter(k => k.indexOf('domo-') === 0).forEach(k => caches.delete(k)); const r = await navigator.serviceWorker.getRegistration(); if (r) await r.unregister(); } catch (e) {}
     setTimeout(() => location.replace(location.pathname + '?v=' + Date.now() + location.hash), 600); }); }
@@ -8847,7 +8848,7 @@ function googleButton(el, link) {
 
 try { history.scrollRestoration = 'manual'; } catch (e) {} // Back closes a window; the page under it stays where it is
 // ---------- 🏠 the view with Domo: his files come once the page is usable, and nothing waits for them ----------
-const WORLD = {"three":"three-1cf3b209.js","domo-make":"domo-make-2035624a.js","domo-shape":"domo-shape-da7b8990.js","domo-skin":"domo-skin-fc7bf85a.js","domo":"domo-44a86a66.js","domo-arms":"domo-arms-44a86a66.js","domo-place":"domo-place-44a86a66.js","domo-light":"domo-light-44a86a66.js","domo-snow":"domo-snow-44a86a66.js","scene":"scene-44a86a66.js"}; // written by tools/build-world.mjs
+const WORLD = {"three":"three-1cf3b209.js","domo-make":"domo-make-2035624a.js","domo-shape":"domo-shape-da7b8990.js","domo-skin":"domo-skin-fc7bf85a.js","domo":"domo-4314ca7e.js","domo-pace":"domo-pace-4314ca7e.js","domo-arms":"domo-arms-4314ca7e.js","domo-place":"domo-place-4314ca7e.js","domo-light":"domo-light-4314ca7e.js","domo-snow":"domo-snow-4314ca7e.js","scene":"scene-4314ca7e.js"}; // written by tools/build-world.mjs
 function startWorld() {
   if (startWorld.on || !WORLD.scene) return; startWorld.on = 1;
   const go = () => {

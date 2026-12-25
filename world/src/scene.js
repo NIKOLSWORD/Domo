@@ -224,8 +224,8 @@ export async function start(app) {
   // ---------- he wakes up ----------
   try {
     const { Domo } = await import('./domo.js');
-    const me = await Domo.make(cv, { calm }, x => { x.season(SCN.season, SCN.time); x.frame(where(), true); });
-    d = SCN.d = me; warm(0); d.warmNow = d.warm; scene(); d.frame(where(), true); d.off = store.get('nest_lamp') === 'off'; snowed();
+    const me = await Domo.make(cv, { calm, known: read('nest_sharp', null) }, x => { x.season(SCN.season, SCN.time); x.frame(where(), true); });
+    d = SCN.d = me; d.onSharp = v => keep('nest_sharp', v); warm(0); d.warmNow = d.warm; scene(); d.frame(where(), true); d.off = store.get('nest_lamp') === 'off'; snowed();
     if (app.birthday() && !calm) { wear = worn = 'party'; await d.sewn('party'); d.put('party'); }
     d.onScore = n => { if (n > best) store.set('nest_ball', String(best = n)); words(say(`${n} in a row. Best so far: ${best}.`, `Подряд: ${n}. Рекорд: ${best}.`), false); E.score(n); if (n % 5 === 0) app.feel?.(8); }; d.onDrop = n => { E.drop(n); words(n ? say(`Dropped after ${n}. Domo is throwing again.`, `Мяч упал после ${n}. Домо бросает ещё раз.`) : say('Tap the ball to help Domo keep it up.', 'Касайтесь мяча и помогайте Домо.'), false); };
     d.onDuel = (ev, me, his, q) => {
