@@ -19,6 +19,9 @@
 try { const i = JSON.parse(window.DomoAndroid?.insets?.() || 'null'); if (i) { document.documentElement.style.setProperty('--sat', i.t + 'px'); document.documentElement.style.setProperty('--sab', i.b + 'px'); } } catch (e) {}
 </script>
 <script>
+// phones that have not updated their browser since 2020
+if (!Object.hasOwn) Object.hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+if (!Element.prototype.replaceChildren) Element.prototype.replaceChildren = function (...all) { this.textContent = ''; this.append(...all); };
 const API = 'https://script.google.com/macros/s/AKfycbxT3-MYq9eZ_yEsZB14RPQtS47EYvYroBAsh1lufenwIYIxcgaJny_0mYmrWieAb6cFVA/exec?api=1';
 let LANG = (() => { try { const v = localStorage.getItem('nest_lang'); if (v === 'en' || v === 'ru') return v; } catch (e) {}
   return /^ru/i.test(navigator.language || '') ? 'ru' : 'en'; })();
@@ -1065,7 +1068,21 @@ body.peek:not(.live) #sky{-webkit-mask-image:linear-gradient(#000 80%,transparen
 .two{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}.two .pb{flex:0 1 auto}.two.eq .pb{flex:1 1 auto}
 .pg .ask2{flex-wrap:wrap;gap:0 10px;padding:4px 0 10px;transition:transform .22s ease-in,opacity .22s}.pg .ask2 .t{flex:1 1 auto;max-width:100%}.pg .ask2 .yn{display:flex;gap:8px;margin-inline-start:auto}.ask2.okd{transform:translateX(40px);opacity:0}.ask2.out{transform:translateX(-40px);opacity:0}
 .newsrow{margin-top:14px}.newsrow .row .t{display:flex;align-items:center;gap:12px;padding:6px 0;min-width:0}.newsrow .t b{color:var(--orange-t);font-weight:620}.newsrow .nwi{--s:52px}
-.nwi{--s:76px;flex:none;width:var(--s);height:var(--s);background:url(world/v1/news2.webp) calc(var(--n)*var(--s)*-1) 0/calc(var(--s)*6) var(--s) no-repeat}
+.nwi{--s:76px;flex:none;width:var(--s);height:var(--s);background:url(world/v1/news3.webp) calc(var(--n)*var(--s)*-1) 0/calc(var(--s)*7) var(--s) no-repeat}
+/* what Domo brings home: the find close up, and the album */
+.fnd{text-align:center;padding:6px 0 4px}.fnp{position:relative;width:min(236px,62vw);aspect-ratio:1;margin:0 auto;background:radial-gradient(closest-side,rgba(255,206,120,.55),rgba(255,206,120,.2) 58%,rgba(255,206,120,0))}
+.fnp i,.fnp img{position:absolute;inset:0;width:100%;height:100%;background-repeat:no-repeat}.fnp img{opacity:0;transition:opacity .25s}.fnp.on img{opacity:1}.fnp.on i{opacity:0;transition:opacity .2s .15s}
+.fnn{display:inline-block;margin:4px 0 0;padding:4px 14px;border-radius:99px;background:var(--orange-soft);color:var(--orange-t);font-size:15px;font-weight:600}.sheet .fnd h3{margin:10px 0 0;font-size:27px}.fnl{margin:6px auto 0;max-width:22em;font-size:18px;line-height:1.4;text-wrap:balance}.fnd small{display:block;margin-top:10px;color:var(--mute);font-size:15px}
+.fnd.new .fnp img,.fnd.new .fnp i{animation:fnIn .55s cubic-bezier(.3,1.5,.5,1) both}@keyframes fnIn{from{transform:scale(.55) rotate(-7deg)}to{transform:none}}
+.albn{margin:4px 0 0;color:var(--mute);font-size:16px}.albn b{color:var(--orange-t);font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}.albw{width:100%;margin-top:14px}
+.albt{display:flex;gap:4px;margin:14px -22px 0;padding:0 18px;overflow-x:auto;scrollbar-width:none;position:relative;-webkit-overflow-scrolling:touch}.albt::-webkit-scrollbar{display:none}
+.albt button{flex:none;min-height:44px;padding:0 14px;border-radius:22px;font-size:16px;font-weight:600;color:var(--mute);white-space:nowrap}.albt small{margin-inline-start:6px;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}.albt [aria-selected=true]{background:var(--btn);color:var(--on-orange)}
+.albs{display:flex;margin:10px -22px 0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.albs::-webkit-scrollbar{display:none}.albs section{flex:0 0 100%;min-width:0;padding:0 14px;scroll-snap-align:start;scroll-snap-stop:always}
+.albg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}.albg>*{position:relative;display:block;aspect-ratio:1;padding:0;border-radius:16px}.albg i{position:absolute;inset:0;background-repeat:no-repeat;background-image:none!important}.near .albg i{background-image:var(--p)!important}
+.albg span i{filter:brightness(0);opacity:.1}@media(prefers-color-scheme:dark){.albg span i{filter:brightness(0) invert(1);opacity:.13}}.albg button{transition:transform .18s}.albg button:active{transform:scale(.93)}.albg button.just{background:radial-gradient(closest-side,rgba(255,196,100,.6),rgba(255,196,100,0))}
+.albg em{position:absolute;right:4px;bottom:4px;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:var(--orange-soft);color:var(--orange-t);font-style:normal;font-size:14px;font-weight:650;line-height:26px;text-align:center}.albg span small{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:12.500px;font-weight:600;color:var(--mute)}
+.albs p{margin:8px 8px 2px;text-align:center;color:var(--mute);font-size:15px}
+.findrow{width:100%;justify-content:flex-start;gap:14px;text-align:start;margin:12px 0 4px}.findrow .nwi{--s:48px}.findrow>span:not(.chev){flex:1;min-width:0}.vbook{top:calc(120px + var(--sat));width:44px;padding:0;align-items:center;justify-content:center}.vbook svg{width:23px;height:23px}.vbook em{position:absolute;top:-3px;right:-3px;width:14px;height:14px;border-radius:7px;background:var(--orange)}
 .news{margin-top:8px}.nw{display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--line)}.nw:first-child{border-top:0}.nw>span{flex:1;min-width:0}.nw h3{margin:0 0 4px}.nw b{display:block;font-weight:600;font-size:17px}.nw small{display:block;color:var(--mute);font-size:14.5px;line-height:1.38;margin-top:2px;text-wrap:pretty}.nw button{min-height:44px;margin:0 0 -10px;padding:0 14px 0 0;font-weight:600;font-size:16px;color:var(--orange-t)}.nw button:active{opacity:.6}
 .how{margin:14px 0 4px;padding-inline-start:22px;line-height:1.5}.how li{padding:3px 0 3px 4px}.how li::marker{color:var(--orange-t);font-weight:600}
 .menu-group.dot>summary>span::after{content:"";display:inline-block;width:8px;height:8px;margin-inline-start:8px;border-radius:50%;background:var(--fill);vertical-align:2px}
@@ -1273,6 +1290,7 @@ try {
 <div class="shade" id="shade"></div>
 <div class="sheet" id="menuSheet"><div class="grab"></div>
   <div id="meCard"></div>
+  <button type="button" class="mrow tap findrow" id="mFinds" hidden><i class="nwi" style="--n:6"></i><span><b></b><i></i></span><span class="chev">›</span></button>
   <h4 class="mh" data-i="settings"></h4>
   <div class="menu-groups">
     <details class="card menu-group">
@@ -1389,7 +1407,7 @@ try {
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Domo/'; // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'android 2026.12.25-adu';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'android 2026.12.25-adv';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -2680,7 +2698,7 @@ const LIVE = (() => {
     S = projectDomoState(compose());
     if (!news) return;
     if (news.spending) show.spending = 1;
-    painting ||= requestAnimationFrame(() => {
+    painting = painting || requestAnimationFrame(() => {
       painting = 0; if (!S) return;
       if (show.spending && SPENT_MONTH.month && tab === 'spent') loadSpentMonth(SPENT_MONTH.month, true); else render();
       show.spending = 0; settle();
@@ -2716,10 +2734,10 @@ const LIVE = (() => {
       else if (j.tag !== tag) { if (j.patch && j.from === tag) { news = j.patch; base = { ...base, ...j.patch }; tag = j.tag; } else { solid = false; later('gap', 50, () => ask({})); } } // something was missed: ask for everything
     }
     for (const r of j.results || []) { const c = mine.get(r.cid); if (!c || c.sent) continue; if (r.ok) { c.taken = now; c.inside = solid; keep(c); } else c.google = true; }
-    for (const c of own()) if (!c.sent && j.waiting?.includes(c.cid)) { if (!c.taken) { c.taken = now; keep(c); } c.inside ||= solid; c.slow = now - c.taken > MINUTE; }
-    for (const cid of j.sent || []) { const c = mine.get(cid); if (!c) continue; arrived(c); c.inside ||= solid; }
+    for (const c of own()) if (!c.sent && j.waiting?.includes(c.cid)) { if (!c.taken) { c.taken = now; keep(c); } c.inside = c.inside || solid; c.slow = now - c.taken > MINUTE; }
+    for (const cid of j.sent || []) { const c = mine.get(cid); if (!c) continue; arrived(c); c.inside = c.inside || solid; }
     if (q && solid) mine.forEach(c => { if (c.sent && c.sent <= q.asked) c.inside = true; });
-    if (j.refused && refuse(j.refused)) news ||= {};
+    if (j.refused && refuse(j.refused)) news = news || {};
     for (const cid of j.lost || []) { const c = mine.get(cid); if (c?.taken < q?.asked && !c.sent && c.acct === account()) { reclaim(c, now); again = true; } }
     for (const b of j.back || []) { const c = mine.get(b.cid); if (c && !c.sent) { reclaim(c, b.tried && now); c.asked = 0; keep(c); again = true; } }
     if (q?.back) { q.back.forEach(cid => leave.delete(cid)); remember(); }
@@ -2891,7 +2909,7 @@ const LIVE = (() => {
     if (open && !fresh && !cut) { void ask({}); return { ok: true, same: true }; } // whatever is new arrives over the connection
     if (early && early.lang === LANG && early.token === token() && early.live.home === home() && (!fresh || early.fresh)) {
       j = await Promise.race([early.answer.then(r => r.json()).catch(() => null), new Promise(r => setTimeout(r, early.fresh ? 25000 : 4000))]); hear(j, { http: true, no: 0, asked: early.at, fresh: early.fresh }); if (!j) { missed(); return null; } }
-    if (!cut) j ||= await ask({ fresh });
+    if (!cut) j = j || await ask({ fresh });
     if (!j?.ok || cut || (fresh && j.stale)) { if (j?.elsewhere) down = Date.now() + 10 * MINUTE; return null; }
     if (j.looking && !open) later('look', 5000, () => { if (!open && !document.hidden) void ask({}); }); // it is asking Google; without a connection the news has to be fetched
     if (S) { skySalaryReady = true; settle(); }
@@ -3407,7 +3425,7 @@ function viewToday() { // one sentence, who is asking, today's plan; the notes a
   const plan = now.length ? heads(localLabel('Today', 'Сегодня')) + `<ul>${now.map(r => remRow(r, geoDay(r.ts) < today)).join('')}</ul>`
     : next ? heads(localLabel('Next', 'Дальше')) + `<ul>${remRow(next, true)}</ul>` : '';
   const fresh = !(S.items || []).length && !R.length && !(S.money?.bills || []).length;
-  return `<div class="pg"><p class="lead">${todayLead()}</p>${newsRow()}${fresh ? `<p class="say">${localLabel('Hold the microphone or type below: “buy milk and bread”, “remind me to call Mom at six”, “spent 40 on taxi”.', 'Удерживайте микрофон или пишите внизу: «купить молоко и хлеб», «напомни позвонить маме в шесть», «потратили 40 на такси».')}</p>` : ''}${viewPending()}${plan}${installBanner()}</div>`;
+  return `<div class="pg"><p class="lead">${todayLead()}</p>${findRow()}${newsRow()}${fresh ? `<p class="say">${localLabel('Hold the microphone or type below: “buy milk and bread”, “remind me to call Mom at six”, “spent 40 on taxi”.', 'Удерживайте микрофон или пишите внизу: «купить молоко и хлеб», «напомни позвонить маме в шесть», «потратили 40 на такси».')}</p>` : ''}${viewPending()}${plan}${installBanner()}</div>`;
 }
 /** A dish inside a sentence: borscht, but Caesar salad. */
 const dishIn = s => /^\p{Lu}\p{Ll}/u.test(s) && !/^(Caesar|Greek|Georgian|Russian|Italian|French|Thai|Mexican|Spanish|Turkish|Japanese|Chinese|Korean|Indian|Asian|Megrelian|Imeretian|Adjarian|Olivier|Moroccan|Armenian|Ukrainian|German|American|English|Hungarian|Polish|Swedish|Vietnamese|Lebanese|Mediterranean|Kyiv|Kiev|Viennese|Waldorf|Stroganoff|Uzbek|Tatar|Estonian)\b/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s;
@@ -5237,7 +5255,7 @@ const picKnown = new Map();
 /** The number of the picture for this name, or -1. An emoji the server chose helps when the name says nothing. */
 function picOf(name, emoji) {
   const s = String(name || '').toLowerCase().replace(/ё/g, 'е'), key = s + '\n' + (emoji || ''); let n = picKnown.get(key);
-  if (n === undefined) { const hit = LARDER.find(r => (r[2] ||= new RegExp(r[1])).test(s)), e = !hit && emoji && [...String(emoji)][0], by = e && PIC_EMOJI.find(p => p[1].includes(e)); n = hit ? hit[0] : by ? by[0] : -1; picKnown.set(key, n); }
+  if (n === undefined) { const hit = LARDER.find(r => (r[2] = r[2] || new RegExp(r[1])).test(s)), e = !hit && emoji && [...String(emoji)][0], by = e && PIC_EMOJI.find(p => p[1].includes(e)); n = hit ? hit[0] : by ? by[0] : -1; picKnown.set(key, n); }
   return n;
 }
 function revSync() {
@@ -6555,6 +6573,7 @@ $('view').addEventListener('change', e => {
 $('view').addEventListener('click', e => {
   if (e.target.closest('[data-install]')) return doInstall();
   if (e.target.closest('[data-news]')) return openNews();
+  if (e.target.closest('[data-bundle]')) return SCN.go.unwrap();
   if (e.target.closest('[data-nonews]')) { newsRead(); return render(); }
   const su = e.target.closest('[data-setup]');
   if (su) { const mode = su.dataset.setup, name = mode === 'household' ? ($('homeNameIn').value.trim() || '') : '';
@@ -7595,8 +7614,9 @@ document.addEventListener('visibilitychange', () => {
 setInterval(() => { if (!document.hidden && !busy && S) call('state', null, { silent: true }).then(prefetch).catch(() => {}); }, 30000);
 
 // ---------- what's new, versions, the Android app ----------
-/** What changed, newest first: [version, picture in news2.webp, title, text, where its button leads]. Shown once after an update and any time from the menu. */
+/** What changed, newest first: [version, picture in news3.webp, title, text, where its button leads]. Shown once after an update and any time from the menu. */
 const NEWS = [
+  ['2026.12.25-adv', 6, ['Domo’s finds', 'Находки Домо'], ['Every morning he brings something home from his walk. Tap the bundle beside him: there are a hundred things for the album, and some of them turn up only on one day of the year.', 'Каждое утро он что-нибудь приносит с прогулки. Коснитесь узелка рядом с ним. В альбоме место для ста находок, и некоторые попадаются только раз в году.'], 'finds'],
   ['2026.12.25-adu', 5, ['Cozy moments', 'Уютные минутки'], ['Leave Domo in peace and he finds something to do: tea, a book, juggling or his panduri. During a visit you can ask for each under Cozy.', 'Оставьте Домо в покое, и он найдёт себе занятие: чай, книга, жонглирование или пандури. В гостях у него всё это есть в разделе «Уют».'], 'cozy'],
   ['2026.12.25-adt', 4, ['Updates in one place', 'Обновления в одном месте'], ['Menu, App & updates: which version you have, a check for a newer one, and Domo for Android.', 'Меню, «Приложение и обновления»: какая у вас версия, есть ли новая, и Домо для Android.']],
   ['2026.12.25-ads', 0, ['Lift Domo up', 'Поднимите Домо'], ['Hold him or pull him up, then let go. In the rain he sails down on his umbrella.', 'Удерживайте его или потяните вверх и отпустите. В дождь он спускается на зонтике.'], 'play'],
@@ -7614,15 +7634,25 @@ function newsRow() {
   const L = freshNews(), i = LANG === 'ru' ? 1 : 0; if (!L.length) return '';
   return `<div class="rows newsrow"><div class="row"><button type="button" class="t" data-news><i class="nwi" style="--n:${(L.find(n => n[4]) || L[0])[1]}"></i><span><b>${localLabel('New in Domo', 'Новое в Домо')}</b><small>${L.slice(0, 3).map((n, k) => k ? n[2][i].charAt(0).toLowerCase() + n[2][i].slice(1) : n[2][i]).join(', ').replace(/\bdomo\b/g, 'Domo')}</small></span></button><button type="button" class="xx" data-nonews aria-label="${localLabel('Hide', 'Скрыть')}">${CROSS}</button></div></div>`;
 }
+/** Without the moving Domo his bundle is a line on Today. */
+function findRow() {
+  if (SCN.d || !SCN.go?.found?.due) return '';
+  return `<div class="rows newsrow"><div class="row"><button type="button" class="t" data-bundle><i class="nwi" style="--n:6"></i><span><b>${localLabel('Domo found something', 'Домо что-то нашёл')}</b><small>${localLabel('Have a look in his bundle.', 'Загляните в его узелок.')}</small></span></button></div></div>`;
+}
+/** The album in the menu: how much is in it, or that something is waiting. */
+function paintFinds() {
+  const f = SCN.go?.found; $('mFinds').hidden = !f; if (!f) return;
+  $('mFinds').querySelector('b').textContent = localLabel('Domo’s finds', 'Находки Домо'); $('mFinds').querySelector('span i').textContent = f.due ? localLabel('Something new is waiting', 'Есть новая находка') : localLabel(`${f.n} of ${f.all}`, `${f.n} из ${f.all}`);
+}
 function openNews(all) {
-  const L = freshNews(), i = LANG === 'ru' ? 1 : 0, can = k => k && SCN.go && (k === 'fridge' || SCN.d);
+  const L = freshNews(), i = LANG === 'ru' ? 1 : 0, can = k => k && SCN.go && (/fridge|finds/.test(k) || SCN.d);
   openInfo(`<h3>${localLabel('New in Domo', 'Новое в Домо')}</h3><div class="news">${(all || !L.length ? ofApp(true).concat(NEWS) : L).map(n => `<div class="nw"><i class="nwi" style="--n:${n[1]}"></i><span><b>${n[2][i]}</b><small>${n[3][i]}</small>${can(n[4]) ? `<button type="button" data-try="${n[4]}">${n[4] === 'play' ? localLabel('Play now', 'Играть') : localLabel('Open it', 'Открыть')}</button>` : ''}</span></div>`).join('')}</div>`, []);
   if (L.length) { newsRead(); if (tab === 'today') render(); }
 }
 $('infoBody').addEventListener('click', e => {
   const b = e.target.closest('[data-try]'); if (!b) return;
   menuParent = false; closeInfo(); goTab('today', true); window.scrollTo(0, 0);
-  if (b.dataset.try === 'fridge') SCN.go.door(true); else SCN.go.visit(true, b.dataset.try);
+  if (b.dataset.try === 'fridge') SCN.go.door(true); else if (b.dataset.try === 'finds') { if (SCN.go.found.due) SCN.go.unwrap(); else SCN.go.finds(); } else SCN.go.visit(true, b.dataset.try);
 });
 /** Someone held Domo's icon and chose something: straight there, as soon as the family is loaded. */
 function goDo(kind, left = 100) {
@@ -7749,7 +7779,7 @@ function readPlaces() {
 // The chosen point is kept with the address so "remind me at work" and the store radar know where it is.
 const placeAt = v => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite) ? v : null;
 let mapPickerLoad = null;
-const loadMapPicker = () => mapPickerLoad ||= new Promise((ok, no) => {
+const loadMapPicker = () => mapPickerLoad = mapPickerLoad || new Promise((ok, no) => {
   const s = document.createElement('script'); s.src = 'map-picker.js';
   s.onload = () => ok(window.DomoMapPicker); s.onerror = () => { mapPickerLoad = null; s.remove(); no(new Error('map')); };
   document.head.appendChild(s);
@@ -8256,7 +8286,7 @@ function openMenu() {
   $('meCard').innerHTML = `<h3>${esc(S.me || '')}</h3><p class="fnote">${esc(h.title)}${h.members.length > 1 ? ': ' + esc(h.members.join(', ')) : ''}. ${S.account === 'google' ? t('viaGoogle') : t('viaTg')}.</p>`;
   $('mLinkAccounts').hidden = !!S.admin || !S.hasGoogle;
   $('mLinkAccounts').querySelector('b').textContent = localLabel('Link accounts', 'Связать аккаунты');
-  $('mInstall').style.display = canInstall() || inTG ? '' : 'none'; UPD.what = updateReady ? 'ready' : ''; paintNews(); paintUpd(); paintApk();
+  $('mInstall').style.display = canInstall() || inTG ? '' : 'none'; UPD.what = updateReady ? 'ready' : ''; paintFinds(); paintNews(); paintUpd(); paintApk();
   $('mLive').hidden = !LIVE_URL || (!S.admin && !liveOn()) || (LIVE_ALL && liveOn()); paintLive();
   $('mSignOut').style.display = inTG ? 'none' : '';
   applyLang();
@@ -8301,7 +8331,7 @@ bindTodayMap();
 $('menuClose').addEventListener('click', closeMenu);
 $('shade').addEventListener('click', closeMenu);
 $('mInstall').addEventListener('click', () => { closeMenu(); doInstall(); });
-$('mNews').addEventListener('click', () => openMenuChild(() => openNews(true))); $('mUpd').addEventListener('click', checkUpd);
+$('mFinds').addEventListener('click', () => openMenuChild(() => SCN.go.finds())); $('mNews').addEventListener('click', () => openMenuChild(() => openNews(true))); $('mUpd').addEventListener('click', checkUpd);
 $('mApk').addEventListener('click', () => { const n = UPD.n; if (window.androidOffer && !(n?.app > appHere())) return checkUpd(); openMenuChild(() => window.androidOffer ? androidOffer(n) : openGetApp()); });
 $('fcBtn').classList.toggle('on', fcOn());
 fxRowSub(); wxSub();
@@ -8785,7 +8815,7 @@ function googleButton(el, link) {
 
 try { history.scrollRestoration = 'manual'; } catch (e) {} // Back closes a window; the page under it stays where it is
 // ---------- 🏠 the view with Domo: his files come once the page is usable, and nothing waits for them ----------
-const WORLD = {"three":"three-1cf3b209.js","domo-make":"domo-make-2035624a.js","domo-shape":"domo-shape-da7b8990.js","domo-skin":"domo-skin-fc7bf85a.js","domo":"domo-b50d3258.js","domo-place":"domo-place-b50d3258.js","domo-snow":"domo-snow-b50d3258.js","scene":"scene-b50d3258.js"}; // written by tools/build-world.mjs
+const WORLD = {"three":"three-1cf3b209.js","domo-make":"domo-make-2035624a.js","domo-shape":"domo-shape-da7b8990.js","domo-skin":"domo-skin-fc7bf85a.js","domo":"domo-1b51f740.js","domo-place":"domo-place-1b51f740.js","domo-snow":"domo-snow-1b51f740.js","scene":"scene-1b51f740.js"}; // written by tools/build-world.mjs
 function startWorld() {
   if (startWorld.on || !WORLD.scene) return; startWorld.on = 1;
   const go = () => {
@@ -8793,7 +8823,7 @@ function startWorld() {
     import('./world/' + WORLD.scene).then(m => m.start({ $, SCN, store, esc, say: localLabel, pics: PICS, pic: picOf, plural: ruN,
       food: { get off() { return tabOff('meals'); }, list: stockList, known: () => !!(MEALS.data || familyMeals()), fresh: stockFresh, gone: stockGone, buy: n => addToList([n]), add: stockAddForm, scan: stockShots, page: foodPart }, get tab() { return tab; }, get S() { return S; }, get ru() { return LANG === 'ru'; },
       busy: () => !!document.querySelector('.sheet.on') || WXP.open || $('remTranscriptDialog').open || !!voiceInProgress() || editableTextTarget(document.activeElement), can: canDo, isMe, when, seen: seenNotes, markSeen: notesSeen, takeDown: noteDown, newNote,
-      fx: fxOn, newYear: () => confettiRain(90), nav: navSync, party: () => fxOn() && partyToday().length > 0, festive: () => document.body.classList.contains('festive'), birthday: () => fxOn() && myBirthdayToday(), talk: () => $('av').click(), sound: uiSound, snd: SND, unlock: unlockUiAudio, hear: () => domoSoundsOn() && !document.hidden && !voiceInProgress(), waiting: () => wakeAllowed() && wakeWanted(), sounds: { get on() { return domoSoundsOn(); }, set: domoSounds } }))
+      fx: fxOn, newYear: () => confettiRain(90), nav: navSync, party: () => fxOn() && partyToday().length > 0, festive: () => document.body.classList.contains('festive'), birthday: () => fxOn() && myBirthdayToday(), talk: () => $('av').click(), sound: uiSound, snd: SND, unlock: unlockUiAudio, hear: () => domoSoundsOn() && !document.hidden && !voiceInProgress(), waiting: () => wakeAllowed() && wakeWanted(), sounds: { get on() { return domoSoundsOn(); }, set: domoSounds }, sheet: openInfo, close: closeInfo, paint: () => { if (tab === 'today' && S && !S.needsSetup) render(); } }))
       .catch(e => { console.warn('Domo is shown as a picture:', e.message); document.body.classList.add('still'); });
   }, soon = () => window.requestIdleCallback ? requestIdleCallback(go, { timeout: 900 }) : setTimeout(go, 150);
   document.readyState === 'complete' ? soon() : addEventListener('load', soon, { once: true });
