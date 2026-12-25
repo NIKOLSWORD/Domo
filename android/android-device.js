@@ -223,8 +223,9 @@ async function androidCheckApk(manual) {
   // by itself: a version not offered yet at once, one already offered at most once a day. Pulling down always asks.
   if (!manual && Number(store.get('nest_apk_offer_v') || 0) >= n.app && Date.now() - Number(store.get('nest_apk_offer') || 0) < 864e5) return;
   const taken = () => document.hidden || voiceInProgress() || WXP.open || SCN.go?.open || !!document.querySelector('.sheet.on,dialog[open],input:focus,textarea:focus');
-  // by itself it waits for a calm moment: nobody touches anything, and Domo is not in the middle of something
-  if (!manual) for (let i = 0; taken() || SCN.d?.act || Date.now() - androidLastTouch < 4000; i++) { if (i > 90) return; await new Promise(ok => setTimeout(ok, 2000)); }
+  // by itself it waits until it has been calm for a while: nobody touches anything, and Domo is not in the middle of something (a pastime of his own does not count)
+  const from = Date.now(), acting = () => { const d = SCN.d, a = d?.act?.name; return !!a && !d.leisure && (a === 'unwrap' || Date.now() - from < 6e4); };
+  if (!manual) for (let calm = 0; calm < 3;) { if (Date.now() - from > 3e5) return; await new Promise(ok => setTimeout(ok, 1500)); calm = taken() || acting() || Date.now() - androidLastTouch < 4000 ? 0 : calm + 1; }
   if (taken() || androidAsked && !manual) return;
   androidAsked = Date.now(); store.set('nest_apk_offer', String(Date.now())); store.set('nest_apk_offer_v', String(n.app));
   androidOffer(n);
