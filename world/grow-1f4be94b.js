@@ -2,7 +2,7 @@
 // bill and every finished reminder adds a piece, up to five a day; fourteen make it whole. It stands until something is done on another day, then the
 // next one begins. Nothing that has grown is ever lost, however long it takes. Counted on this phone (nest_grow); what the others buy or pay counts as
 // soon as this phone hears of it. The shapes and the way he tends them: domo-grow.js
-import { dayOf } from './finds-8b59024d.js';
+import { dayOf } from './finds-1f4be94b.js';
 export const NEED = 14, A_DAY = 5;
 
 /** Each kind: its name, the words when it begins and when it is whole, then what every step brings and how many steps bring the same. */

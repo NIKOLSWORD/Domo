@@ -1,6 +1,6 @@
 // Something grows beside Domo from what the family gets done: in the snow a snowman, otherwise the flower or the fruit of the season.
 // Fourteen things make it whole, and every single one of them changes something. What counts, and what is said about it: grow.js. This file only shows it.
-import * as T from './three-1cf3b209.js'; import { Domo } from './domo-8b59024d.js'; import { clamp, mix, ss, hex, blend } from './domo-make-2035624a.js'; import { ball, pot, add as join, done, tube, stickG, snowAt, drape } from './domo-place-8b59024d.js';
+import * as T from './three-1cf3b209.js'; import { Domo } from './domo-1f4be94b.js'; import { clamp, mix, ss, hex, blend } from './domo-make-2035624a.js'; import { ball, pot, add as join, done, tube, stickG, snowAt, drape } from './domo-place-1f4be94b.js';
 const { face, hands, once, MOVES, UP, V } = Domo.kit, { sin, cos, abs, max, min, PI, hypot, random, atan2 } = Math;
 export const SPOT = V(-1.32, 0, -.82), NEED = 14; const add = (B, g, c, ...o) => join(B, g, Array.isArray(c) ? () => c : c, ...o);
 const back = q => { const c = 1.9, u = clamp(q) - 1; return 1 + (c + 1) * u * u * u + c * u * u; }; // comes a little too far and settles
@@ -28,7 +28,7 @@ const GREEN = hex('#7C9C4B'), LIGHT = hex('#A3B95E'), DARK = hex('#56803F'), vei
 const KINDS = {
   *snowman(d, part) {
     const r1 = steps([0, .17, .24, .3, .345]), r2 = steps([0, .17, .25], 4), r3 = steps([0, .13, .19], 6), y1 = n => r1(n) * .84, y2 = n => y1(n) + r1(n) * .8 + r2(n) * .72, y3 = n => y2(n) + r2(n) * .8 + r3(n) * .76, W = '#DEE4E9', low = a => p => mix(.32, 1, ss(-1, a, p[1])) * mix(1, .8, ss(.72, 1, p[1]));
-    part(() => [0, 0, 0, 1], B => add(B, lathe([[.4, 0], [.33, .035], [.2, .075], [.08, .095], [0, .1]], 40), W, [0, -.01, 0]));
+    part(() => [0, 0, 0, d.posing ? 1 : 0], /* only in the album: outside he stands in real snow */ B => add(B, lathe([[.4, 0], [.33, .035], [.2, .075], [.08, .095], [0, .1]], 40), W, [0, -.01, 0]));
     part(n => [0, y1(n), 0, r1(n)], B => add(B, lump(1), W, undefined, undefined, 1, low(-.35))); yield;
     part(n => [0, y2(n), 0, r2(n)], B => add(B, lump(4), W, undefined, undefined, 1, low(-.5))); part(n => [0, y3(n), 0, r3(n)], B => add(B, lump(7), W, undefined, undefined, 1, low(-.55))); yield;
     const R = .19, head = k => { const s = comes(k); return (n, hop) => [0, y3(n), 0, s(n)]; }, tilt = (u, v) => [-v, u, 0];
@@ -140,9 +140,9 @@ export class Garden {
   /** A picture of it alone in even light, as far as it has grown: for the album. */
   picture(size = 384, n = this.n) {
     const d = this.d, r = d.r, was = this.n, L = [this.lit.fire, this.lit.tint, this.lit.edge], light = L.map(u => u.value.clone()), seen = d.scene.children.map(o => [o, o.visible]), y = this.ground, c = new T.PerspectiveCamera(24, 1, .1, 60), q = document.createElement('canvas'), B = this.frame || (this.frame = this.reach()), h = max(B.x, B.y) * 1.13; q.width = q.height = size; /* the frame is as large as the finished one needs it */
-    for (const [o] of seen) if (!o.isLight) o.visible = o === this.g; this.g.scale.setScalar(1); this.g.rotation.set(0, .1, 0); L[0].value.set(0, 0, 0); L[1].value.set(1, 1, 1); L[2].value.set(0, 0, 0); this.n = n; this.lay();
+    for (const [o] of seen) if (!o.isLight) o.visible = o === this.g; this.g.scale.setScalar(1); this.g.rotation.set(0, .1, 0); L[0].value.set(0, 0, 0); L[1].value.set(1, 1, 1); L[2].value.set(0, 0, 0); this.n = n; d.posing = 1; this.lay();
     c.position.set(SPOT.x + B.cx, y + B.cy + h * .3, SPOT.z + h / 2 / Math.tan(12 * PI / 180)); c.lookAt(SPOT.x + B.cx, y + B.cy, SPOT.z); c.updateMatrixWorld(); this.g.updateMatrixWorld(true); r.setPixelRatio(1); r.setSize(size, size, false); r.render(d.scene, c); q.getContext('2d').drawImage(r.domElement, 0, 0);
-    for (const [o, v] of seen) o.visible = v; L.forEach((u, i) => u.value.copy(light[i])); this.n = was; this.lay(); this.step(0); d.stale = 1; if (d.size()) d.draw(); return q; }
+    for (const [o, v] of seen) o.visible = v; L.forEach((u, i) => u.value.copy(light[i])); this.n = was; d.posing = 0; this.lay(); this.step(0); d.stale = 1; if (d.size()) d.draw(); return q; }
   /** Moves every point to where its part is now. */
   lay() { if (!this.M) return; for (const [mesh, L, Q] of this.M) { const A = mesh.geometry.attributes.position, a = A.array; for (const p of L) { const [x, y, z, k, l = k, m = k] = p.f(this.n, this.hop); for (let i = p.from; i < p.to; i += 3) { a[i] = x + Q[i] * k; a[i + 1] = y + Q[i + 1] * l; a[i + 2] = z + Q[i + 2] * m; } if (p.dye) { const q = p.dye.k(this.n), t = mesh.geometry.attributes.aTone, c = t.array; if (q !== p.q) { p.q = q; for (let i = p.from / 3, j = 0; i < p.to / 3; i++, j += 4) { const b = [p.was[j], p.was[j + 1], p.was[j + 2]], e = p.dye.c(b); for (let o = 0; o < 3; o++) c[i * 4 + o] = clamp(mix(b[o], e[o], q), 0, 255); } t.needsUpdate = true; } } } A.needsUpdate = true; } this.d.dirty = true; }
   /** Touched: it wobbles, and what sits on top of it hops. */

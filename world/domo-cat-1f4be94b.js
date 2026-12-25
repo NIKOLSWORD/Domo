@@ -1,7 +1,7 @@
 // The cat. Shape, coat and faces follow the family's own drawings: a small plush tabby who comes along when the weather does something.
 import * as T from './three-1cf3b209.js';
 import { clamp, mix, ss, smin, smax, hex, blend, stick, net, dots, pack } from './domo-make-2035624a.js';
-import { drape } from './domo-place-8b59024d.js';
+import { drape } from './domo-place-1f4be94b.js';
 const { sin, cos, abs, max, min, PI, hypot, sqrt, atan2, random } = Math;
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), GINGER = hex('#E79A48'), CREAM = hex('#F6EDE0'), PINK = hex('#E39A95'), INK = '#2C201B', FUR = .0125;
 const egg = (x, y, z, a, b, c, p = 2) => { const k = (abs(x / a) ** p + abs(y / b) ** p + abs(z / c) ** p) ** (1 / p); return hypot(x, y, z) * (1 - 1 / max(k, 1e-4)) * .92; };
