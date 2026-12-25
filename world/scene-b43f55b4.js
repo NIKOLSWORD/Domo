@@ -29,7 +29,7 @@ const I = { book: '<path d="M12 6.300C10.300 5 7.700 4.500 4.500 4.700v13.200c3.
   loud: '<path d="M4 9.8v4.4h3.2L11.5 18V6L7.2 9.8zM15 9.3a4 4 0 0 1 0 5.4M17.6 6.8a7.5 7.5 0 0 1 0 10.4"/>', mute: '<path d="M4 9.8v4.4h3.2L11.5 18V6L7.2 9.8zM15.5 9.7l4.8 4.8M20.3 9.7l-4.8 4.8"/>' };
 const ico = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`, clip = (v, a, b) => Math.max(a, Math.min(b, v)), el = (tag, cls, html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
 
-import { fridge, PAPER, hue } from './cooler-7a251b15.js'; import { finds } from './finds-7a251b15.js'; import { growing } from './grow-7a251b15.js';
+import { fridge, PAPER, hue } from './cooler-b43f55b4.js'; import { finds } from './finds-b43f55b4.js'; import { growing } from './grow-b43f55b4.js';
 
 export async function start(app) {
   const { $, SCN, store, say, esc } = app, cv = $('domo'), hero = document.querySelector('.scene'), read = (k, v) => { try { return JSON.parse(store.get(k)) ?? v; } catch { return v; } }, keep = (k, v) => store.set(k, JSON.stringify(v));
@@ -38,7 +38,7 @@ export async function start(app) {
   wide.addEventListener?.('change', () => d?.frame(where()));
   const act = (n, o) => { last = Date.now(); if (d && !(F.busy && !/fridge|push/.test(n))) d.do(n, o); };
   /** Nobody needs him right now: the only time he does something of his own accord. */
-  const quiet = () => d && d.visible && !d.act && !d.sky?.live && d.mood === 'idle' && !document.hidden && !press && !loop && !F.el && scrollY < 90 && !app.busy() && (visiting() ? !game : today());
+  const quiet = wx => d && d.visible && !d.act && (wx || !d.sky?.live) && d.mood === 'idle' && !document.hidden && !press && !loop && !F.el && scrollY < 90 && !app.busy() && (visiting() ? !game : today());
 
   // ---------- what he says ----------
   const bub = (t, ms) => {
@@ -59,7 +59,7 @@ export async function start(app) {
   /** What he brings home from his walks (finds.js): the bundle beside him, the find of the day, the album. */
   const G = finds(app, { d: () => d, here: () => !!d && d.visible !== false && !F.el && !F.busy && !game && !d.sky?.live && !BUSY.test(d.act?.name || '') && (visiting() || today() && scrollY < 90), bub: (t, ms) => visiting() ? t && words(t, false) : bub(t, ms), act: (n, o) => act(n, o), fx: (n, o) => E.fx(n, o), load: p => app.sounds.on && app.snd.load(p), back() { last = Date.now(); if (d && !d.act && (visiting() || today())) act('love'); }, paint() { shelfed(); if (!d) app.paint(); }, grown: () => H.page() });
   /** What grows beside him from what the family gets done (grow.js). */
-  const H = growing(app, { d: () => d, calm, home: () => visiting() || today(), free: () => quiet() && !F.want && !goal && !d.astray && Date.now() - last > 1500, seen: () => seenStage && !F.el && scrollY < 140, act: (n, o) => act(n, o), bub: (t, ms) => visiting() ? t && words(t, false) : bub(t, ms), album: () => G.album('grown'),
+  const H = growing(app, { d: () => d, calm, home: () => visiting() || today(), free: () => quiet() && !F.want && !goal && !d.astray && Date.now() - last > 1500, under: () => quiet(1) && !F.want && !goal && !d.astray, seen: () => seenStage && !F.el && scrollY < 140, act: (n, o) => act(n, o), bub: (t, ms) => visiting() ? t && words(t, false) : bub(t, ms), album: () => G.album('grown'),
     cheer() { offer = Date.now() + 90000; if (!calm && (visiting() || today())) setTimeout(() => d?.confetti(), 500); } });
   const door = (slap, inside) => { bub(''); K.open(slap, inside); }, shut = () => K.shut(), doorIn = slap => K.notes(slap);
 
@@ -177,7 +177,7 @@ export async function start(app) {
     /** While he listens or thinks he keeps doing it until the answer is there. */
     hold(n) { loop = n || ''; if (!n) return; clearInterval(hold); const turn = () => { if (!loop || !d) return clearInterval(hold); if (!d.act) d.do(loop); }; act(loop); hold = setInterval(turn, 300); },
     done(n) { loop = ''; touched = Date.now(); clearInterval(hold); if (d?.act && /think|listen/.test(d.act.name)) d.stop(); if (n) act(n); },
-    bought(name) { const f = Object.keys(FOOD).find(k => FOOD[k][4].test(name)); if (f && snacks.length < 12) { snacks.unshift(f); keep('nest_snacks', snacks); } warm(1); setTimeout(H.look, 60); }, warm,
+    bought(name) { const f = Object.keys(FOOD).find(k => FOOD[k][4].test(name)); if (f && snacks.length < 12) { snacks.unshift(f); keep('nest_snacks', snacks); } warm(1); setTimeout(H.look, 60); if (visiting()) room(); }, warm,
     /** Done, and worth a piece of what grows beside him: a bill, a debt, a reminder. */
     helped(id) { warm(1); H.helped(id); if (visiting()) room(); },
     /** Something to celebrate: a birthday, New Year, or simply a tap on the party. */
@@ -187,7 +187,7 @@ export async function start(app) {
 
   // ---------- he wakes up ----------
   try {
-    const { Domo } = await import('./domo-7a251b15.js');
+    const { Domo } = await import('./domo-b43f55b4.js');
     const me = await Domo.make(cv, { calm }, x => { x.season(SCN.season, SCN.time); x.frame(where(), true); });
     d = SCN.d = me; warm(0); d.warmNow = d.warm; scene(); d.frame(where(), true); d.off = store.get('nest_lamp') === 'off'; snowed();
     if (app.birthday() && !calm) { wear = worn = 'party'; await d.sewn('party'); d.put('party'); }
@@ -212,7 +212,7 @@ export async function start(app) {
     d.onLamp = on => { store.set('nest_lamp', on ? null : 'off'); E.lamp(on); if (visiting()) words(on ? say('Let there be light.', 'Да будет свет.') : say('Shh, the lamp is asleep.', 'Тсс, фонарь спит.'), 1300); };
     d.onSay = (k, to) => { if (k === 'tada' && visiting() && care === 'dress') words(WEAR[to][app.ru ? 3 : 2], 950); bub({ wait: say('Wait here, one moment!', 'Минутку, я сейчас!'), oops: say('Oops!', 'Ой!'), share: say('And one for you!', 'А это тебе!'), note: F.mine ? say('On the fridge!', 'На холодильник!') : say('A note for you!', 'Записка для вас!'), tada: to ? say('Ta-da!', 'Та-дам!') : say('Just me again!', 'Снова просто я!') }[k] || '', { tada: 2300, oops: 1500, share: 1800, note: 1500 }[k] || 0); };
     d.onFridge = k => { if (k === 'thud') { E.thud(); navigator.vibrate?.(18); } else if (k === 'look' && F.busy) { F.busy = false; clearTimeout(F.guard); F.till = Date.now() + 75000; if (today() && !visiting() && !app.busy() && scrollY < 200) door(F.mine); } };
-    import('./domo-sound-7a251b15.js').then(m => { E = m.ears(d, app.snd, { on: () => app.hear(), visit: () => visiting() || !!F.el, near: () => visiting() || !!F.el || d.visible !== false && Date.now() - touched < 6500, waiting: () => app.waiting(), late: () => { const h = new Date().getHours(); return h > 21 || h < 8; } }); if (visiting() || heard) E.ready(); else if (app.sounds.on && !navigator.connection?.saveData) setTimeout(() => E.ready(), 3000); }).catch(e => console.warn('Domo makes no sounds:', e.message));
+    import('./domo-sound-b43f55b4.js').then(m => { E = m.ears(d, app.snd, { on: () => app.hear(), visit: () => visiting() || !!F.el, near: () => visiting() || !!F.el || d.visible !== false && Date.now() - touched < 6500, waiting: () => app.waiting(), late: () => { const h = new Date().getHours(); return h > 21 || h < 8; } }); if (visiting() || heard) E.ready(); else if (app.sounds.on && !navigator.connection?.saveData) setTimeout(() => E.ready(), 3000); }).catch(e => console.warn('Domo makes no sounds:', e.message));
     d.run(); setTimeout(() => K.warm(false), 2500); setTimeout(() => G.lay().catch(e => console.warn('No finds today:', e.message)), 1600); new IntersectionObserver(e => { seenStage = e[0].isIntersecting; if (!F.el) d.visible = seenStage; }).observe($('stage')); document.addEventListener('visibilitychange', () => document.hidden ? roof() : snowed()); addEventListener('pagehide', roof);
     requestAnimationFrame(() => requestAnimationFrame(() => { body.classList.add('live'); if (today() && !d.act) act('wave'); if (SCN.ask) { const s = SCN.ask; SCN.ask = null; setTimeout(() => report(s.show && today()), 1700); } else if (SCN.sky !== 'clear') report(false); }));
     setInterval(() => {
@@ -227,6 +227,6 @@ export async function start(app) {
       if (d.astray && !d.act && !press && Date.now() - last > 24000) d.home();
       if (SCN.time === 'night' && !d.sky?.live && Date.now() - last > (visiting() ? 75000 : 40000) && d.mood === 'idle' && !d.act && !d.fridge?.on) d.sleep();
     }, 1500);
-  } catch (e) { console.warn('Domo is shown as a picture:', e.message); body.classList.add('still'); G.lay().catch(() => 0); if (fresh().length && today()) setTimeout(() => { if (!app.busy() && scrollY < 90) deliver(false); }, 1800); }
+  } catch (e) { console.warn('Domo is shown as a picture:', e.message); body.classList.add('still'); G.lay().catch(() => 0); H.look(); setInterval(() => { if (!document.hidden) H.look(); }, 4000); if (fresh().length && today()) setTimeout(() => { if (!app.busy() && scrollY < 90) deliver(false); }, 1800); }
   return go;
 }

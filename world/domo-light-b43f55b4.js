@@ -1,8 +1,8 @@
 // The light of the place. Everybody throws a shadow on the ground: from the sun or the moon, which stand on the left in every background picture, and from the lamp, whose warm light lies around its foot.
 // A shadow here is no picture and needs no second drawing. Every corner of a fine net on the ground looks towards the light and asks how closely the others pass by: a few rounded sticks stand for each figure.
 // So it follows every move, is sharp at the feet and soft far away, and costs a phone next to nothing.
-import * as T from './three-1cf3b209.js'; import { AIR } from './domo-7a251b15.js';
-import { AT, LOW, TALL, bent, snowAt } from './domo-place-7a251b15.js';
+import * as T from './three-1cf3b209.js'; import { AIR } from './domo-b43f55b4.js';
+import { AT, LOW, TALL, bent, snowAt } from './domo-place-b43f55b4.js';
 const { min, max, sqrt } = Math, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), ss = (a, b, x) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, N = 24;
 /** Where the light comes from at each hour, how soft its edges are, how dark its shadow is, and the thin edge it draws on everybody. */
 export const HOURS = {
@@ -19,7 +19,7 @@ float open(vec3 o, vec3 d, float far, float k, int n) { float f = 1.;
  return f; }
 void main() { vec4 W = modelMatrix * vec4(position, 1.), E = viewMatrix * W; vec3 o = W.xyz; float rim = smoothstep(4., 3.1, abs(o.x)) * uv.y; vL = vec2((1. - open(o, uSun.xyz, 9., uSun.w, uAll)) * rim, 0.);
  if (uGlow > .003) { vec3 d = uLamp.xyz - o; float l = length(d); d /= l; vL.y = uGlow * d.y * d.y * d.y * open(o, d, l, uLamp.w, uFew) * rim; }
- gl_Position = projectionMatrix * E; vec4 q = projectionMatrix * (E + vec4(0., 0., .035, 0.)); gl_Position.z = q.z / q.w * gl_Position.w; }`;
+ gl_Position = projectionMatrix * E; vec4 q = projectionMatrix * (E + vec4(0., 0., .4, 0.)); gl_Position.z = q.z / q.w * gl_Position.w; }`;
 const LAY = `uniform vec3 uInk, uWarm; uniform float uDark; varying vec2 vL;
 void main() { float a = uDark * vL.x, n = (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 200.; gl_FragColor = vec4(uInk * a + uWarm * vL.y + n * step(.002, a + vL.y), a); }`;
 
@@ -28,7 +28,7 @@ export class Rays {
     this.d = d; this.A = new Float32Array(N * 4); this.B = new Float32Array(N * 4); this.n = 0; const nx = 104, nz = 34, g = new T.PlaneGeometry(8, 1, nx, nz), p = g.attributes.position; this.deep = []; // the cells are small only where he stands
     for (let i = 0; i < p.count; i++) { const v = .5 - p.getY(i), z = v < .3 ? -2.3 + 1.6 * (v / .3) ** .8 : v < .8 ? -.7 + 1.5 * (v - .3) / .5 : .8 + .75 * (v - .8) / .2; const x = p.getX(i) / 4, X = max(x, -x); p.setXYZ(i, (x < 0 ? -1 : 1) * (X < .615 ? X / .615 * 1.7 : 1.7 + (X - .615) / .385 * 2.3), 0, z); this.deep.push(z); }
     const U = this.U = { uA: { value: this.A }, uB: { value: this.B }, uSun: { value: { x: 0, y: 1, z: 0, w: .1 } }, uLamp: { value: { x: AT[0], y: 1.6, z: AT[2], w: .07 } }, uAll: { value: 0 }, uFew: { value: 0 }, uGlow: { value: 0 }, uInk: { value: V() }, uWarm: { value: V() }, uDark: { value: 0 } };
-    this.net = d.mesh(g, new T.ShaderMaterial({ vertexShader: NET, fragmentShader: LAY, transparent: true, depthWrite: false, premultipliedAlpha: true, uniforms: U }), d.scene); this.net.frustumCulled = false; this.net.renderOrder = 1; this.hour = HOURS.day; this.at = V(0, 1, 0); this.own = []; Object.assign(d.place.U, { uLamp: U.uLamp, uGlow: U.uGlow }); this.q = V(); this.aim = V();
+    this.net = d.mesh(g, new T.ShaderMaterial({ vertexShader: NET, fragmentShader: LAY, blending: 5, blendEquation: 100, blendSrc: 201, blendDst: 205, depthWrite: false, premultipliedAlpha: true, uniforms: U }), d.scene); this.net.frustumCulled = false; this.net.renderOrder = -2; /* painted onto the snow (-3) before anybody stands on it: so it may lie well above every bump and still touches nobody's feet */ this.hour = HOURS.day; this.at = V(0, 1, 0); this.own = []; Object.assign(d.place.U, { uLamp: U.uLamp, uGlow: U.uGlow }); this.q = V(); this.aim = V();
   }
   /** A new season or hour: the net lies on the snow or on the grass. */
   lay(kind, time) {

@@ -2,7 +2,7 @@
 // bill and every finished reminder adds a piece, up to five a day; fourteen make it whole. It stands until something is done on another day, then the
 // next one begins. Nothing that has grown is ever lost, however long it takes. Counted on this phone (nest_grow); what the others buy or pay counts as
 // soon as this phone hears of it. The shapes and the way he tends them: domo-grow.js
-import { dayOf } from './finds-7a251b15.js';
+import { dayOf } from './finds-b43f55b4.js';
 export const NEED = 14, A_DAY = 5;
 
 /** Each kind: its name, the words when it begins and when it is whole, then what every step brings and how many steps bring the same. */
@@ -95,7 +95,7 @@ export function count(v, L, now, kind) {
 /** The first time: what was done in the last day is a head start, up to three pieces. One is always there. */
 export function begin(L, now, kind, home) { const t = dayOf(now), k = L.filter(([, at]) => now - at < 864e5).length, n = Math.max(1, Math.min(3, k)); return { n, shown: 0, kind: kind(''), was: '', full: 0, last: 0, days: { [t]: Math.min(n, k) }, seen: L.map(([id, at]) => id + '@' + Math.min(t, dayOf(at))).filter(q => +q.slice(q.lastIndexOf('@') + 1) >= t - 9), made: {}, home }; }
 
-/** `ask`: d() Domo or null, home() he is in full view, free() nobody needs him, seen() the view is on the screen, act, bub(text, ms), fx, note(n) a tone, cheer() it is finished, album() opens its page, calm. */
+/** `ask`: d() Domo or null, home() he is in full view, free() nobody needs him, under() the same in rain or wind, seen() the view is on the screen, act, bub(text, ms), fx, note(n) a tone, cheer() it is finished, album() opens its page, calm. */
 export function growing(app, ask) {
   const { store, say } = app, KEY = 'nest_grow', ru = () => app.ru ? 1 : 0, md = () => { const d = new Date(); return (d.getMonth() + 1) * 100 + d.getDate(); }, kind = was => kindOf(app.SCN.season, md(), was), cap = s => s[0].toUpperCase() + s.slice(1);
   let v = null, W = null, busy = 0, odd = 0, asked = 0; const save = () => store.set(KEY, JSON.stringify(v));
@@ -110,11 +110,11 @@ export function growing(app, ask) {
     if (!v || n <= v.shown) return; const first = !v.shown, K = KIND[v.kind]; v.shown = Math.min(n, v.n); save(); asked = 0;
     if (v.shown >= NEED) { ask.bub(K.whole[ru()], 5600); ask.cheer(); } else if (ask.home()) ask.bub(first ? K.begin[ru()] : cap(step(v.shown)) + '!', first ? 7000 : 2600); };
   async function show() {
-    const d = ask.d(); if (busy || !v?.kind || !d?.grows) return;
-    if (v.n < NEED && !suits(v.kind, app.SCN.season, md())) { odd = odd || Date.now(); if (Date.now() - odd < 9000) return; v.kind = kind(v.was); save(); } odd = 0; // the forecast may still be on its way: no hurry
+    const d = ask.d(); if (busy || !v?.kind) return;
+    if (v.n < NEED && !suits(v.kind, app.SCN.season, md())) { odd = odd || Date.now(); if (Date.now() - odd < 9000) return; v.kind = kind(v.was); save(); } odd = 0; if (!d?.grows) return; // the forecast may still be on its way: no hurry
     busy = 1; try {
-      W = W || await d.grows(); if (W.kind && (W.kind !== v.kind || W.goal > v.n)) await W.leave(); if (W.kind !== v.kind) await W.plant(v.kind, v.shown);
-      if (v.n > v.shown) { const n = v.n; if (ask.calm) { if (!ask.home() || ask.free()) { W.set(n); landed(n); } } else if (ask.home() && !d.sky?.wet()) { if (ask.free()) ask.act('tend', { n }); } else if (ask.home() ? ask.free() : ask.seen()) { W.pop(n); landed(n); } } // with the umbrella in his hand he leaves it to the rain; on the other pages it grows at once
+      W = W || await d.grows(); if (W.kind && (W.kind !== v.kind || W.goal > v.n)) await W.leave(); if (W.kind !== v.kind || W.white !== (d.kind === 'snow')) await W.plant(v.kind, v.shown); // the ground has turned white, or green again
+      if (v.n > v.shown) { const n = v.n; if (ask.calm) { if (!ask.home() || ask.free()) { W.set(n); landed(n); } } else if (ask.home() && !d.sky?.live) { if (ask.free()) ask.act('tend', { n }); } else if (ask.home() ? ask.under() : ask.seen()) { W.pop(n); landed(n); } } // with the umbrella in his hand he leaves it to the rain; on the other pages it grows at once
     } finally { busy = 0; }
   }
   const look = () => { if (!ready()) return; add(events()); show().catch(e => console.warn('Nothing grows today:', e.message)); };

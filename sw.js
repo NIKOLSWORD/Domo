@@ -1,8 +1,8 @@
 // Nest service worker: the app opens instantly from the phone, and updates itself in the background.
-const CACHE = 'domo-v153';
+const CACHE = 'domo-v154';
 const WAKE_CACHE = 'wake-model-1'; // the 17 MB wake-word model: kept across app versions
 const WORLD_CACHE = 'world-1'; // the 3D Domo and his views: each file has its own unchanging name, so it is downloaded once and kept
-const WORLD_FILES = ["three-1cf3b209.js","domo-make-2035624a.js","domo-shape-da7b8990.js","domo-skin-fc7bf85a.js","domo-8b59024d.js","domo-place-8b59024d.js","domo-light-8b59024d.js","domo-snow-8b59024d.js","domo-food-8b59024d.js","domo-wear-8b59024d.js","domo-sky-8b59024d.js","domo-cat-8b59024d.js","domo-pal-8b59024d.js","domo-fridge-8b59024d.js","domo-sound-8b59024d.js","domo-play-8b59024d.js","domo-hobby-8b59024d.js","domo-finds-8b59024d.js","domo-grow-8b59024d.js","finds-8b59024d.js","grow-8b59024d.js","cooler-8b59024d.js","scene-8b59024d.js"]; // written by tools/build-world.mjs
+const WORLD_FILES = ["three-1cf3b209.js","domo-make-2035624a.js","domo-shape-da7b8990.js","domo-skin-fc7bf85a.js","domo-b43f55b4.js","domo-place-b43f55b4.js","domo-light-b43f55b4.js","domo-snow-b43f55b4.js","domo-food-b43f55b4.js","domo-wear-b43f55b4.js","domo-sky-b43f55b4.js","domo-cat-b43f55b4.js","domo-pal-b43f55b4.js","domo-fridge-b43f55b4.js","domo-sound-b43f55b4.js","domo-play-b43f55b4.js","domo-hobby-b43f55b4.js","domo-finds-b43f55b4.js","domo-grow-b43f55b4.js","finds-b43f55b4.js","grow-b43f55b4.js","cooler-b43f55b4.js","scene-b43f55b4.js"]; // written by tools/build-world.mjs
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'domo.png', 'nest.png', 'domo-face.webp',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'skylab-logo.png', 'onest-latin.woff2', 'onest-cyrillic.woff2', 'caveat-latin.woff2', 'caveat-cyrillic.woff2', 'wake-local.js', 'wake-microphone.js', 'wake-detector.js', 'voice-start.wav', 'voice-end.wav', 'voice-wake.wav', 'qr.js'];
 

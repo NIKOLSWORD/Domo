@@ -11,11 +11,12 @@ scripts in this folder, so that they have the same soft clay look as Domo. The f
 | `food.webp` 1920 x 1440 | 12 x 9 foods of 160 x 160; `PICS` in `index.html` names them in this order |
 | `games.webp` 870 x 174 | the buttons under Play: snowballs, ball, high five, bubbles, fireworks (order of `GAMES` in `world/src/scene.js`) |
 | `splat.webp` 1152 x 384 | three snowballs that hit the glass of the screen |
-| `news4.webp` 1408 x 176 | "New in Domo": Domo waving, the games, the fridge, Domo singing, the phone, Domo with his panduri, his bundle, the lamp (numbers 0 to 7 in `NEWS` in `index.html`). Domo and the fridge are cut out of the running app; the phone and the notes come from `news.py` |
-| `news3.webp` 1232 x 176 | the row before, for pages of the last version that are still open; may go with the next release |
-| `lit-still*.webp`, `lit-peek*.webp` | Domo before the 3D view is awake: `still` on Today, `peek` on the other pages, `-snow`, `-wide` for wide phones and tablets, `-evening`, `-night`; photographed from the running app |
-| `domo-still*.webp`, `domo-peek*.webp` | the same for pages of the last version; may go with the next release |
+| `news5.webp` 1584 x 176 | "New in Domo": Domo waving, the games, the fridge, Domo singing, the phone, Domo with his panduri, his bundle, the lamp, what grows beside him (numbers 0 to 8 in `NEWS` in `index.html`). Domo and the fridge are cut out of the running app; the phone and the notes come from `news.py` |
+| `news4.webp` 1408 x 176 | the row before, for pages of the last version that are still open; may go with the next release |
+| `wait-still*.webp`, `wait-peek*.webp` | Domo before the 3D view is awake: `still` on Today, `peek` on the other pages, `-snow`, `-wide` for wide phones and tablets, `-evening`, `-night`; photographed from the running app |
+| `lit-still*.webp`, `lit-peek*.webp` | the same for pages of the last version; may go with the next release |
 | `finds-<page>.webp`, `../f1/<name>.webp` | what Domo brings home, a hundred things: the album's sheets (stickers of 200 x 200, four in a row) and each thing large (440 x 440). `finds.py` makes the pictures, `pack.py` cuts them to size; names, lines and special days are in `world/src/finds.js`. The large ones are not in the Android app: it loads them from the site |
+| `grown.webp` 1980 x 330 | what grows beside Domo, whole: snowman, fir tree, snowdrops, tulips, sunflower, pumpkin (order of `KINDS` in `world/src/grow.js`). Photographed from the running app with `picture()` in `world/src/domo-grow.js` |
 | `cozy.webp` 1566 x 174 | the buttons under Cozy: dance, panduri, tea, book, broom, then the fruit he juggles in winter, autumn, spring and summer. All cut out of the running app (the things of `world/src/domo-hobby.js`), then laid out by `cozy.py <folder with the cut-outs> <cozy.webp>` |
 
 ## Making them again
