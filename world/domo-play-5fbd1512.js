@@ -1,6 +1,6 @@
 // Games with Domo: lift him up and let him drop, high five, snowballs, soap bubbles, fireworks and the countdown to New Year.
 // This file comes with the first visit, or when there is something to celebrate. It plays; the page (scene.js) counts and talks.
-import * as T from './three-1cf3b209.js'; import { Domo } from './domo-7d360a71.js'; import { clamp, mix, ss } from './domo-make-2035624a.js'; import { AT, ball, snowAt, stickG } from './domo-place-7d360a71.js';
+import * as T from './three-1cf3b209.js'; import { Domo } from './domo-5fbd1512.js'; import { clamp, mix, ss } from './domo-make-2035624a.js'; import { AT, ball, snowAt, stickG } from './domo-place-5fbd1512.js';
 const { face, hands, once, up, MOVES, UP, V, AIR, info } = Domo.kit, { sin, cos, abs, max, min, exp, PI, hypot, random, sqrt, round } = Math;
 const G = 15, HOLD = .55, MID = 1.25; // how fast things fall; how far in front he hangs; the height he turns around in the air
 const some = L => L[random() * L.length | 0];
@@ -20,11 +20,11 @@ export class Toys {
   // ---------- small things that fly ----------
   /** Little drops that shoot away from a point, like a drawn "clap". */
   spark(at, color = '#FFD67A', n = 9, size = 1, spread = 1) {
-    this.dot ||= (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 40, 2, 32, 36, 24); g.addColorStop(0, '#fff'); g.addColorStop(.55, 'rgba(255,255,255,.96)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.moveTo(32, 2); x.bezierCurveTo(40, 22, 48, 32, 48, 42); x.arc(32, 42, 16, 0, PI); x.bezierCurveTo(16, 32, 24, 22, 32, 2); x.fill(); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; })();
+    this.dot || (this.dot = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 40, 2, 32, 36, 24); g.addColorStop(0, '#fff'); g.addColorStop(.55, 'rgba(255,255,255,.96)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.moveTo(32, 2); x.bezierCurveTo(40, 22, 48, 32, 48, 42); x.arc(32, 42, 16, 0, PI); x.bezierCurveTo(16, 32, 24, 22, 32, 2); x.fill(); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; })());
     for (let i = 0; i < n; i++) { let m = this.sparks.find(q => !q.visible); if (!m) { if (this.sparks.length > 47) return; m = new T.Sprite(new T.SpriteMaterial({ map: this.dot, transparent: true, depthWrite: false, depthTest: false })); m.v = V(); m.renderOrder = 9; this.d.scene.add(m); this.sparks.push(m); } const a = (i + random() * .5) / n * 2 * PI, v = (2.1 + random() * 1.3) * spread; m.visible = true; m.life = 0; m.max = .38 + random() * .16; m.size = (.11 + random() * .06) * size; m.material.color.set(color); m.material.rotation = a - PI / 2; m.v.set(cos(a) * v, sin(a) * v, 0); m.position.copy(at).add(V(cos(a) * .12 * spread, sin(a) * .12 * spread, .05)); }
   }
   /** Snow, or dust where there is no snow, thrown up at a place. */
-  dust(at, n = 9, k = 1) { const d = this.d, snow = d.kind === 'snow'; this.earth ||= d.clay('#CFC3B4', { lit: 1 }); for (const b of d.bits) { if (n < 1) break; if (b.visible && b.life < .3) continue; b.material = snow ? d.white : this.earth; b.visible = true; b.life = random() * .15; const a = random() * 7; b.position.copy(at).add(V(cos(a) * .12, random() * .1, sin(a) * .12)); b.v.set(cos(a) * (.5 + random() * 1.3) * k, (.8 + random() * 1.7) * k, .2 + sin(a) * .8 * k); b.scale.setScalar((.35 + random() * .75) * min(1, .5 + k * .5)); n--; } }
+  dust(at, n = 9, k = 1) { const d = this.d, snow = d.kind === 'snow'; this.earth || (this.earth = d.clay('#CFC3B4', { lit: 1 })); for (const b of d.bits) { if (n < 1) break; if (b.visible && b.life < .3) continue; b.material = snow ? d.white : this.earth; b.visible = true; b.life = random() * .15; const a = random() * 7; b.position.copy(at).add(V(cos(a) * .12, random() * .1, sin(a) * .12)); b.v.set(cos(a) * (.5 + random() * 1.3) * k, (.8 + random() * 1.7) * k, .2 + sin(a) * .8 * k); b.scale.setScalar((.35 + random() * .75) * min(1, .5 + k * .5)); n--; } }
   /** The cat jumps up where it sits. */
   startle() { const S = this.d.sky; if (!S?.sits || !S.cat?.g.visible || S.busy || S.leap) return false; S.leap = { k: 0, A: S.cat.at.clone() }; S.cat.quick = 1; S.cat.face('wide'); return true; }
 
@@ -39,7 +39,7 @@ export class Toys {
   /** Where his waiting hand is on the page; null when he is not waiting for one. */
   palm() { const d = this.d, a = d.act; if (a?.name !== 'five' || !/up|low/.test(a.mem.ph)) return null; return this.page(d.arms[1].hold.getWorldPosition(V())); }
   /** A soft ring around the hand that waits. */
-  ring(on, k = 0) { if (!on) { if (this.halo) this.halo.visible = false; return; } this.halo ||= (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.lineWidth = 9; x.strokeStyle = '#fff'; x.shadowColor = 'rgba(120,70,20,.45)'; x.shadowBlur = 7; x.beginPath(); x.arc(64, 64, 50, 0, 7); x.stroke(); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const m = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false })); m.renderOrder = 8; this.d.scene.add(m); return m; })(); const m = this.halo, q = k % 1.15 / 1.15; m.visible = true; this.d.arms[1].hold.getWorldPosition(m.position); m.position.z += .2; m.scale.setScalar(.42 + .62 * q); m.material.opacity = ss(0, .15, q) * (1 - ss(.45, 1, q)) * on; }
+  ring(on, k = 0) { if (!on) { if (this.halo) this.halo.visible = false; return; } this.halo || (this.halo = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.lineWidth = 9; x.strokeStyle = '#fff'; x.shadowColor = 'rgba(120,70,20,.45)'; x.shadowBlur = 7; x.beginPath(); x.arc(64, 64, 50, 0, 7); x.stroke(); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const m = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false })); m.renderOrder = 8; this.d.scene.add(m); return m; })()); const m = this.halo, q = k % 1.15 / 1.15; m.visible = true; this.d.arms[1].hold.getWorldPosition(m.position); m.position.z += .2; m.scale.setScalar(.42 + .62 * q); m.material.opacity = ss(0, .15, q) * (1 - ss(.45, 1, q)) * on; }
   slap() { const a = this.d.act; if (a?.name !== 'five' || !/up|low/.test(a.mem.ph)) return false; a.mem.slap = 1; return true; }
 
   // ---------- starting and ending a game ----------
@@ -61,7 +61,7 @@ export class Toys {
     this.snowSkin = d.clay('#FAF9F6', { pale: .7, lit: 1, bump: .2 });
   }
   shot(who, from, to, time, high, size) { let m = this.shots.pool?.pop(); if (!m) { m = this.d.mesh(this.lump, this.snowSkin, this.d.scene); m.renderOrder = 4; } m.visible = true; const s = { m, who, from, to, time, high, size, t: 0, spin: random() * 6 }; m.position.copy(from); m.scale.setScalar(size); this.shots.push(s); return s; }
-  gone(s) { s.m.visible = false; (this.shots.pool ||= []).push(s.m); this.shots.splice(this.shots.indexOf(s), 1); }
+  gone(s) { s.m.visible = false; (this.shots.pool || (this.shots.pool = [])).push(s.m); this.shots.splice(this.shots.indexOf(s), 1); }
   /** You throw: from below the screen to where the finger was. Or you hit his ball in the air. */
   toss(px, py) {
     const d = this.d, c = d.cam.position, his = this.shots.find(s => s.who === 'him' && s.t / s.time > .08); if (his) { const q = this.page(his.m.position); if (hypot(q.x - px, q.y - py) < max(52, q.k * his.size * 1.5)) { this.spark(his.m.position.clone(), '#FFFFFF', 12, 1.2, .5); this.gone(his); this.me++; d.onDuel?.('block', this.me, this.his); this.score(); return true; } }
@@ -92,7 +92,7 @@ export class Toys {
 
   // ---------- soap bubbles ----------
   bubble(at, v, r) {
-    let b = this.foam.find(q => !q.m.visible); if (!b) { if (this.foam.length > 17) return null; this.film ||= new T.SphereGeometry(1, 40, 28); const m = new T.Mesh(this.film, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: { value: 0 }, uS: { value: 0 }, uA: { value: 1 }, uN: { value: 0 } },
+    let b = this.foam.find(q => !q.m.visible); if (!b) { if (this.foam.length > 17) return null; this.film || (this.film = new T.SphereGeometry(1, 40, 28)); const m = new T.Mesh(this.film, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: { value: 0 }, uS: { value: 0 }, uA: { value: 1 }, uN: { value: 0 } },
       vertexShader: 'uniform float uT, uS; varying vec3 vN, vE; varying vec3 vP; void main() { vec3 p = position; float w = .035 * sin(uT * 3.1 + p.y * 4. + uS) + .025 * sin(uT * 4.3 + p.x * 5. + uS * 2.); p *= 1. + w; vec4 e = modelViewMatrix * vec4(p, 1.); vN = normalize(normalMatrix * normal); vE = normalize(-e.xyz); vP = position; gl_Position = projectionMatrix * e; }',
       // a thin skin: almost nothing in the middle, all colours at the rim, and the window of a room mirrored twice
       fragmentShader: `uniform float uT, uS, uA, uN; varying vec3 vN, vE; varying vec3 vP;
@@ -111,7 +111,7 @@ void main() { vec3 n = normalize(vN); float f = 1. - max(0., dot(n, normalize(vE
   }
   /** The places of the stars at the moment they stand still: all round, or a drawing. */
   shape(kind) {
-    const S = this.shapes ||= {}; if (S[kind]) return S[kind]; const line = (P, m, close) => { const Q = close ? [...P, P[0]] : P, len = Q.slice(1).map((p, i) => hypot(p[0] - Q[i][0], p[1] - Q[i][1])), all = len.reduce((a, b) => a + b, 0); return Array.from({ length: m }, (_, i) => { let s = i / (close ? m : m - 1) * all, j = 0; while (j < len.length - 1 && s > len[j]) s -= len[j++]; const u = s / len[j]; return [mix(Q[j][0], Q[j + 1][0], u), mix(Q[j][1], Q[j + 1][1], u), 0]; }); };
+    const S = this.shapes || (this.shapes = {}); if (S[kind]) return S[kind]; const line = (P, m, close) => { const Q = close ? [...P, P[0]] : P, len = Q.slice(1).map((p, i) => hypot(p[0] - Q[i][0], p[1] - Q[i][1])), all = len.reduce((a, b) => a + b, 0); return Array.from({ length: m }, (_, i) => { let s = i / (close ? m : m - 1) * all, j = 0; while (j < len.length - 1 && s > len[j]) s -= len[j++]; const u = s / len[j]; return [mix(Q[j][0], Q[j + 1][0], u), mix(Q[j][1], Q[j + 1][1], u), 0]; }); };
     const all = (n, k, c = 0) => Array.from({ length: n }, (_, i) => { const y = 1 - 2 * (i + .5) / n, r = sqrt(1 - y * y), a = i * 2.39996, q = k * (.93 + random() * .1); return [cos(a) * r * q, y * q, sin(a) * r * q, c]; }), round = (n, f) => Array.from({ length: n }, (_, i) => f(i / n * 2 * PI));
     const pts = kind === 'ball' ? [...all(96, 1), ...all(34, .5, 1)] : kind === 'willow' ? all(72, 1) : kind === 'ring' ? [...round(44, a => [cos(a), sin(a) * .4 + cos(a) * .28, sin(a) * .85, 1]), ...all(46, .46)]
       : kind === 'heart' ? round(46, a => [sin(a) ** 3 * .95, (13 * cos(a) - 5 * cos(2 * a) - 2 * cos(3 * a) - cos(4 * a)) / 17 + .1, 0]) : kind === 'tick' ? line([[-.8, .02], [-.28, -.55], [.86, .72]], 27) : line(round(10, a => { const r = Math.round(a / PI * 5) % 2 ? .44 : 1; return [cos(a + PI / 2) * r, sin(a + PI / 2) * r]; }), 50, true);
@@ -120,7 +120,7 @@ void main() { vec3 n = normalize(vN); float f = 1. - max(0., dot(n, normalize(vE
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(D, 3)); g.setAttribute('aL', new T.Float32BufferAttribute(L, 1)); g.setAttribute('aW', new T.Float32BufferAttribute(w, 1)); g.setAttribute('aC', new T.Float32BufferAttribute(c, 1)); return S[kind] = g;
   }
   burst(f) {
-    const d = this.d, dark = /night|evening/.test(d.time), will = f.kind === 'willow', sign = /heart|tick|star/.test(f.kind); let m = (this.skies ||= []).find(q => !q.visible); if (!m) { m = new T.Points(this.shape('ball'), new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: { value: 0 }, uR: { value: 1 }, uLife: { value: 2 }, uFall: { value: 1 }, uTail: { value: .2 }, uPx: { value: 1 }, uC: { value: V() }, uD: { value: V() }, uDay: { value: 0 } },
+    const d = this.d, dark = /night|evening/.test(d.time), will = f.kind === 'willow', sign = /heart|tick|star/.test(f.kind); let m = (this.skies || (this.skies = [])).find(q => !q.visible); if (!m) { m = new T.Points(this.shape('ball'), new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: { value: 0 }, uR: { value: 1 }, uLife: { value: 2 }, uFall: { value: 1 }, uTail: { value: .2 }, uPx: { value: 1 }, uC: { value: V() }, uD: { value: V() }, uDay: { value: 0 } },
       vertexShader: `attribute float aL, aW, aC; uniform float uT, uR, uLife, uFall, uPx, uDay, uTail; varying float vA, vL, vC, vH;
 void main() { float u = uT / uLife, lag = max(0., aL) * uTail * smoothstep(0., .4, uT), t = max(0., uT - lag); vec3 p = position * uR * (1. - exp(-3.1 * t)) * (.96 + .08 * aW); p.y -= uFall * .42 * t * t; vec4 e = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * e; vL = aL; vC = aC; vH = exp(-3. * uT);
  vA = smoothstep(0., .16, uT) * (1. - smoothstep(.46 + .26 * aW, .78 + .22 * aW, u)) * (1. - .7 * smoothstep(.34, .6, u) * step(.5, fract(uT * (7. + 5. * aW) + aW * 9.))) * pow(1. - aL * .96, 1.7) * mix(1., .5, uDay * step(.01, aL)); float s = uPx * (.8 + .4 * aW) * (1. - .55 * aL);
@@ -194,7 +194,7 @@ MOVES.five = {
 
 /** He scoops up snow, presses it into a ball, winds up and throws it at you. */
 MOVES.throw = {
-  d: 1.95, long: .5, start: d => { const B = d.playbox; B.makeSnow(); const m = B.fist ||= d.mesh(B.lump, B.snowSkin, d.scene); m.visible = false; }, end: d => { d.playbox.fist.visible = false; },
+  d: 1.95, long: .5, start: d => { const B = d.playbox; B.makeSnow(); const m = B.fist || (B.fist = d.mesh(B.lump, B.snowSkin, d.scene)); m.visible = false; }, end: d => { d.playbox.fist.visible = false; },
   f: (p, k, d, a) => {
     const B = d.playbox, b = B.fist, low = ss(0, .22, k) * (1 - ss(.36, .56, k)), press = ss(.4, .58, k) * (1 - ss(.98, 1.1, k)), wind = ss(1.0, 1.24, k) * (1 - ss(1.32, 1.4, k)), fling = ss(1.32, 1.42, k) * (1 - ss(1.6, 1.95, k)); face(p, k < 1 ? 'focus' : 'grin'); p.lx = -d.s.px * .3; p.ly = low ? -.7 : .1;
     p.bx = .3 * low - .13 * wind + .2 * fling; p.sq += .1 * low; p.hx += .15 * low; hands(p, [.36, .2, .7], [.36, .2, .7], low); const r = sin(k * 26) * .035; hands(p, [.2, .6 + r, .68], [.2, .6 - r, .68], press); hands(p, [.42, .86, .66], [1.16, 1.1, -.3], wind); hands(p, [.86, .5, .1], [.42, .84, .9], fling); p.yaw += .34 * wind - .26 * fling;

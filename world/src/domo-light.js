@@ -25,8 +25,8 @@ void main() { float a = uDark * vL.x, n = (fract(sin(dot(gl_FragCoord.xy, vec2(1
 
 export class Rays {
   constructor(d) {
-    this.d = d; this.A = new Float32Array(N * 4); this.B = new Float32Array(N * 4); this.n = 0; const nx = 150, nz = 40, g = new T.PlaneGeometry(8, 1, nx, nz), p = g.attributes.position; this.deep = []; // the rows lie closest together where he stands
-    for (let i = 0; i < p.count; i++) { const v = .5 - p.getY(i), z = v < .3 ? -2.3 + 1.6 * (v / .3) ** .8 : v < .8 ? -.7 + 1.5 * (v - .3) / .5 : .8 + .75 * (v - .8) / .2; p.setXYZ(i, p.getX(i), 0, z); this.deep.push(z); }
+    this.d = d; this.A = new Float32Array(N * 4); this.B = new Float32Array(N * 4); this.n = 0; const nx = 104, nz = 34, g = new T.PlaneGeometry(8, 1, nx, nz), p = g.attributes.position; this.deep = []; // the cells are small only where he stands
+    for (let i = 0; i < p.count; i++) { const v = .5 - p.getY(i), z = v < .3 ? -2.3 + 1.6 * (v / .3) ** .8 : v < .8 ? -.7 + 1.5 * (v - .3) / .5 : .8 + .75 * (v - .8) / .2; const x = p.getX(i) / 4, X = max(x, -x); p.setXYZ(i, (x < 0 ? -1 : 1) * (X < .615 ? X / .615 * 1.7 : 1.7 + (X - .615) / .385 * 2.3), 0, z); this.deep.push(z); }
     const U = this.U = { uA: { value: this.A }, uB: { value: this.B }, uSun: { value: { x: 0, y: 1, z: 0, w: .1 } }, uLamp: { value: { x: AT[0], y: 1.6, z: AT[2], w: .07 } }, uAll: { value: 0 }, uFew: { value: 0 }, uGlow: { value: 0 }, uInk: { value: V() }, uWarm: { value: V() }, uDark: { value: 0 } };
     this.net = d.mesh(g, new T.ShaderMaterial({ vertexShader: NET, fragmentShader: LAY, transparent: true, depthWrite: false, premultipliedAlpha: true, uniforms: U }), d.scene); this.net.frustumCulled = false; this.net.renderOrder = 1; this.hour = HOURS.day; this.at = V(0, 1, 0); this.own = []; Object.assign(d.place.U, { uLamp: U.uLamp, uGlow: U.uGlow }); this.q = V(); this.aim = V();
   }

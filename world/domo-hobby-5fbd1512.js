@@ -1,11 +1,11 @@
 // What Domo does by himself while nobody needs him: a cup of tea, a book, three tangerines, the broom, his panduri.
 // The file comes when he has been left in peace for a while. Any touch, any word and any change on the page ends a hobby at once.
-import * as T from './three-1cf3b209.js'; import { Domo, kit } from './domo-7d360a71.js'; import { clamp, mix, ss, hex, blend } from './domo-make-2035624a.js'; import { ball, stickG, tube, pot, add as join, done } from './domo-place-7d360a71.js';
+import * as T from './three-1cf3b209.js'; import { Domo, kit } from './domo-5fbd1512.js'; import { clamp, mix, ss, hex, blend } from './domo-make-2035624a.js'; import { ball, stickG, tube, pot, add as join, done } from './domo-place-5fbd1512.js';
 const { face, hands, once, up, MOVES, UP, V } = Domo.kit, { sin, cos, abs, max, min, exp, PI, hypot, random, floor, atan2 } = Math;
 const lathe = (L, n = 40) => new T.LatheGeometry(L.map(q => new T.Vector2(...q)), n), box = (...a) => kit.rbox(...a), add = (B, g, c, ...o) => join(B, g, Array.isArray(c) ? () => c : c, ...o), E = new T.Euler();
 
 /** What he takes in his hands is made once and hangs on his body: it breathes and leans with him. */
-const thing = (d, name, make) => (d.hob ||= {})[name] ||= (() => { const g = new T.Group(); g.userData = {}; make(g, d); g.visible = false; d.body.add(g); return g; })();
+const thing = (d, name, make) => (d.hob || (d.hob = {}))[name] || ((d.hob || (d.hob = {}))[name] = (() => { const g = new T.Group(); g.userData = {}; make(g, d); g.visible = false; d.body.add(g); return g; })());
 /** Things come up out of nowhere with a small bounce and go the same way. */
 const pop = (g, k, end) => { const a = ss(0, .28, k), b = 1 - ss(end - .22, end, k); g.scale.setScalar(max(.001, (a + .14 * sin(a * PI)) * b)); g.visible = a * b > .01; };
 /** A hand goes exactly there, without the soft delay of its spring. */
@@ -14,7 +14,7 @@ const inside = (d, v) => d.body.worldToLocal(v), wave = (k, a, b, r = .3) => ss(
 /** Where his mouth is, seen from his body. */
 const mouth = (d, p) => inside(d, d.visor.localToWorld(V(p.mx * .003 + .012, -.2, .17)));
 /** A few flakes, leaves or crumbs of earth jump up from a place on the ground. */
-export const dust = (d, at, n, k = 1) => { const snow = d.kind === 'snow'; const L = snow ? [d.white] : (d.hob.earth ||= (d.kind === 'autumn' ? ['#D9822B', '#B5502A', '#E2B04A'] : ['#CFC3B4']).map(c => d.clay(c, { lit: 1 }))); for (const b of d.bits) { if (n < 1) break; if (b.visible && b.life < .3) continue; b.material = L[n % L.length]; b.visible = true; b.life = random() * .15; const a = random() * 7; b.position.copy(at).add(V(cos(a) * .12, random() * .06, sin(a) * .12)); b.v.set((random() - .5) * k + at.push * 1.5, (.6 + random() * 1.3) * k, .1 + random() * .5 * k); b.scale.setScalar(.35 + random() * .65); n--; } };
+export const dust = (d, at, n, k = 1) => { const snow = d.kind === 'snow'; const L = snow ? [d.white] : (d.hob.earth || (d.hob.earth = (d.kind === 'autumn' ? ['#D9822B', '#B5502A', '#E2B04A'] : ['#CFC3B4']).map(c => d.clay(c, { lit: 1 })))); for (const b of d.bits) { if (n < 1) break; if (b.visible && b.life < .3) continue; b.material = L[n % L.length]; b.visible = true; b.life = random() * .15; const a = random() * 7; b.position.copy(at).add(V(cos(a) * .12, random() * .06, sin(a) * .12)); b.v.set((random() - .5) * k + at.push * 1.5, (.6 + random() * 1.3) * k, .1 + random() * .5 * k); b.scale.setScalar(.35 + random() * .65); n--; } };
 
 // ---------- a cup of tea ----------
 const cup = d => thing(d, 'cup', g => {
@@ -27,7 +27,7 @@ const cup = d => thing(d, 'cup', g => {
 });
 /** Warm steam over the cup; blown at, it bends away. */
 const steam = (d, at, on, blow = 0) => {
-  const L = d.hob.steam ||= Array.from({ length: 6 }, () => { const m = new T.Sprite(new T.SpriteMaterial({ map: d.smoke[0].material.map, transparent: true, depthWrite: false, opacity: 0 })); m.renderOrder = 6; d.scene.add(m); return m; });
+  const L = d.hob.steam || (d.hob.steam = Array.from({ length: 6 }, () => { const m = new T.Sprite(new T.SpriteMaterial({ map: d.smoke[0].material.map, transparent: true, depthWrite: false, opacity: 0 })); m.renderOrder = 6; d.scene.add(m); return m; }));
   L.forEach((m, i) => { const q = (d.t * .42 + i / L.length) % 1; m.visible = on > .01; m.position.set(at.x + sin(d.t * 1.5 + i * 2.1) * .035 * (1 + q) + (d.gust || 0) * q * .6, at.y + q * .52 * (1 - .5 * blow), at.z + blow * q * .5); m.scale.setScalar(.09 + .24 * q); m.material.opacity = on * .55 * ss(0, .16, q) * (1 - ss(.35, 1, q)); });
 };
 MOVES.tea = {
@@ -71,7 +71,7 @@ MOVES.read = {
 
 // ---------- three tangerines ----------
 const FRUIT = { snow: ['#F0851F', '#F7A540', 1], winter: ['#F0851F', '#F7A540', 1], autumn: ['#C63A2B', '#E9A23C', 0], spring: ['#F2CE3E', '#F8E07A', 1], summer: ['#F0A05A', '#E2603F', 0] };
-const fruits = d => { const kind = FRUIT[d.kind] ? d.kind : 'winter', H = d.hob ||= {}; if (H.fruit?.kind === kind) return H.fruit; H.fruit?.forEach(g => g.visible = false); const [c1, c2, dots] = FRUIT[kind], A = hex(c1), C = hex(c2), leaf = hex('#4E8A3E'), stem = hex('#7A5A34');
+const fruits = d => { const kind = FRUIT[d.kind] ? d.kind : 'winter', H = d.hob || (d.hob = {}); if (H.fruit?.kind === kind) return H.fruit; H.fruit?.forEach(g => g.visible = false); const [c1, c2, dots] = FRUIT[kind], A = hex(c1), C = hex(c2), leaf = hex('#4E8A3E'), stem = hex('#7A5A34');
   const L = H.fruit = [0, 1, 2].map(i => { const g = new T.Group(), B = pot(); add(B, ball(.122, 30, 22), ([x, y, z]) => blend(A, C, clamp(ss(.05, .12, y) * .7 + (dots ? .16 * (.5 + .5 * sin(x * 160) * sin(y * 150 + 1) * sin(z * 170)) : .2 * ss(.02, .1, x + .3 * y)))), [0, 0, 0], [0, 0, 0], [1, .9, 1]);
     add(B, stickG(.006, .009, .04, 8), stem, [0, .1, 0], [.2, 0, .1]); const lf = ball(.05, 14, 10), P = lf.attributes.position; for (let j = 0; j < P.count; j++) { const x = P.getX(j) / .05, w = 1 - .55 * x * x - .25 * x; P.setXYZ(j, P.getX(j), P.getY(j) * .16 + .01 * x * x, P.getZ(j) * .55 * max(.05, w)); } lf.computeVertexNormals(); add(B, lf, leaf, [.045, .118, .01], [.15, i * 2 + .4, .25]);
     done(B, d, g, { gloss: .2 }); g.visible = false; d.body.add(g); return g; }); L.kind = kind; return L; };
@@ -136,7 +136,7 @@ const lute = d => thing(d, 'lute', g => {
   add(B, new T.TorusGeometry(.12, .006, 6, 30, PI), dark, [0, -.115, .0345], [0, 0, PI], [1, .62, .5]); done(B, d, g, { gloss: .16 });
 });
 const note = (d, at) => {
-  const L = d.hob.notes ||= (() => { const pic = two => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.strokeStyle = x.fillStyle = '#fff'; x.lineWidth = 9; x.lineCap = x.lineJoin = 'round'; const head = (a, b) => { x.beginPath(); x.ellipse(a, b, 17, 12.5, -.35, 0, 7); x.fill(); }; if (two) { head(36, 97); head(90, 87); x.beginPath(); x.moveTo(50, 94); x.lineTo(50, 38); x.lineTo(104, 28); x.lineTo(104, 84); x.stroke(); x.lineWidth = 15; x.beginPath(); x.moveTo(51, 41); x.lineTo(103, 31); x.stroke(); } else { head(50, 95); x.beginPath(); x.moveTo(64, 92); x.lineTo(64, 28); x.stroke(); x.beginPath(); x.moveTo(64, 30); x.bezierCurveTo(70, 50, 94, 48, 88, 74); x.stroke(); } const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; }, A = [pic(0), pic(1)]; return Array.from({ length: 7 }, (_, i) => { const m = new T.Sprite(new T.SpriteMaterial({ map: A[i % 2], transparent: true, depthWrite: false, opacity: 0 })); m.renderOrder = 7; m.life = 9; d.scene.add(m); return m; }); })();
+  const L = d.hob.notes || (d.hob.notes = (() => { const pic = two => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.strokeStyle = x.fillStyle = '#fff'; x.lineWidth = 9; x.lineCap = x.lineJoin = 'round'; const head = (a, b) => { x.beginPath(); x.ellipse(a, b, 17, 12.5, -.35, 0, 7); x.fill(); }; if (two) { head(36, 97); head(90, 87); x.beginPath(); x.moveTo(50, 94); x.lineTo(50, 38); x.lineTo(104, 28); x.lineTo(104, 84); x.stroke(); x.lineWidth = 15; x.beginPath(); x.moveTo(51, 41); x.lineTo(103, 31); x.stroke(); } else { head(50, 95); x.beginPath(); x.moveTo(64, 92); x.lineTo(64, 28); x.stroke(); x.beginPath(); x.moveTo(64, 30); x.bezierCurveTo(70, 50, 94, 48, 88, 74); x.stroke(); } const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; }, A = [pic(0), pic(1)]; return Array.from({ length: 7 }, (_, i) => { const m = new T.Sprite(new T.SpriteMaterial({ map: A[i % 2], transparent: true, depthWrite: false, opacity: 0 })); m.renderOrder = 7; m.life = 9; d.scene.add(m); return m; }); })());
   if (at) { const m = L.find(m => m.life > 2); if (m) { m.life = 0; m.from = at.clone(); m.turn = random() * 6; m.way = -.55 - random() * .75; m.size = .2 + random() * .09; m.material.color.set(['#F2A65A', '#FFE3B0', '#E9795A'][random() * 3 | 0]); } }
   return L; };
 const float = (d, dt) => { for (const m of note(d)) { if (m.life > 2) { m.visible = false; continue; } m.life += dt; const k = m.life / 2; m.visible = k < 1; m.position.set(m.from.x + m.way * k + sin(m.turn + k * 5) * .09, m.from.y + 1.25 * k, m.from.z + .05); m.scale.setScalar(m.size * (.55 + .45 * ss(0, .2, k))); m.material.rotation = sin(m.turn + k * 6) * .22; m.material.opacity = ss(0, .12, k) * (1 - ss(.62, 1, k)); } };

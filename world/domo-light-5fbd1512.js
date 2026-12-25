@@ -1,8 +1,8 @@
 // The light of the place. Everybody throws a shadow on the ground: from the sun or the moon, which stand on the left in every background picture, and from the lamp, whose warm light lies around its foot.
 // A shadow here is no picture and needs no second drawing. Every corner of a fine net on the ground looks towards the light and asks how closely the others pass by: a few rounded sticks stand for each figure.
 // So it follows every move, is sharp at the feet and soft far away, and costs a phone next to nothing.
-import * as T from './three-1cf3b209.js'; import { AIR } from './domo-7d360a71.js';
-import { AT, LOW, TALL, bent, snowAt } from './domo-place-7d360a71.js';
+import * as T from './three-1cf3b209.js'; import { AIR } from './domo-5fbd1512.js';
+import { AT, LOW, TALL, bent, snowAt } from './domo-place-5fbd1512.js';
 const { min, max, sqrt } = Math, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), ss = (a, b, x) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, N = 24;
 /** Where the light comes from at each hour, how soft its edges are, how dark its shadow is, and the thin edge it draws on everybody. */
 export const HOURS = {
@@ -25,8 +25,8 @@ void main() { float a = uDark * vL.x, n = (fract(sin(dot(gl_FragCoord.xy, vec2(1
 
 export class Rays {
   constructor(d) {
-    this.d = d; this.A = new Float32Array(N * 4); this.B = new Float32Array(N * 4); this.n = 0; const nx = 150, nz = 40, g = new T.PlaneGeometry(8, 1, nx, nz), p = g.attributes.position; this.deep = []; // the rows lie closest together where he stands
-    for (let i = 0; i < p.count; i++) { const v = .5 - p.getY(i), z = v < .3 ? -2.3 + 1.6 * (v / .3) ** .8 : v < .8 ? -.7 + 1.5 * (v - .3) / .5 : .8 + .75 * (v - .8) / .2; p.setXYZ(i, p.getX(i), 0, z); this.deep.push(z); }
+    this.d = d; this.A = new Float32Array(N * 4); this.B = new Float32Array(N * 4); this.n = 0; const nx = 104, nz = 34, g = new T.PlaneGeometry(8, 1, nx, nz), p = g.attributes.position; this.deep = []; // the cells are small only where he stands
+    for (let i = 0; i < p.count; i++) { const v = .5 - p.getY(i), z = v < .3 ? -2.3 + 1.6 * (v / .3) ** .8 : v < .8 ? -.7 + 1.5 * (v - .3) / .5 : .8 + .75 * (v - .8) / .2; const x = p.getX(i) / 4, X = max(x, -x); p.setXYZ(i, (x < 0 ? -1 : 1) * (X < .615 ? X / .615 * 1.7 : 1.7 + (X - .615) / .385 * 2.3), 0, z); this.deep.push(z); }
     const U = this.U = { uA: { value: this.A }, uB: { value: this.B }, uSun: { value: { x: 0, y: 1, z: 0, w: .1 } }, uLamp: { value: { x: AT[0], y: 1.6, z: AT[2], w: .07 } }, uAll: { value: 0 }, uFew: { value: 0 }, uGlow: { value: 0 }, uInk: { value: V() }, uWarm: { value: V() }, uDark: { value: 0 } };
     this.net = d.mesh(g, new T.ShaderMaterial({ vertexShader: NET, fragmentShader: LAY, transparent: true, depthWrite: false, premultipliedAlpha: true, uniforms: U }), d.scene); this.net.frustumCulled = false; this.net.renderOrder = 1; this.hour = HOURS.day; this.at = V(0, 1, 0); this.own = []; Object.assign(d.place.U, { uLamp: U.uLamp, uGlow: U.uGlow }); this.q = V(); this.aim = V();
   }
@@ -50,7 +50,7 @@ export class Rays {
   warm(o, to, from, n) { const l = this.U.uLamp.value, v = this.q.set(l.x - o.x, l.y - o.y, l.z - o.z), f = v.length(), k = min(2.4, 5.7 / (f * f + .6)); v.multiplyScalar(1 / f); const s = from === undefined ? 1 : this.open(o, v, f, l.w, from, n, this.few); to.set(v.x, v.y, v.z + .42).normalize(); return k * s; }
   /** Who stands where at this moment. */
   gather() {
-    const at = this.where ||= {}, mark = (k, f) => { const n = this.n; f(); at[k] = [n, this.n]; };
+    const at = this.where || (this.where = {}), mark = (k, f) => { const n = this.n; f(); at[k] = [n, this.n]; };
     const d = this.d, w = (o, x, y, z) => V(x, y, z).applyMatrix4(o.matrixWorld), both = f => { f(-1, 0); f(1, 1); }; this.n = 0;
     if (d.root.visible) {
       const B = d.body, H = d.head, S = SUITS[d.wear.suit] || (d.wear.party ? SUITS.party : null); this.put(w(B, 0, .44, 0), .47, w(B, 0, .84, 0), .44); this.put(w(H, -.31, -.05, 0), .57, w(H, .31, -.05, 0), .57);

@@ -1,7 +1,7 @@
 // What Domo and the cat do together: the snow that slips off his roof, a snack for two, and small hats to match his clothes.
 import * as T from './three-1cf3b209.js';
-import { Domo } from './domo-7d360a71.js';
-import { skull } from './domo-cat-7d360a71.js';
+import { Domo } from './domo-5fbd1512.js';
+import { skull } from './domo-cat-5fbd1512.js';
 import { clamp, mix, ss, smin, smax, hex, blend, stick, net, pack } from './domo-make-2035624a.js';
 const { sin, cos, abs, max, min, PI, hypot, sqrt, atan2, exp, random } = Math, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rest = () => new Promise(f => setTimeout(f));
 const { face, hands, once, MOVES, UP } = Domo.kit;
@@ -66,9 +66,9 @@ MOVES.slide = {
 
 /** One bite for him, the rest for the cat: he holds it out, the cat leans over and nibbles it up, and gets stroked. */
 MOVES.eat.two = (p, k, d, a) => {
-  const m = a.mem, S = d.sky, c = S.cat, o = d.F[a.opt.food], F = o.is, f = d.P.food, s = 1.12, u = k - (m.u ||= k), r = d.root.position; a.d = 99; if (!m.from) { m.from = f.position.clone(); m.turn = f.quaternion.clone(); }
+  const m = a.mem, S = d.sky, c = S.cat, o = d.F[a.opt.food], F = o.is, f = d.P.food, s = 1.12, u = k - (m.u || (m.u = k)), r = d.root.position; a.d = 99; if (!m.from) { m.from = f.position.clone(); m.turn = f.quaternion.clone(); }
   if (!m.near) { if (S.sits) { m.near = k; S.busy = 1; } else if (u > 4.5) { m.two = 0; m.from = m.u = null; a.t0 += u; a.d = 5.2; return; } }
-  const w = m.near ? k - m.near : -1, give = ss(0, .55, w), done = w > 2.02, back = ss(3.55, 4, w), stay = V(r.x, r.y + .7 + UP, r.z + .86 + d.front), rot = m.q ||= new T.Quaternion(), e = m.e ||= new T.Euler(), nib = way(w, [[.75, 0], [.98, 1], [1.2, .15], [1.6, .15], [1.86, 1], [2.1, 0]]);
+  const w = m.near ? k - m.near : -1, give = ss(0, .55, w), done = w > 2.02, back = ss(3.55, 4, w), stay = V(r.x, r.y + .7 + UP, r.z + .86 + d.front), rot = m.q || (m.q = new T.Quaternion()), e = m.e || (m.e = new T.Euler()), nib = way(w, [[.75, 0], [.98, 1], [1.2, .15], [1.6, .15], [1.86, 1], [2.1, 0]]);
   c.want = w > 3.4 ? -.35 : w > .1 ? -1.2 : c.want; if (w > .1) { c.near = (1 - ss(2.2, 2.7, w)) * (.72 + .28 * nib); c.eye = -.12; c.tip = w > 2.3 ? .14 * (1 - back) + .04 * sin(w * 5) : 0; c.chew = w > 1.02 && w < 1.65 || w > 1.9 && w < 2.9 ? 1 : 0; c.face(c.chew || w > 2.2 && w < 3.8 ? 'sleep' : 'happy'); }
   // the snack: before his belly while he waits, then at the cat's mouth with the bitten side towards it
   const at = c.P.head.localToWorld(V(0, -.105, .285)), aim = V(at.x - F.top * s * .8, at.y - .035, at.z - .02); f.visible = o.g.visible = !done || w < 2.16; f.position.lerpVectors(m.from, stay, ss(0, .45, u)); if (give) f.position.lerp(aim, give); rot.setFromEuler(e.set(F.turn[0] * (1 - .7 * give), F.turn[1] * (1 - give), F.turn[2] - 1.5 * give)); f.quaternion.copy(m.turn).slerp(rot, ss(0, .45, u)); f.scale.setScalar(s * (1 - ss(2.02, 2.15, w))); const n = w > 1.02 ? 2 : 1; o.stage.forEach((g, i) => g.visible = i === min(n, o.stage.length - 1)); if (w > 1.02) once(d, 'b1', () => d.crumble(F.bits, 6)); if (w > 2.02) once(d, 'b2', () => d.crumble(F.bits, 9));

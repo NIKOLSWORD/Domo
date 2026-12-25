@@ -149,14 +149,14 @@ export function finds(app, ask) {
   const next = () => { const L = due(), f = L.length && of(L[0]); if (!f) ahead = null; else if (ahead?.f !== f) { const a = ahead = { f, pic: large(f).catch(() => { if (ahead === a) ahead = null; return null; }) }; } return ahead?.pic; };
   /** Puts beside him what belongs there now: the full bundle, or the last thing he brought. */
   const lay = async () => {
-    laid = today(); next(); const d = ask.d(); if (!d?.finds) return ask.paint(); bag ||= await d.finds(); const n = due().length, f = n ? '' : last();
+    laid = today(); next(); const d = ask.d(); if (!d?.finds) return ask.paint(); bag || (bag = await d.finds()); const n = due().length, f = n ? '' : last();
     if (f && f !== stands) { try { const pic = bag.make(await large(f)); if (due().length) return; stands = f; bag.lay(0, pic); } catch (e) { bag.lay(0, null); } } else { if (!f) stands = ''; bag.lay(n, f ? undefined : null); } ask.paint(); };
   /** Takes the oldest thing out of the bundle: written down first, shown afterwards. */
   const take = () => { const L = due(); if (!L.length) return null; const n = L[0], f = of(n), v = read(), old = v.got[f]; v.got[f] = [(old?.[0] || 0) + 1, old?.[1] || n]; v.on = n; v.last = f; store.set(KEY, JSON.stringify(v)); return { f, n, fresh: !old, left: L.length - 1 }; };
   async function unwrap() {
     if (busy) return; busy = 1;
     try {
-      const d = ask.d(), show = ask.here() && !calm, pic = show ? next() : null; if (show) { if (due().length) bag?.stir(); ask.load('hobby'); bag ||= await d.finds(); if (d.astray) await soon(d.home(true), 5000).catch(() => 0); }
+      const d = ask.d(), show = ask.here() && !calm, pic = show ? next() : null; if (show) { if (due().length) bag?.stir(); ask.load('hobby'); bag || (bag = await d.finds()); if (d.astray) await soon(d.home(true), 5000).catch(() => 0); }
       const img = await soon(Promise.resolve(pic), 3500).catch(() => null), t = take(); if (!t) return card(last()); next(); ask.paint();
       if (img && ask.here()) {
         ask.bub(''); d.stop(); out = 0; bag.wait = 0; stands = t.f; ask.act('unwrap', { pic: bag.make(img) }); const from = Date.now(); await new Promise(ok => { const w = setInterval(() => { if (out || d.act?.name !== 'unwrap' || Date.now() - from > 9500) { clearInterval(w); ok(); } }, 50); });
