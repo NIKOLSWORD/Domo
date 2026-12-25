@@ -58,7 +58,7 @@ export class Fridge {
   /** The landing: everybody hops, dust flies, the lamp rocks. */
   thud() {
     const d = this.d, S = d.sky, snow = d.kind === 'snow'; if (d.act?.name === 'fridge' || !d.act) { d.v.by += 3.1; d.v.sq -= 1.2; } if (d.post) d.post.v = (d.post.v || 0) + 1.1; if (S?.sits && S.cat?.g.visible && !S.busy) { S.leap = { k: 0, A: S.cat.at.clone() }; S.cat.quick = 1; S.cat.face('wide'); }
-    let n = 18; for (const b of d.bits) { if (n < 1) break; if (b.visible && b.life < .25) continue; const k = n % 2 ? 1 : -1, r = random(); b.material = snow ? d.white : this.dust ||= d.clay({ spring: '#C9C7A0', summer: '#B9C48C', autumn: '#D2B988', winter: '#CFC3B4' }[d.kind] || '#CFC3B4', { lit: 1 }); b.visible = true; b.life = random() * .2; b.position.set(this.x + k * (.5 + .15 * r), .1, this.z + .2 + .5 * random()); b.v.set(k * (.7 + 1.5 * r), .8 + 1.5 * random(), .2 + .8 * random()); b.scale.setScalar(.3 + random() * .6); n--; }
+    let n = 18; for (const b of d.bits) { if (n < 1) break; if (b.visible && b.life < .25) continue; const k = n % 2 ? 1 : -1, r = random(); b.material = snow ? d.white : (this.dust || (this.dust = d.clay({ spring: '#C9C7A0', summer: '#B9C48C', autumn: '#D2B988', winter: '#CFC3B4' }[d.kind] || '#CFC3B4', { lit: 1 }))); b.visible = true; b.life = random() * .2; b.position.set(this.x + k * (.5 + .15 * r), .1, this.z + .2 + .5 * random()); b.v.set(k * (.7 + 1.5 * r), .8 + 1.5 * random(), .2 + .8 * random()); b.scale.setScalar(.3 + random() * .6); n--; }
     if (d.snow > .5 && random() < .5) d.shed(); d.onFridge?.('thud');
   }
   /** Its front on the page, in CSS pixels of the drawing: the notes open from there. */
@@ -79,14 +79,14 @@ MOVES.fridge = {
 MOVES.push = {
   d: 30, long: .6, start: d => { d.fridge.mode = 'push'; d.fridge.v = 0; }, end: d => { const F = d.fridge; if (F.mode === 'push') { F.mode = 'slide'; F.v = max(F.v, 1.4); } d.grips.forEach(G => { if (G) G.on = 0; }); },
   f: (p, k, d, a) => {
-    const F = d.fridge, m = a.mem, dt = max(0, k - (m.k ?? k)); m.k = k; const behind = () => F.x - W / 2 - .6 - .5 * d.front, edge = d.edge() - 1.25, w = ss(.1, .85, k); m.x0 ??= d.s.px; p.alone = 1;
+    const F = d.fridge, m = a.mem, dt = max(0, k - (m.k ?? k)); m.k = k; const behind = () => F.x - W / 2 - .6 - .5 * d.front, edge = d.edge() - 1.25, w = ss(.1, .85, k); m.x0 ?? (m.x0 = d.s.px); p.alone = 1;
     if (F.mode === 'push') {
       const go = k - .95, st = sin(k * (go < 0 ? 17 : go < 1.9 ? 9 : 19)); if (go > 0) { const beat = go / .62 % 1, heave = go < 1.86 ? ss(.12, .3, beat) * (1 - ss(.55, .8, beat)) * 1.25 : min(3.4, 1.2 + (go - 1.86) * 2.4); F.v = mix(F.v, heave, 1 - exp(-dt * 14)); F.x += F.v * dt; F.lean = mix(F.lean || 0, -.035 * min(1, heave), 1 - exp(-dt * 10)); m.e = min(1, heave); }
       if (F.x > edge + .1) { F.mode = 'slide'; F.v = max(F.v, 2.6); m.out = k; d.v.sq += 1; }
       p.px = mix(m.x0, behind(), w); p.pz = mix(0, F.z + .22, w); p.ry = mix(-.16, 1.12, ss(.05, .5, k)); p.bx = .1 * w + .17 * (m.e || 0); p.fl = max(0, st) * .13; p.fr = max(0, -st) * .13; p.by = abs(st) * .02; p.sq += .05 * (m.e || 0); face(p, go < 0 ? 'open' : 'focus'); if (go > 0 && m.e > .5) { p.squint = 1; p.blush = .7; } p.hx += .1 * (m.e || 0); p.hz += .03 * st;
-      const on = k > .62 ? 1 : 0; [-1, 1].forEach((s, i) => { const G = d.grips[i] ||= { k: 0 }; G.fast = 22; G.on = on; G.at = V(F.x - W / 2 + .02, .98 + .1 * i, F.z + .1 - .3 * s); }); m.px = behind();
+      const on = k > .62 ? 1 : 0; [-1, 1].forEach((s, i) => { const G = d.grips[i] || (d.grips[i] = { k: 0 }); G.fast = 22; G.on = on; G.at = V(F.x - W / 2 + .02, .98 + .1 * i, F.z + .1 - .3 * s); }); m.px = behind();
     } else { // it is out: he wipes his brow and trots home
-      const q = k - (m.out ||= k), back = ss(.75, 1.75, q), st = sin(q * 18), run = back > 0 && back < 1 ? 1 : 0; d.grips.forEach(G => { if (G) G.on = 0; }); p.px = mix(m.px ?? 0, 0, back); p.pz = mix(F.z + .22, 0, back); p.ry = mix(1.12, q < .75 ? .3 : back < .9 ? -1 : -.16, ss(.1, .5, q) * (q < .75 ? 1 : ss(.7, .95, q))); p.fl = max(0, st) * .13 * run; p.fr = max(0, -st) * .13 * run; face(p, q < .8 ? 'bliss' : 'grin'); p.blush = .5; hands(p, null, [.42, 1.16, .74], ss(.1, .3, q) * (1 - ss(.62, .85, q))); p.hz += .1 * sin(q * 9) * ss(.1, .3, q) * (1 - ss(.6, .8, q)); if (q > 1.95) once(d, 'l', () => d.hearts(2, .6)); if (q > 2.3) d.stop();
+      const q = k - (m.out || (m.out = k)), back = ss(.75, 1.75, q), st = sin(q * 18), run = back > 0 && back < 1 ? 1 : 0; d.grips.forEach(G => { if (G) G.on = 0; }); p.px = mix(m.px ?? 0, 0, back); p.pz = mix(F.z + .22, 0, back); p.ry = mix(1.12, q < .75 ? .3 : back < .9 ? -1 : -.16, ss(.1, .5, q) * (q < .75 ? 1 : ss(.7, .95, q))); p.fl = max(0, st) * .13 * run; p.fr = max(0, -st) * .13 * run; face(p, q < .8 ? 'bliss' : 'grin'); p.blush = .5; hands(p, null, [.42, 1.16, .74], ss(.1, .3, q) * (1 - ss(.62, .85, q))); p.hz += .1 * sin(q * 9) * ss(.1, .3, q) * (1 - ss(.6, .8, q)); if (q > 1.95) once(d, 'l', () => d.hearts(2, .6)); if (q > 2.3) d.stop();
     }
   },
 };

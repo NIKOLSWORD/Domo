@@ -21,6 +21,7 @@ const link = s => s.replace(/(['"])\.\/([\w-]+)\.js\1/g, (m, q, n) => { if (!nam
 for (const n of SOLO) { if (/['"]\.\//.test(text[n].slice(0, 2000)) && /^\s*import /m.test(text[n].slice(0, 2000))) throw Error(n + ' imports something: it cannot stand alone'); name[n] = `${n}-${hash(text[n])}.js`; }
 const together = hash(GROUP.map(n => text[n]).join('\0') + SOLO.map(n => name[n]).join());
 for (const n of GROUP) name[n] = `${n}-${together}.js`;
+for (const n of GROUP) { const m = text[n].match(/.{0,40}(?:\|\||&&|\?\?)=.{0,20}/); if (m) throw Error(`${n}: phones with a browser from 2020 cannot read "${m[0]}": write a || (a = b)`); }
 for (const n in text) { const r = spawnSync(process.execPath, ['--input-type=module', '--check', '-'], { input: text[n], encoding: 'utf8' }); if (r.status) throw Error(`${n}.js does not run:\n${r.stderr.split('\n').slice(0, 5).join('\n')}`); }
 const keep = new Set(Object.values(name));
 // The files of the version that is live now stay on the site one more release: a page that is still open may ask for one of them later.

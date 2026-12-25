@@ -50,7 +50,7 @@ export class Rays {
   warm(o, to, from, n) { const l = this.U.uLamp.value, v = this.q.set(l.x - o.x, l.y - o.y, l.z - o.z), f = v.length(), k = min(2.4, 5.7 / (f * f + .6)); v.multiplyScalar(1 / f); const s = from === undefined ? 1 : this.open(o, v, f, l.w, from, n, this.few); to.set(v.x, v.y, v.z + .42).normalize(); return k * s; }
   /** Who stands where at this moment. */
   gather() {
-    const at = this.where ||= {}, mark = (k, f) => { const n = this.n; f(); at[k] = [n, this.n]; };
+    const at = this.where || (this.where = {}), mark = (k, f) => { const n = this.n; f(); at[k] = [n, this.n]; };
     const d = this.d, w = (o, x, y, z) => V(x, y, z).applyMatrix4(o.matrixWorld), both = f => { f(-1, 0); f(1, 1); }; this.n = 0;
     if (d.root.visible) {
       const B = d.body, H = d.head, S = SUITS[d.wear.suit] || (d.wear.party ? SUITS.party : null); this.put(w(B, 0, .44, 0), .47, w(B, 0, .84, 0), .44); this.put(w(H, -.31, -.05, 0), .57, w(H, .31, -.05, 0), .57);
