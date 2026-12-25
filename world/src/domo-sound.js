@@ -48,16 +48,18 @@ const GUEST = {
   peck: { '*': [['peck', .4]] }, graze: { bunny: [['munch', .3, 1.1]] }, munch: { owl: [['crisp1|crisp2', .4, 1.2]], '*': [['munch', .6]] }, shake: { duck: [['softflap', .4, 1.5], ['splash', .22, 1.5]] }, ruffle: { '*': [['softflap', .32, 1.35]] }, curl: { '*': [['roll', .3, 1.25]] }, roll: { '*': [['roll', .6]] }, tongue: { '*': [['tongue', .6]] }, gulp: { '*': [['gulp', .4, 1.4]] },
   purr: { robin: [['robin2', .3, .95]], owl: [['owl2', .32, 1.08]], duck: [['peep3', .35, .95]], bunny: [['sniff', .3, .9]], hedgehog: [['snuff2', .4, .92]], frog: [['frog2', .3, .9]] }, toss: { '*': [['throw', .4, 1.2]] }, drop: { '*': [['plip', .3], ['@', .2, 1.5]] }, whistle: { '*': [['fweet', .75]] } };
 
-/** `to` answers for the page: may there be sound, is somebody with him right now, are they visiting, does the page listen for its name, is it late? */
+/** `to` answers for the page: may there be sound, is somebody with him right now, are they visiting, does the page listen for its name, is it late, which language, and which words does he know?
+ *  `to.tongue` holds the sentences he can say (tongue.js). */
 export function ears(d, snd, to) {
   Object.assign(snd.at, MAP); for (const p in SPOKEN) { const [N, L] = SPOKEN[p], at = snd.at[p] = {}; let t = .2; N.split('|').forEach((n, i) => { at[n] = [t, L[i] / 1000]; t += L[i] / 1000 + .09; }); } const PACK = {}; for (const p in MAP) for (const n in MAP[p]) PACK[n] = p;
   let act = null, heard = false, k0 = 0, done = new Set(), voice = null, said = '', sky = null, cat = -9, pat = 0, hum = 0, vy = 0, umb = 0, flip = 0, slept = 0, breath = 0, airAt = 0, was = {}, idle = null, spoke = -9;
   const up = { fl: 0, fr: 0, by: 0 }, now = () => snd.now(), soft = () => to.late() ? .6 : 1, side = (x = d.s.px || 0) => clamp(x / 4, -.8, .8), open = () => to.on() && (heard || to.near());
   /** Something in the world. */
   const fx = (names, { v = 1, rate = 1, wait = 0, pan = side(), ...o } = {}) => { if (!open()) return null; const n = one(names.split('|')); return snd.play(PACK[n], n, { v: .8 * v * soft(), rate, wait, pan, ...o }); };
-  /** His voice: one thing at a time. */
+  /** His voice: one thing at a time. While he is saying real words only something sudden (`over: 2`) cuts him short. */
+  const speaking = () => !!voice?.words && voice.till - now() > .2;
   const say = (names, { v = 1, wait = 0, over = true } = {}) => {
-    if (!open() || !over && voice?.till > now()) return null; voice?.stop(.05); const L = names.split('|').filter(n => n !== said && !(n === 'hey' && to.waiting())); said = L.length ? one(L) : 'ooh'; spoke = d.t;
+    if (!open() || !over && voice?.till > now() || over !== 2 && speaking()) return null; voice?.stop(.05); if (over === 2) turn++; const L = names.split('|').filter(n => n !== said && !(n === 'hey' && to.waiting())); said = L.length ? one(L) : 'ooh'; spoke = d.t;
     return voice = snd.play(PACK[said] || 'domo', said, { v: .95 * v * soft(), rate: .97 + random() * .06, wait, pan: side() });
   };
   const mew = (n, v = 1, wait = 0) => { if (d.t - cat < 1.2) return; cat = d.t; fx(n, { v: 1.1 * v, wait, pan: side(d.sky?.cat?.at.x), rate: .96 + random() * .08 }); };
@@ -66,7 +68,7 @@ export function ears(d, snd, to) {
   const cue = ([, name, v = 1, rate = 1]) => { const c = name[0]; if (c === '~') say(name.slice(1), { v }); else if (c === '?') { if (random() < .4 && d.t - spoke > 6) say(name.slice(1), { v }); } else if (/^meow/.test(name)) mew(name, v); else fx(name, { v, rate }); };
   /** Moves whose sounds follow what happens and not the clock. */
   const LIVE = {
-    lift(a) { const m = a.mem, w = Math.abs(m.w || 0); if (m.ph === 'held') { at('w', .12, () => say('whoa|ooh|wee')); if (w > 2.4 && d.t - (was.w || -9) > 2.2 && a.mem.k > 1) { was.w = d.t; say('wee|laugh|giggle1', { over: false }); fx('gust', { v: .22, rate: 1.6, long: .6 }); } } else if (m.ph === 'fly' && !was.f) { was.f = 1; if (m.dry) say('wee|ooh|wow', { wait: .25 }); else if (m.turn || m.v0 > 3) { say('wee|whoa'); fx('gust', { v: .4, rate: 1.5, long: .8 }); } } },
+    lift(a) { const m = a.mem, w = Math.abs(m.w || 0); if (m.ph === 'held') { at('w', .12, () => say('whoa|ooh|wee', { over: 2 })); if (w > 2.4 && d.t - (was.w || -9) > 2.2 && a.mem.k > 1) { was.w = d.t; say('wee|laugh|giggle1', { over: false }); fx('gust', { v: .22, rate: 1.6, long: .6 }); } } else if (m.ph === 'fly' && !was.f) { was.f = 1; if (m.dry) say('wee|ooh|wow', { wait: .25 }); else if (m.turn || m.v0 > 3) { say('wee|whoa'); fx('gust', { v: .4, rate: 1.5, long: .8 }); } } },
     eat(a) { const n = a.opt.food, F = d.F[n]?.is; if (TREAT[n]) { play(TREAT[n], d.t - act.t0, 't'); if (n === 'banana') { at('tel', 2.2, () => babble(6, .02)); if (a.mem.lazy) play(TREAT.toss, d.t - act.t0 - 7.73, 'l'); } if (n === 'cocoa' && a.mem.end) { at('clr', a.mem.end + .15, () => say('tada|yay')); at('yum', a.mem.end + 1.3, () => say('yummy|yum1')); } return; } if (F?.drink) { for (const [i, t] of [1.12, 1.72, 2.3, 2.86].entries()) at('g' + i, t, () => fx('gulp', { v: .75, rate: .95 + .05 * i })); at('a', 3.3, () => say('ah')); } else if (!a.mem.two) at('y', 3.98, () => say('yum1|yum2')); },
     push() { const F = d.fridge, v = F?.v || 0; if (F?.mode === 'push') { if (v > .75 && !was.h) { was.h = 1; fx('push', { v: .6, long: .6 }); say('hup|oof', { v: .8, over: false }); } if (v < .45) was.h = 0; } else if (F?.mode === 'slide' && !was.s) { was.s = 1; fx('push', { v: .8, rate: 1.1 }); say('wee', { wait: .3 }); at('o', 0, () => say('ah', { wait: 1.6 })); } },
     slide(a) { const w = a.mem.hit; if (!w) return; at('f', w, () => { fx('flump'); mew('meow2', 1, .18); }); at('o', w + .32, () => say('uhoh')); at('s', w + 1.8, () => fx('brush', { v: .8, rate: 1.15 })); at('l', w + 2.8, () => say(LAUGH + '|laugh')); },
@@ -89,21 +91,43 @@ export function ears(d, snd, to) {
   after(d, 'crumble', () => { if (act?.name !== 'eat' && d.act?.name !== 'eat') return; const c = d.act?.mem.near, n = d.act?.opt.food; if (n === 'carrot' || n === 'ice' && d.act.mem.b > 2) return; if (snd.bag.treats?.buf && /^(chili|apple|cookie)$/.test(n) && !c) fx('crisp1|crisp2', { v: .7 }); fx('munch1|munch2', { v: c ? .5 : /^(chili|apple|cookie)$/.test(n) ? .45 : .7, rate: c ? 1.3 : 1, long: .85, pan: c ? side(d.sky?.cat?.at.x) : side() }); if (!c && d.act.mem.b < 3 && !/^(chili|lemon|corn)$/.test(n)) say('nom|nyam', { v: .75, wait: .12, over: false }); });
   after(d, 'shed', off => { if (off) { fx('flump', { v: .9 }); fx('brush', { v: .5, wait: .12 }); } }); after(d, 'confetti', () => fx('popper')); after(d, 'shine', () => fx('twinkle', { v: .45 })); after(d, 'play', on => { if (d.mood === 'ball') fx('throw', { v: .7 }); });
 
+  /** His mouth follows the sound itself: L = [[begin, end, how loud in every thirtieth of a second], …] on the clock of the loudspeaker. */
+  const mouth = (L, from) => { const end = L[L.length - 1][1]; d.chat = { a: d.t + from, b: d.t + 60, lip() { const n = now(); if (n > end || !snd.awake()) return -1; for (const [a, b, q] of L) if (n >= a && n < b) return q ? q[(n - a) * 30 | 0] || 0 : abs(Math.sin(n * 21)); return 0; } }; };
+  /** Sentences, one after the other: gives the seconds until the last one is over, or 0 when there is nothing to hear. */
+  let turn = 0; const speak = async (Q, { v = 1, wait = 0, gap = .13 } = {}) => {
+    const T = to.tongue, my = ++turn; let keys; try { keys = await Promise.all(Q.map(q => T.get(q))); } catch (e) { return 0; } if (my !== turn || !open() || !snd.awake()) return 0;
+    let w = max(wait, voice?.till > now() ? min(.9, voice.till - now()) + .06 : .03); if (voice?.words) voice.stop(.05); const H = [], L = [], a = w, t0 = now();
+    for (const k of keys) { const [, long] = snd.at[k]?.x || [0, 0], rate = .985 + random() * .03, h = long && snd.play(k, 'x', { v: .95 * v * soft(), rate, wait: w, pan: side() }); if (!h) break; H.push(h); L.push([t0 + w, t0 + w + long / rate, snd.bag[k].lips]); w += long / rate - .06 + gap; }
+    if (!H.length) return 0; spoke = d.t; voice = { words: 1, till: L[L.length - 1][1], stop: f => H.forEach(h => h.stop(f)) }; mouth(L, a); return w - gap; };
   const babble = (n, from = 0, ask) => { let w = from || (voice?.till > now() ? min(1.2, voice.till - now()) + .1 : .12); const a = w; for (let i = 0; i < n; i++) { snd.play('domo', one(BABBLE), { v: .62 * soft(), rate: (i === n - 1 ? ask ? 1.16 : .9 : 1) * (.95 + random() * .12), wait: w, pan: side() }); w += .13 + random() * .05; } E.babbling = 1; d.chat = { a: d.t + a, b: d.t + w + .1 }; };
+  const loud = {}, lips = (p, name) => { const k = p + name, B = snd.bag[p], q = snd.at[p]?.[name]; return loud[k] || (B?.buf && q && to.tongue ? loud[k] = to.tongue.lips(B.buf, B.off + q[0], q[1]) : null); };
+  /** His own tongue, with the words he has learned in between: ba-ba-ba CHEESE! */
+  const mumble = text => {
+    const L = text.trim().split(/\s+/).slice(0, 14), p = 'say-' + to.lang(), known = w => { const n = w.toUpperCase().replace(/[^A-ZА-ЯЁ]/g, ''); return n.length > 1 && to.word?.(n) && snd.bag[p]?.buf && snd.at[p]?.[n] ? n : ''; }, at = L.findIndex(known), n = L.length, ask = /\?\s*$/.test(text);
+    if (at < 0) { if (to.wordy?.()) snd.load(p); return babble(clamp(Math.round(n * .8), 2, 6), 0, ask); }
+    const word = known(L[at]), a = min(3, Math.round(at * .8)), z = min(3, Math.round((n - at - 1) * .8)); let w = voice?.till > now() ? min(1.2, voice.till - now()) + .1 : .12; const M = [], one1 = (rate = 1) => { snd.play('domo', one(BABBLE), { v: .62 * soft(), rate: rate * (.95 + random() * .12), wait: w, pan: side() }); M.push([now() + w, now() + w + .16, null]); w += .13 + random() * .05; }, from = w;
+    for (let i = 0; i < a; i++) one1(); if (a) w += .05; const long = snd.at[p][word][1], h = snd.play(p, word, { v: .95 * soft(), rate: .985 + random() * .03, wait: w, pan: side() }); if (h) { voice = { words: 1, till: h.till, stop: f => h.stop(f) }; M.push([now() + w, now() + w + long, lips(p, word)]); } w += long - .06; for (let i = 0; i < z; i++) one1(i === z - 1 ? ask ? 1.16 : .9 : 1); spoke = d.t; E.babbling = 1; mouth(M, from); };
   const guest = (what, who, x) => { const L = GUEST[what]; for (const [name, v = 1, rate = 1] of L ? L[who] || L['*'] || [] : []) fx(name === '@' ? FEET[d.kind === 'snow' ? 'snow' : 'grass'] : name, { v, rate: rate * (.95 + random() * .1), pan: side(x) }); };
   const E = {
     cat: cat3, guest,
     say, fx, babbling: 0,
     /** A letter or a word that he has learned, in his real voice; as long as the file is still on its way he babbles. */
-    voice(name, ru, { v = 1, rate = 1, wait = 0 } = {}) { if (!open()) return; const p = `${name.length > 1 ? 'say' : 'abc'}-${ru ? 'ru' : 'en'}`, q = snd.at[p]?.[name]; voice?.stop(.05); spoke = d.t; const h = q && snd.play(p, name, { v: .95 * v * soft(), rate: rate * (.985 + random() * .03), wait, pan: side() }); if (h) { voice = h; d.chat = { a: d.t + wait + .02, b: d.t + wait + q[1] / rate - .12 }; } else babble(Math.max(1, Math.round(name.length / 2)), wait + .02); },
-    /** Words on the screen are spoken in his own tongue, one syllable after the other. */
-    talk(text) { if (!text || !to.visit() || !open()) return; babble(clamp(Math.round(text.trim().split(/\s+/).length * .8), 2, 6), 0, /\?\s*$/.test(text)); },
+    voice(name, ru, { v = 1, rate = 1, wait = 0 } = {}) { if (!open()) return 0; const p = `${name.length > 1 ? 'say' : 'abc'}-${ru ? 'ru' : 'en'}`, q = snd.at[p]?.[name]; voice?.stop(.05); turn++; spoke = d.t; const h = q && snd.play(p, name, { v: .95 * v * soft(), rate: rate * (.985 + random() * .03), wait, pan: side() }); if (h) { voice = { words: 1, till: h.till, stop: f => h.stop(f) }; mouth([[now() + wait, now() + wait + q[1] / rate, lips(p, name)]], wait); return wait + q[1] / rate; } babble(Math.max(1, Math.round(name.length / 2)), wait + .02); return 0; },
+    /** Words on the screen. Whatever sentence of them he has learned is spoken; the rest is his own tongue, one syllable after the other, with the words he knows in between.
+     *  `still`: he answers with another sound already, so only real sentences follow it. */
+    talk(text, still) { if (!text || !open()) return; const Q = to.tongue?.parts(text) || []; if (Q.length) return void speak(Q); if (still || !to.visit()) return; turn++; mumble(text); },
+    /** One line of what he tells, a sentence or one of his words: gives the seconds it takes, 0 when nothing is to be heard. */
+    async line(text, o) { if (!text || !open()) return 0; const Q = to.tongue?.parts(text) || []; if (Q.length) return speak(Q, o); return /^[^a-zа-яё]{2,}$/.test(text) && snd.at['say-' + to.lang()]?.[text] ? E.voice(text, to.lang() === 'ru', o) : 0; },
+    /** Is he saying something in real words? */
+    get speaking() { return speaking(); },
+    /** Not another word. */
+    still() { turn++; if (voice?.words) voice.stop(.08); d.chat = null; },
     lamp(on) { fx(on ? 'lampon' : 'lampoff', { v: .8, pan: -.4 }); },
     /** One of his arms (-1, 1) slides open or shut. Both at once make one sound. */
     tele(out, k) { snd.load('pets'); const t = performance.now(); if (t - slid < 90) return; slid = t; fx(out ? 'teleout' : 'telein', { v: out ? .42 : .36, rate: .95 + random() * .12, pan: k * .25 }); }, flash() { snd.load('storm').then(() => fx('thunder', { v: .9, wait: .25, pan: -.2 })); },
     thud() { fx('thud', { v: .9, pan: .3 }); }, score(n) { if (n % 5 === 0) say('yay|wee|wow'); }, drop(n) { if (n) say('uhoh|aww'); },
     /** He goes quiet at once, for instance because somebody begins to speak to him. */
-    hush() { voice = null; heard = false; snd.hush(); },
+    hush() { voice = null; turn++; heard = false; if (d.chat?.lip) d.chat = null; snd.hush(); },
     /** Everything he may need soon, fetched while nothing else is going on. */
     ready() { snd.load('domo'); if (to.visit()) { snd.load('party'); snd.load('hobby'); snd.load('treats'); snd.load('pets'); if (d.sky?.wet()) snd.load('rain'); else if (/spring|summer/.test(d.kind)) snd.load(d.night ? 'night' : 'birds'); snd.load('wind'); } },
     step() {

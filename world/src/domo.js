@@ -443,6 +443,7 @@ void main() { vec3 c = texture2D(map, vU.xy).rgb; const vec2 at = vec2(.47, .33)
   spot() { const h = this.head.getWorldPosition(V()), u = max(this.view.h, this.view.w / this.cam.aspect) * this.deep, k = this.h / u, p = h.clone().project(this.cam); return { x: (p.x + 1) / 2 * this.w, y: (1 - p.y) / 2 * this.h, r: k }; }
   sleep() { this.mood = 'sleep'; this.stop(); } wake() { if (this.mood === 'sleep') { this.mood = 'idle'; this.v.by = 1.6; } }
   /** The letters he learns: around him, under balloons, and laid out to words. */
+  talks() { return this.got.talk || (this.got.talk = import('./domo-talk.js')); }
   async letters() { await Promise.all([this.finds(), this.toys()]); const { Abc } = await (this.got.abc || (this.got.abc = import('./domo-letters.js'))); return this.abc || (this.abc = new Abc(this)); }
   /** Games: lifting him, high five, snowballs, bubbles, fireworks. */
   async toys() { const { Toys } = await (this.got.toys || (this.got.toys = import('./domo-play.js'))); return this.playbox || (this.playbox = new Toys(this)); }
@@ -480,7 +481,7 @@ void main() { vec3 c = texture2D(map, vU.xy).rgb; const vec2 at = vec2(.47, .33)
     if (!this.solo) { this.sky?.pose(p); this.house?.pose(p); this.abc?.pose(p); } if (this.act) { const a = this.act, k = t - a.t0; if (a.d && k > a.d) this.stop(); else a.f(p, k, this, a); }
     if (this.mood === 'ball') { const b = this.bp; Object.assign(p, FACES.wide); p.lx = clamp((b.x - this.root.position.x) * .7, -1, 1); p.ly = clamp((b.y - 2) * .7, -1, 1); p.hy = p.lx * .3; p.hx = -p.ly * .22; p.px = clamp(b.x, -.78, .78); p.ry = 0; p.bz = (this.root.position.x - p.px) * .12; const st = sin(t * 15) * min(1, abs(this.v.px || 0) * 3); p.fl = max(0, st) * .1; p.fr = max(0, -st) * .1; p.Lx = p.Rx = 1.06; p.Ly = p.Ry = .84 + UP + sin(t * 8) * .04; p.Lz = p.Rz = .2; if (this.bump > t) Object.assign(p, FACES.grin); }
     if (!this.solo) this.playbox?.pose(p);
-    if (this.chat && t < this.chat.b) { if (t > this.chat.a) { const c = abs(sin(t * 21)); p.mw = mix(p.mw, 17, .7); p.mt = mix(p.mt, -4, .7); p.mb = 7 + 15 * c; p.hx += .02 * c; } } else this.chat = null; // he is saying something
+    if (this.chat && t < this.chat.b) { if (t > this.chat.a) { const lip = this.chat.lip?.(), c = lip === undefined ? abs(sin(t * 21)) : max(0, lip); if (lip < 0) this.chat = null; p.mw = mix(p.mw, 17, .7); p.mt = mix(p.mt, -4, .7); p.mb = 7 + 15 * c; p.hx += .02 * c; } } else this.chat = null; // he is saying something
     p.yaw += p.hy * .32; const b = t - this.blink; if (b > 0 && p.et > 20 && p.squint < .1) { p.open = b < .17 ? abs(b / .085 - 1) : 1; if (b > .2) this.blink = random() < .2 ? t + .12 : t + 1.8 + random() * 3.4; } return p;
   }
   /** Should a number ever get lost, he stands in his place again with the next picture instead of being gone. */
@@ -542,7 +543,7 @@ const FACES = {
   happy: E(50.3, 48.5, -33.6, 10.8, 0, 37.1, .5, 30.2), grin: E(52, 55, -39, 11.4, .03, 43, -1, 46), bliss: E(46, -9, 21, 8, -.05, 27, 0, 24), sleep: E(42, -7, 17, 6.5, 0, 9, -7, 9), proud: E(51, 50, -25, 11, .05, 40, -1, 38),
   open: E(49, 55, -38, 11.6, 0, 33, .5, 26), wide: E(43, 68, -48, 12.4, 0, 13, -13, 17), focus: E(48, 33, -19, 10.4, .02, 19, .5, 13), ponder: E(47, 42, -27, 10.8, 0, 14, 1, 8, .75), sorry: E(45, 34, -19, 10.6, .19, 16, -10, -2) };
 const face = (p, n, e = 1) => { const f = FACES[n]; for (const k in f) p[k] = mix(p[k], f[k], e); }, hands = (p, l, r, e = 1) => { ['x', 'y', 'z'].forEach((k, i) => { const u = i === 1 ? UP : 0; if (l) p['L' + k] = mix(p['L' + k], l[i] + u, e); if (r) p['R' + k] = mix(p['R' + k], r[i] + u, e); }); };
-const ANYWHERE = /^(tumble|lift|five|throw|blow|gaze|count|walk|wave|listen|think|write|tick|pay|ring|no|love|party|shake|giggle|dance|cook|eat|lamp|warm)$/, FAR = -1.95, NEAR = -1.32; // what he can do wherever he stands; the ground behind the plants
+const ANYWHERE = /^(tumble|lift|five|throw|blow|gaze|count|walk|wave|listen|think|write|tick|pay|ring|no|love|party|shake|giggle|dance|cook|eat|lamp|warm|tell|recite)$/, FAR = -1.95, NEAR = -1.32; // what he can do wherever he stands; the ground behind the plants
 const once = (d, n, f) => { const m = d.act.mem; if (!m[n]) { m[n] = 1; f(); } };
 
 // ---------- small habits when nothing happens ----------

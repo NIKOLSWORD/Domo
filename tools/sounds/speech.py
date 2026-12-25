@@ -1,10 +1,14 @@
-"""Domo's speaking voice: letters and words, cut out of long recordings, made small, packed into one file per language.
+"""Domo's speaking voice: letters, words and sentences, cut out of long recordings, made small, packed into one file per language.
 
-    SND=<folder with py/ (numpy scipy pyworld soundfile)> VOC=<folder with raw/> python3 tools/sounds/speech.py abc
+    SND=<folder with py/ (numpy scipy pyworld soundfile)> VOC=<folder with raw/> python3 tools/sounds/speech.py abc|talk [en|ru]
 
 The recordings come from ElevenLabs (model eleven_v4; English: "Axel Jones", Russian: "Mila Svetlova"), one long text with
 "…" between the words; the service also gives the time of every word. raw/<id>.mp3 is the sound, raw/<id>.json its words.
 The clips stand one after another in world/s5/<name>.mp3; domo-sound.js knows how long each is.
+
+The sentences (lines.json: recording -> what was said in it, in this order) come without times. They are found by their pauses
+and lengths. Every one becomes a small mp3 of its own inside world/s6/talk-<language>.bin, and talk-<language>.json says which
+is which (tongue.js reads both). A phone unpacks only the one he is about to say.
 """
 import sys, os, json, re, subprocess, io
 SND, VOC = os.environ['SND'], os.environ['VOC']; sys.path.insert(0, SND + '/py')
@@ -43,13 +47,13 @@ def units(i):
         a0 = max(0, G[k][2] - int(.014 * SR)); b0 = min(len(x), G[k + 1][1] + int(.035 * SR)); c = x[a0:b0].copy(); r = int(.006 * SR); c[:r] *= np.linspace(0, 1, r); r = int(.03 * SR); c[-r:] *= np.linspace(1, 0, r); out.append((t, c))
     return out
 
-def small(x, up, mouth, lively=1.12, breath=.03):
+def small(x, up, mouth, lively=1.12, breath=.03, slow=1.0):
     """A grown-up's voice made small: higher, with a smaller mouth."""
     f0, t = pw.harvest(x, SR, f0_floor=85, f0_ceil=620, frame_period=5.0); f0 = pw.stonemask(x, f0, t, SR); S = pw.cheaptrick(x, f0, t, SR); A = pw.d4c(x, f0, t, SR); v = f0 > 0; g = f0.copy()
     if v.any(): m = np.exp(np.log(f0[v]).mean()); g[v] = m * up * (f0[v] / m) ** lively
     g = np.clip(g, 0, 900); B = S.shape[1]; f = np.arange(B) / mouth; j = np.minimum(np.floor(f).astype(int), B - 2); r = f - j
     S2 = np.exp(np.log(S[:, j] + 1e-16) * (1 - r) + np.log(S[:, j + 1] + 1e-16) * r); A2 = np.clip(A[:, j] * (1 - r) + A[:, j + 1] * r + breath * np.clip(np.arange(B) * SR / 2 / (B - 1) / 3500, .15, 1.6), 1e-4, 1)
-    return pw.synthesize(g, np.ascontiguousarray(S2), np.ascontiguousarray(A2), SR, 5.0)[:len(x)]
+    return pw.synthesize(g, np.ascontiguousarray(S2), np.ascontiguousarray(A2), SR, 5.0 * slow)[:int(len(x) * slow)]
 
 def room(y):
     """Soft, a little warm, in the same small room as all his other sounds; every clip equally loud."""
@@ -57,6 +61,54 @@ def room(y):
     n = int(.28 * SR); r = np.random.default_rng(5).normal(0, 1, n) * np.exp(-np.arange(n) / SR / .05); r[:int(.004 * SR)] = 0; r = sosfilt(butter(2, [250, 4200], 'bp', fs=SR, output='sos'), r); r /= np.sqrt((r ** 2).sum())
     y = np.concatenate([y, np.zeros(int(.09 * SR))]); w = np.fft.irfft(np.fft.rfft(y, len(y) + n) * np.fft.rfft(r, len(y) + n), len(y) + n)[:len(y)]; y = y + .07 * w; k = int(.12 * SR); e = np.sqrt(np.convolve(y ** 2, np.ones(k) / k, 'same').max())
     y = y * (.2 / (e + 1e-9)); q = np.abs(y).max(); y = y * min(1, .84 / q); m = int(.04 * SR); y[-m:] *= np.linspace(1, 0, m); return y
+
+def places(x, least=.07):
+    """Every place where a sentence may end: silence, and also a short dip where two run into each other. [end of speech, begin of speech, how unlikely]"""
+    n = int(.01 * SR); d = np.concatenate([[0], np.diff(x)]); e = np.sqrt(np.convolve(x ** 2, np.ones(n) / n, 'same')); h = np.sqrt(np.convolve(d ** 2, np.ones(n) / n, 'same'))
+    loud = (e > e.max() * .006) | (h > h.max() * .009); on = np.where(loud)[0]; cut = np.where(np.diff(on) > least * SR)[0]; G = [(int(on[c]), int(on[c + 1]), 0.) for c in cut]
+    m = int(.03 * SR); hop = int(.01 * SR); v = (20 * np.log10(np.sqrt(np.convolve(x ** 2, np.ones(m) / m, 'same')) + 1e-6))[::hop]; top = np.percentile(v, 95)
+    for i in range(9, len(v) - 9):
+        t = i * hop
+        if v[i] == v[i - 8:i + 9].min() and v[i] < top - 20 and on[0] < t < on[-1] and not any(p - .06 * SR < t < q + .06 * SR for p, q, _ in G): G.append((t, t, .5 + max(0, (v[i] - (top - 34)) * .16)))
+    return on[0], on[-1], sorted(G)
+
+TOO = {'tCIrU1WxGj2ixwNkRm9z': [3.1]}  # recording -> an end that the pauses do not show (seconds)
+def sentences(x, says, too=()):
+    """The sound of every sentence: the pauses between two are longer than those within, and each takes about as long as it has letters."""
+    a0, b0, G = places(x); G = sorted(G + [(int(t * SR), int(t * SR), -4.) for t in too]); N = len(says); P = [(a0, a0, 0)] + G + [(b0, b0, 0)]; M = len(P) - 1; need = np.array([len(re.sub(r'[^0-9a-zа-яё]+', '', w.lower())) + 3.5 for w in says]); rate = (b0 - a0 - sum(q - p for p, q, _ in G)) / SR / need.sum(); best = np.full((N + 1, M + 1), 1e9); frm = np.zeros((N + 1, M + 1), int); best[0, 0] = 0
+    for k in range(1, N + 1):
+        for j in range(k, M + 1):
+            for i in range(max(k - 1, j - 16), j):
+                if best[k - 1, i] > 1e8: continue
+                inner = [P[m][1] - P[m][0] for m in range(i + 1, j)]; long = (P[j][0] - P[i][1] - sum(inner)) / SR
+                if long <= 0: continue
+                c = best[k - 1, i] + 5 * np.log(long / (need[k - 1] * rate)) ** 2 + sum(3.2 * g / SR for g in inner) + P[j][2]
+                if c < best[k, j]: best[k, j] = c; frm[k, j] = i
+    j = M; out = []
+    for k in range(N, 0, -1):
+        i = frm[k, j]; c = x[max(0, P[i][1] - int(.014 * SR)):min(len(x), P[j][0] + int(.045 * SR))].copy(); r = int(.006 * SR); c[:r] *= np.linspace(0, 1, r); r = int(.03 * SR); c[-r:] *= np.linspace(1, 0, r); out.append((says[k - 1], c)); j = i
+    return out[::-1]
+
+def pitch(x):
+    f0, t = pw.dio(x, SR, f0_floor=75, f0_ceil=620, frame_period=10); v = f0 > 0; return np.exp(np.log(f0[v]).mean()) if v.sum() > 4 else 0
+
+# Sentences are said at very different heights: each is brought near the height of his words, but a loud one stays a little higher. Without
+# breath and a little slower they stay clear (a recogniser was asked): language -> height in Hz, how much of its own height stays, the usual height, mouth, slower
+STEADY = {'en': (308, .35, 180, 1.1, 1.1), 'ru': (300, .6, 238, 1.0, 1.12)}
+# sentences that need another hand: sentence -> height, mouth, slower
+CLEAR = {'Pull the door!': (270, 1.04, 1.12), 'Caught it!': (340, 1.16, 1.14), 'Целый месяц!': (280, 1.04, 1.12), 'Кому рыбку?': (280, 1.04, 1.12), 'Йогурт.': (280, 1.04, 1.12), 'Потяните дверцу!': (265, 1.0, 1.14), 'Я умею говорить!': (265, 1.0, 1.14), 'Ах, холодное молочко.': (300, 1.08, 1.2), 'Хорошее дерево.': (300, 1.08, 1.2)}
+def spoken(says, c, lang):
+    aim, own, usual, mouth, slow = STEADY[lang]; aim, mouth, slow = CLEAR.get(says, (aim, mouth, slow)); m = pitch(c) or usual
+    return room(small(np.concatenate([np.zeros(int(.02 * SR)), c, np.zeros(int(.05 * SR))]), min(2.6, aim / m * (m / usual) ** own), mouth, 1.0, 0.0, slow))
+
+def bundle(name, clips):
+    """clips: [(sentence, sound)] -> world/s6/<name>.bin with one small mp3 after the other, and <name>.json: [sentence, bytes, milliseconds]"""
+    at, data = [], []
+    for t, y in clips:
+        b = io.BytesIO(); sf.write(b, y, SR, format='WAV', subtype='PCM_16'); m = subprocess.run(['ffmpeg', '-v', 'error', '-f', 'wav', '-i', '-', '-ac', '1', '-ar', '24000', '-c:a', 'libmp3lame', '-b:a', '32k', '-map_metadata', '-1', '-id3v2_version', '0', '-f', 'mp3', '-'], input=b.getvalue(), stdout=subprocess.PIPE, check=True).stdout
+        at.append([t, len(m), int(np.ceil(len(y) / SR * 1000))]); data.append(m)
+    d = f'{ROOT}/world/s6'; os.makedirs(d, exist_ok=True); open(f'{d}/{name}.bin', 'wb').write(b''.join(data)); open(f'{d}/{name}.json', 'w', encoding='utf8').write('[' + ',\n'.join(json.dumps(q, ensure_ascii=False, separators=(',', ':')) for q in at) + ']\n')
+    print(name, len(clips), 'sentences', round(sum(q[2] for q in at) / 1000), 's', os.path.getsize(f'{d}/{name}.bin'), 'bytes')
 
 def clip(c, lang): up, mouth = VOICE[lang]; return room(small(np.concatenate([np.zeros(int(.02 * SR)), c, np.zeros(int(.05 * SR))]), up, mouth))
 
@@ -76,3 +128,10 @@ if __name__ == '__main__' and sys.argv[1] == 'abc':
     for lang in sys.argv[2:] or ABC:
         plain = lambda t: re.sub(r'[!.,?]', '', t)
         for i, name in zip(ABC[lang], ('abc', 'say')): pack(f'{name}-{lang}', [(RU.get(plain(t), plain(t)).upper(), clip(c, lang)) for t, c in units(i)])
+if __name__ == '__main__' and sys.argv[1] == 'talk':
+    from concurrent.futures import ProcessPoolExecutor as Pool
+    A = json.load(open(HERE + '/lines.json', encoding='utf8'))
+    for lang in sys.argv[2:] or A:
+        C = [c for i, says in A[lang].items() for c in sentences(load(f'{VOC}/raw/{i}.mp3'), says, TOO.get(i, ()))]
+        with Pool(4) as p: Y = list(p.map(spoken, [t for t, _ in C], [c for _, c in C], [lang] * len(C), chunksize=6))
+        bundle(f'talk-{lang}', [(t, y) for (t, _), y in zip(C, Y)])
