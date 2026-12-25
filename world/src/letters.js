@@ -60,6 +60,7 @@ export function letters(app, ask) {
     turn() {
       const d = ask.d(); if (!d?.letters) return; const v = fill(); if (!d.abc) { if (coming || !v.hid.length || Date.now() - since < 3500 || document.hidden) return; coming = 1; d.letters().catch(e => console.warn('No letters:', e.message)).then(() => { coming = 0; }); return; }
       if (/^learn$/.test(d.act?.name) || d.later?.name === 'learn') return; const hat = d.wear.suit || d.wear.party, spare = Object.keys(WHERE).find(w => w !== 'roof' && !v.hid.some(h => h[1] === w)); d.abc.hide(v.hid.map(([c, w]) => [c, w === 'roof' && hat ? spare : w]));
+      if (v.hid.length && ask.near() && !navigator.connection?.saveData) ask.load('abc-' + lang()); /* somebody is here and a letter waits: his first word must not come late */
       if (game && !d.act && Date.now() - game.at > 11000) show();
     },
     /** Once a day, when nobody has seen the letters yet. */

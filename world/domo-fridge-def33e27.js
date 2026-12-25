@@ -1,5 +1,5 @@
 // The family's fridge. When somebody leaves a note it drops out of the sky beside Domo, with the notes on its door, and after a while he pushes it away again.
-import * as T from './three-1cf3b209.js'; import { Domo } from './domo-bb4ec447.js'; import { clamp, mix, ss, hex } from './domo-make-5bdda191.js'; import { pot, add, done, ball, stickG, tube, drape, snowAt } from './domo-place-bb4ec447.js';
+import * as T from './three-1cf3b209.js'; import { Domo } from './domo-def33e27.js'; import { clamp, mix, ss, hex } from './domo-make-5bdda191.js'; import { pot, add, done, ball, stickG, tube, drape, snowAt } from './domo-place-def33e27.js';
 const { face, hands, once, MOVES, UP, V } = Domo.kit, { sin, cos, abs, max, min, exp, PI, random, tan } = Math;
 export const W = 1.12, TOP = 2.4, LOW = .1, SPLIT = .957, SPOT = [1.28, -.95], FRONT = .475, SKY = 5.6;
 

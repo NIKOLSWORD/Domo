@@ -11,7 +11,7 @@ SND, VOC = os.environ['SND'], os.environ['VOC']; sys.path.insert(0, SND + '/py')
 import numpy as np, pyworld as pw, soundfile as sf
 from scipy.signal import butter, sosfilt
 SR = 32000; HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
-VOICE = {'en': (1.6, 1.16), 'ru': (1.45, 1.13)}  # how much higher, how much smaller the mouth: both end at about 360 Hz
+VOICE = {'en': (1.6, 1.16), 'ru': (1.3, 1.08)}  # how much higher, how much smaller the mouth: both end at about 340 Hz; more than that blurs the Russian vowels
 
 def load(f):
     p = subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-ac', '1', '-ar', str(SR), '-f', 'wav', '-'], stdout=subprocess.PIPE, check=True).stdout
