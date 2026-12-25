@@ -1,7 +1,7 @@
 // Who drops in on Domo and when: the page's side of domo-guests.js. Each animal has its season and its hours; the frog comes with the rain, the owl at night.
 // They come on their own, and more often the better friends they are: every visit with a meal adds a heart, up to five. Whoever has all five comes when it is
 // called by name, unless it sleeps. The first call of a day is always answered. Kept on this phone (nest_pals).
-import { dayOf } from './finds-a0b37011.js';
+import { dayOf } from './finds-44b882af.js';
 
 /** Name; the same as somebody who is called or fed; what he says when it comes, and when it is an old friend; its treat, what he says with it; when it is to be seen. The order is the order of the pictures in pals.webp and of the treats in kitty3.webp. */
 const T = `robin|Robin|Малиновка|the robin|малиновку|Look, a robin!|Смотрите, малиновка!|The robin is back!|Малиновка снова тут!|Seeds|Зёрнышки|Come, eat out of my hand.|Лети сюда, ешь прямо с ладошки.|in winter|зимой
@@ -16,7 +16,7 @@ export const PALS = Object.keys(PAL), HEARTS = 5;
 const OFTEN = { snow: 'robin robin robin bunny', winter: 'robin robin robin bunny', spring: 'bunny bunny bunny robin duck', summer: 'duck duck duck bunny hedgehog', autumn: 'hedgehog hedgehog hedgehog robin bunny' }, cold = s => /snow|winter/.test(s);
 /** Why it stays away now, or nothing. `o`: season, night, wet. */
 export const rests = (k, o) => /frog|hedgehog/.test(k) && cold(o.season) ? 'cold' : k === 'owl' ? o.night ? o.wet ? 'wet' : '' : 'day' : o.night && !/frog|hedgehog/.test(k) ? 'night' : o.wet && !/frog|duck/.test(k) ? 'wet' : '';
-/** Who comes now: first of all somebody who has never been here, then rather not the same one twice. `r`: two numbers from 0 to 1. Nobody goes out in the winter rain. */
+/** Who comes now: first of all somebody who has never been here, then rather not the same one twice. `r`: two numbers from 0 to 1. Nobody goes out on a rainy winter night. */
 export function whoComes(o, got = {}, last = '', r = [Math.random(), Math.random()]) {
   const L = (o.wet ? 'frog frog frog duck' : o.night ? 'owl owl owl hedgehog' : OFTEN[o.season] || OFTEN.spring).split(' ').filter(k => !rests(k, o)); if (!L.length) return '';
   const fresh = L.filter(k => !got[k]), other = L.filter(k => k !== last), M = fresh.length ? fresh : r[0] < .6 && other.length ? other : L; return fresh.length ? M[0] : M[Math.min(M.length - 1, r[1] * M.length | 0)]; }
