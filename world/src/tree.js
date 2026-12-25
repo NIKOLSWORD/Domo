@@ -61,7 +61,7 @@ export function orchard(app, ask) {
   async function show() { W.empty = v.n < 0; W.name = v.name; await W.set(Math.max(0, v.n), { free: !!v.free, picked: v.picked }); mood(1); }
   /** Every second and a half: is it there, does it wear the right season, is somebody waiting for it to be looked after. */
   function look() {
-    const d = ask.d(); if (!d?.orchard || busy || failed > 2) return; read(); if (!W) { busy = 1; d.orchard().then(q => { W = q; return show(); }).catch(e => { failed++; W = null; console.warn('No tree today:', e.message); }).finally(() => { busy = 0; }); return; }
+    const d = ask.d(); if (!d?.orchard || busy || failed > 2) return; read(); if (!W) { busy = 1; d.orchard().then(q => { W = q; return show(); }).then(() => ask.room() /* its tile in the shelf */).catch(e => { failed++; W = null; console.warn('No tree today:', e.message); }).finally(() => { busy = 0; }); return; }
     if (W.wants !== d.kind + W.free && !W.away) { busy = 1; W.dress().then(() => mood(1)).catch(e => console.warn('The tree keeps its old coat:', e.message)).finally(() => { busy = 0; }); return; }
     mood(); if (due() && ask.here()) ask.load('treats'); if (want && ask.free()) care(); }
   /** Somebody wants to look after it now. */

@@ -148,7 +148,7 @@ export async function start(app) {
       : care === 'play' && game === 'word' ? A.tiles()
       : care === 'play' ? playable().map(g => pic('game', g, Object.keys(GAMES).indexOf(g), GAMES[g][ru], more[g] ? `<em>${more[g]}</em>` : '', g === game).replace('class="worn', 'class="worn game')).join('')
       : (O.ready ? pic('cozy', 'tree', 0, say('Our tree', 'Наше дерево'), O.due ? '<em>1</em>' : O.ripe ? `<em>${O.ripe}</em>` : '').replace('<i ', '<i class="tri" ') : '') + Object.keys(COZY).map(k => pic('cozy', k, COZY[k][0] < 5 ? COZY[k][0] : 5 + Math.max(0, FRUIT.indexOf(SCN.season)), COZY[k][1 + ru])).join('');
-    /* more games than there is room for: the last one is cut in half, so that everybody sees there is more */ if (of === 'play') { const W = sh.clientWidth, n = sh.children.length, fit = W / 61 | 0; sh.style.setProperty('--tw', n > fit && W ? W / (fit - .5) + 'px' : '61px'); }
+    /* more tiles than there is room for: the last one is cut in half, so that everybody sees there is more */ if (of === 'play' || of === 'cozy') { const W = sh.clientWidth, n = sh.children.length, least = of === 'play' ? 61 : 56, fit = W / least | 0; sh.style.setProperty('--tw', (n > fit && W ? W / (fit - .5) : least) + 'px'); }
     sh.scrollLeft = at; if (care === 'dress') sh.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
   /** The music is his own kalimba; in the festive days it is Jingle Bells. */
