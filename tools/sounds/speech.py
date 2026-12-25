@@ -98,15 +98,16 @@ def pitch(x):
 
 # Sentences are said at very different heights: each is brought near the height of his words, but a loud one stays a little higher. Without
 # breath and a little slower they stay clear (a recogniser was asked): language -> height in Hz, how much of its own height stays, the usual height, mouth, slower
+# CLEAR: sentences that were still hard to understand, each with its own height, mouth, slowness and (fourth) how lively the melody is; found by trying many and asking the recogniser
 STEADY = {'en': (308, .35, 180, 1.1, 1.1), 'ru': (300, .6, 238, 1.0, 1.12)}
 # sentences that need another hand: sentence -> height, mouth, slower
-CLEAR = {'Я умею говорить!': (300, 1.0, 1.15), 'Pull the door!': (270, 1.04, 1.12), 'Caught it!': (340, 1.16, 1.14), 'Целый месяц!': (280, 1.04, 1.12), 'Кому рыбку?': (280, 1.04, 1.12), 'Йогурт.': (280, 1.04, 1.12), 'Потяните дверцу!': (265, 1.0, 1.14), 'Ах, холодное молочко.': (300, 1.08, 1.2), 'Хорошее дерево.': (300, 1.08, 1.2)}
-SOFT = {'Я умею говорить!': (2.5, .165, .21)}  # begins too softly for a small loudspeaker: so many times louder up to here, as recorded from there (seconds)
+CLEAR = {'Я умею говорить!': (285, 1.0, 1.15, .7), 'Pull the door!': (270, 1.04, 1.12), 'Caught it!': (330, .96, 1.2, .8), 'Целый месяц!': (300, 1.0, 1.15, .7), 'Кому рыбку?': (280, 1.04, 1.12), 'Йогурт.': (300, 1.0, 1.15, .7), 'Потяните дверцу!': (265, 1.0, 1.14), 'Ах, холодное молочко.': (300, 1.08, 1.2), 'Хорошее дерево.': (300, 1.08, 1.2), 'Wear a hat!': (270, .96, 1.2, .8), 'Whose birthday is it?': (290, 1.0, 1.15, .7), 'Sugar.': (290, 1.0, 1.15, .7), 'Yogurt.': (308, 1.06, 1.15, .8), 'Пей, деревце.': (265, 1.0, 1.15, .7), 'Eggs.': (308, 1.0, 1.15, 1.0), 'Cucumbers.': (270, 1.06, 1.15, .8), 'Ой-ой.': (265, 1.0, 1.15, .7), 'Попались!': (265, 1.0, 1.15, 1.0), 'Посидим вместе.': (265, 1.0, 1.15, .7), 'Очень тихо.': (320, 1.06, 1.15, .8), 'Рис.': (320, .96, 1.2, .8), 'Gotcha!': (270, 1.0, 1.15, 1.0), 'Ah yes, page seven.': (290, 1.0, 1.15, .7), 'Мур-мур.': (320, 1.0, 1.15, .7), 'Кофе.': (265, 1.0, 1.15, 1.0), 'Pasta.': (270, 1.0, 1.15, .7), 'Ещё тёплый!': (265, .96, 1.2, .8), 'Наелся.': (265, 1.0, 1.15, .7)}
+SOFT = {'Я умею говорить!': (4, .165, .21)}  # begins too softly for a small loudspeaker: so many times louder up to here, as recorded from there (seconds)
 
 def spoken(says, c, lang):
     if says in SOFT: k, a, b = SOFT[says]; t = np.arange(len(c)) / SR; c = c * np.exp(np.log(k) * np.clip((b - t) / (b - a), 0, 1))
-    aim, own, usual, mouth, slow = STEADY[lang]; aim, mouth, slow = CLEAR.get(says, (aim, mouth, slow)); m = pitch(c) or usual
-    return room(small(np.concatenate([np.zeros(int(.02 * SR)), c, np.zeros(int(.05 * SR))]), min(2.6, aim / m * (m / usual) ** own), mouth, 1.0, 0.0, slow))
+    aim, own, usual, mouth, slow = STEADY[lang]; aim, mouth, slow, live = (*CLEAR.get(says, (aim, mouth, slow)), 1.0)[:4]; m = pitch(c) or usual
+    return room(small(np.concatenate([np.zeros(int(.02 * SR)), c, np.zeros(int(.05 * SR))]), min(2.6, aim / m * (m / usual) ** own), mouth, live, 0.0, slow))
 
 def bundle(name, clips):
     """clips: [(sentence, sound)] -> world/s6/<name>.bin with one small mp3 after the other, and <name>.json: [sentence, bytes, milliseconds]"""
