@@ -1,6 +1,6 @@
 // What Domo does by himself while nobody needs him: a cup of tea, a book, three tangerines, the broom, his guitar.
 // The file comes when he has been left in peace for a while. Any touch, any word and any change on the page ends a hobby at once.
-import * as T from './three-1cf3b209.js'; import { Domo, kit } from './domo-a88d7361.js'; import { clamp, mix, ss, hex, blend } from './domo-make-5bdda191.js'; import { ball, stickG, tube, pot, add as join, done } from './domo-place-a88d7361.js';
+import * as T from './three-1cf3b209.js'; import { Domo, kit } from './domo-a0b37011.js'; import { clamp, mix, ss, hex, blend } from './domo-make-5bdda191.js'; import { ball, stickG, tube, pot, add as join, done } from './domo-place-a0b37011.js';
 const { face, hands, once, up, MOVES, UP, V } = Domo.kit, { sin, cos, abs, max, min, exp, PI, hypot, random, floor, atan2 } = Math;
 const lathe = (L, n = 40) => new T.LatheGeometry(L.map(q => new T.Vector2(...q)), n), box = (...a) => kit.rbox(...a), add = (B, g, c, ...o) => join(B, g, Array.isArray(c) ? () => c : c, ...o), E = new T.Euler();
 
@@ -159,4 +159,4 @@ MOVES.strum = {
   } };
 
 /** What fits now. The rest of him decides when. */
-export const fits = d => { const k = d.kind, L = ['tea', 'read', 'strum', 'juggle']; if (/snow|autumn/.test(k)) L.push('sweep'); if (/summer/.test(k)) L.splice(0, 1); if (d.night) return ['tea', 'read', 'read']; return L; };
+export const fits = d => { const k = d.kind, L = ['tea', 'read', 'strum', 'juggle']; if (/snow|autumn/.test(k)) L.push('sweep'); if (/summer/.test(k)) L.splice(0, 1); if (d.night) return ['tea', 'read', 'read']; return d.house?.here ? L.filter(n => !/juggle|sweep/.test(n)) : L; }; // with a guest beside him he does something quiet

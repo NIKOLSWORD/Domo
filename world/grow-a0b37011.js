@@ -2,7 +2,7 @@
 // bill and every finished reminder adds a piece, up to five a day; fourteen make it whole. It stands until something is done on another day, then the
 // next one begins. Nothing that has grown is ever lost, however long it takes. Counted on this phone (nest_grow); what the others buy or pay counts as
 // soon as this phone hears of it. The shapes and the way he tends them: domo-grow.js
-import { dayOf } from './finds-a88d7361.js';
+import { dayOf } from './finds-a0b37011.js';
 export const NEED = 14, A_DAY = 5;
 
 /** Each kind: its name, the words when it begins and when it is whole, then what every step brings and how many steps bring the same. */
@@ -129,7 +129,7 @@ export function growing(app, ask) {
     page() {
       if (!v && !ready()) return null; const K = KIND[v.kind], n = Math.min(v.n, NEED), whole = n >= NEED, full = (v.days[dayOf(Date.now())] || 0) >= A_DAY, at = k => `--n:${KINDS.indexOf(k)}`, all = KINDS.filter(k => v.made[k]).length;
       return { paint(A) { const at = A.querySelector('.grw .grp'); if (!at || !W?.kind || W.kind !== v.kind || W.gone || v.shown < 1) return; try { const c = W.picture(384, v.shown); c.className = 'grpc'; at.replaceWith(c); } catch (e) { console.warn('No picture of it:', e.message); } },
-        name: say('Grown together', 'Вырастили вместе'), got: all, all: KINDS.length, html: `<div class="grw"><i class="grp${whole ? '' : ' soon'}" style="${at(v.kind)}"></i><div><b>${K.name[ru()]}</b><span>${say(`${n} of ${NEED}`, `${n} из ${NEED}`)}</span><div class="grb" role="img" aria-label="${say(`${n} of ${NEED} pieces`, `Готово ${n} из ${NEED}`)}">${Array.from({ length: NEED }, (_, i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</div><small>${whole ? K.whole[ru()] : (full ? say('Tomorrow: ', 'Завтра: ') : say('Next: ', 'Дальше: ')) + step(n + 1)}</small></div></div>
+        key: 'grown', name: say('Grown together', 'Вырастили вместе'), got: all, all: KINDS.length, html: `<div class="grw"><i class="grp${whole ? '' : ' soon'}" style="${at(v.kind)}"></i><div><b>${K.name[ru()]}</b><span>${say(`${n} of ${NEED}`, `${n} из ${NEED}`)}</span><div class="grb" role="img" aria-label="${say(`${n} of ${NEED} pieces`, `Готово ${n} из ${NEED}`)}">${Array.from({ length: NEED }, (_, i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</div><small>${whole ? K.whole[ru()] : (full ? say('Tomorrow: ', 'Завтра: ') : say('Next: ', 'Дальше: ')) + step(n + 1)}</small></div></div>
         <p class="grt">${say('Everything your family gets done adds a piece: something bought, a bill paid, a reminder finished. Up to five a day.', 'Каждое дело семьи добавляет кусочек: покупка, оплаченный счёт, выполненное напоминание. До пяти в день.')}</p>
         <div class="albg gr3">${KINDS.map(k => { const m = v.made[k]; return `<span role="img" class="${m ? 'has' : ''}" aria-label="${m ? K && KIND[k].name[ru()] + (m > 1 ? ', ×' + m : '') : say('Not grown yet', 'Ещё не выросло')}"><i class="grp" style="${at(k)}"></i>${m > 1 ? `<em>×${m}</em>` : ''}</span>`; }).join('')}</div>` }; },
     get state() { return v; } };
