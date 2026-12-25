@@ -144,7 +144,7 @@ export const TUNE = { beat: .3, long: 11.4 }; // the length of one quaver of the
 MOVES.strum = {
   d: 13, long: .35, hobby: 1, start: d => { d.idle = null; d.act.mem.n = -1; }, end: d => { lute(d).visible = false; for (const m of note(d)) { m.life = 9; m.visible = false; } },
   f(p, k, d, a) {
-    const g = lute(d), m = a.mem, e = ss(0, .35, k) * (1 - ss(12.6, 13, k)), t = k - .6, play = ss(.5, .7, k) * (1 - ss(TUNE.long + .5, TUNE.long + .7, k)), b = t / TUNE.beat, n = floor(b), f = b - n, bar = sin(b / 3 * PI), hit = exp(-f * 5) * (n % 3 === 0 ? 1 : .6);
+    const g = lute(d), m = a.mem, e = ss(0, .35, k) * (1 - ss(12.6, 13, k)), t = k - .6, play = ss(.5, .7, k) * (1 - ss(TUNE.long + .2, TUNE.long + .4, k)), b = t / TUNE.beat, n = floor(b), f = b - n, bar = sin(b / 3 * PI), hit = exp(-f * 5) * (n % 3 === 0 ? 1 : .6);
     face(p, k > 12.1 ? 'grin' : n % 24 > 15 ? 'grin' : 'bliss'); p.hz = .085 * bar * play; p.bz = -.04 * bar * play; p.hy = -.12 * e; p.hx = .03 + .03 * hit * play; p.by = .035 * abs(sin(b / 3 * PI * 1)) * play; p.fr = max(0, sin(b * PI * 2 / 3)) * .055 * play; p.sq += .014 * hit * play; p.blush = max(p.blush || 0, .6);
     const C = V(-.27, .53, .665 + d.front), q = -.96; g.position.copy(C); g.rotation.set(.04, 0, q + .02 * bar); pop(g, k, 13); const N = r => V(-sin(q) * r, cos(q) * r, 0).add(C), grip = N(.5 + .07 * sin(n * 1.7) * play), str = N(.02);
     hands(p, [-(str.x - .02), str.y + .02 + (.055 - .11 * f) * play * (n % 3 === 1 ? .5 : 1) - UP, str.z + .06], [grip.x + .02, grip.y - .03 - UP, grip.z - .03], e);

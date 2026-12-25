@@ -1,5 +1,5 @@
 {
- "version": "2026.12.25-adt",
+ "version": "2026.12.25-adu",
  "minNative": 9,
  "latestNative": 16,
  "apkUrl": "https://github.com/NIKOLSWORD/Domo/releases/latest/download/DOMO-Android.apk",
@@ -11,8 +11,8 @@
    "url": "about.html"
   },
   "android-device.js": {
-   "sha256": "d81c609799ea229f9f2e14e7d0144bbf21ba51c30a56b9bda64f1a9d030d11ea",
-   "size": 28035,
+   "sha256": "d45feb2e54f917aa1dfed46074c6e901d811b7c022af49fedc19e4c56c9a745d",
+   "size": 28254,
    "url": "android/android-device.js"
   },
   "apple-touch-icon.png": {
@@ -56,13 +56,13 @@
    "url": "icon-maskable.png"
   },
   "index.html": {
-   "sha256": "abc9a456b7588f67d10de325d0d2506d3d1e99fc6e89bb741f1b77318d91ad3d",
-   "size": 782506,
+   "sha256": "c3b85bc4cd8211a146d0122b8ee4b968a1e469733e75c6a16abd9b394abb5c5f",
+   "size": 784841,
    "url": "android/index.html"
   },
   "manifest.webmanifest": {
-   "sha256": "e3f90c84a73f35276cceacf5495fc12d8b904da2387d403a7a9d7f4b2f2bf1ba",
-   "size": 580,
+   "sha256": "b936bc9f0d53539f85cd10d780e2287c3f2ab6033904d082689ba532c5d18814",
+   "size": 1022,
    "url": "manifest.webmanifest"
   },
   "map-picker.js": {
@@ -160,50 +160,55 @@
    "size": 913,
    "url": "wake-microphone.js"
   },
-  "world/cooler-5616018d.js": {
+  "world/cooler-b50d3258.js": {
    "sha256": "758e2da91e9ef5233626d4af69e6f71a48869fce7b41518829dc03b600d3ff1b",
    "size": 45243,
-   "url": "world/cooler-5616018d.js"
+   "url": "world/cooler-b50d3258.js"
   },
-  "world/domo-5616018d.js": {
-   "sha256": "bb375367c22fe2240c82a7d2170ce497b005dccd7d1628b57cdf6ff62e4bb364",
-   "size": 129842,
-   "url": "world/domo-5616018d.js"
+  "world/domo-b50d3258.js": {
+   "sha256": "3d9e3c3972f757abb9acc0e96e3e82c38d9f5ffaaf99cc0085e5cd83b82a9787",
+   "size": 130223,
+   "url": "world/domo-b50d3258.js"
   },
-  "world/domo-cat-5616018d.js": {
-   "sha256": "1bb5a9c3e2f1eb4aa357675a285704a83150202db05e2e416ebb98bfc5f643e1",
+  "world/domo-cat-b50d3258.js": {
+   "sha256": "e731f5808f7f7cf8f58102b22acb8b1cbade72f209bf88a0dfe159b18989fad9",
    "size": 18456,
-   "url": "world/domo-cat-5616018d.js"
+   "url": "world/domo-cat-b50d3258.js"
   },
-  "world/domo-food-5616018d.js": {
+  "world/domo-food-b50d3258.js": {
    "sha256": "16212888158e167b412f77822b506cbaf5554bd2ad263262885fd7423880786d",
    "size": 14268,
-   "url": "world/domo-food-5616018d.js"
+   "url": "world/domo-food-b50d3258.js"
   },
-  "world/domo-fridge-5616018d.js": {
-   "sha256": "a4c90af3adcd0e4072cd4e74fa07bd9210a3a313a9eb65638b840f40f6b973e8",
+  "world/domo-fridge-b50d3258.js": {
+   "sha256": "ae220e0b466b0a9833a98d1d76bd52aa83818440b63552666aebfa99894995b8",
    "size": 15322,
-   "url": "world/domo-fridge-5616018d.js"
+   "url": "world/domo-fridge-b50d3258.js"
+  },
+  "world/domo-hobby-b50d3258.js": {
+   "sha256": "bf55c971d76479a8cd7d93ffe9d21bd2649f063c4a8b4d818414b500284e5476",
+   "size": 24475,
+   "url": "world/domo-hobby-b50d3258.js"
   },
   "world/domo-make-2035624a.js": {
    "sha256": "2035624a83b1618d0b8f971d4bd4faee4c15d491d3b430db358b4be7143a13df",
    "size": 5434,
    "url": "world/domo-make-2035624a.js"
   },
-  "world/domo-pal-5616018d.js": {
-   "sha256": "fada862370498597808154380d3fd27926b3030e85def534a3e328cb70f26aae",
+  "world/domo-pal-b50d3258.js": {
+   "sha256": "20f80cbc6b686a42bf1da26311ab24046b81895c7affdb582dc141c29145da1f",
    "size": 14915,
-   "url": "world/domo-pal-5616018d.js"
+   "url": "world/domo-pal-b50d3258.js"
   },
-  "world/domo-place-5616018d.js": {
+  "world/domo-place-b50d3258.js": {
    "sha256": "b289a0ab8efad1cec1f6fce0307790c82b0b07511a51fd8e03862f1096f2362f",
    "size": 22601,
-   "url": "world/domo-place-5616018d.js"
+   "url": "world/domo-place-b50d3258.js"
   },
-  "world/domo-play-5616018d.js": {
-   "sha256": "9289c7c49c8677709086d2d44bb38ae4ddce83570579fce6222c8e77c6092f01",
+  "world/domo-play-b50d3258.js": {
+   "sha256": "4ac87796fa5fc2ff7c6bc70c635ccd568fa5bfd119e06d0736ea1b86c03d4e0f",
    "size": 41384,
-   "url": "world/domo-play-5616018d.js"
+   "url": "world/domo-play-b50d3258.js"
   },
   "world/domo-shape-da7b8990.js": {
    "sha256": "da7b899068178510064f2d611bbf4a1ab45c96a6c79d620313dfd9b5b6a9f623",
@@ -215,25 +220,25 @@
    "size": 206286,
    "url": "world/domo-skin-fc7bf85a.js"
   },
-  "world/domo-sky-5616018d.js": {
-   "sha256": "e6853a1768c2e60bd751b696d5eab3364d2b13650b0381f7b359c002a4a2fdc5",
+  "world/domo-sky-b50d3258.js": {
+   "sha256": "5b4933e0a25cc054ff2757255bc66d068f1db6a807fcbfea7de3b97f23472a9e",
    "size": 45267,
-   "url": "world/domo-sky-5616018d.js"
+   "url": "world/domo-sky-b50d3258.js"
   },
-  "world/domo-snow-5616018d.js": {
+  "world/domo-snow-b50d3258.js": {
    "sha256": "cec12b7470cb92b052256963fbda5d21a9d21d74c655f9373604d0ac6d5538ca",
    "size": 6713,
-   "url": "world/domo-snow-5616018d.js"
+   "url": "world/domo-snow-b50d3258.js"
   },
-  "world/domo-sound-5616018d.js": {
-   "sha256": "bc6ef0bb6fc2ed490442a37b655074b7443bae8e122153fd9eb4bea462b7aa77",
-   "size": 13984,
-   "url": "world/domo-sound-5616018d.js"
+  "world/domo-sound-b50d3258.js": {
+   "sha256": "ba76313aabc5724f9422c9d41a3ef4eb9e805b846979d360f0058c08d0e400f5",
+   "size": 14761,
+   "url": "world/domo-sound-b50d3258.js"
   },
-  "world/domo-wear-5616018d.js": {
+  "world/domo-wear-b50d3258.js": {
    "sha256": "ab0e9c05254f72d9528f1cb1d6d7fc9498cb2a533c32808960a82dcdab6665aa",
    "size": 49511,
-   "url": "world/domo-wear-5616018d.js"
+   "url": "world/domo-wear-b50d3258.js"
   },
   "world/s1/birds.mp3": {
    "sha256": "b92da7722d229c48c0c41185e0653c8581846346108712b39e38223ae98fcbdc",
@@ -280,10 +285,15 @@
    "size": 46800,
    "url": "world/s1/wind.mp3"
   },
-  "world/scene-5616018d.js": {
-   "sha256": "86c7cbd04b4b817bcfb6574760a730131b05a2fe25712da590070d438e85e437",
-   "size": 38413,
-   "url": "world/scene-5616018d.js"
+  "world/s2/hobby.mp3": {
+   "sha256": "84c7e4f40b57a331fc5e80a27eccf453019e67ef32d8fe5a3cb9d2c15c68b990",
+   "size": 85920,
+   "url": "world/s2/hobby.mp3"
+  },
+  "world/scene-b50d3258.js": {
+   "sha256": "830da0c66d21180a546abd2bec6a58fe3a314b7f88635bedc5c6c776edd4531f",
+   "size": 41253,
+   "url": "world/scene-b50d3258.js"
   },
   "world/three-1cf3b209.js": {
    "sha256": "1cf3b209c3397f50480f13a6360627927e338a91af983251daa4b7b1ebedcd9f",
@@ -319,6 +329,11 @@
    "sha256": "41d783929a06131e7026791902e69aac1300a71c520b15106b50e6c4f72d8951",
    "size": 21804,
    "url": "world/v1/cooler-up.webp"
+  },
+  "world/v1/cozy.webp": {
+   "sha256": "0e935ca21be812c2a4dadde9eead0a007ada1b30eee2b697745e93bb3fd11f0d",
+   "size": 44102,
+   "url": "world/v1/cozy.webp"
   },
   "world/v1/domo-peek-night.webp": {
    "sha256": "77f2063a2b2a39e1505e31a3601045ba83792535146c3fb618ba8ca19f274e55",
@@ -390,10 +405,10 @@
    "size": 31834,
    "url": "world/v1/games.webp"
   },
-  "world/v1/news.webp": {
-   "sha256": "dec7bf33ab8174883829a8aa9477268732b136b3c7ec9b9a9ad6453d49d9052c",
-   "size": 38672,
-   "url": "world/v1/news.webp"
+  "world/v1/news2.webp": {
+   "sha256": "73525c666f34c09b0c7c5e0ea8e59d54e29784c4c771ccc52df721e6bed0bac3",
+   "size": 45096,
+   "url": "world/v1/news2.webp"
   },
   "world/v1/p-autumn.webp": {
    "sha256": "da367e8b3ff0101446ee14d922d5799ed26a51e00bbd515bab161b37be3e0689",
