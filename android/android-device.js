@@ -152,7 +152,7 @@ function androidTap(event) {
   if (!event.isTrusted || document.hidden || event.target.closest?.('[data-feel]')) return;
   const el = event.target.closest?.('button,summary,a[href],[role=button],[role=switch],.switch,.tab,.row.info,.mrow.tap,[data-sw],[data-date],select,input[type=checkbox],input[type=radio]');
   if (!el || el.matches(':disabled,[aria-disabled=true]') || el.closest('[inert]')) return;
-  buzz(el.matches('.tab,.switch,[role=switch],input') ? 'light' : 'soft');
+  buzz(el.matches('[data-tick],[data-remdone]') ? 'ok' : el.matches('.tab,.switch,[role=switch],input') ? 'light' : 'soft'); // the phone leaves out a second one within 45 ms, so the first must be the right one
 }
 document.addEventListener('click',androidTap,true);
 document.addEventListener('change',e=>{if(e.target.matches('select,input[type=radio],input[type=checkbox]')) androidTap(e)},true);
