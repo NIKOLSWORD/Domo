@@ -9,6 +9,7 @@ const SCORE = {
   wave: [[.12, '~hey|la']], write: [[.36, 'pencil', .55], [1.85, '?mhm|hm']], tick: [[.16, '?yay|wee|ooh|la|mhm']], pay: [[1.3, 'coins', .9], [1.56, 'coins', .5, 1.12], [1.85, '?ooh|mhm']], ring: [[.08, 'bell', .8], [1.05, 'bell', .55]],
   lamp: [[2.15, '~ooh|mhm|la']], warm: [[.2, '~brr', .8], [1.7, '~ah']], cook: [[.4, 'pot', .7], [.95, '~la|hm'], [1.95, 'pot', .5, 1.07], [3.2, '~yum1|yum2']], no: [[.08, '~nuhuh']], love: [[.12, '~aww|laugh|wee']],
   party: [[.2, '~ooh|wow'], [2.45, '~yay|wee']], shake: [[.04, '~brr']], giggle: [[.02, '~' + LAUGH]], fridge: [[.12, 'fall', .6], [.42, '~whoa|ooh|uhoh']], push: [[.1, '~hm|mhm']],
+  point: [[.08, '~hey|ooh|wow']], unwrap: [[.3, '~ooh|hup', .8], [.9, 'cloth', .7], [1.2, 'cloth', .35, 1.3], [1.55, 'cloth', .35, 1.4], [1.62, '~hmm|hm', .7], [1.98, 'twinkle', .8], [2.04, 'cloth', .6, 1.2], [2.3, '~wow|tada|yay', .95]],
   juggle: [[.95, '~hup', .7]], sweep: [[3.4, '?la|hm', .6], [8.15, '~ah|mhm', .8]], read: [[.5, 'page2', .55], [4.1, 'page1', .8], [5.65, '~giggle1|giggle3', .8], [7.6, 'page2', .8], [9.05, '~ooh', .75], [11, 'book', .8]],
   tea: [[.35, '~mm2|hm', .7], [3.6, 'gulp', .45], [3.95, 'gulp', .4, 1.07], [4.66, '~ah', .8], [6.95, 'gulp', .45], [7.25, 'gulp', .4, 1.07], [8, '?mm1|mm2', .7]], five: [[.1, '~hey|ooh']], blow: [[.5, '?hm']], gaze: [[.55, '?ooh|wow']], slide: [[.95, 'brush', .5]], change: [[.12, '~ooh|hm|mhm']] };
 /** The weather shows. */
