@@ -1079,7 +1079,7 @@ body.peek:not(.live) #sky{-webkit-mask-image:linear-gradient(#000 80%,transparen
 .two{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}.two .pb{flex:0 1 auto}.two.eq .pb{flex:1 1 auto}
 .pg .ask2{flex-wrap:wrap;gap:0 10px;padding:4px 0 10px;transition:transform .22s ease-in,opacity .22s}.pg .ask2 .t{flex:1 1 auto;max-width:100%}.pg .ask2 .yn{display:flex;gap:8px;margin-left:auto}.ask2.okd{transform:translateX(40px);opacity:0}.ask2.out{transform:translateX(-40px);opacity:0}
 .newsrow{margin-top:14px}.newsrow .row .t{display:flex;align-items:center;gap:12px;padding:6px 0;min-width:0}.newsrow .t b{color:var(--orange-t);font-weight:620}.newsrow .nwi{--s:52px}
-.nwi{--s:76px;flex:none;width:var(--s);height:var(--s);background:url(world/v1/news3.webp) calc(var(--n)*var(--s)*-1) 0/calc(var(--s)*7) var(--s) no-repeat}
+.nwi{--s:76px;flex:none;width:var(--s);height:var(--s);background:url(world/v1/news4.webp) calc(var(--n)*var(--s)*-1) 0/calc(var(--s)*8) var(--s) no-repeat}
 /* what Domo brings home: the find close up, and the album */
 .fnd{text-align:center;padding:6px 0 4px}.fnp{position:relative;width:min(236px,62vw);aspect-ratio:1;margin:0 auto;background:radial-gradient(closest-side,rgba(255,206,120,.55),rgba(255,206,120,.2) 58%,rgba(255,206,120,0))}
 .fnp i,.fnp img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;background-repeat:no-repeat}.fnp img{opacity:0;transition:opacity .25s}.fnp.on img{opacity:1}.fnp.on i{opacity:0;transition:opacity .2s .15s}
@@ -1104,7 +1104,7 @@ body.peek:not(.live) #sky{-webkit-mask-image:linear-gradient(#000 80%,transparen
 .pg .low.out{transition:opacity .2s,transform .2s;opacity:0;transform:translateX(18px)}
 .pg .sw{flex:none}
 .pg .row.leave,.pg .row.gone{min-height:0;border-color:transparent}.pg .row.leave .tk{height:0}
-.notes .pg{margin-top:34px}.notes .hline{display:block;width:100%;padding:10px 0 4px}.notes .hline+.pl{margin-top:12px}
+.notes .pg{margin-top:34px}.notes .hline{display:block;width:100%;padding:10px 0 4px}.notes .hline.new{padding-left:19px}.notes .hline.new::before{top:21px}.notes .hline+.pl{margin-top:12px}
 .ro-list .tk,.ro-list [data-clear],.ro-list [data-lowadd],.ro-list [data-lowno],.ro-reminders [data-remdone],.ro-reminders [data-rem-add],.ro-reminders [data-dateadd],.ro-reminders [data-place-done],.ro-money [data-billpay],.ro-money [data-incgot],.ro-spent [data-exp-add],.ro-spent [data-scan],.ro-spent [data-budget-edit]{display:none!important}
 .pg .selw{position:relative;display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:-9px 0;max-width:100%;font-weight:600;color:var(--orange-t);border-radius:8px}.pg .selw svg{width:18px;height:18px;flex:none}.pg .sel{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;-webkit-appearance:none;appearance:none;cursor:pointer}.pg .selw:active{opacity:.6}.pg .selw:has(:focus-visible){outline:2px solid var(--orange-t);outline-offset:2px}
 .ro-money [data-incadd],.ro-money [data-billadd],.ro-money [data-debtadd],.ro-money [data-repay]{display:none!important}
@@ -1418,7 +1418,7 @@ try {
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.25-adv';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.25-adw';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -7612,8 +7612,9 @@ document.addEventListener('visibilitychange', () => {
 setInterval(() => { if (!document.hidden && !busy && S) call('state', null, { silent: true }).then(prefetch).catch(() => {}); }, 30000);
 
 // ---------- what's new, versions, the Android app ----------
-/** What changed, newest first: [version, picture in news3.webp, title, text, where its button leads]. Shown once after an update and any time from the menu. */
+/** What changed, newest first: [version, picture in news4.webp, title, text, where its button leads]. Shown once after an update and any time from the menu. */
 const NEWS = [
+  ['2026.12.25-adw', 7, ['Light and shadow', 'Свет и тени'], ['Domo and the cat cast soft shadows now, and they follow the sun and the moon. At night the lamp lights up everything around it.', 'Домо и кот теперь отбрасывают мягкие тени, и те движутся вслед за солнцем и луной. Ночью фонарь освещает всё вокруг.']],
   ['2026.12.25-adv', 6, ['Domo’s finds', 'Находки Домо'], ['Every morning he brings something home from his walk. Tap the bundle beside him: there are a hundred things for the album, and some of them turn up only on one day of the year.', 'Каждое утро он что-нибудь приносит с прогулки. Коснитесь узелка рядом с ним. В альбоме место для ста находок, и некоторые попадаются только раз в году.'], 'finds'],
   ['2026.12.25-adu', 5, ['Cozy moments', 'Уютные минутки'], ['Leave Domo in peace and he finds something to do: tea, a book, juggling or his panduri. During a visit you can ask for each under Cozy.', 'Оставьте Домо в покое, и он найдёт себе занятие: чай, книга, жонглирование или пандури. В гостях у него всё это есть в разделе «Уют».'], 'cozy'],
   ['2026.12.25-adt', 4, ['Updates in one place', 'Обновления в одном месте'], ['Menu, App & updates: which version you have, a check for a newer one, and Domo for Android.', 'Меню, «Приложение и обновления»: какая у вас версия, есть ли новая, и Домо для Android.']],
