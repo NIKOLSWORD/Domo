@@ -3500,8 +3500,11 @@ function viewToday() { // one sentence, who is asking, today's plan; the notes a
   const plan = now.length ? heads(localLabel('Today', 'Сегодня')) + `<ul>${now.map(r => remRow(r, geoDay(r.ts) < today)).join('')}</ul>`
     : next ? heads(localLabel('Next', 'Дальше')) + `<ul>${remRow(next, true)}</ul>` : '';
   const fresh = !(S.items || []).length && !R.length && !(S.money?.bills || []).length;
-  return `<div class="pg"><p class="lead">${todayLead()}${SCN.go?.speaks ? ` <button type="button" class="tell" data-tell aria-label="${localLabel('Domo tells you about the day', 'Домо расскажет про день')}">${lineIcon('loud')}</button>` : ''}</p>${findRow() || newsRow()}${fresh ? `<p class="say">${localLabel('Hold the microphone or type below: “buy milk and bread”, “remind me to call Mom at six”, “spent 40 on taxi”.', 'Удерживайте микрофон или пишите внизу: «купить молоко и хлеб», «напомни позвонить маме в шесть», «потратили 40 на такси».')}</p>` : ''}${viewPending()}${plan}${installBanner()}</div>`;
+  return `<div class="pg"><p class="lead">${todayLead()}${canTell() ? ` <button type="button" class="tell" data-tell aria-label="${localLabel('Domo tells you about the day', 'Домо расскажет про день')}">${lineIcon('loud')}</button>` : ''}</p>${findRow() || newsRow()}${fresh ? `<p class="say">${localLabel('Hold the microphone or type below: “buy milk and bread”, “remind me to call Mom at six”, “spent 40 on taxi”.', 'Удерживайте микрофон или пишите внизу: «купить молоко и хлеб», «напомни позвонить маме в шесть», «потратили 40 на такси».')}</p>` : ''}${viewPending()}${plan}${installBanner()}</div>`;
 }
+/** Can Domo tell the day? Before the view is there the phone remembers it from last time, so that nothing on the page moves when he wakes up. */
+const canTell = () => SCN.go ? SCN.go.speaks : /"hi":1\b/.test(store.get('nest_talk') || '');
+const tellDay = (n = 60) => { if (SCN.go) SCN.go.tell(); else if (n) setTimeout(tellDay, 200, n - 1); };
 /** A dish inside a sentence: borscht, but Caesar salad. */
 const dishIn = s => /^\p{Lu}\p{Ll}/u.test(s) && !/^(Caesar|Greek|Georgian|Russian|Italian|French|Thai|Mexican|Spanish|Turkish|Japanese|Chinese|Korean|Indian|Asian|Megrelian|Imeretian|Adjarian|Olivier|Moroccan|Armenian|Ukrainian|German|American|English|Hungarian|Polish|Swedish|Vietnamese|Lebanese|Mediterranean|Kyiv|Kiev|Viennese|Waldorf|Stroganoff|Uzbek|Tatar|Estonian)\b/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s;
 /** A bill inside an English sentence: "the electricity bill", "the car loan", but "Netflix". */
@@ -6674,7 +6677,7 @@ $('view').addEventListener('click', e => {
   const pday = e.target.closest('[data-pday]'); if (pday) { uiSound('light'); PLAN.day = +pday.dataset.pday; return render(); }
   if (e.target.closest('[data-note-add]')) { uiSound('light'); return newNote(); }
   const go = e.target.closest('[data-go]'); if (go) { const to = go.dataset.go; uiSound('light'); if (go.dataset.owe) MONEY.side = go.dataset.owe; return goPart(to, go.dataset.part); }
-  if (e.target.closest('[data-tell]')) return SCN.go?.tell();
+  if (e.target.closest('[data-tell]')) return tellDay();
   const ig = e.target.closest('[data-incgot]'); if (ig) { e.stopPropagation(); uiSound('pay'); return incomeReceived(+ig.dataset.incgot); }
   const bp = e.target.closest('[data-billpay]'); if (bp) { e.stopPropagation(); return billPaid(+bp.dataset.billpay, bp.closest('.row')); }
   if (e.target.closest('[data-billadd]')) return billForm();
@@ -7726,7 +7729,7 @@ const NEWS = [
   ['2026.12.25-adq', 3, ['Domo has a voice', 'У Домо есть голос'], ['He talks, giggles and hums, and everything he does can be heard. The switch is under Menu, Preferences.', 'Он говорит, хихикает и напевает, и слышно всё, что он делает. Выключатель: Меню, «Опции».']]
 ];
 const VER = APP_VERSION.replace(/^\w+ /, ''), SITE = 'https://nikolsword.github.io/Domo/', onAndroid = /Android/i.test(navigator.userAgent), appHere = () => Number(window.DomoAndroid?.nativeVersion?.() || 0);
-const APPNEWS = [18, 4, ['A new Domo for Android', 'Новый Домо для Android'], ['The picture reaches the top edge, dark mode follows the phone and updates install from here. Hold his icon for shortcuts.', 'Картина до самого края, тёмная тема как на телефоне, обновления ставятся отсюда. Удерживайте значок Домо: там быстрые действия.']];
+const APPNEWS = [18, 4, ['A new Domo for Android', 'Новый Домо для Android'], ['The picture reaches the top edge, dark mode follows the phone, touches feel finer, and updates install from here. Once Domo can speak, he also reads your notes aloud. Hold his icon for shortcuts.', 'Картина до самого края, тёмная тема как на телефоне, вибрация тоньше, а обновления ставятся отсюда. Когда Домо научится говорить, он прочтёт вслух и записки. Удерживайте значок Домо: там быстрые действия.']];
 const newsTop = NEWS[0][0] > VER ? NEWS[0][0] : VER; let newsFrom = store.get('nest_news'); // whoever used Domo before is told what is new; on a new phone there is nothing to tell yet
 if (!newsFrom) { const known = ['nest_token', 'nest_nseen', 'nc_snap'].some(k => store.get(k)); store.set('nest_news', newsFrom = known ? '2026.12.24' : newsTop); if (!known) store.set('nest_news_app', String(appHere())); }
 const ofApp = all => appHere() >= APPNEWS[0] && (all || Number(store.get('nest_news_app') || 0) < APPNEWS[0]) ? [APPNEWS] : [];
@@ -7737,7 +7740,7 @@ function newsRow() {
 }
 /** Without the moving Domo his bundle is a line on Today. */
 function findRow() {
-  if (SCN.d || !SCN.go?.found?.due) return '';
+  if (!document.body.classList.contains('still') || !SCN.go?.found?.due) return '';
   return `<div class="rows newsrow"><div class="row"><button type="button" class="t" data-bundle><i class="nwi" style="--n:6"></i><span><b>${localLabel('Domo found something', 'Домо что-то нашёл')}</b><small>${localLabel('Have a look in his bundle.', 'Загляните в его узелок.')}</small></span></button></div></div>`;
 }
 /** The album in the menu: how much is in it, or that something is waiting. */
@@ -8519,7 +8522,7 @@ $('adminBox').addEventListener('click', e => {
 (() => {
   const scene = document.querySelector('.scene'), root = document.documentElement; let on = false;
   const look = () => { if (root.classList.contains('locked')) return; const now = scene.getBoundingClientRect().bottom < $('clockbar').offsetHeight + 6; if (now !== on) document.body.classList.toggle('under', on = now); };
-  addEventListener('scroll', look, { passive: true }); addEventListener('resize', look);
+  addEventListener('scroll', look, { passive: true }); addEventListener('resize', look); if (window.ResizeObserver) new ResizeObserver(look).observe(scene); // the picture gets lower on the other pages, also without scrolling
 })();
 
 // ---------- pull down to refresh (stays on the same page) ----------
@@ -8925,7 +8928,7 @@ function googleButton(el, link) {
 
 try { history.scrollRestoration = 'manual'; } catch (e) {} // Back closes a window; the page under it stays where it is
 // ---------- 🏠 the view with Domo: his files come once the page is usable, and nothing waits for them ----------
-const WORLD = {"three":"three-1cf3b209.js","domo-make":"domo-make-5bdda191.js","domo-shape":"domo-shape-da7b8990.js","domo-skin":"domo-skin-fc7bf85a.js","domo":"domo-c190be3a.js","domo-pace":"domo-pace-c190be3a.js","domo-arms":"domo-arms-c190be3a.js","domo-place":"domo-place-c190be3a.js","domo-light":"domo-light-c190be3a.js","domo-snow":"domo-snow-c190be3a.js","scene":"scene-c190be3a.js"}; // written by tools/build-world.mjs
+const WORLD = {"three":"three-1cf3b209.js","domo-make":"domo-make-5bdda191.js","domo-shape":"domo-shape-da7b8990.js","domo-skin":"domo-skin-fc7bf85a.js","domo":"domo-6457bd47.js","domo-pace":"domo-pace-6457bd47.js","domo-arms":"domo-arms-6457bd47.js","domo-place":"domo-place-6457bd47.js","domo-light":"domo-light-6457bd47.js","domo-snow":"domo-snow-6457bd47.js","scene":"scene-6457bd47.js"}; // written by tools/build-world.mjs
 function startWorld() {
   if (startWorld.on || !WORLD.scene) return; startWorld.on = 1;
   const go = () => {
