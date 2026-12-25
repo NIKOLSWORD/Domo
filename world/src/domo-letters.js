@@ -87,7 +87,7 @@ export const hueOf = ch => { const i = GLYPHS.of.indexOf(ch); return (i * 5 + (i
 // ---------- where they hide ----------
 /** Place, size, how it stands; how close others may come. The places have names, so that he can speak about them. */
 export const SPOTS = {
-  post: { at: [-2.04, 0, .92], size: .44, turn: [-.12, .34, -.14], far: .3, sink: .03 },
+  post: { pole: 1, at: [.05, .92, .2], low: .62, size: .42, turn: [0, .14, -.14] }, // clings to the lamp post, above the ferns; in the snow below the signpost
   front: { at: [.68, 0, .86], size: .44, turn: [-.12, -.26, .24], far: .24, sink: .06 },
   behind: { at: [-1.14, 0, -.6], size: .5, turn: [0, .1, .12], far: .02 },
   roof: { on: 'head', at: [-.5, .72, .06], size: .36, turn: [0, .12, .3], far: 0 },
@@ -123,7 +123,7 @@ export class Abc {
   }
   /** May it be seen right now? It ducks away when somebody needs its place. */
   room(h) {
-    const d = this.d, q = h.is, a = d.act?.name; if (/peek|cup|ball/.test(d.framed) || a === 'wx' || a === 'change' || d.solo || this.game || this.word) return false;
+    const d = this.d, q = h.is, a = d.act?.name; if (/peek|cup|ball/.test(d.framed) || a === 'wx' || a === 'change' || d.solo || this.game || this.word || q.pole && !d.post) return false;
     if (q.on) return !d.wear.suit && !d.wear.party && !d.slip && !(d.over > .05) && a !== 'lift' && a !== 'tumble' && d.mood !== 'sleep'; if (q.fly) return !(d.gust > .3) && !d.house?.g?.is?.air; const near = (x, z, r) => hypot(x - h.p.x, z - h.p.z) < r + q.far; if (!q.far) return true;
     if (a !== 'learn' && near(d.s.px || 0, d.s.pz || 0, .66 + .8 * (d.cut.wide || 0)) || d.astray && near(d.at.x, d.at.z, .7)) return false; const C = d.sky?.cat, G = d.house?.g; if (C?.g.visible && near(C.at.x, C.at.z, .24) || G?.g?.visible && near(G.at.x, G.at.z, .2)) return false; const S = d.sky?.mind; return !(S?.toy && h.where === 'front') && !(d.fridge?.mode && d.fridge.mode !== 'gone' && d.fridge.mode !== 'stand' && h.where === 'behind');
   }
@@ -137,32 +137,36 @@ export class Abc {
     const d = this.d, B = pot(), g = new T.Group(), H = ball(1, 30, 24), P = H.attributes.position; for (let k = 0; k < P.count; k++) { const y = P.getY(k), q = y < 0 ? 1 - .2 * y * y : 1; P.setXYZ(k, P.getX(k) * .3 * q, y * (y < 0 ? .39 : .33), P.getZ(k) * .3 * q); } H.computeVertexNormals(); add(B, H, HUES[i % 6]); add(B, new T.ConeGeometry(.045, .05, 14), HUES[i % 6], [0, -.405, 0]); add(B, new T.CylinderGeometry(.006, .006, .16, 6), '#F4E6D2', [0, -.5, 0]); done(B, d, g, { gloss: 1 }); g.visible = false; d.scene.add(g); return g;
   }
   /** One balloon with a letter goes up behind him. */
-  rise(ch, x, z = -.8) { let k = this.kites.find(q => !q.on); if (!k) { if (this.kites.length > 6) return null; k = { g: this.balloon(this.kites.length) }; this.kites.push(k); } Object.assign(k, { on: 1, L: this.get(ch), ch, x, z, y: -.55, v: .5 + random() * .12, w: random() * 9, shy: -9, t: 0 }); return k; }
+  rise(ch, x, z = -.8) { let k = this.kites.find(q => !q.on); if (!k) { if (this.kites.length > 7) return null; k = { g: this.balloon(this.kites.length) }; this.kites.push(k); } Object.assign(k, { on: 1, L: this.get(ch), ch, x, z, y: -.55, v: .5 + random() * .12, w: random() * 9, shy: -9, t: 0 }); return k; }
   drop(k) { k.on = 0; k.g.visible = false; if (k.L) this.free(k.L); k.L = null; }
   /** want: the letter he looks for; pool: others that may fly by; need: how many he must catch. */
-  start(o) { this.finish(); this.game = { ...o, got: 0, next: this.t + .5, since: 0, miss: 0 }; this.d.stop(); }
-  finish() { this.game = null; for (const k of this.kites) if (k.on) this.drop(k); if (this.d.act?.name === 'snatch') this.d.stop(); }
+  start(o) { this.finish(); this.clear(); this.game = { ...o, got: 0, next: this.t + .5, since: 0, miss: 0 }; this.d.stop(); }
+  finish() { this.game = null; for (const k of this.kites) if (k.on === 1) { if (this.d.calm) this.drop(k); else k.v = max(k.v, 2.6); } /* the others fly off */ if (this.d.act?.name === 'snatch') this.d.stop(); }
   /** A finger on the picture while the balloons fly. */
   tap(px, py) {
-    if (!this.game) return false; const d = this.d; let best = null, q0 = 1; for (const k of this.kites) if (k.on && !k.off && k.t > .3) { const a = d.playbox.page(V(k.x, k.y + .3, k.z)), l = hypot((a.x - px) / max(30, a.k * .42), (a.y - py) / max(44, a.k * .78)); if (l < q0) { q0 = l; best = k; } }
+    if (!this.game) return false; const d = this.d; let best = null, q0 = 1; for (const k of this.kites) if (k.on === 1 && !k.off && k.t > .3) { const a = d.playbox.page(V(k.x, k.y + .3, k.z)), l = hypot((a.x - px) / max(30, a.k * .42), (a.y - py) / max(44, a.k * .78)); if (l < q0) { q0 = l; best = k; } }
     if (!best) return false; const G = this.game; if (best.ch !== G.want) { best.shy = this.t; this.nope = this.t; G.miss++; d.onLetter?.('wrong', best.ch, best.x); return true; }
-    best.off = 1; best.g.visible = false; const at = V(best.x, best.y + .62, best.z); this.burst(at, 9); d.onLetter?.('pop', best.ch, best.x); best.from = V(best.x, best.y, best.z); G.got++; for (const k of this.kites) if (k.on && k !== best && k.ch === G.want) k.v = 1.5; d.do(G.got >= G.need ? 'learn' : 'snatch', { ch: best.ch, L: best.L, fall: best.from, last: G.got >= G.need, kite: best }); best.L = null; best.on = 0; best.off = 0; return true;
+    best.off = 1; best.g.visible = false; const at = V(best.x, best.y + .62, best.z); this.burst(at, 9); d.onLetter?.('pop', best.ch, best.x); best.from = V(best.x, best.y, best.z); G.got++; for (const k of this.kites) if (k.on === 1 && k !== best && k.ch === G.want) k.v = 1.5; d.do(G.got >= G.need ? 'learn' : 'snatch', { ch: best.ch, L: best.L, fall: best.from, last: G.got >= G.need, kite: best }); best.L = null; best.on = 0; best.off = 0; return true;
   }
 
   // ---------- words ----------
-  /** The place of every letter of a word on the ground before him. */
-  async lay(word) { this.clear(); this.word = word; const L = [...word].map(ch => this.get(ch)); this.row = L.map((l, i) => ({ L: l, i, on: 0, v: 0, y: 0, hop: 0 })); this.d.ample = 1; this.d.reframe(); await Promise.all(L.map(l => l.ready)); if (this.word !== word) return; const gap = .07, sum = L.reduce((q, l) => q + l.w + gap, -gap), s = this.size = min(.5, 1.72 / sum); let x = -sum * s / 2 + (this.d.house?.here ? .16 : .04); for (const [i, l] of L.entries()) { this.row[i].x = x + l.w * s / 2; x += (l.w + gap) * s; } }
-  /** Letter i jumps up from below and lands in its place. */
-  set(i) { const r = this.row[i]; if (!r || r.on) return; r.on = this.t; this.d.dirty = true; }
-  /** All of them hop, one after the other: he reads it. */
-  wave(at = this.t, gap = .22) { this.row.forEach((r, i) => { r.hop = at + i * gap; }); }
-  jump() { this.row.forEach(r => { r.hop = this.t; }); }
-  clear(fly) { if (fly && this.row.length) { this.away = this.t; return; } this.away = 0; for (const r of this.row) this.free(r.L); this.row = []; if (this.word) { this.word = ''; this.d.ample = this.d.sky?.mind?.on ? 1 : 0; this.d.reframe(); } }
+  /** For every letter of the word a balloon comes up behind him; in an arc over his roof they wait for their letters. */
+  lay(word, edge = 0) {
+    this.edge = edge; // css px: from here on to the right buttons lie over the sky
+    this.finish(); this.clear(); const d = this.d, n = word.length, S = d.sky, wet = S?.up > .3 || S?.wet?.(), y = 3.24 + (d.cut.tall || 0) + (d.kind === 'snow' ? .1 : 0), gap = n > 5 ? .53 : n > 4 ? .58 : .66; this.word = word; d.loft = 1.5; d.reframe(); d.stop();
+    this.row = [...word].map((ch, i) => { const u = n > 1 ? i / (n - 1) * 2 - 1 : 0, k = this.kites.find(q => !q.on) || { g: this.balloon(this.kites.length) }; if (!this.kites.includes(k)) this.kites.push(k); k.on = 2; return { ch, i, k, L: this.get(ch), x: (i - (n - 1) / 2) * gap, y: y - (n > 3 ? .42 : .12) * u * u - (i % 2 ? .05 : 0), z: (wet ? 1.5 : .8) + (i % 2 ? .1 : 0), s: n > 5 ? .5 : .56, t0: d.calm ? -9 : this.t + .15 + .1 * i, w: random() * 9, dy: 0, v: 0, on: 0, p: V() }; }); return Promise.all(this.row.map(r => r.L.ready));
+  }
+  /** Letter i flies up from the finger (px on the picture) and hangs itself onto its balloon. */
+  set(i, px) { const r = this.row[i], d = this.d; if (!r || r.on) return false; const S = d.playbox.under(px ?? d.playbox.page(V(r.x, 0, 1.5)).x, d.h - 2, 1.5); r.from = V(S.x, S.y - .3, 1.5); r.by = V((r.x || S.x || .1) > 0 ? 1.75 : -1.75, r.y + .5, r.z + .75); r.on = d.calm ? this.t - 9 : this.t; d.dirty = true; return true; }
+  no() { this.nope = this.t; }
+  jump() { this.row.forEach(r => { r.v += 1.5; }); }
+  /** The whole word is done with, or given up: the balloons fly off, or everything is gone at once. */
+  clear(fly) { if (fly && this.row.length && !this.d.calm) { for (const r of this.row) r.off = r.off || this.t + random() * .25; return; } for (const r of this.row) { this.free(r.L); r.k.on = 0; r.k.g.visible = false; r.k.g.scale.setScalar(1); } this.row = []; if (this.word) { this.word = ''; this.d.loft = 0; this.d.reframe(); } }
 
   /** What he does with his head meanwhile. */
   pose(p) {
     const d = this.d, t = this.t; if (d.act || d.mood !== 'idle') return; const no = t - this.nope; if (no < .8) { const e = ss(0, .1, no) * (1 - ss(.55, .8, no)); face(p, 'ponder', e); p.hy += sin(no * 17) * .2 * e; } else if (this.game) { const k = this.kites.filter(q => q.on && q.y > 1.2).sort((a, b) => (b.ch === this.game.want) - (a.ch === this.game.want))[0]; face(p, 'open'); if (k) { p.lx = clamp((k.x - d.s.px) * .45, -.9, .9); p.ly = clamp((k.y - 1.9) * .4, -.2, .85); p.hy += p.lx * .3; p.hx -= p.ly * .22; } }
-    else if (this.word) { face(p, 'open'); p.ly = -.55; p.hx += .1; const r = [...this.row].reverse().find(q => q.on); if (r) { p.lx = clamp((r.x || 0) * .8, -.7, .7); p.hy += p.lx * .2; } }
+    else if (this.word) { face(p, 'open'); const q = this.row.find(r => !r.on) || this.row[this.row.length - 1]; if (q && !q.off) { p.ly = .8; p.hx -= .15; p.lx = clamp(q.x * .6, -.8, .8); p.hy += p.lx * .22; } }
   }
   step(dt) {
     const d = this.d; this.t += dt; const t = this.t, y0 = this.ground;
@@ -170,16 +174,20 @@ export class Abc {
     let shine = null; for (const h of this.hid) {
       const L = h.L, q = h.is; if (h.held || !L.ok) continue; const on = this.room(h); h.vis = clamp(h.vis + (on ? dt * 2.6 : -dt * 5)); const a = on ? back(h.vis) : h.vis, s = q.size; L.g.visible = h.vis > .01; if (!L.g.visible) { L.shade.visible = false; if (h.kite) h.kite.g.visible = false; continue; }
       let hop = 0, tilt = 0; if (h.vis > .95 && t > h.next) { const k = t - h.next; if (!d.calm) { hop = k < .32 ? sin(k / .32 * PI) * .07 : 0; tilt = sin(k * 21) * .09 * (1 - ss(.2, .7, k)); } if (k < .85) shine = [h, k]; if (k > .9) h.next = t + 5 + random() * 4; } h.near = on;
-      if (q.on) { if (L.g.parent !== d[q.on]) d[q.on].add(L.g); L.g.position.set(q.at[0], q.at[1] + .5 * s * L.h * a + hop - .02 + (d.kind === 'snow' ? .04 : 0), q.at[2]); L.shade.visible = false; } else { const bob = q.fly && !d.calm ? .05 * sin(t * 1.1 + h.w) : 0; L.g.position.set(h.p.x + bob * .8, q.fly ? h.p.y + bob + (1 - h.vis) * 1.6 : y0 + h.p.y + (.5 * L.h * s - (q.sink || 0)) * a + hop - (q.far > .3 ? 0 : (1 - h.vis) * .4), h.p.z); if (!q.fly && !h.p.y) this.under(L, h.p.x, h.p.z, h.vis, hop); }
+      if (q.on) { if (L.g.parent !== d[q.on]) d[q.on].add(L.g); L.g.position.set(q.at[0], q.at[1] + .5 * s * L.h * a + hop - .02 + (d.kind === 'snow' ? .04 : 0), q.at[2]); L.shade.visible = false; }
+      else if (q.pole) { if (d.post) d.along(d.kind === 'snow' ? q.low : q.at[1], L.g.position, q.at[0], q.at[2]); L.g.position.y += hop; L.shade.visible = false; } else { const bob = q.fly && !d.calm ? .05 * sin(t * 1.1 + h.w) : 0; L.g.position.set(h.p.x + bob * .8, q.fly ? h.p.y + bob + (1 - h.vis) * 1.6 : y0 + h.p.y + (.5 * L.h * s - (q.sink || 0)) * a + hop - (q.far > .3 ? 0 : (1 - h.vis) * .4), h.p.z); if (!q.fly && !h.p.y) this.under(L, h.p.x, h.p.z, h.vis, hop); }
       L.g.rotation.set(q.turn[0], q.turn[1], q.turn[2] + tilt); L.g.scale.setScalar(max(.001, s * (q.fly ? 1 : a)));
       if (q.fly) { const k = h.kite || (h.kite = { g: this.balloon(1) }); k.g.visible = true; k.g.position.copy(L.g.position); k.g.position.y += .5 * s + .47; k.g.scale.setScalar(.84); k.g.rotation.z = .05 * sin(t * 1.1 + h.w); }
     }
     const m = this.glint; if (shine) { const [h, k] = shine, L = h.L; m.visible = true; L.g.getWorldPosition(m.position); m.position.add(V(L.w * h.is.size * .34, h.is.size * .36, .22)); m.scale.setScalar(.46 * ss(0, .22, k) * (1 - ss(.4, .85, k)) + .001); m.material.rotation = k * 1.1; } else m.visible = false;
     // under the balloons
-    const G = this.game, S = d.sky; if (G && t > G.next && !d.act) { const up = this.kites.filter(k => k.on); if (up.length < 5) { const seen = up.some(k => k.ch === G.want && k.y < 3), ch = !seen && (G.since > 1 || random() < .45) ? G.want : G.pool[random() * G.pool.length | 0] || G.want; G.since = ch === G.want ? 0 : G.since + 1; const lo = (S ? S.left(-.8) : -2.8) + .42, hi = (S ? S.right(-.8) : 2) - .42; let x = 0, best = -1; for (let i = 0; i < 9; i++) { const q = lo + random() * (hi - lo), far = min(9, ...up.map(k => abs(k.x - q) + max(0, k.y) * .3)) - (abs(q) < 1 ? .25 : 0); if (far > best) { best = far; x = q; } } this.rise(ch, x); G.next = t + 1.25 + random() * .5; } }
-    for (const k of this.kites) if (k.on) { k.t += dt; k.y += k.v * dt; const x = k.x + .09 * sin(t * .9 + k.w) + (d.gust || 0) * .3, no = t - k.shy, wob = no < .7 ? sin(no * 26) * .2 * (1 - no / .7) : 0; k.g.visible = true; k.g.position.set(x, k.y + .85, k.z); k.g.rotation.z = .07 * sin(t * 1.2 + k.w) + wob * .4; const L = k.L; L.g.visible = L.ok; L.g.position.set(x + .02 * sin(t * 1.4 + k.w), k.y, k.z); L.g.rotation.set(0, .16 * sin(t * .8 + k.w), .06 * sin(t * 1.3 + k.w) + wob); L.g.scale.setScalar(.58); L.shade.visible = false; if (k.y > (S ? S.ceiling(k.z) : 6) + .7) this.drop(k); }
-    // on the ground before him
-    if (this.word) { const z = 1.07 + (d.cut.front || 0) * .6, s = this.size || .4; let gone = !!this.away; for (const r of this.row) { const L = r.L; if (!r.on || !L.ok || r.x === undefined) { L.g.visible = L.shade.visible = false; continue; } const k = t - r.on, u = clamp(k / .5), rest = y0 + .5 * L.h * s; let y = u < 1 ? mix(-.75, rest, u) + 4 * u * (1 - u) * .62 : rest, sq = u < 1 ? 0 : .22 * Math.exp(-7 * (k - .5)) * cos((k - .5) * 26), turn = 0; if (u >= 1 && !r.landed) { r.landed = 1; d.onLetter?.('land', L.ch, r.x); } const j = (t - r.hop) / .42; if (r.hop && j > 0 && j < 1) { y += sin(j * PI) * .24; turn = d.calm ? 0 : .5 * sin(j * 2 * PI); } if (this.away) { const q = clamp((t - this.away - r.i * .07) / .34); y -= q * q * 1.3; if (q < 1) gone = false; } L.g.visible = true; L.g.position.set(r.x, y, z - (u < 1 ? 0 : 0)); L.g.rotation.set(-.12, turn, .05 * sin(r.i * 2.3 + 1)); L.g.scale.set(s * (1 + sq * .5), s * (1 - sq), s); this.under(L, r.x, z, .9 * u, max(0, y - rest)); } if (gone) this.clear(); }
+    const G = this.game, S = d.sky; if (G && t > G.next && !d.act) { const up = this.kites.filter(k => k.on === 1); if (up.length < 5) { const seen = up.some(k => k.ch === G.want && k.y < 3), ch = !seen && (G.since > 1 || random() < .45) ? G.want : G.pool[random() * G.pool.length | 0] || G.want; G.since = ch === G.want ? 0 : G.since + 1; const lo = (S ? S.left(-.8) : -2.8) + .42, hi = (S ? S.right(-.8) : 2) - .42; let x = 0, best = -1; for (let i = 0; i < 9; i++) { const q = lo + random() * (hi - lo), far = -(abs(q + 2.3) < .52 ? .6 : 0) + min(9, ...up.map(k => abs(k.x - q) + max(0, k.y) * .3)) - (abs(q) < 1 ? .25 : 0); if (far > best) { best = far; x = q; } } this.rise(ch, x); G.next = t + 1.25 + random() * .5; } }
+    for (const k of this.kites) if (k.on === 1) { k.t += dt; k.y += k.v * dt; const x = k.x + .09 * sin(t * .9 + k.w) + (d.gust || 0) * .3, no = t - k.shy, wob = no < .7 ? sin(no * 26) * .2 * (1 - no / .7) : 0; k.g.visible = true; k.g.position.set(x, k.y + .85, k.z); k.g.rotation.z = .07 * sin(t * 1.2 + k.w) + wob * .4; const L = k.L; L.g.visible = L.ok; L.g.position.set(x + .02 * sin(t * 1.4 + k.w), k.y, k.z); L.g.rotation.set(0, .16 * sin(t * .8 + k.w), .06 * sin(t * 1.3 + k.w) + wob); L.g.scale.setScalar(.58); L.shade.visible = false; if (k.y > (S ? S.ceiling(k.z) : 6) + .7) this.drop(k); }
+    // over his roof
+    if (this.word) { let left = 0, sh = 0; if (this.edge && this.row.length) { const r = this.row[this.row.length - 1], B = d.playbox; sh = clamp(B.under(this.edge, B.page(V(0, r.y, r.z)).y, r.z).x - r.x - r.s * r.L.w * .5 - .03, -.7, 0); } for (const r of this.row) { const L = r.L, g = r.k.g, u = clamp((t - r.t0) / 1.15), e = 1 - (1 - u) ** 3, B = .8, sway = d.calm ? 0 : 1; r.v += (-r.dy * 90 - r.v * 6.5) * min(dt, .04); r.dy = clamp(r.dy + r.v * min(dt, .04), -.3, .3); const away = r.off && t > r.off ? t - r.off : 0, x = r.x + sh + sway * (.035 * sin(t * .9 + r.w) + (d.gust || 0) * .2), y = mix(-1.1, r.y, e) + r.dy + sway * .025 * sin(t * 1.3 + r.w) + away * away * 2.6 + away * .6, z = mix(-1.05, r.z, ss(.45, .8, u)), full = r.on && t - r.on >= .62 && !r.gone;
+      r.p.set(x, y, z); if (away < 1.7) left++; g.visible = L.ok && u > 0 && away < 1.7; g.scale.setScalar(B); g.position.set(x, y + r.s * .5 + .445 + (full ? 0 : .07), z); g.rotation.z = sway * .06 * sin(t * 1.1 + r.w) + r.v * .02; L.shade.visible = false; if (r.gone) { L.g.visible = false; continue; } if (r.held) continue; if (!r.on || !L.ok) { L.g.visible = false; continue; } const q = clamp((t - r.on) / .62), f = q * q * (3 - 2 * q); L.g.visible = away < 1.7;
+      if (q < 1) { L.g.position.copy(quad(r.from, r.by, r.p, f)); L.g.rotation.set(0, 0, 2 * PI * (1 - f) * (r.by.x > 0 ? 1 : -1)); } else { if (!r.there) { r.there = 1; r.v -= 1.9; d.onLetter?.('land', r.ch, x, r.i); } L.g.position.copy(r.p); L.g.rotation.set(0, sway * .14 * sin(t * .8 + r.w), sway * .05 * sin(t * 1.3 + r.w) + r.v * .05); } L.g.scale.setScalar(r.s); }
+      if (!left) this.clear(); }
   }
 }
 
@@ -208,7 +216,7 @@ function fetch(p, k, d, a) {
 /** It turns once, shrinks and dives into his glass; there it lights up, and he says it. T: when it sets off. */
 function into(p, k, d, a, T) {
   const o = a.opt, m = a.mem, L = o.L, u = clamp((k - T) / .5), H = d.body.localToWorld(V(0, .66, .88 + d.front)), g = L.g;
-  if (u < 1) { const at = quad(H, V(H.x, 1.2, 1.85 + d.front), glass(d), u); g.position.copy(at); g.scale.setScalar(.62 * (1 + .25 * sin(PI * min(1, u * 1.5))) * (1 - .86 * u ** 2.6)); g.rotation.set(-.06 - .3 * u, d.calm ? 0 : 2 * PI * ss(0, .9, u), 0); face(p, 'wide'); p.ly = mix(-.5, .1, u); p.hx = -.06 * u; const e = 1 - ss(.2, .9, u), W = L.w * .31 + .05; hands(p, [W, .62 - UP + .1 * u, .8], [W, .62 - UP + .1 * u, .8], e); return false; }
+  if (u < 1) { const at = quad(H, V(H.x, 1.2, 1.85 + d.front), glass(d), u); g.position.copy(at); g.scale.setScalar(.62 * (1 + .25 * sin(PI * min(1, u * 1.5))) * (1 - .86 * u ** 2.6)); g.rotation.set(-.06 - .3 * u, 0, d.calm ? 0 : 2 * PI * ss(0, .9, u)); face(p, 'wide'); p.ly = mix(-.5, .1, u); p.hx = -.06 * u; const e = 1 - ss(.2, .9, u), W = L.w * .31 + .05; hands(p, [W, .62 - UP + .1 * u, .8], [W, .62 - UP + .1 * u, .8], e); return false; }
   once(d, 'in', () => { g.visible = false; d.sign = o.ch; d.v.hx -= 1.6; d.v.sq += 1.4; d.shine(); d.abc.burst(glass(d).add(V(0, 0, .2)), 16); d.onLetter?.('in', o.ch, 0); }); return true;
 }
 const leave = (d, a) => { const o = a?.opt || {}; d.sign = ''; for (const G of d.grips) if (G) G.on = 0; const A = d.abc; if (A && o.L) { if (o.h) { const i = A.hid.indexOf(o.h); if (i >= 0) A.hid.splice(i, 1); } A.free(o.L); } };
@@ -224,5 +232,13 @@ MOVES.learn = { d: 9, far: 9, arc: .22, start: (d, o) => { d.idle = null; if (o.
 /** In the game: he snatches it and it is in his glass at once. */
 MOVES.snatch = { d: 6, far: 9, arc: .22, start: d => { d.idle = null; }, end: leave, f(p, k, d, a) {
   const o = a.opt, m = a.mem; if (!o.L.ok) { a.t0 = d.t; return; } const T1 = m.T1 && k > m.T1 ? m.T1 : fetch(p, k, d, a); if (k < T1) return; a.far = 0; const q = k - T1; if (!into(p, q, d, a, .06)) return; const r = q - .56; face(p, 'grin'); if (r > .1) once(d, 'say', () => { d.onLetter?.('say', o.ch, 0); d.v.by = 1.9; d.v.sq = -1.5; }); const e = ss(.05, .2, r) * (1 - ss(.7, .95, r)); hands(p, [1.0, .8, .22], [1.0, .8, .22], e); if (r > .95) { d.sign = ''; d.stop(); } } };
+/** All letters hang on their balloons: one after the other they dive into his glass, where the word grows, and he says it. */
+MOVES.speak = { d: 9, start: d => { d.idle = null; }, end: (d, a) => { d.sign = ''; const A = d.abc; if (A) for (const r of A.row) if (r.held && !r.gone) { r.gone = 1; r.held = 0; } A?.clear(1); }, f(p, k, d, a) {
+  const A = d.abc, m = a.mem, R = A.row, n = m.n || (m.n = R.length) /* the balloons are gone before he has finished */, STEP = n > 5 ? .17 : .2, T0 = .34, FLY = .46, END = T0 + STEP * (n - 1) + FLY; if (!n) return d.stop();
+  if (k < END + .05) { const e = ss(0, .3, k); face(p, 'open'); p.ly = .8 * (1 - ss(T0, END, k)); p.hx -= .15 * p.ly; hands(p, [.74, .74, .5], [.74, .74, .5], e); }
+  for (const r of R) { const t0 = T0 + r.i * STEP, u = clamp((k - t0) / FLY); if (u <= 0 || r.gone || !r.L.ok) continue; const g = r.L.g; if (!r.held) { r.held = 1; r.off = A.t; r.at = g.position.clone(); d.onLetter?.('dive', r.ch, r.x, r.i); } if (u >= 1) { r.gone = 1; r.held = 0; g.visible = false; d.sign = o1(a, r.i); d.v.hx -= .7; d.v.sq += .7; A.burst(glass(d).add(V(0, 0, .2)), 5); d.onLetter?.('in', r.ch, 0, r.i); continue; } const w = u * u * (1.6 - .6 * u); g.visible = true; g.position.copy(quad(r.at, V(r.at.x * .8, r.at.y - .1, 2 + d.front), glass(d), w)); g.scale.setScalar(r.s * (1 + .2 * sin(PI * min(1, u * 1.4))) * (1 - .84 * u ** 2.4)); g.rotation.set(-.25 * u, 0, d.calm ? 0 : -2 * PI * ss(0, .95, u) * (r.x > 0 ? -1 : 1)); }
+  const q = k - END; if (q < .05) return; face(p, 'grin'); if (q > .3) once(d, 'say', () => { d.onLetter?.('word', A.word, 0); d.v.by = 3; d.v.sq = -2.2; d.shine(); }); const e = ss(.2, .4, q) * (1 - ss(1.7, 2.1, q)), w = sin(q * 9); hands(p, [1.05, .88 + .06 * w, .2], [1.05, .88 - .06 * w, .2], max(e, 1 - ss(.05, .25, q))); p.hz = .06 * w * e; p.bz = -.03 * w * e; p.blush = .7 * e; if (q > 1.75) once(d, 'off', () => { d.sign = ''; d.hearts(6, .8); d.onLetter?.('spoken', A.word, 0); }); if (q > 2.4) d.stop();
+} };
+const o1 = (a, i) => a.opt.text.slice(0, i + 1);
 /** He says a letter or a word that he knows: a letter is on his glass meanwhile, a word is in his whole body. */
 MOVES.utter = { d: 2.1, start: (d, o) => { if ([...(o.text || '')].length === 1) d.sign = o.text; }, end: d => { d.sign = ''; }, f(p, k, d, a) { const o = a.opt, e = ss(0, .16, k) * (1 - ss(1.6, 2, k)), one = !!d.sign; face(p, 'grin'); if (k > .14) once(d, 'say', () => { d.onLetter?.(one ? 'say' : 'word', o.text, 0); d.v.by = one ? 1.7 : 2.8; d.v.sq = -2; if (!one) { d.abc?.jump(); d.shine(); } }); const w = sin(k * 9); hands(p, one ? [.5, .7, .55] : [1.05, .86 + .06 * w, .2], one ? [.5, .7, .55] : [1.05, .86 - .06 * w, .2], e); p.hz = .06 * w * e; p.bz = -.03 * w * e; p.blush = .7 * e; } };

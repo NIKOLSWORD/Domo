@@ -4,7 +4,7 @@
 
 The recordings come from ElevenLabs (model eleven_v4; English: "Axel Jones", Russian: "Mila Svetlova"), one long text with
 "…" between the words; the service also gives the time of every word. raw/<id>.mp3 is the sound, raw/<id>.json its words.
-Every clip is a small mp3 of its own; they stand one after another in world/s5/<name>.mp3, and domo-sound.js knows where each begins.
+The clips stand one after another in world/s5/<name>.mp3; domo-sound.js knows how long each is.
 """
 import sys, os, json, re, subprocess, io
 SND, VOC = os.environ['SND'], os.environ['VOC']; sys.path.insert(0, SND + '/py')
@@ -61,22 +61,18 @@ def room(y):
 def clip(c, lang): up, mouth = VOICE[lang]; return room(small(np.concatenate([np.zeros(int(.02 * SR)), c, np.zeros(int(.05 * SR))]), up, mouth))
 
 def pack(name, clips):
-    """clips: [(key, sound)] -> world/s5/<name>.mp3 and where each clip begins, in bytes."""
-    blob = b''; at = []; os.makedirs(f'{ROOT}/world/s5', exist_ok=True)
-    for k, y in clips:
-        b = io.BytesIO(); sf.write(b, y, SR, format='WAV', subtype='PCM_16')
-        m = subprocess.run(['ffmpeg', '-v', 'error', '-f', 'wav', '-i', '-', '-ac', '1', '-ar', str(SR), '-c:a', 'libmp3lame', '-b:a', '56k', '-write_xing', '0', '-id3v2_version', '0', '-map_metadata', '-1', '-f', 'mp3', '-'], input=b.getvalue(), stdout=subprocess.PIPE, check=True).stdout; blob += m; at.append(len(m))
-    open(f'{ROOT}/world/s5/{name}.mp3', 'wb').write(blob); print(name, len(clips), 'clips', len(blob) // 1024, 'KB', round(sum(len(y) for _, y in clips) / SR, 1), 's'); return at
-
-def table(lang, name, keys, at):
-    """Writes the places into domo-sound.js."""
-    p = f'{ROOT}/world/src/domo-sound.js'; s = open(p, encoding='utf8').read(); a, b = f'/*{name}-{lang}*/', f'/*/{name}-{lang}*/'; assert s.count(a) == 1 and s.count(b) == 1, a
-    s = s[:s.index(a) + len(a)] + json.dumps(['|'.join(keys), at], ensure_ascii=False, separators=(',', ':')).replace('"', "'") + s[s.index(b):]; open(p, 'w', encoding='utf8').write(s)
+    """clips: [(key, sound)] -> world/s5/<name>.mp3, and its place in domo-sound.js. The file begins with a click: it shows the page where the phone's decoder really starts."""
+    L = [np.zeros(int(.05 * SR)), .9 * np.sin(2 * np.pi * 2500 * np.arange(int(.003 * SR)) / SR)]; L.append(np.zeros(int(.2 * SR) - sum(map(len, L)))); ms = []
+    for k, y in clips: n = int(np.ceil(len(y) / SR * 1000)); ms.append(n); L += [y, np.zeros(int(round(n * SR / 1000)) - len(y) + int(.09 * SR))]
+    b = io.BytesIO(); sf.write(b, np.concatenate(L), SR, format='WAV', subtype='PCM_16'); os.makedirs(f'{ROOT}/world/s5', exist_ok=True); f = f'{ROOT}/world/s5/{name}.mp3'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'wav', '-i', '-', '-ac', '1', '-ar', str(SR), '-c:a', 'libmp3lame', '-b:a', '56k', '-map_metadata', '-1', '-id3v2_version', '0', f], input=b.getvalue(), check=True); print(name, len(clips), 'clips', os.path.getsize(f) // 1024, 'KB', round(sum(ms) / 1000, 1), 's')
+    p = f'{ROOT}/world/src/domo-sound.js'; s = open(p, encoding='utf8').read(); row = f"  '{name}': ['{'|'.join(k for k, _ in clips)}', [{','.join(map(str, ms))}]],\n"; s, n = re.subn(rf"  '{name}': \[.*\n", lambda m: row, s)
+    if not n: a = 'const SPOKEN = {\n'; assert s.count(a) == 1; s = s.replace(a, a + row)
+    open(p, 'w', encoding='utf8').write(s)
 
 RU = {'Бэ': 'Б', 'Вэ': 'В', 'Гэ': 'Г', 'Дэ': 'Д', 'Жэ': 'Ж', 'Зэ': 'З', 'И краткое': 'Й', 'Ка': 'К', 'Эль': 'Л', 'Эм': 'М', 'Эн': 'Н', 'Пэ': 'П', 'Эр': 'Р', 'Эс': 'С', 'Тэ': 'Т', 'Эф': 'Ф', 'Ха': 'Х', 'Цэ': 'Ц', 'Че': 'Ч', 'Ша': 'Ш', 'Ща': 'Щ', 'Твёрдый знак': 'Ъ', 'Мягкий знак': 'Ь'}
 ABC = {'en': ['fmaPVHYEY0qbsj2U5PRP', 'ze5bstcQgGi4OXJpFBum'], 'ru': ['LkKahEEkK6SujaKV7bv1', 'Z8a7TGQ8XPctDFHgpi4C']}
 if __name__ == '__main__' and sys.argv[1] == 'abc':
     for lang in sys.argv[2:] or ABC:
-        L = []; plain = lambda t: re.sub(r'[!.,?]', '', t)
-        for i in ABC[lang]: L += [(RU.get(plain(t), plain(t)).upper(), clip(c, lang)) for t, c in units(i)]
-        table(lang, 'abc', [k for k, _ in L], pack('abc-' + lang, L))
+        plain = lambda t: re.sub(r'[!.,?]', '', t)
+        for i, name in zip(ABC[lang], ('abc', 'say')): pack(f'{name}-{lang}', [(RU.get(plain(t), plain(t)).upper(), clip(c, lang)) for t, c in units(i)])
