@@ -147,10 +147,10 @@ void main() {
  c += mix(vR.rgb, texture2D(uPic, vP).rgb - vL0 * M, vR.a) * vW;
 #endif
 #ifdef SEAM
- if (vC.z < .06) { float x = abs(vC.x), q = clamp((.5 - x) / .19, 0., 1.), k = 6. * q * (1. - q) / .19 * .135, d = (vC.y + .2 - .135 * q * q * (3. - 2. * q)) / sqrt(1. + k * k), b = smoothstep(-.04, -.12, vC.z), e = vC.z + .015, w = smoothstep(-.3, -.34, vC.y); c *= 1. - vec3(.38, .47, .52) * (exp(-d * d * 17000.) * b + exp(-e * e * 17000.) * w); c += M * .085 * (exp(-(d + .0125) * (d + .0125) * 16000.) * b + exp(-(e + .0125) * (e + .0125) * 16000.) * w); }
+ if (vC.z < .06) { float x = abs(vC.x), q = clamp((.5 - x) / .19, 0., 1.), k = 6. * q * (1. - q) / .19 * .135, d = (vC.y + .2 - .135 * q * q * (3. - 2. * q)) / sqrt(1. + k * k), b = smoothstep(-.04, -.12, vC.z), e = vC.z + .015, w = smoothstep(-.3, -.34, vC.y); vec2 f = fwidth(vec2(d, vC.z)), j = 1. / (1. + 8500. * f * f); b *= sqrt(j.x); w *= sqrt(j.y); j *= 17000.; c *= 1. - vec3(.38, .47, .52) * (exp(-d * d * j.x) * b + exp(-e * e * j.y) * w); c += M * .085 * (exp(-(d + .0125) * (d + .0125) * j.x) * b + exp(-(e + .0125) * (e + .0125) * j.y) * w); }
 #endif
 #ifdef WRIST
- { vec3 q = vC - uWc; vec2 k = normalize(vec2(dot(q, uWu), dot(q, uWv)) + 1e-5), m = vec2(k.x * k.x - k.y * k.y, 2. * k.x * k.y); float d = dot(q, uWn) - uWa.x - dot(uWa.yz, k) - uWa.w * m.x - dot(uWb, vec3(m.y, k.x * m.x - k.y * m.y, k.y * m.x + k.x * m.y)); c *= 1. - vec3(.2, .26, .3) * exp(-d * d * 17000.); c += M * .045 * exp(-(d - .014) * (d - .014) * 9000.); }
+ { vec3 q = vC - uWc; vec2 k = normalize(vec2(dot(q, uWu), dot(q, uWv)) + 1e-5), m = vec2(k.x * k.x - k.y * k.y, 2. * k.x * k.y); float d = dot(q, uWn) - uWa.x - dot(uWa.yz, k) - uWa.w * m.x - dot(uWb, vec3(m.y, k.x * m.x - k.y * m.y, k.y * m.x + k.x * m.y)); float f = fwidth(d), j = 1. / (1. + 8500. * f * f), o = sqrt(j); c *= 1. - vec3(.2, .26, .3) * o * exp(-d * d * 17000. * j); c += M * .045 * o * exp(-(d - .014) * (d - .014) * 9000. * j); }
 #endif
 #ifdef SEAM
  if (uBrim.z > 0.) { if (vC.y > uBrim.x + uBrim.y * vC.z + uBrim.w) discard; float d = uBrim.x + uBrim.y * vC.z - uGable * abs(vC.x) - vC.y; c *= 1. - vec3(.85, 1., 1.08) * uBrim.z * exp(-max(d, 0.) * 13.) * smoothstep(-.02, .02, d); }

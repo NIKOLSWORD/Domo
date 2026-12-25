@@ -1,10 +1,10 @@
 // The cat at play. It chases a ball of wool or a little light, drinks milk, takes a fish from Domo's hand, is stroked and cuddled;
 // and when nobody wants anything of it, it washes, stretches, chases its tail and naps, as cats do.
 import * as T from './three-1cf3b209.js';
-import { Domo } from './domo-5be46e76.js';
-import { skull } from './domo-cat-5be46e76.js';
-import { AT, pot, add, done, ball, snowAt } from './domo-place-5be46e76.js';
-import { piece } from './domo-pal-5be46e76.js';
+import { Domo } from './domo-a0e45a63.js';
+import { skull } from './domo-cat-a0e45a63.js';
+import { AT, pot, add, done, ball, snowAt } from './domo-place-a0e45a63.js';
+import { piece } from './domo-pal-a0e45a63.js';
 import { clamp, mix, ss, smin, smax, hex, blend, stick, dots } from './domo-make-5bdda191.js';
 const { sin, cos, abs, max, min, PI, hypot, atan2, exp, random, sqrt, sign } = Math, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 const { face, hands, once, long, MOVES, UP } = Domo.kit;
@@ -191,7 +191,7 @@ export class Kitty {
     const M = hypot(x, z); if (M < .003) return; const f = air ? 1 : min(1, 2.2 * dt / M); c.at.x += x * f; c.at.z = min(c.at.z + z * f, max(c.at.z, 1.3)); }
   step(dt) {
     const { d, S, c } = this, a = d.act; this.t += dt; if (this.toy && (this.t - this.used > 80 || S.wet())) { this.play(''); this.tell('tired'); } this.wool.step(dt); this.glow.step(dt); if (!c?.g.visible) return; if (this.co && (S.arms || S.leap || c.go || this.busy(a) && (this.name !== 'back' || a.name === 'wx'))) this.end(1); if (!this.co && !S.sits && !S.arms && !S.leap && !c.go && (!a && c.to === 'sit' || a?.name === 'change' && !a.mem.ph)) { this.co = this.back(); this.name = 'back'; } // left somewhere: home. He goes to change: it wants to come along
-    if (!this.co && S.sits && !S.busy && !S.arms && !S.leap && !this.busy(a)) { if (this.toy === 'wool' && !S.wet()) this.start('chase'); else if (this.toy === 'light' && !S.wet()) this.start('hunt'); else if (this.wish) { const w = this.wish; this.wish = ''; this.start(w); } else if (this.t > this.next && !d.calm && /home|play/.test(d.framed) && !S.wet() && !(S.gust() > .2) && !/ball|snow/.test(d.mood) && !(c.glad > S.t)) { this.next = this.t + 16 + random() * 16; const n = d.night || d.mood === 'sleep' ? ['nap', 'yawn', 'lounge'] : ['wash', 'stretch', 'yawn', 'lounge', 'wash', 'spin', 'nap'], w = n.filter(x => x !== this.last)[random() * (n.length - 1) | 0]; this.last = w; this.start(w); } }
+    if (!this.co && S.sits && !S.busy && !S.arms && !S.leap && !this.busy(a)) { if (this.toy === 'wool' && !S.wet()) this.start('chase'); else if (this.toy === 'light' && !S.wet()) this.start('hunt'); else if (this.wish) { const w = this.wish; this.wish = ''; this.start(w); } else if (this.t > this.next && !d.calm && /home|play/.test(d.framed) && !S.wet() && !(S.gust() > .2) && !/ball|snow/.test(d.mood) && !(c.glad > S.t)) { this.next = this.t + 16 + random() * 16; const n = (d.night || d.mood === 'sleep' ? ['nap', 'yawn', 'lounge'] : ['wash', 'stretch', 'yawn', 'lounge', 'wash', 'spin', 'nap']).filter(x => x !== this.last), w = n[random() * n.length | 0]; this.last = w; this.start(w); } }
     if (this.co) { if (this.co.next(dt).done) this.end(S.sits); if (this.co && !S.sits) this.apart(dt); }
   }
 
