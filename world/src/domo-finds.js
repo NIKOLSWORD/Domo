@@ -2,7 +2,7 @@
 // and the find stands next to him for the rest of the day. Which find it is, its words and the album: finds.js. This file only plays.
 import * as T from './three.js'; import { Domo } from './domo.js'; import { clamp, mix, ss, hex, blend } from './domo-make.js'; import { ball, pot, add as join, done } from './domo-place.js';
 const { face, hands, once, MOVES, UP, V } = Domo.kit, { sin, cos, abs, max, min, PI, hypot, random, atan2 } = Math;
-const SPOT = V(-1.69, 0, .3), SIZE = .66, BIG = .8, MID = .2, NEAR = .98; // where it waits; how large a find stands there and in his hands; the middle of the bundle above its foot; how close he may come before it makes room
+const LAMP = V(-1.69, 0, .3), FIR = V(-1.43, 0, .4), SIZE = .66, BIG = .8, MID = .2, NEAR = .98; // where it waits; how large a find stands there and in his hands; the middle of the bundle above its foot; how close he may come before it makes room
 const RED = hex('#DC5B41'), DEEP = hex('#AE3B2B'), CREAM = hex('#FFF1DC'), back = q => { const c = 2.2, u = clamp(q) - 1; return 1 + (c + 1) * u * u * u + c * u * u; }; // comes a little too far and settles
 const add = (B, g, c, ...o) => join(B, g, Array.isArray(c) ? () => c : c, ...o);
 
@@ -35,12 +35,12 @@ function cloth(d) {
 export const star = () => { const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d'); x.translate(48, 48); const g = x.createRadialGradient(0, 0, 0, 0, 0, 46); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.3, 'rgba(255,244,214,.95)'); g.addColorStop(1, 'rgba(255,222,150,0)'); x.fillStyle = g; x.beginPath(); for (let i = 0; i < 8; i++) { const a = i * PI / 4, r = i % 2 ? 11 : 46; x[i ? 'lineTo' : 'moveTo'](sin(a) * r, cos(a) * r); } x.fill(); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
 
 export class Finds {
-  constructor(d) { this.d = d; this.t = 0; this.wait = this.vis = this.bump = this.v = 0; this.pic = null; this.at = SPOT.clone(); this.next = 1.2; this.sparks = []; this.glow = 0;
+  constructor(d) { this.d = d; this.t = 0; this.wait = this.vis = this.bump = this.v = 0; this.pic = null; this.at = LAMP.clone(); this.next = 1.2; this.sparks = []; this.glow = 0;
     const flat = o => new T.SpriteMaterial({ transparent: true, depthWrite: false, ...o }); this.g = sack(d); this.sheet = cloth(d);
     // the picture keeps its soft edge: its colours are already mixed with their own clearness
     this.find = new T.Sprite(flat({ blending: 5, blendEquation: 100, blendSrc: 201, blendDst: 205, alphaTest: .01 })); this.find.renderOrder = 5; this.find.visible = false; d.scene.add(this.find);
     this.halo = new T.Sprite(flat({ map: d.kit.soft([[0, 'rgba(255,214,130,.85)'], [.35, 'rgba(255,190,96,.42)'], [1, 'rgba(255,170,70,0)']], 128), blending: T.AdditiveBlending })); this.halo.renderOrder = 4; this.halo.visible = false; d.scene.add(this.halo);
-    this.shade = d.mesh(new T.PlaneGeometry(2.7, 1.5, 6, 4), d.shade.material, d.scene, [SPOT.x, .012, SPOT.z]); this.shade.rotation.x = -PI / 2; this.shade.renderOrder = 2; this.shade.visible = false; this.lit = d.rays.heed([this.g, this.sheet], 'bag', .25); this.lay(0); }
+    this.shade = d.mesh(new T.PlaneGeometry(2.7, 1.5, 6, 4), d.shade.material, d.scene, [LAMP.x, .012, LAMP.z]); this.shade.rotation.x = -PI / 2; this.shade.renderOrder = 2; this.shade.visible = false; this.lit = d.rays.heed([this.g, this.sheet], 'bag', .25); this.lay(0); }
   get ground() { return this.d.kind === 'snow' ? .06 : 0; }
   get acting() { return this.d.act?.name === 'unwrap'; }
   get busy() { return this.acting || this.sparks.some(m => m.visible) || abs(this.v) > .05 || this.wait && !this.d.calm && this.t - this.next > -.1; }
@@ -60,7 +60,7 @@ export class Finds {
     const d = this.d; this.t += dt; const t = this.t, far = d.framed === 'peek' || d.framed === 'cup' || d.framed === 'ball' || d.act?.name === 'wx', y = this.ground; this.vis += clamp((far ? 0 : 1) - this.vis, -dt * 5, dt * 4);
     for (const m of this.sparks) { if (!m.visible) continue; m.life += dt; const k = m.life / m.max; if (k >= 1) { m.visible = false; continue; } m.v.multiplyScalar(1 - 2.6 * dt); m.v.y -= .5 * dt; m.position.addScaledVector(m.v, dt); m.material.rotation += m.spin * dt; m.scale.setScalar(max(.001, m.size * ss(0, .12, k) * (1 - ss(.45, 1, k)) * (1 + .35 * sin(t * 26 + m.size * 90)))); }
     if (!this.acting) this.glow = max(0, this.glow - dt * 1.6); this.halo.visible = this.glow > .01; this.halo.material.opacity = this.glow;
-    if (this.acting) return; { const px = d.s.px || 0, pz = d.s.pz || 0, x = SPOT.x - px, z = SPOT.z - pz, r = hypot(x, z) || 1, N = NEAR + .7 * (d.cut.wide || 0), k = r < N && !(d.s.uy > .5) ? N / r : 1, e = 1 - Math.exp(-dt * 9); this.at.x += (px + x * k - this.at.x) * e; this.at.z += (min(pz + z * k, .34) - this.at.z) * e; } // he needs the place: it moves aside
+    if (this.acting) return; { const SPOT = d.yule ? FIR : LAMP, px = d.s.px || 0, pz = d.s.pz || 0, x = SPOT.x - px, z = SPOT.z - pz, r = hypot(x, z) || 1, N = NEAR + .7 * (d.cut.wide || 0), k = r < N && !(d.s.uy > .5) ? N / r : 1, e = 1 - Math.exp(-dt * 9); this.at.x += (px + x * k - this.at.x) * e; this.at.z += (min(pz + z * k, .34) - this.at.z) * e; } // he needs the place: it moves aside
     // on the ground: a wobble every few seconds, two when it is impatient
     this.bump += this.v * dt; this.v += (-150 * this.bump - 9 * this.v) * dt; const a = this.vis * (this.vis < 1 ? back(this.vis) : 1), on = this.wait > 0; this.sheet.visible = false;
     if (on && t > this.next && !d.calm) { const k = t - this.next, h = k < .34 ? sin(k / .34 * PI) : k > .44 && k < .7 ? .55 * sin((k - .44) / .26 * PI) : 0; this.hop = h; this.lean = sin(k * 19) * .11 * (1 - ss(.55, 1, k)); if (!this.down && k > .34) { this.down = 1; this.v += 1.5; } if (k > 1) { this.next = t + min(24, 4.6 * 1.3 ** (this.times = (this.times || 0) + 1)) + random() * 2; this.hop = this.lean = this.down = 0; } }

@@ -66,7 +66,7 @@ export class Rays {
     const Y = d.tree; if (Y?.kind && Y.g.visible && Y.vis > .5) mark('tree', () => Y.sticks((...q) => this.put(...q)));
     const T0 = d.sky?.umb; if (here(T0) && d.sky.top) this.put(w(d.sky.top, -.62, -.16, 0), .3 * (d.sky.open || .2), w(d.sky.top, .62, -.16, 0), .3 * (d.sky.open || .2));
     this.U.uFew.value = this.few = this.n; const L = d.post; // the lamp stands in the way of the sun only
-    if (L?.g && L.g.visible && !(d.away > .5)) { const q = L.g.position.y, [x, y] = bent(L.B || 0, 0, TALL), l = L.now || L.light, a = V(AT[0], q, AT[2]), m = V(AT[0] + x * .5 * LOW, q + y * .52 * LOW, AT[2]); this.put(a, .05, m, .045); this.put(m, .045, V(AT[0] + x * LOW * .96, q + y * .9 * LOW, AT[2]), .045); this.put(V(AT[0] + l[0], q + l[1] - .04, AT[2] + l[2]), .17, V(AT[0] + l[0], q + l[1] + .1, AT[2] + l[2]), .15); }
+    if (L?.g && L.g.visible && !(d.away > .5)) { const q = L.g.position.y, [x, y] = bent(L.B || 0, 0, TALL), l = L.now || L.light, a = V(AT[0], q, AT[2]), m = V(AT[0] + x * .5 * LOW, q + y * .52 * LOW, AT[2]); if (L.wide) { const at = h => { const [u, v] = bent(L.B || 0, 0, h); return V(AT[0] + u * LOW, q + v * LOW, AT[2]); }, [A, B, C] = L.wide; this.put(at(A[0]), A[1] * LOW, at(B[0]), B[1] * LOW); this.put(at(B[0]), B[1] * LOW, at(C[0]), C[1] * LOW); } else { this.put(a, .05, m, .045); this.put(m, .045, V(AT[0] + x * LOW * .96, q + y * .9 * LOW, AT[2]), .045); } this.put(V(AT[0] + l[0], q + l[1] - .04, AT[2] + l[2]), .17, V(AT[0] + l[0], q + l[1] + .1, AT[2] + l[2]), .15); }
     this.U.uAll.value = this.n;
   }
   /** Before every picture. `lamp`: how bright it burns, 0 to 1 and a little over while it flickers. */
