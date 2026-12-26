@@ -1,6 +1,6 @@
 // The letters Domo learns and the words he makes of them: what hides today, what he knows already, what he says about it, the page in the album.
 // The clay letters, the balloons and his moves are in domo-letters.js, his recorded voice in domo-sound.js (world/s5).
-import { dayOf, shuffle } from './finds-f569443d.js';
+import { dayOf, shuffle } from './finds-99e9ffbc.js';
 
 /** Three letters a day: two hide around him, the third is won with the balloons. In this order every day brings at least two new words. */
 const ORDER = { en: 'MAPBELNOWCHTKRSDFUIJQGXZVY', ru: 'МАПДКОЛТУБИНГЕРВЗСЁЖЦЙЧЮФЫЯХШЬЩЪЭ' }, SHEET = { en: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', ru: 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ' };

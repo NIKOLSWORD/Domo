@@ -1,6 +1,6 @@
 // What comes out of the picture. His view ends where the page begins, but his hand does not have to: this part of him is drawn once more, on a clear sheet that lies above the page,
 // through the same eye as everything else. So both fit together without a seam, and the hand throws a soft shadow on the page below it.
-import * as T from './three-1cf3b209.js'; import { Domo } from './domo-f569443d.js'; import { clamp, mix, ss } from './domo-make-5bdda191.js';
+import * as T from './three-1cf3b209.js'; import { Domo } from './domo-99e9ffbc.js'; import { clamp, mix, ss } from './domo-make-5bdda191.js';
 const { face, long, MOVES, V } = Domo.kit, { sin, cos, min, max, round, tan, PI } = Math, ROOM = 48, LAYER = 2;
 /** How near to us the hand comes over the page (a part of the way from him to us), how long it is on its way there, how long it holds still, and how long it takes back. */
 const NEAR = .36, OUT = .54, TAKE = .1, BACK = .66;

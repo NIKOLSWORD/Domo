@@ -63,14 +63,14 @@ export async function start(app) {
 
   // ---------- what he says ----------
   const bub = (t, ms) => {
-    const b = $('bub'); clearTimeout(bt); const hi = document.querySelector('.hello'); if (!t || !d) { b.classList.remove('on'); hi.classList.remove('hush'); return; } b.textContent = t; if (!tale.running) E.talk(t, true);
+    const b = $('bub'); clearTimeout(bt); const hi = document.querySelector('.hello'); if (!t || !d) { b.classList.remove('on'); hi.classList.remove('hush', 'told'); return; } b.textContent = t; if (!tale.running) E.talk(t, true);
     const q = d.spot(), a = $('stage').getBoundingClientRect(), h = hero.getBoundingClientRect(), cx = q.x + a.left - h.left, cy = q.y + a.top - h.top, x = cx - q.r * .72, y = cy - q.r * .62, H = d.house, bird = H?.here && (H.on || H.heads) === 'lamp' ? d.onPage(d.perch.x, d.perch.z, d.perch.y).y + a.top - h.top + 6 : 0; /* never in front of the owl on the lamp */
     let left = 0, top = 0; const put = (edge, roof) => { left = Math.max(edge, x - b.offsetWidth); top = Math.max(bird || roof, y - b.offsetHeight); return top + b.offsetHeight > cy - q.r * .56 && left + b.offsetWidth > cx - q.r * .95; };
     b.style.maxWidth = ''; b.classList.remove('under');
     /* never over his face: many words first get all the width beside the buttons, and if that is not enough they go below his chin */
     if (put(12, 10)) { b.style.maxWidth = Math.max(170, visiting() ? 250 : document.querySelector('.top .btns').getBoundingClientRect().left - h.left - 14) + 'px'; if (put(8, 4)) { b.classList.add('under'); top = cy + q.r * .6; } }
     b.style.left = left + 'px'; b.style.top = top + 'px'; b.classList.add('on');
-    hi.classList.toggle('hush', !visiting() && top + h.top < hi.querySelector('h1').getBoundingClientRect().bottom + 4); /* on a short screen his words take the greeting's place */ if (ms) bt = setTimeout(() => bub(''), ms); };
+    hi.classList.toggle('hush', !visiting() && top + h.top < hi.querySelector('h1').getBoundingClientRect().bottom + 4); hi.classList.toggle('told', !visiting() && top + h.top < $('todayChip').getBoundingClientRect().bottom + 4); /* on a short screen his words take the greeting's place */ if (ms) bt = setTimeout(() => bub(''), ms); };
   /** A bird on the lamp whose head would stand in the greeting: the greeting makes room until it flies on. */
   let perch = ''; const roost = () => { const H = d?.house, on = H?.here && (H.on || H.heads) || ''; if (on === perch) return; perch = on; const hi = document.querySelector('.hello'), h = hi.querySelector('h1').getBoundingClientRect(), g = H?.g, q = on === 'lamp' && g && d.onPage(d.perch.x, d.perch.z, d.perch.y + g.is.tall * g.is.k), a = $('stage').getBoundingClientRect(); hi.classList.toggle('roost', !!q && q.y + a.top < h.bottom + 2 && q.x + a.left - 40 < h.right); };
   const words = (t, wait) => { if (F.el) return K.talk(t, 2600, wait === false); const w = $('dWords'); if (tale.running) return; /* he is telling something: nothing talks over it */ if (w) w.textContent = t; if (wait > 0) setTimeout(() => { if (w?.textContent === t) E.talk(t); }, wait); else E.talk(t, wait === false); };
@@ -142,6 +142,14 @@ export async function start(app) {
   const roof = () => { if (d && SCN.season === 'snow') keep('nest_roof', [+Math.min(1, d.snow).toFixed(2), +Math.min(1, d.snowR).toFixed(2), Date.now()]); };
   /** His lamp burns brighter with everything done today. */
   const warm = n => { const k = new Date().toDateString(), w = read('nest_warm', {}), v = w.d === k ? w : { d: k, n: 0 }; if (n) { v.n += n; keep('nest_warm', v); } if (d) d.warm = Math.min(1, .3 + v.n * .07); return v.n; };
+
+  // ---------- the way to work: the minutes on his glass (domo-road.js); in the morning and in the evening he plays once that he drives there ----------
+  const R = { next: 0, seen: 0, busy: false, line(q) { const n = q.min, m = q.late, w = app.ru ? app.plural(n, 'минута', 'минуты', 'минут') : n === 1 ? 'minute' : 'minutes', to = q.to === 'work' ? say('to work', 'До работы') : q.to === 'home' ? say('home', 'До дома') : q.name; return (app.ru ? `${to}${q.to === 'work' || q.to === 'home' ? '' : ':'} ${n} ${w}` : /work|home/.test(q.to) ? `${n} ${w} ${to}` : `${to}: ${n} ${w}`) + (m ? say(`, ${m} of them in traffic`, `, из них ${m} в пробках`) : '') + '.'; },
+    fits(q) { const h = new Date().getHours(); return q.to === 'work' ? h > 5 && h < 12 : q.to === 'home' ? h > 13 && h < 23 : h > 6 && h < 23; },
+    /** Asked for with a tap he answers at once, otherwise in a quiet moment. */
+    look(now) { const q = SCN.road; if (!q || !d || R.busy || !today() || visiting() || F.el || document.hidden) return false; if (q.at !== R.seen) R.next = 0; if (now ? d.act && !d.leisure || d.sky?.live || d.mood !== 'idle' : !quiet() || d.astray || d.fridge?.on || Date.now() - last < 2600 || Date.now() < R.next) return false; R.seen = q.at; R.busy = true;
+      const half = dayOf(Date.now()) + (new Date().getHours() < 14 ? 'a' : 'b'), first = !calm && R.fits(q) && store.get('nest_road') !== half, it = { ...q, ru: app.ru }; R.next = Date.now() + (R.fits(q) || q.late ? 50000 : 200000);
+      Promise.race([Promise.all([d.roads(), first && app.sounds.on && app.snd.load('road'), document.fonts?.load('700 40px Onest', '0')]).catch(() => 0), new Promise(ok => setTimeout(ok, 2500))]).then(() => { R.busy = false; if (!d.dial || !today() || visiting() || F.el || d.sky?.live || d.act && !d.leisure) return void (R.next = 0); if (first) { store.set('nest_road', half); last = Date.now(); ownAt = Math.max(ownAt, Date.now() + 20000); act('road', it); setTimeout(() => { if (d.act?.name === 'road' && today() && !visiting()) bub(R.line(q), 4400); }, 4150); } else { d.dial.show(it, 5.6); if (now || q.late) bub(R.line(q), 4600); } }); return true; } };
 
   // ---------- the time, the season, the weather ----------
   let told = 'clear'; const scene = () => { if (!d) return; if (d.kind !== SCN.season || d.time !== SCN.time) { d.season(SCN.season, SCN.time); snowed(); } if (told !== SCN.sky) report(false); SCN.letters(); };
@@ -282,6 +290,7 @@ export async function start(app) {
     helped(id) { warm(1); H.helped(id); if (visiting()) room(); },
     /** Something to celebrate: a birthday, New Year, or simply a tap on the party. */
     cheer(why) { touched = Date.now(); const n = why === 'ny' ? 'love' : 'party'; if (d?.act?.name !== 'unwrap') act(n); if (!d || calm || !today() || !seenStage) return false; app.snd.load('party'); d.toys().then(B => { box = B; B.show(why === 'ny' ? 8 : why ? 5 : 3); }).catch(() => 0); return true; }, get game() { return game; },
+    /** The travel time has just been worked out; `asked`: somebody is waiting for it. */ road(asked) { if (asked) setTimeout(() => R.look(true), 60); },
     note(mine) { if (mine) { touched = Date.now(); if (today() && !visiting()) deliver(true); } else if (fresh().length) F.want = 1; else if (F.el || d?.fridge?.on) { paint3d(); doorIn(); } } };
   let hold = 0, offer = 0; if (fresh().length) F.want = 1; if (today() && tale.can !== !!document.querySelector('.lead .tell')) app.paint(); /* the button that lets him tell the day */
 
@@ -327,6 +336,7 @@ export async function start(app) {
       if (goal) setOff();
       else if (offer > Date.now() && !visiting() && quiet() && !d.astray && Date.now() - last > 1200) { offer = 0; five(true); }
       else if (F.want && today() && !visiting() && quiet() && Date.now() - last > 1500) deliver(false);
+      else if (R.look()) {} // the way to work
       else if (!F.want && !d.astray && quiet() && Date.now() - last > 2600 && !d.fridge?.on && G.tell()) last = hinted = Date.now();
       else if (!F.want && !d.astray && quiet() && Date.now() - last > 5200 && Date.now() - hinted > 75000 /* one thing at a time */ && !d.fridge?.on && !(d.house?.here) && (O.tell() || A.tell())) last = hinted = Date.now();
       else if (H.look(), d.act?.name === 'tend') last = Date.now();
