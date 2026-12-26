@@ -8,7 +8,7 @@ import { piece } from './domo-pal.js';
 import { clamp, mix, ss, smin, smax, hex, blend, stick, dots } from './domo-make.js';
 const { sin, cos, abs, max, min, PI, hypot, atan2, exp, random, sqrt, sign } = Math, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 const { face, hands, once, long, MOVES, UP } = Domo.kit;
-const WHO = /^(wx|change|slide|fish|cuddle|oof|pat)$/, R = .15, far = (a, b) => hypot(a.x - b.x, a.z - b.z), toward = (a, b) => atan2(b.x - a.x, b.z - a.z), hop = u => 4 * u * (1 - u);
+const WHO = /^(wx|change|which|slide|fish|cuddle|oof|pat)$/, R = .15, far = (a, b) => hypot(a.x - b.x, a.z - b.z), toward = (a, b) => atan2(b.x - a.x, b.z - a.z), hop = u => 4 * u * (1 - u);
 /** How much more room his costume takes. */
 export const girth = d => .9 * (d.cut.wide || 0) + .5 * (d.cut.front || 0);
 /** How far out the cat's face lies at a point. */
@@ -194,7 +194,7 @@ export class Kitty {
     for (const [q, r] of [[low ? .42 : .14 + .14 * (c.near || 0), .29], [0, .2], [n === 'hug' ? -.5 : low ? -.32 : -.2, .18]]) { const u = c.at.x + x + s * q - d.s.px, w = c.at.z + z + k * q - (d.s.pz || 0), D = hypot(u, w) || .01, m = 1 / hypot(u / D / rx, w / D / rz) + r - D; if (m > 0) { x += u / D * m; z += w / D * m; } }
     const M = hypot(x, z); if (M < .003) return; const f = air ? 1 : min(1, 2.2 * dt / M); c.at.x += x * f; c.at.z = min(c.at.z + z * f, max(c.at.z, 1.3)); }
   step(dt) {
-    const { d, S, c } = this, a = d.act; this.t += dt; if (this.toy && (this.t - this.used > 80 || S.wet())) { this.play(''); this.tell('tired'); } this.wool.step(dt); this.glow.step(dt); if (!c?.g.visible) return; if (this.co && (S.arms || S.leap || c.go || this.busy(a) && (this.name !== 'back' || a.name === 'wx'))) this.end(1); if (!this.co && !S.sits && !S.arms && !S.leap && !c.go && (!a && c.to === 'sit' || a?.name === 'change' && !a.mem.ph)) { this.co = this.back(); this.name = 'back'; } // left somewhere: home. He goes to change: it wants to come along
+    const { d, S, c } = this, a = d.act; this.t += dt; if (this.toy && (this.t - this.used > 80 || S.wet())) { this.play(''); this.tell('tired'); } this.wool.step(dt); this.glow.step(dt); if (!c?.g.visible) return; if (this.co && (S.arms || S.leap || c.go || this.busy(a) && (this.name !== 'back' || a.name === 'wx'))) this.end(1); if (!this.co && !S.sits && !S.arms && !S.leap && !c.go && (!a && c.to === 'sit' || /^(change|which)$/.test(a?.name) && !a.mem.ph)) { this.co = this.back(); this.name = 'back'; } // left somewhere: home. He goes to change: it wants to come along
     if (!this.co && S.sits && !S.busy && !S.arms && !S.leap && !this.busy(a)) { if (this.toy === 'wool' && !S.wet()) this.start('chase'); else if (this.toy === 'light' && !S.wet()) this.start('hunt'); else if (this.wish) { const w = this.wish; this.wish = ''; this.start(w); } else if (this.t > this.next && !d.calm && /home|play/.test(d.framed) && !S.wet() && !(S.gust() > .2) && !/ball|snow/.test(d.mood) && !(c.glad > S.t)) { this.next = this.t + 16 + random() * 16; const n = (d.night || d.mood === 'sleep' ? ['nap', 'yawn', 'lounge'] : ['wash', 'stretch', 'yawn', 'lounge', 'wash', 'spin', 'nap']).filter(x => x !== this.last), w = n[random() * n.length | 0]; this.last = w; this.start(w); } }
     if (this.co) { if (this.co.next(dt).done) this.end(S.sits); if (this.co && !S.sits) this.apart(dt); }
   }
