@@ -87,7 +87,7 @@ export const hueOf = ch => { const i = GLYPHS.of.indexOf(ch); return (i * 5 + (i
 // ---------- where they hide ----------
 /** Place, size, how it stands; how close others may come. The places have names, so that he can speak about them. */
 export const SPOTS = {
-  post: { pole: 1, at: [.05, .92, .2], low: .62, size: .42, turn: [0, .14, -.14] }, // clings to the lamp post, above the ferns; in the snow below the signpost
+  post: { pole: 1, at: [.05, .92, .2], low: .62, tree: [.13, 1.03, .4], size: .42, turn: [0, .14, -.14] }, // clings to the lamp post, above the ferns; in the snow below the signpost; on the Christmas tree it hangs in front of the boughs
   front: { at: [.68, 0, .86], size: .44, turn: [-.12, -.26, .24], far: .24, sink: .06 },
   behind: { at: [-1.14, 0, -.6], size: .5, turn: [0, .1, .12], far: .02 },
   roof: { on: 'head', at: [-.5, .72, .06], size: .36, turn: [0, .12, .3], far: 0 },
@@ -175,7 +175,7 @@ export class Abc {
       const L = h.L, q = h.is; if (h.held || !L.ok) continue; const on = this.room(h); h.vis = clamp(h.vis + (on ? dt * 2.6 : -dt * 5)); const a = on ? back(h.vis) : h.vis, s = q.size; L.g.visible = h.vis > .01; if (!L.g.visible) { L.shade.visible = false; if (h.kite) h.kite.g.visible = false; continue; }
       let hop = 0, tilt = 0; if (h.vis > .95 && t > h.next) { const k = t - h.next; if (!d.calm) { hop = k < .32 ? sin(k / .32 * PI) * .07 : 0; tilt = sin(k * 21) * .09 * (1 - ss(.2, .7, k)); } if (k < .85) shine = [h, k]; if (k > .9) h.next = t + 5 + random() * 4; } h.near = on;
       if (q.on) { if (L.g.parent !== d[q.on]) d[q.on].add(L.g); L.g.position.set(q.at[0], q.at[1] + .5 * s * L.h * a + hop - .02 + (d.kind === 'snow' ? .04 : 0), q.at[2]); L.shade.visible = false; }
-      else if (q.pole) { if (d.post) d.along(d.kind === 'snow' ? q.low : q.at[1], L.g.position, q.at[0], q.at[2]); L.g.position.y += hop; L.shade.visible = false; } else { const bob = q.fly && !d.calm ? .05 * sin(t * 1.1 + h.w) : 0; L.g.position.set(h.p.x + bob * .8, q.fly ? h.p.y + bob + (1 - h.vis) * 1.6 : y0 + h.p.y + (.5 * L.h * s - (q.sink || 0)) * a + hop - (q.far > .3 ? 0 : (1 - h.vis) * .4), h.p.z); if (!q.fly && !h.p.y) this.under(L, h.p.x, h.p.z, h.vis, hop); }
+      else if (q.pole) { const at = d.yule ? q.tree : q.at; if (d.post) d.along(d.kind === 'snow' && !d.yule ? q.low : at[1], L.g.position, at[0], at[2]); L.g.position.y += hop; L.shade.visible = false; } else { const bob = q.fly && !d.calm ? .05 * sin(t * 1.1 + h.w) : 0; L.g.position.set(h.p.x + bob * .8, q.fly ? h.p.y + bob + (1 - h.vis) * 1.6 : y0 + h.p.y + (.5 * L.h * s - (q.sink || 0)) * a + hop - (q.far > .3 ? 0 : (1 - h.vis) * .4), h.p.z); if (!q.fly && !h.p.y) this.under(L, h.p.x, h.p.z, h.vis, hop); }
       L.g.rotation.set(q.turn[0], q.turn[1], q.turn[2] + tilt); L.g.scale.setScalar(max(.001, s * (q.fly ? 1 : a)));
       if (q.fly) { const k = h.kite || (h.kite = { g: this.balloon(1) }); k.g.visible = true; k.g.position.copy(L.g.position); k.g.position.y += .5 * s + .47; k.g.scale.setScalar(.84); k.g.rotation.z = .05 * sin(t * 1.1 + h.w); }
     }
