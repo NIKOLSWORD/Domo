@@ -1,6 +1,6 @@
 // "Domo News": what stands in it today, the page to read it on, and when it is brought. How it looks in his hands: domo-paper.js.
 // Everything about the family comes from the page itself and stays on the phone; the rest Domo and the cat have made up.
-import { dayOf, shuffle } from './finds.js';
+import { dayOf, shuffle } from './finds.js'; import { sunday } from './week.js';
 
 /** Nothing much has happened: title, story, film. */
 const STORY = [
@@ -37,9 +37,10 @@ const HOUSE = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l17 14v
 
 /** `ask`: d(), calm, here() can he do it now, idle() how long nobody has touched anything, act(name, options), tell(text, ms, on a tap), fx, load(pack), notes() opens the fridge, album() the finds, corner() what he has collected. */
 export function papers(app, ask) {
+  const W = sunday(app, ask); /* on Sunday the paper tells the week in numbers */
   const { store, say, esc, SCN } = app, KEY = 'nest_paper', ru = () => app.ru ? 1 : 0, today = () => dayOf(Date.now()), pick = (L, n, salt = '') => shuffle(L.map((_, i) => i), salt + Math.floor(n / L.length))[n % L.length]; let busy = 0, failed = 0;
-  const many = L => { const n = L.length - 3; return L.slice(0, n === 1 ? 4 : 3).join(', ') + (n > 1 ? say(` and ${n} more`, ` и ещё ${n}`) : ''); }, warm = t => (t > 0 ? '+' : t < 0 ? '−' : '') + Math.abs(Math.round(t)) + '°', cap = t => t.charAt(0).toUpperCase() + t.slice(1), date = () => cap(new Date().toLocaleDateString(app.ru ? 'ru' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }));
-  const edition = () => { const h = new Date().getHours(); return h < 5 ? say('Night edition', 'Ночной выпуск') : h < 12 ? say('Morning edition', 'Утренний выпуск') : h < 17 ? say('Midday edition', 'Дневной выпуск') : say('Evening edition', 'Вечерний выпуск'); };
+  const many = L => { const n = L.length - 3; return L.slice(0, n === 1 ? 4 : 3).join(', ') + (n > 1 ? say(` and ${n} more`, ` и ещё ${n}`) : ''); }, warm = t => (t > 0 ? '+' : t < 0 ? '−' : '') + Math.abs(Math.round(t)) + '°', cap = t => t.charAt(0).toUpperCase() + t.slice(1), date = (n = 0, bare) => cap((n ? new Date(n * 864e5 + 288e5) : new Date()).toLocaleDateString(app.ru ? 'ru' : 'en-GB', { weekday: bare ? undefined : 'long', day: 'numeric', month: 'long' }));
+  const edition = () => { const h = new Date().getHours(); return W.now ? say('Sunday edition', 'Воскресный выпуск') : h < 5 ? say('Night edition', 'Ночной выпуск') : h < 12 ? say('Morning edition', 'Утренний выпуск') : h < 17 ? say('Midday edition', 'Дневной выпуск') : say('Evening edition', 'Вечерний выпуск'); };
 
   /** Today's issue. The lead story stays the same all day, unless something bigger comes along. */
   function issue() {
@@ -49,6 +50,7 @@ export function papers(app, ask) {
     if (md === 101) set(say('Happy New Year!', 'С Новым годом!'), say('It is brand new and still squeaks a little. Handle with care.', 'Он совсем новый и ещё немного скрипит. Просим обращаться бережно.'), say('First picture of the year.', 'Первый снимок года.'), 'tree');
     if (D && !D.inDays && D.kind === 'birthday') set(say(`Happy birthday, ${D.name}!`, `${D.name}: с днём рождения!`), say('The whole paper sings along. The cat hums.', 'Поёт вся редакция. Котик подпевает.'), say('Domo has blown up the balloons himself.', 'Шарики Домо надувал сам.'), 'party', 'date');
     if (D && !D.inDays) set(say(`Today: ${D.name}`, `Сегодня: ${D.name}`), say('A day with a circle around it in the calendar.', 'В календаре этот день обведён кружком.'), say('Domo has dressed up for it.', 'Домо принарядился.'), 'party', 'date');
+    if (W.now) set(say('The week in numbers', 'Неделя в цифрах'), '', say('Domo has counted everything. Twice.', 'Домо всё пересчитал. Дважды.'), 'count', 'week');
     if (/rain|storm/.test(f.sky)) set(say('Umbrellas out!', 'Раскрываем зонты!'), say('Puddles are growing nicely. Boots are a good idea today.', 'Лужи растут на глазах. Сегодня пригодятся сапоги.'), say('Domo in his yellow raincoat.', 'Домо в жёлтом дождевике.'), 'rain', 'sky');
     if (f.sky === 'snow') set(say('It is snowing!', 'Снег идёт!'), say('Mittens are to be found where they were left last year.', 'Варежки лежат там, где их оставили в прошлом году.'), say('Domo catches the first flake.', 'Домо ловит первую снежинку.'), 'frost', 'sky');
     if (has && f.temp >= 30) set(say(`Hot! ${warm(f.temp)}`, `Жара! ${warm(f.temp)}`), say('Drink something, sit in the shade, and leave the stove alone.', 'Пейте воду, сидите в тени и не подходите к плите.'), say('Domo is ready for the water.', 'Домо готов купаться.'), 'heat', 'sky');
@@ -56,8 +58,11 @@ export function papers(app, ask) {
     /* on ordinary days it is dinner, the shopping or a story, in turn */
     const usual = [f.dinner && (() => set(say(`Tonight: ${f.dinner}`, `Сегодня: ${f.dinner}`), say('The kitchen reports a promising smell.', 'Из кухни сообщают: пахнет многообещающе.'), say('Domo tastes it first. Twice.', 'Домо пробует первым. Два раза.'), 'cook', 'dinner')), f.buy?.length > 3 && (() => set(say(`${f.buy.length} things for the basket`, `В корзину: ${f.buy.length} ${app.plural(f.buy.length, 'покупка', 'покупки', 'покупок')}`), say(`Wanted: ${many(f.buy)}.`, `Требуются: ${many(f.buy)}.`), say('Domo has polished the basket.', 'Домо начистил корзинку.'), 'basket', 'buy')), () => set(s[i], s[2 + i], say('Our reporter was there.', 'Наш репортёр был на месте.'), s[4], 'story')].filter(Boolean); usual[n % usual.length]();
     const add = (id, head, text, go) => { if (text && lead.id !== id) L.push({ id, head, text, go }); };
+    if (W.missed) add('week', say('The week in numbers', 'Неделя в цифрах'), say('For everybody who missed it on Sunday.', 'Для тех, кто пропустил её в воскресенье.'), () => show(W.missed));
     if (f.notes) add('notes', say('On the fridge', 'На холодильнике'), say(`${f.notes} new ${f.notes === 1 ? 'note' : 'notes'}. Go and look!`, `${app.plural(f.notes, 'Новая записка', 'Новые записки', 'Новые записки')}: ${f.notes}. Загляните!`), () => ask.notes());
     if (f.rem) add('rem', say('Today', 'Сегодня'), f.rem.length ? cap(many(f.rem)) + '.' : say('Nothing planned. How nice.', 'Никаких дел. Красота.'), () => app.open('rem', 'rem'));
+    if (f.chores) add('chores', say('At home', 'По дому'), f.chores.length ? say(`Your turn: ${many(f.chores)}.`, `Ваша очередь: ${many(f.chores)}.`) : f.free?.length ? say(`For whoever has time: ${many(f.free)}.`, `Кто свободен: ${many(f.free)}.`) : f.open?.length ? say(`Still to do: ${many(f.open)}.`, `Ещё ждёт: ${many(f.open)}.`) : say('All chores done. The broom has the evening off.', 'Все дела сделаны. У веника выходной.'), () => app.open('rem', 'chores'));
+    if (f.first?.length) add('first', say('Best eaten today', 'Лучше съесть сегодня'), cap(many(f.first)) + '.', () => app.open('meals', 'home'));
     if (f.late?.length || f.due?.length) add('bills', say('Money', 'Деньги'), f.late.length ? say(`Overdue: ${many(f.late)}.`, `Просрочено: ${many(f.late)}.`) : f.due.filter(b => !b.in).length ? say(`To pay today: ${many(f.due.filter(b => !b.in).map(b => b.name))}.`, `Оплатить сегодня: ${many(f.due.filter(b => !b.in).map(b => b.name))}.`) : say(`To pay tomorrow: ${many(f.due.map(b => b.name))}.`, `Оплатить завтра: ${many(f.due.map(b => b.name))}.`), () => app.open('debts', 'bills'));
     if (f.buy) add('buy', say('Shopping', 'Покупки'), f.buy.length ? cap(many(f.buy)) + '.' : say('The list is empty. Everybody is full.', 'Список пуст. Все сыты.'), () => app.open('list'));
     if (f.dinner) add('dinner', say('Dinner', 'Ужин'), f.dinner + '.', () => app.open('meals', 'week'));
@@ -74,6 +79,16 @@ export function papers(app, ask) {
   async function ready() { const d = ask.d(); if (!d || failed > 2) return false; try { const P = await d.paper(), n = today(); await P.set(print(issue())); printed = n; return true; } catch (e) { failed++; console.warn('No paper today:', e.message); return false; } }
   let printed = 0; const read = () => +store.get(KEY) || 0, bring = () => { const h = new Date().getHours(); return !ask.calm && h >= 5 && h < 15 && read() < today(); };
 
+  /** The page to read. `back`: last week's numbers alone, on Monday. */
+  function show(back = 0) {
+    const x = back ? { lead: { title: say('The week in numbers', 'Неделя в цифрах'), text: '', under: say('Domo has counted everything. Twice.', 'Домо всё пересчитал. Дважды.'), film: 'count', id: 'week' }, items: [] } : issue(), { lead, riddle } = x, mon = back || W.now, items = mon ? x.items.slice(0, 4) : x.items; /* the numbers need the room */ app.sound('open'); if (!ask.calm) ask.load('paper'); store.set(KEY, String(today())); ask.fx('unfold', { v: .5 });
+    app.sheet(`<article class="npaper"><p class="np-top">${HOUSE}<b>${say('Domo News', 'Вести Домо')}</b></p><p class="np-date"><span>${esc(date(back ? back + 6 : 0, back || W.now))}</span><span>${back ? say('Sunday edition', 'Воскресный выпуск') : edition()}</span></p><h3>${esc(lead.title)}</h3><button type="button" class="np-film" style="background-image:url(${film(lead.film)})" aria-label="${esc(lead.under)}"></button><p class="np-under">${esc(lead.under)}</p>${lead.text ? `<p class="np-text">${esc(lead.text)}</p>` : ''}${mon ? W.html(mon, lead.id !== 'week') : ''}${items.length ? `<div class="np-cols">${items.map((q, i) => q.go ? `<button type="button" class="np-item" data-i="${i}"><b>${esc(q.head)}</b><span>${esc(q.text)}</span></button>` : `<div class="np-item"><b>${esc(q.head)}</b><span>${esc(q.text)}</span></div>`).join('')}</div>` : ''}${riddle ? `<div class="np-riddle"><b>${say('Riddle of the day', 'Загадка дня')}</b><p>${esc(riddle.q)}</p><button type="button" class="small-btn" data-answer>${say('Show the answer', 'Показать ответ')}</button><p class="np-answer" aria-live="polite" hidden>${esc(riddle.a)}</p></div>` : ''}</article>`, []);
+    const p = document.querySelector('.sheet.on .npaper') || document.querySelector('.npaper'); if (!p) return; const pic = p.querySelector('.np-film'); if (mon) W.wire(p, mon);
+    pic.addEventListener('click', () => { ask.fx(lead.film === 'cat' ? 'meow1|meow2|prrp1|prrp3' : 'giggle1|giggle2|giggle3|hey', { v: .8 }); app.feel?.('soft'); pic.classList.remove('tapped'); void pic.offsetWidth; pic.classList.add('tapped'); });
+    p.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => { app.sound('light'); const go = items[b.dataset.i].go; app.close(); setTimeout(go, 260); }));
+    const a = p.querySelector('[data-answer]'); a?.addEventListener('click', () => { a.hidden = true; const q = p.querySelector('.np-answer'); q.hidden = false; app.sound('ok'); ask.fx('twinkle', { v: .4 }); });
+  }
+
   return {
     ready, issue, get due() { return bring(); },
     /** A new day, a new paper: yesterday's is not read any more. */ turn() { if (printed && printed !== today() && !busy) { printed = today(); ready(); } },
@@ -83,12 +98,5 @@ export function papers(app, ask) {
       ready().then(ok => { if (ok && ask.here() && bring()) { store.set(KEY, String(today())); ask.act('paper', { fresh: 1 }); } }).finally(() => { busy = 0; }); return true; },
     /** What happens to the paper in his hands: page by page it is heard, and at the end he holds it out to us. */
     event(what, fresh) { const d = ask.d(); if (what === 'open' && fresh && d.kitty && d.sky?.sits) d.kitty.wish = 'news'; /* the cat wants one, too */ if (what === 'show' && fresh) ask.tell(say('Fresh off the press! Shall we read it?', 'Свежая газета! Почитаем?'), 5200, () => this.open()); },
-    open() {
-      const x = issue(), { lead, items, riddle } = x; app.sound('open'); if (!ask.calm) ask.load('paper'); store.set(KEY, String(today())); ask.fx('unfold', { v: .5 });
-      app.sheet(`<article class="npaper"><p class="np-top">${HOUSE}<b>${say('Domo News', 'Вести Домо')}</b></p><p class="np-date"><span>${esc(date())}</span><span>${edition()}</span></p><h3>${esc(lead.title)}</h3><button type="button" class="np-film" style="background-image:url(${film(lead.film)})" aria-label="${esc(lead.under)}"></button><p class="np-under">${esc(lead.under)}</p><p class="np-text">${esc(lead.text)}</p><div class="np-cols">${items.map((q, i) => q.go ? `<button type="button" class="np-item" data-i="${i}"><b>${esc(q.head)}</b><span>${esc(q.text)}</span></button>` : `<div class="np-item"><b>${esc(q.head)}</b><span>${esc(q.text)}</span></div>`).join('')}</div><div class="np-riddle"><b>${say('Riddle of the day', 'Загадка дня')}</b><p>${esc(riddle.q)}</p><button type="button" class="small-btn" data-answer>${say('Show the answer', 'Показать ответ')}</button><p class="np-answer" aria-live="polite" hidden>${esc(riddle.a)}</p></div></article>`, []);
-      const p = document.querySelector('.sheet.on .npaper') || document.querySelector('.npaper'); if (!p) return; const pic = p.querySelector('.np-film');
-      pic.addEventListener('click', () => { ask.fx(lead.film === 'cat' ? 'meow1|meow2|prrp1|prrp3' : 'giggle1|giggle2|giggle3|hey', { v: .8 }); app.feel?.('soft'); pic.classList.remove('tapped'); void pic.offsetWidth; pic.classList.add('tapped'); });
-      p.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => { app.sound('light'); const go = items[b.dataset.i].go; app.close(); setTimeout(go, 260); }));
-      const a = p.querySelector('[data-answer]'); a.addEventListener('click', () => { a.hidden = true; const q = p.querySelector('.np-answer'); q.hidden = false; app.sound('ok'); ask.fx('twinkle', { v: .4 }); });
-    } };
+    open() { show(); } };
 }

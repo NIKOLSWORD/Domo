@@ -7,8 +7,10 @@ const back = q => { const c = 1.7, u = clamp(q) - 1; return 1 + (c + 1) * u * u 
 /** A number between 0 and 1, always the same one for the same i. */
 const rnd = (i, k = 1) => frac(sin(i * 127.1 + k * 311.7) * 43758.5453);
 
+/** What the chores at home have added to its height: at most a sixth. */
+let BIG = 1;
 /** How tall it is after n days, from the soil on: in its pot, and once it stands in the ground. */
-export const tall = (n, free) => n <= 0 ? 0 : n < 1 ? .2 * n : free ? 2.35 + 1.2 * clamp((n - 30) / 70) ** .8 : .2 + 1.15 * ((min(n, 30) - 1) / 29) ** .85 + .5 * (1 - exp(-max(0, n - 30) / 30));
+export const tall = (n, free) => BIG * (n <= 0 ? 0 : n < 1 ? .2 * n : free ? 2.35 + 1.2 * clamp((n - 30) / 70) ** .8 : .2 + 1.15 * ((min(n, 30) - 1) / 29) ** .85 + .5 * (1 - exp(-max(0, n - 30) / 30)));
 /** The round head of the tree: how high its middle is, how wide and how high it is. */
 export const crown = (n, free) => { const h = tall(n, free), b = ss(7, 24, n), ry = h * (free ? .31 : mix(.17, .33, b)); return { h, b, ry, rx: ry * (free ? 1.08 : mix(.85, 1.1, b)), y: h - ry * mix(.7, .9, b) }; };
 /** Fruit number j starts on this day: the days before it is a blossom, then small and green, and after eight days ripe. */
@@ -41,7 +43,7 @@ const GLASSF = `uniform vec3 uTint; uniform sampler2D uInk; uniform float uWarm,
 const LEAVES = 940, EARLY = 18, LIMBS = 12, RINGS = 7, SIDES = 7;
 export class Tree {
   constructor(d) {
-    this.d = d; this.t = 0; this.n = this.goal = 0; this.vis = 0; this.warm = this.warmTo = 0; this.dry = 0; this.cap = this.capTo = 0; this.lean = this.lv = this.bump = this.v = 0; this.kind = ''; this.free = false; this.picked = {}; this.x = 1.9; this.air = V(1, 1, 1);
+    this.d = d; this.t = 0; this.n = this.goal = 0; this.vis = 0; this.warm = this.warmTo = 0; this.dry = 0; this.cap = this.capTo = 0; this.lean = this.lv = this.bump = this.v = 0; this.kind = ''; this.free = false; this.picked = {}; this.x = 1.9; this.drunk = 0; /* sips from the chores, 0 to 1 */ this.drink = null; this.air = V(1, 1, 1);
     const g = this.g = new T.Group(); g.visible = false; d.scene.add(g); this.top = new T.Group(); g.add(this.top); /* the pot and all that grows in it */ this.tree = new T.Group(); this.top.add(this.tree);
     const soft = (a, b) => { const s = new T.Sprite(new T.SpriteMaterial({ transparent: true, depthWrite: false, map: d.kit.soft([[0, a], [.35, b], [1, 'rgba(255,150,60,0)']], 128), blending: T.AdditiveBlending })); s.renderOrder = 4; s.visible = false; return s; }; this.halo = soft('rgba(255,196,96,.75)', 'rgba(255,168,72,.32)'); d.scene.add(this.halo);
     this.shade = d.mesh(new T.PlaneGeometry(2.7, 1.5), d.shade.material, d.scene, [0, .012, DEEP]); this.shade.rotation.x = -PI / 2; this.shade.renderOrder = 2; this.shade.visible = false;
@@ -53,7 +55,7 @@ export class Tree {
   get z() { return this.free ? FIELD : DEEP; }
   /** From the middle of January it needs a bigger pot. */
   get size() { return mix(1, 1.42, ss(15.4, 16, this.n)); }
-  get busy() { return this.n !== this.goal || this.vis < 1 || abs(this.v) > .03 || abs(this.lv) > .03 || abs(this.warm - this.warmTo) > .01 || abs(this.cap - this.capTo) > .01; }
+  get busy() { return this.n !== this.goal || this.drink !== null || this.vis < 1 || abs(this.v) > .03 || abs(this.lv) > .03 || abs(this.warm - this.warmTo) > .01 || abs(this.cap - this.capTo) > .01; }
 
   leafs() {
     const d = this.d, U = this.U = { uS: AIR.uS, uT: AIR.uT, uTint: { value: this.air }, uFire: AIR.uFire, uFireAt: AIR.uFireAt, uEdge: AIR.uEdge, uEdgeAt: AIR.uEdgeAt, uH: AIR.uH, uClock: d.place.U.uT, uG: d.place.U.uG, uMid: { value: V() }, uWide: { value: V(1, 1, 1) }, uSnow: { value: 0 }, uWarm: { value: 0 }, uRound: { value: 0 } };
@@ -153,9 +155,12 @@ export class Tree {
   get high() { return this.base + (this.bell ? .8 : tall(this.n, this.free)); }
   hit(px, py) { const d = this.d; if (this.vis < .5) return false; const w = max(this.c?.rx || 0, .3), lo = this.free ? 0 : STAND, hi = max(this.high, lo + .4), p = V(this.x, this.g.position.y + (lo + hi) / 2, this.z).project(d.cam), k = d.h / 2 / Math.tan(12 * PI / 180) / max(.2, d.cam.position.z - this.z), x = (p.x + 1) / 2 * d.w - px, y = (1 - p.y) / 2 * d.h - py; return abs(x) < max(24, k * w * 1.05) && abs(y) < max(24, k * (hi - lo) * .56); }
   tap() { this.lv += 1.5; this.v += .9; }
+  /** The chores have watered it: up to `k` (0 to 1). `now`: it was like that already. */
+  sips(k, now) { if (now) { this.drunk = k; this.drink = null; BIG = 1 + .16 * k; } else if (k !== this.drunk) this.drink = k; }
   step(dt) {
     const d = this.d; this.t += dt; if (!this.K) return; const near = d.framed === 'cup' || this.away; this.vis += clamp((near ? 0 : 1) - this.vis, -dt * 4, dt * 2.2); const a = this.vis < 1 ? ss(0, 1, this.vis) : 1; this.g.visible = a > .01; this.shade.visible = a > .2; if (!this.g.visible) { this.halo.visible = false; return; }
     if (this.n < this.goal) { const was = floor(this.n + 1e-6); this.n = min(this.goal, this.n + dt * max(.62, (this.goal - this.n) * .6)); if (floor(this.n + 1e-6) > was) { this.v += .9; d.onTree?.('grown', floor(this.n + 1e-6)); } this.lay(); } else if (this.n > this.goal) { this.n = this.goal; this.lay(); }
+    if (this.drink !== null) { const w = this.drink - this.drunk; this.drunk += clamp(w, -dt * .05, dt * .05); if (abs(w) < .001) { this.drunk = this.drink; this.drink = null; } BIG = 1 + .16 * this.drunk; this.lay(); }
     if (this.dry !== (this.dryTo || 0)) { this.dry += clamp((this.dryTo || 0) - this.dry, -dt * .9, dt * 3); this.lay(); }
     this.warm += clamp(this.warmTo - this.warm, -dt * 1.4, dt * 1.1); this.cap += clamp(this.capTo - this.cap, -dt * 1.1, dt * .5);
     for (const m of this.bits) if (m.visible) { m.life += dt; m.v.y -= 5.2 * dt; m.position.addScaledVector(m.v, dt); m.scale.setScalar(max(.001, m.size * (1 - ss(.55, .95, m.life)))); if (m.life > .95) m.visible = false; }

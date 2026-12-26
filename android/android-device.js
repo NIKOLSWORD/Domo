@@ -78,10 +78,27 @@ function syncAndroidReminders() {
     }
   }
   try { for (const t of JSON.parse(localStorage.getItem('nest_cook')).ring) if (t.at > now) alarms.push(t); } catch (_) {} // the kitchen timers: nothing is cooking, nothing to add
+  try { alarms.push(...androidHomeNews(now)); } catch (e) { console.warn('No notices about food and chores:', e.message); }
   const data = JSON.stringify(alarms.sort((a,b) => a.at - b.at).slice(0,150));
   if (data === lastAndroidAlarms) return;
   lastAndroidAlarms = data;
   AndroidDevice.syncReminders(data);
+}
+
+/** At ten in the morning, like the notices of the server for browsers: food with a date that somebody has set, the day before, and the chores that are my turn.
+    A chore for any day of the week is said on Monday, and on Saturday when it still has to be done. */
+function androidHomeNews(now) {
+  const today = nowDay(), days = {}, ten = k => { const d = new Date(now); d.setHours(10, 0, 0, 0); d.setDate(d.getDate() + k); return +d; };
+  const add = (kind, k, text) => { const at = ten(k); if (at > now) (days[kind + k] = days[kind + k] || {kind, at, list: []}).list.push(text); };
+  if (foodDates() && lvOf('meals') !== 'off') for (const x of stockList()) {
+    const left = x.u && x.s ? isoDay(x.u) - today : -1;
+    if (left >= 0 && left < 60) add('f', left && ten(left - 1) > now ? left - 1 : left, x.n);
+  }
+  if (choresOn()) for (let k = 0; k < 14; k++) for (const x of choresOf(today + k)) {
+    if (x.done || !x.c.v.b || !x.who || !isMe(x.who) || x.any && ![1, 6].includes(dayParts(today + k).w)) continue;
+    add('c', k, (x.c.v.e ? x.c.v.e + ' ' : '') + x.c.v.n);
+  }
+  return Object.values(days).map(q => ({id: q.kind + ':' + q.at, at: q.at, text: ((q.kind === 'f' ? localLabel('🥛 Eat this first: ', '🥛 Съесть в первую очередь: ') : localLabel('Your turn today: ', 'Сегодня ваша очередь: ')) + q.list.slice(0, 4).join(', ')).slice(0, 160)}));
 }
 
 /** Can a kitchen timer ring while Domo is closed? */

@@ -165,7 +165,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .ask .hand{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--cream-2);color:var(--plum);transition:background .2s,transform .15s}
 .ask .hand:active{-webkit-transform:scale(.92);transform:scale(.92)}
 .ask .hand svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
-.hand-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hand-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .hand-grid button{display:flex;align-items:center;gap:9px;min-height:52px;padding:10px 12px;border:0;border-radius:14px;background:var(--cream-2);box-shadow:none;color:var(--ink);font:inherit;font-size:14px;font-weight:800;text-align:start}
 .hand-grid button:active{-webkit-transform:scale(.97);transform:scale(.97)}.hand-grid button span{font-size:20px;flex:none}
 .hand-grid button.here{box-shadow:inset 0 0 0 2px var(--orange)}
@@ -412,8 +412,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .grab:has(+ .sheet-back:not([hidden])){margin-bottom:6px}
 .sheet-back{position:relative;z-index:1;margin:0 0 9px}
 .sheet-back[hidden]{display:none}
-.bestst{align-items:center}.bestst.top{background:rgba(217,111,23,.08);border-radius:14px;padding:8px 10px}.bestst small,.subs small,.bankrow small,.dweek small{color:var(--mute);font-weight:700}
-.bankrow{padding:8px 0;border-bottom:1px solid var(--line,var(--line))}.bankcats{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.bankcats .chip{border:0;font:inherit;font-size:13px;cursor:pointer}.bankcats .chip.on{outline:2px solid var(--orange)}
+.bestst{align-items:center}.bestst.top{background:rgba(217,111,23,.08);border-radius:14px;padding:8px 10px}.bestst small,.subs small,.dweek small{color:var(--mute);font-weight:700}.bankrow small{color:var(--mute);font-size:15px;font-weight:400}
+.bankrow{padding:6px 0 20px;border-bottom:1px solid var(--line)}.bankrow+.bankrow{padding-top:16px}.bankrow:last-child{border-bottom:0;padding-bottom:4px}.bankrow .kv{border-top:0}.bankrow .kv span b{color:var(--plum)}.bankcats{margin:4px 0 14px}
 #healthRep .fine{text-align:start;margin:2px 0 14px;font-size:14px;color:var(--mute)}#healthRep .reptab{font-size:15px}.dweek h4,#healthRep h4{margin:14px 0 4px}.dweek h4{text-transform:capitalize}.reptab{width:100%;border-collapse:collapse;font-size:13px}.reptab td,.reptab th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}
 #printRep{display:none}@media print{html,body.printrep{background:#fff!important}body.printrep::before,body.printrep::after{display:none!important}body.printrep{position:static!important;top:auto!important;overflow:visible!important;height:auto!important;padding:0!important;margin:0!important}body.printrep>*:not(#printRep){display:none!important}body.printrep #printRep{display:block;color:#222;font:14px/1.4 system-ui,sans-serif;padding:8mm}#printRep .kv{display:flex;justify-content:space-between;border-bottom:1px solid #ddd;padding:5px 0}}
 .offer-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -510,7 +510,7 @@ body.working #workBar{opacity:1}#workBar::before{content:'';position:absolute;to
 .admin-tabs button.on{background:var(--orange);color:var(--on-orange)}
 .arow{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid var(--line)}
 .arow:first-child{border-top:0}
-.arow .acts2{display:flex;gap:6px;flex:none}
+.arow .acts2{display:flex;gap:6px;flex:none}.copyacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));grid-gap:10px;margin:10px 0 14px}.copyacts .small-btn{display:flex;align-items:center;justify-content:center;margin:0;text-align:center}.copybad{margin:8px 0 0;padding:10px 12px;border-radius:14px;background:var(--bad-bg);color:var(--bad);font-size:15px;line-height:1.35}
 .ubars{display:flex;align-items:flex-end;gap:8px;height:110px;padding:6px 2px 0}
 .ubars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;font-size:12px;color:var(--mute)}
 .ubars i{display:block;width:100%;border-radius:8px 8px 4px 4px;background:var(--orange);min-height:4px}
@@ -702,7 +702,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.97);transition-du
 .rplist{display:grid;gap:8px;margin:10px 0 4px;max-height:40vh;overflow-y:auto}
 .rplist button{display:flex;align-items:center;gap:10px;text-align:left;padding:9px 12px;border-radius:16px;background:var(--cream-2);border:2px solid transparent;transition:all .2s}
 .rplist button.on{border-color:var(--orange);background:var(--warn-bg)}
-.rplist .ini{width:34px;height:34px;font-size:14px}.rplist .txt{flex:1;min-width:0}.rplist .txt b{display:block;font-weight:900}.rplist .txt i{font-style:normal;font-size:12px;color:var(--mute);font-weight:700}
+.rplist .ini{width:34px;height:34px;font-size:14px}.rplist .txt{flex:1;min-width:0}.rplist .txt b{display:block;font-weight:900}.rplist .txt i{font-style:normal;font-size:14px;color:var(--mute);font-weight:400}
 .rplist b.neg{color:var(--bad)}.rplist b.pos{color:var(--ok)}
 .rpamt{display:flex;align-items:center;gap:8px;background:var(--cream-2);border-radius:16px;padding:6px 16px;box-shadow:none}
 .rpamt input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:30px;font-weight:900;color:var(--plum);outline:none;padding:6px 0}
@@ -897,7 +897,7 @@ html.wxp-lock,html.wxp-lock body{overflow:hidden}
 .li .txt b{font-weight:700}
 .row.adding{opacity:.55}.row.adding .check::before{border-style:dashed}
 .card h2 .count+.link{margin-left:4px}
-.toolrows .mrow{width:100%;text-align:start;gap:12px;min-height:56px}.toolrows .tl{flex:1;min-width:0}.toolrows .switch{flex:none}
+.toolrows .mrow,#infoBody>button.mrow{width:100%;text-align:start;gap:12px;min-height:56px}.toolrows .tl,#infoBody>button.mrow .tl{flex:1;min-width:0}.toolrows .switch,#infoBody>button.mrow .switch{flex:none}
 .more{display:block;width:100%;min-height:44px;font-size:14px;font-weight:800;color:var(--orange-t);border-top:1px solid var(--line)}
 .date .tm{font-size:15px;line-height:1.3;padding:8px 0;font-variant-numeric:tabular-nums}
 .rem .txt b{white-space:normal}
@@ -986,7 +986,17 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke
 .np-film{display:block;position:relative;width:100%;border-radius:13px;overflow:hidden;background-color:#D9C6A8;background-repeat:no-repeat;background-position:.325% .325%;background-size:408% 408%;touch-action:manipulation;animation:npx .5s steps(4) infinite,npy 2s steps(4) infinite}.np-film::before{content:"";display:block;padding-top:62.5%}.np-film::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;background:radial-gradient(circle,rgba(80,40,25,.2) 24%,rgba(80,40,25,0) 30%) 0 0/3px 3px;box-shadow:inset 0 0 0 1.5px rgba(80,45,30,.28)}
 .np-film.tapped{animation:npx .5s steps(4) infinite,npy 2s steps(4) infinite,nptap .42s cubic-bezier(.3,1.5,.5,1)}@keyframes npx{from{background-position-x:.325%}to{background-position-x:132.792%}}@keyframes npy{from{background-position-y:.325%}to{background-position-y:132.792%}}@keyframes nptap{40%{transform:scale(.965) rotate(-.6deg)}}
 .np-under{margin:7px 3px 12px;color:var(--np-soft);font:700 23px/1.1 Caveat,cursive}.np-text{margin:0 2px 16px;font-size:17px;line-height:1.42}
-.np-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:2px solid var(--np-ink)}.np-item{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;min-width:0;min-height:62px;padding:11px 9px 12px 2px;border-bottom:1px solid var(--np-line);border-radius:0;color:var(--np-ink);text-align:left;font-size:15px;line-height:1.34}.np-item:nth-child(even){padding-left:12px;padding-right:2px;border-left:1px solid var(--np-line)}.np-item:last-child:nth-child(odd){grid-column:1/-1}.np-item b{display:block;max-width:100%;margin-bottom:3px;font-size:16px;line-height:1.2;font-weight:640;letter-spacing:-.01em}.np-item span{display:block;max-width:100%;overflow-wrap:break-word}button.np-item{touch-action:manipulation;transition:background .12s}button.np-item b{color:var(--np-link);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}button.np-item b::after{content:"\203A";display:inline-block;margin-left:5px;font-weight:500;text-decoration:none}button.np-item:active{background:rgba(207,94,12,.12)}
+.np-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:2px solid var(--np-ink)}.np-item{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;min-width:0;min-height:62px;padding:11px 9px 12px 2px;border-bottom:1px solid var(--np-line);border-radius:0;color:var(--np-ink);text-align:left;font-size:15px;line-height:1.34}.np-item:nth-child(even){padding-left:12px;padding-right:2px;border-left:1px solid var(--np-line)}.np-item:last-child:nth-child(odd){grid-column:1/-1}.np-item b{display:block;max-width:100%;margin-bottom:3px;font-size:16px;line-height:1.2;font-weight:640;letter-spacing:-.01em}.np-item span{display:block;max-width:100%;overflow-wrap:break-word}button.np-item{touch-action:manipulation;transition:background .12s}button.np-item b{color:var(--np-link);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}button.np-item b::after{content:"\203A";display:inline-block;margin-left:5px;font-weight:500;text-decoration:none}button.np-item:active,button.np-num:active,.np-next button:active{background:rgba(207,94,12,.12)}
+/* the Sunday edition: the week in numbers */
+.npaper .np-h{margin:20px 2px 4px;color:var(--np-ink);padding-top:11px;border-top:2px solid var(--np-ink);font-size:21px;line-height:1.15;font-weight:640;letter-spacing:-.02em}
+.np-money{margin:0 0 4px}.np-sum{margin:0 2px;font-size:18px;line-height:1.3}.np-sum b{margin-right:3px;font-size:44px;line-height:1.05;font-weight:640;letter-spacing:-.035em;white-space:nowrap}.np-cmp{margin:4px 2px 0;color:var(--np-soft);font-size:16px;line-height:1.36;overflow-wrap:break-word}
+.np-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:12px 0 10px}.np-bars>*{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;height:134px;padding:0;color:var(--np-ink);touch-action:manipulation}.np-bars i{display:block;flex:none;width:22px;border-radius:4px 4px 0 0;background:var(--np-head);transform-origin:50% 100%;animation:npup .5s cubic-bezier(.2,.8,.25,1) backwards}
+.np-bars small{flex:none;width:100%;padding-top:5px;border-top:1.5px solid var(--np-ink);color:var(--np-soft);font-size:13.5px;line-height:1.3;text-align:center}.np-bars em{flex:none;margin-bottom:4px;font-size:15px;line-height:1.2;font-style:normal;font-weight:600;white-space:nowrap;visibility:hidden}.np-bars [aria-pressed=true] em{visibility:visible}.np-bars [aria-pressed=true] i{background:#9A3F05}.np-bars [aria-pressed=true] small{color:var(--np-ink);font-weight:600}
+.np-money.wait{display:block}.np-money.wait i{background:rgba(120,84,52,.24);animation:npwait 1.3s ease-in-out infinite alternate}@keyframes npup{from{transform:scaleY(0)}}@keyframes npwait{from{opacity:.45}}
+.np-nums{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:14px;border-top:2px solid var(--np-ink)}.np-num{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;min-width:0;padding:10px 9px 13px 2px;border-bottom:1px solid var(--np-line);border-radius:0;color:var(--np-ink);text-align:left;font-size:15.5px;line-height:1.34;touch-action:manipulation;transition:background .12s}.np-num:nth-child(even){padding-left:12px;padding-right:2px;border-left:1px solid var(--np-line)}.np-num:last-child:nth-child(odd){grid-column:1/-1}
+.np-num b{display:block;margin-bottom:2px;font-size:38px;line-height:1.08;font-weight:640;letter-spacing:-.035em;white-space:nowrap}.np-num span{max-width:100%;overflow-wrap:break-word}button.np-num b{color:var(--np-link)}button.np-num span::after{content:"\00a0\203A";color:var(--np-link);font-weight:600}
+.np-next{list-style:none;margin:0 0 12px;padding:0}.np-next li:last-child button{border-bottom:0}.np-next button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:9px 2px;border-bottom:1px solid var(--np-line);border-radius:0;color:var(--np-ink);text-align:left;font-size:16.5px;line-height:1.3;touch-action:manipulation}.np-next b{flex:0 0 66px;font-weight:640;white-space:nowrap}.np-next span{flex:1;min-width:0;overflow-wrap:break-word}.np-next button::after{content:"\203A";flex:none;color:var(--np-link);font-size:20px;line-height:1}
+@media(prefers-reduced-motion:reduce){.np-bars i,.np-money.wait i{animation:none}}
 .np-riddle{margin:17px 0 0;padding:13px 14px 15px;border:1.5px dashed #C98A5E;border-radius:13px}.np-riddle>b{font-size:16px;font-weight:640}.np-riddle p{margin:4px 0 12px;font-size:17px;line-height:1.4}.np-riddle .np-answer{margin:0;color:#8A3A05;font:700 29px/1.1 Caveat,cursive}.npaper .small-btn{background:#F3D3B3;color:#7A3204}.npaper [hidden]{display:none}
 @media(prefers-color-scheme:dark){.npaper{--np:#E3D3B9;box-shadow:0 3px 0 -1px #C9B797,0 6px 0 -2px #AD9A7B}.np-film{filter:brightness(.94)}}@media(max-width:350px){.np-top{font-size:25px}#infoSheet .npaper h3{font-size:26px}.np-item{font-size:14.5px}}@media(prefers-reduced-motion:reduce){.np-film,.np-film.tapped{animation:none}}
 /* one sheet of paper instead of many cards */
@@ -1156,10 +1166,20 @@ body.cooking .toast{bottom:calc(var(--cook) + 14px)}
 .tk circle{fill:transparent;stroke:var(--mute);stroke-width:1.6;transition:fill .18s,stroke .18s}@supports(color:color-mix(in srgb,red,blue)){.tk circle{stroke:color-mix(in srgb,var(--mute) 72%,var(--cream))}}.tk path{fill:none;stroke:var(--on-orange);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:18;stroke-dashoffset:18;transition:stroke-dashoffset .22s .08s}
 .done .tk circle{fill:var(--fill);stroke:var(--fill)}.done .tk path{stroke-dashoffset:0}.row.pop .tk svg{animation:pop .34s cubic-bezier(.3,1.8,.5,1)}.pg .done .t b{color:var(--mute);text-decoration:line-through;text-decoration-thickness:1px}
 .pb{min-height:44px;padding:0 16px;border-radius:12px;font-weight:600;font-size:16px;line-height:1.2;color:var(--orange-t);background:var(--orange-soft);flex:none}.pb.main{background:var(--btn);color:var(--on-orange)}.pb.wide{display:block;width:100%;margin-top:14px}.pb:disabled{opacity:.5}
+.dchip{flex:none;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:flex-end;color:var(--mute)}.dchip>span{padding:5px 11px;border-radius:999px;background:var(--cream-2);color:var(--plum);font-size:15px;font-weight:550;line-height:1.3;white-space:nowrap;font-variant-numeric:tabular-nums}.dchip.soon>span{background:var(--orange-soft);color:var(--orange-t)}.dchip.over>span{background:var(--bad-bg);color:var(--bad)}.dchip .i{width:22px;height:22px}.dchip+.xx{margin-left:-8px}
+.fdhead{display:flex;align-items:center;gap:14px;margin:2px 0 14px}.fdhead .pc{width:58px;height:58px}.fdhead h3{margin:0}.fdhead p{margin:3px 0 0;font-size:16px;line-height:1.35;color:var(--mute)}.fdays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-gap:8px;margin:0 0 14px}.fdays button{min-height:62px;padding:8px 4px;border-radius:14px;background:var(--cream-2);color:var(--plum);text-align:center}.fdays b{display:block;font-size:15.5px;font-weight:600;line-height:1.2}.fdays small{display:block;margin-top:3px;font-size:13px;line-height:1.2;color:var(--mute)}.fdays .on{background:var(--btn);color:var(--on-orange)}.fdays .on small{color:inherit}@media(max-width:350px){.hand-grid{grid-gap:6px;gap:6px}.hand-grid button{padding:10px 8px;gap:6px}.hand-grid button span{font-size:14px;letter-spacing:-.02em}.hand-grid svg.i{width:20px;height:20px}.frow input[type=date],.fld input[type=time]{padding-left:9px;padding-right:5px;font-size:15px;letter-spacing:-.02em}}@media(max-width:374px){.fdays button{padding:8px 2px}.fdays b{font-size:14.5px;letter-spacing:-.02em}.fdays small{font-size:12.5px;letter-spacing:-.02em}}
+.chi{color:var(--orange-t);display:grid;justify-content:start}.chi .i{width:26px;height:26px}.done .chi,.chore.done .mi{opacity:.5}.chh,.chw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center}.chh{margin:0 0 2px;font-size:14px;color:var(--mute)}.chh .now{color:var(--orange-t);font-weight:600}.pg .chl>.chore{display:block;position:relative;padding-bottom:12px;border-top:1px solid var(--line)}.pg .chl>.chore:first-child{border-top-color:transparent}.pg .chore .row{border:0;min-height:62px}
+.chw span{position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--cream-2);color:var(--mute);font-size:15px}.chw span[style]{background:var(--pc);color:#43303B}.chw b{font-weight:600;line-height:1}.chw .no{background:none}.chw .no::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--line-2,var(--line))}.chw .past{opacity:.38}.chw .now{box-shadow:0 0 0 2px var(--cream),0 0 0 4px var(--fill)}.chw .now.no{box-shadow:none}
+.chw svg{position:absolute;right:-5px;bottom:-4px;width:18px;height:18px;padding:1px;border-radius:50%;background:var(--btn);box-shadow:0 0 0 2px var(--cream)}.chw svg path{fill:none;stroke:var(--on-orange);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.chw .any{grid-column:1/-1;width:calc(100% - 16px);border-radius:18px}.chw .any svg{right:9px;bottom:9px}
+.jp{flex:none;display:block;width:var(--w,104px);height:var(--w,104px);background:url(world/v1/jar.webp) calc(100%*var(--l)/11) 0/1200% 100% no-repeat}.jp.up{animation:jarup .55s cubic-bezier(.3,1.5,.5,1);transform-origin:50% 100%}@keyframes jarup{30%{transform:scale(1.05,.94)}60%{transform:scale(.97,1.04)}}
+.jar{border-top:1px solid var(--line);padding:14px 0 20px}.jar:first-child{border-top-color:transparent;padding-top:4px}.jt{display:flex;align-items:center;gap:16px;width:100%;text-align:start;border-radius:18px}.jt:active{background:var(--cream-2)}.jt .t{flex:1;min-width:0;padding:4px 0}.pg .jt .t>b{font-size:18px;font-weight:600}.jv{display:block;margin:3px 0 5px;font-size:17px;color:var(--mute);line-height:1.25}.jv b{font-size:26px;font-weight:640;color:var(--plum);letter-spacing:-.01em;white-space:nowrap}.jt small{display:block;color:var(--mute);font-size:15px;line-height:1.35;text-wrap:pretty}.jt small.ok{color:var(--orange-t);font-weight:600}.jar .two{margin-top:12px}.jar .two .pb{min-height:48px}.pg .jr{gap:12px}.pg .jr .jp{--w:46px;margin:0 -2px}.jhead{display:flex;align-items:center;gap:14px;margin:0 0 6px}.jhead .jp{--w:84px;margin:-6px 0 -4px -4px}.jhead h3{margin:0}.jhead p{margin:3px 0 0;font-size:16px;color:var(--mute)}.jq{margin-top:10px}.jq button{min-width:64px;min-height:48px;font-weight:600}.jempty{display:block;margin:2px auto 8px;--w:148px}#infoBody h3+.seg{margin-top:14px}#infoBody .quick+.frow{margin-top:18px}
+@media(max-width:350px){.jp{--w:88px}.jt{gap:12px}.jv b{font-size:23px}}
+.chq button{display:inline-flex;align-items:center;gap:7px}.chq .i{width:20px;height:20px}.chp button{position:relative}.chp i{display:inline-grid;place-items:center;width:21px;height:21px;margin:-3px 7px -3px -4px;border-radius:50%;background:var(--on-orange);color:var(--btn);font-size:13px;font-style:normal;font-weight:700;vertical-align:1px}.seg.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.wdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-gap:5px;margin:0 0 12px}.wdays[hidden]{display:none}.wdays button{min-height:46px;border-radius:14px;background:var(--cream-2);font-size:15.5px;font-weight:550;color:var(--plum)}.wdays .on{background:var(--btn);color:var(--on-orange)}.wdays.ask{animation:askday .4s}@keyframes askday{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}.chn{min-height:2.8em;margin:4px 2px 8px;font-size:16px;line-height:1.4;color:var(--mute)}
 .xx{flex:none;width:44px;height:44px;margin-right:-13px;display:grid;place-items:center;color:var(--mute)}.xx svg{width:20px;height:20px}
 .mi{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:13px;background:var(--orange-soft);color:var(--orange-t)}.mi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .pl{display:flex;align-items:center;gap:13px;width:100%;min-height:56px;padding:7px 0;text-align:start;color:var(--plum);border-top:1px solid var(--line)}.pl>b{flex:0 1 auto;min-width:0;font-weight:550}.pl>span{flex:1;min-width:0;color:var(--mute);font-weight:450;font-size:15px;text-align:end;font-variant-numeric:tabular-nums}.pl>.chev{margin-left:-3px}
-.pl.do{display:inline-flex;width:auto;min-height:46px;margin:6px 8px 6px 0;padding:0 18px;gap:8px;border:0;border-radius:23px;background:var(--orange-soft);color:var(--orange-t);font-weight:600}.pl.do svg{width:20px;height:20px;margin-left:-5px;flex:none;stroke-width:2.200}.pl.do:active,.pb:active,.small-btn:active,.pl:active>.mi{background:var(--orange-dip)}.pg h2+.pl,.pg .pls>.pl:first-child{border-top-color:transparent}.pg .pls{margin-top:22px}
+.pl.do{display:inline-flex;width:auto;min-height:46px;margin:6px 8px 6px 0;padding:8px 18px;line-height:1.25;text-align:start;gap:8px;border:0;border-radius:23px;background:var(--orange-soft);color:var(--orange-t);font-weight:600}.pl.do svg{width:20px;height:20px;margin-left:-5px;flex:none;stroke-width:2.200}.pl.do:active,.pb:active,.small-btn:active,.pl:active>.mi{background:var(--orange-dip)}.pg h2+.pl,.pg .pls>.pl:first-child{border-top-color:transparent}.pg .pls{margin-top:22px}
 .pg .sum{font-size:clamp(36px,11.8vw,46px);line-height:1.05;font-weight:640;letter-spacing:-.035em;font-variant-numeric:tabular-nums;display:block;text-align:start}.pg .sum small{font-size:.52em;font-weight:500;letter-spacing:0;color:var(--mute)}.pg .sum+.sum{font-size:26px;margin-top:8px}
 .pg .say{color:var(--mute);margin-top:5px;text-wrap:pretty;overflow-wrap:anywhere}.pg .say.big{color:var(--plum);font-size:19px}
 .meter{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.meter .fill{display:block;height:100%;width:0;transition:width .7s cubic-bezier(.2,.8,.3,1);border-radius:3px;background:var(--fill)}.meter .fill.over{background:var(--bad-fill)}.meter.big{height:10px;border-radius:5px;margin-top:18px}.meter.big .fill{border-radius:5px}
@@ -1172,7 +1192,7 @@ body.cooking .toast{bottom:calc(var(--cook) + 14px)}
 .two{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}.two .pb{flex:0 1 auto}.two.eq .pb{flex:1 1 auto}
 .pg .ask2{flex-wrap:wrap;gap:0 10px;padding:4px 0 10px;transition:transform .22s ease-in,opacity .22s}.pg .ask2 .t{flex:1 1 auto;max-width:100%}.pg .ask2 .yn{display:flex;gap:8px;margin-left:auto}.ask2.okd{transform:translateX(40px);opacity:0}.ask2.out{transform:translateX(-40px);opacity:0}
 .newsrow{margin-top:14px}.newsrow .row .t{display:flex;align-items:center;gap:12px;padding:6px 0;min-width:0}.newsrow .t b{color:var(--orange-t);font-weight:620}.newsrow .nwi{--s:52px}
-.nwi{--s:76px;flex:none;width:var(--s);height:var(--s);background:url(world/v1/news20.webp) calc(var(--n)*var(--s)*-1) 0/calc(var(--s)*30) var(--s) no-repeat}
+.nwi{--s:76px;flex:none;width:var(--s);height:var(--s);background:url(world/v1/news21.webp) calc(var(--n)*var(--s)*-1) 0/calc(var(--s)*34) var(--s) no-repeat}
 /* what Domo brings home: the find close up, and the album */
 .fnd{text-align:center;padding:6px 0 4px}.fnp{position:relative;width:min(236px,62vw);aspect-ratio:1;margin:0 auto;background:radial-gradient(closest-side,rgba(255,206,120,.55),rgba(255,206,120,.2) 58%,rgba(255,206,120,0))}
 .fnp i,.fnp img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;background-repeat:no-repeat}.fnp img{opacity:0;transition:opacity .25s}.fnp.on img{opacity:1}.fnp.on i{opacity:0;transition:opacity .2s .15s}
@@ -1203,7 +1223,7 @@ body.cooking .toast{bottom:calc(var(--cook) + 14px)}
 .how{margin:14px 0 4px;padding-left:22px;line-height:1.5}.how li{padding:3px 0 3px 4px}.how li::marker{color:var(--orange-t);font-weight:600}
 .menu-group.dot>summary>span::after{content:"";display:inline-block;width:8px;height:8px;margin-left:8px;border-radius:50%;background:var(--fill);vertical-align:2px}
 .pg .quiet{color:var(--mute);font-size:15px;line-height:1.45}.pg .quiet a{color:var(--orange-t)}
-.hand-grid button span{font-size:15px;line-height:1.25;min-width:0;flex:1}.hand-grid svg.i,.menu-item-icon svg.i{width:22px;height:22px;flex:none;color:var(--mute)}
+.hand-grid button span{font-size:15px;font-weight:550;line-height:1.25;min-width:0;flex:1}.hand-grid svg.i,.menu-item-icon svg.i{width:22px;height:22px;flex:none;color:var(--mute)}
 .pg .adding{opacity:.6}.pg .fresh{animation:fresh .5s cubic-bezier(.2,.9,.3,1)}@keyframes fresh{from{opacity:0;transform:translateY(-14px)}}
 .pg .low.out{transition:opacity .2s,transform .2s;opacity:0;transform:translateX(18px)}
 .pg .sw{flex:none}
@@ -1231,7 +1251,7 @@ body.cooking .toast{bottom:calc(var(--cook) + 14px)}
 .hrow,.arow{min-height:58px;padding:8px 0;gap:12px}.hrow .txt b{font-size:17px;font-weight:550}.hrow .txt i{font-size:14.5px;line-height:1.35}.hrow .amt{font-size:17px;font-weight:550;font-variant-numeric:tabular-nums;white-space:nowrap}
 .total{font-size:40px;font-weight:640;letter-spacing:-.035em;line-height:1.1;font-variant-numeric:tabular-nums;margin:2px 0 14px}
 .st,.st.ok,.st.wait,.st.soon,.st.late{background:none;padding:0;border-radius:0;font-size:15px;font-weight:450;color:var(--mute)}.st.late{color:var(--bad)}.st.ok{color:var(--ok)}
-.sheet .btn{border-radius:14px;font-weight:600;font-size:16px;box-shadow:none}.sheet .btn:not(.main):not(.del):not(.item-delete-confirm):not(.menu-sign-out){background:var(--orange-soft);color:var(--orange-t)}.sheet .btn.del{color:var(--bad);background:none;flex:0 1 auto;padding-left:14px;padding-right:14px}#infoActs{flex-wrap:wrap}
+.sheet .btn{border-radius:14px;font-weight:600;font-size:16px;box-shadow:none}.sheet .btn:not(.main):not(.del):not(.item-delete-confirm):not(.menu-sign-out){background:var(--orange-soft);color:var(--orange-t)}.sheet .btn.del{color:var(--bad);background:none;flex:0 1 auto;padding-left:14px;padding-right:14px}#infoActs{flex-wrap:wrap}@supports not (inset:0){#infoActs .btn{padding-left:8px;padding-right:8px}}
 .fld{margin:14px 0}.fld span{font-size:15px;font-weight:550;margin:0 0 6px;color:var(--mute)}.fld input,.fld select,.fld textarea{min-height:50px;font-size:17px;font-weight:450}.fld textarea{width:100%;border:0;border-radius:14px;padding:12px 14px;background:var(--cream-2);color:var(--plum);resize:none;outline:none;font-family:inherit;line-height:1.4}
 .fld input:focus,.fld select:focus,.fld textarea:focus,.ntext:focus{outline:2px solid var(--fill);outline-offset:0}.fld ::placeholder{color:var(--mute);opacity:.75}
 .pick button,.quick button{min-height:44px;border-radius:12px;padding:8px 14px;font-size:16px;font-weight:550;box-shadow:none;color:var(--plum)}.pick button.on,.quick button.on{background:var(--btn);color:var(--on-orange);font-weight:600}
@@ -1535,7 +1555,7 @@ try {
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.27-aen';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.27-aeo';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1561,7 +1581,7 @@ const T = {
     iosSub: 'Opens instantly, full screen — like a real app. Do this in <b>Safari</b>.',
     ios1: 'Tap <b>Share</b> at the bottom of Safari', ios2: 'Scroll down, tap <b>Add to Home Screen</b>', ios3: 'Tap <b>Add</b> — then open Domo from your home screen',
     welcome: 'Welcome to Domo', welcomeHint: 'Connect once with Telegram so Domo knows your family.', connect: 'Connect with Telegram',
-    waiting: 'Waiting for Telegram… tap <b>Start</b> in Domo’s chat, then come back here.', connected: 'Connected — hi from Domo!',
+    waiting: 'Waiting for Telegram… tap <b>Start</b> in Domo’s chat. If Domo asks, the code there has to end in <b>{n}</b>: then tap <b>Yes, it’s me</b> and come back here.', connected: 'Connected — hi from Domo!',
     connectFirst: 'Connect Domo first', langSet: 'English',
     me: 'Just me', family: 'Family', needsPh: 'e.g. I have high cholesterol, no pork, I love spicy food',
     saved: 'Saved',
@@ -1577,17 +1597,17 @@ const T = {
     expense: 'Expense', allIn: 'All in {n}', listening: 'Listening…', loading: 'Loading…', open: 'Open',
     menu: 'Menu', settings: 'Settings', language: 'Language', voice: 'Voice commands', voiceHint: 'Listens while DOMO is visible.',
     installApp: 'Install the app', signOut: 'Sign out', household: 'Household', viaTg: 'Telegram account', viaGoogle: 'Google account',
-    google: 'Sign in with Google', or: 'or', admin: 'Admin', households: 'Households', people: 'People', access: 'Access', usage: 'Usage',
+    google: 'Sign in with Google', or: 'or', admin: 'Admin', households: 'Households', people: 'People', access: 'Access', usage: 'Usage', backup: 'Backup',
     invite: 'Invite link', copied: 'Invite link copied', rename: 'Rename', newName: 'New name for this household:',
     block: 'Block', unblock: 'Unblock', move: 'Move', ownHome: 'Own household', blockedTag: 'blocked', you: 'you',
     lastSeen: 'seen {n}', never: 'never', openSignup: 'Open', inviteOnly: 'Invite only',
     accessHint: 'Open: anyone with the link can create their own Domo. Invite only: new people need an invite link from you.',
     adminAccts: 'Admin accounts', googleOn: 'Google sign-in is on', googleOff: 'Google sign-in is not set up yet',
-    gemini7: 'Gemini requests, last 7 days', botStatus: 'Telegram bot', pending: 'waiting messages: {n}', allGood: 'all good',
+    gemini7: 'Gemini requests, last 7 days', botStatus: 'Telegram bot', allGood: 'all good',
     joined: 'You joined a household', moveTo: 'Move {n} to which household?', groupKind: 'Telegram group',
     privateKind: 'personal', googleKind: 'Google', members: 'Members',
     ideas: 'Ideas', diary: 'Diary', today: 'Today', yesterday: 'Yesterday', kcal: 'kcal', protein: 'Protein', carbs: 'Carbs', fat: 'Fat', fiber: 'Fiber',
-    logPh: 'We had… (e.g. “we had khinkali and salad”)', each: 'each', perPerson: 'per person', foods: 'Foods',
+    logPh: 'We had khinkali and salad', each: 'each', perPerson: 'per person', foods: 'Foods',
     meals: { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack' }, ate: 'Ate', delMeal: 'Delete', loggedBy: 'logged by {n}',
     readingMeal: 'Domo is looking at your meal…', mealLogged: 'Logged',
     of: 'of {n}',
@@ -1658,7 +1678,7 @@ const T = {
     received: 'received', dueOn: 'comes on the {n}', notYet: 'not yet', gotIt: 'Got it', addIncome: 'Add income',
     noBills: 'No bills or payments yet', noBillsHint: 'Say “internet 50 lari every 10th” or add one below',
     paid: 'Paid', overdue: '{n} days late', dueToday: 'Due today', dueIn: 'in {n} days', every: 'every {n}', left: '{n} left', pay: 'Pay',
-    unpay: '↩️ Not paid', addBill: 'Add a bill', lastPaid: 'Last paid', fName: 'Name', billPh: 'e.g. Internet, Bank loan, Tax',
+    unpay: '↩️ Not paid', addBill: 'Add a bill', lastPaid: 'Last paid', fName: 'Name', billPh: 'Internet, bank loan, tax',
     fAmount: 'Amount', fCur: 'Currency', fDay: 'Day of month', fMonths: 'Payments left', fPerson: 'Who', fIncName: 'What', salary: 'Salary', fDays: 'Pay days (e.g. 5, 20)',
     voiceGuide: 'What can I say?', oneIncome: 'One-time income', dateReceived: 'Date received', incomeSource: 'From / for',
     gift: 'Gift', bonus: 'Bonus', freelance: 'Side job', otherIncome: 'Other',
@@ -1684,7 +1704,7 @@ const T = {
     iosSub: 'Открывается сразу, на весь экран — как настоящее приложение. Сделайте это в <b>Safari</b>.',
     ios1: 'Нажмите <b>Поделиться</b> внизу Safari', ios2: 'Прокрутите и нажмите <b>На экран «Домой»</b>', ios3: 'Нажмите <b>Добавить</b> — и открывайте Домо с главного экрана',
     welcome: 'Добро пожаловать в Домо', welcomeHint: 'Подключитесь один раз через Telegram, чтобы Домо знал вашу семью.', connect: 'Подключить через Telegram',
-    waiting: 'Ждём Telegram… нажмите <b>Start</b> в чате с Домо и вернитесь сюда.', connected: 'Подключено — привет от Домо!',
+    waiting: 'Ждём Telegram… нажмите <b>Start</b> в чате с Домо. Если Домо спросит, код в чате должен заканчиваться на <b>{n}</b>: тогда нажмите <b>Да, это я</b> и вернитесь сюда.', connected: 'Подключено — привет от Домо!',
     connectFirst: 'Сначала подключите Домо', langSet: 'Русский',
     me: 'Только я', family: 'Семья', needsPh: 'например: высокий холестерин, без свинины, люблю острое',
     saved: 'Сохранено',
@@ -1700,17 +1720,17 @@ const T = {
     expense: 'Расход', allIn: 'Всё в «{n}»', listening: 'Слушаю…', loading: 'Загрузка…', open: 'Открыть',
     menu: 'Меню', settings: 'Настройки', language: 'Язык', voice: 'Голосовые команды', voiceHint: 'Слушает, пока Домо открыт на экране.',
     installApp: 'Установить приложение', signOut: 'Выйти', household: 'Семья', viaTg: 'Аккаунт Telegram', viaGoogle: 'Аккаунт Google',
-    google: 'Войти через Google', or: 'или', admin: 'Админ', households: 'Семьи', people: 'Люди', access: 'Доступ', usage: 'Нагрузка',
+    google: 'Войти через Google', or: 'или', admin: 'Админ', households: 'Семьи', people: 'Люди', access: 'Доступ', usage: 'Нагрузка', backup: 'Копии',
     invite: 'Приглашение', copied: 'Ссылка скопирована', rename: 'Переименовать', newName: 'Новое название семьи:',
     block: 'Заблок.', unblock: 'Разблок.', move: 'Перенести', ownHome: 'Своя семья', blockedTag: 'заблокирован', you: 'вы',
     lastSeen: 'был(а) {n}', never: 'никогда', openSignup: 'Открыто', inviteOnly: 'По приглашению',
     accessHint: 'Открыто: любой со ссылкой создаст свой Домо. По приглашению: новым людям нужна ваша ссылка-приглашение.',
     adminAccts: 'Аккаунты админа', googleOn: 'Вход через Google включён', googleOff: 'Вход через Google ещё не настроен',
-    gemini7: 'Запросы к Gemini, 7 дней', botStatus: 'Бот Telegram', pending: 'ожидают: {n}', allGood: 'всё хорошо',
+    gemini7: 'Запросы к Gemini, 7 дней', botStatus: 'Бот Telegram', allGood: 'всё хорошо',
     joined: 'Вы присоединились к семье', moveTo: 'В какую семью перенести {n}?', groupKind: 'группа Telegram',
     privateKind: 'личная', googleKind: 'Google', members: 'Участники',
     ideas: 'Идеи', diary: 'Дневник', today: 'Сегодня', yesterday: 'Вчера', kcal: 'ккал', protein: 'Белки', carbs: 'Углеводы', fat: 'Жиры', fiber: 'Клетчатка',
-    logPh: 'Мы ели… (например «мы ели хинкали и салат»)', each: 'на чел.', perPerson: 'на человека', foods: 'Блюда',
+    logPh: 'Мы ели хинкали и салат', each: 'на чел.', perPerson: 'на человека', foods: 'Блюда',
     meals: { breakfast: 'Завтрак', lunch: 'Обед', dinner: 'Ужин', snack: 'Перекус' }, ate: 'Ели', delMeal: 'Удалить', loggedBy: 'записал(а) {n}',
     readingMeal: 'Домо смотрит на вашу еду…', mealLogged: 'Записано',
     of: 'из {n}',
@@ -1781,7 +1801,7 @@ const T = {
     received: 'получено', dueOn: 'придёт {n}', notYet: 'ещё нет', gotIt: 'Получил', addIncome: 'Добавить доход',
     noBills: 'Платежей пока нет', noBillsHint: 'Скажите «интернет 50 лари каждое 10-е» или добавьте ниже',
     paid: 'Оплачено', overdue: 'просрочено на {n} дн.', dueToday: 'Оплатить сегодня', dueIn: 'через {n} дн.', every: 'каждое {n}', left: 'осталось {n}', pay: 'Оплатить',
-    unpay: '↩️ Не оплачено', addBill: 'Добавить платёж', lastPaid: 'Последняя оплата', fName: 'Название', billPh: 'например Интернет, Кредит, Налог',
+    unpay: '↩️ Не оплачено', addBill: 'Добавить платёж', lastPaid: 'Последняя оплата', fName: 'Название', billPh: 'Интернет, кредит, налог',
     fAmount: 'Сумма', fCur: 'Валюта', fDay: 'День месяца', fMonths: 'Осталось платежей', fPerson: 'Кто', fIncName: 'Что', salary: 'Зарплата', fDays: 'Дни выплаты (например 5, 20)',
     voiceGuide: 'Что можно сказать?', oneIncome: 'Разовый доход', dateReceived: 'Дата получения', incomeSource: 'От кого / за что',
     gift: 'Подарок', bonus: 'Премия', freelance: 'Подработка', otherIncome: 'Другое',
@@ -1981,12 +2001,14 @@ let S = null, busy = 0, holdUntil = 0;
 // Five buttons. Each opens one calm first page; everything else is a part of it, one tap further and one step back.
 const barOf = name => ({ spent: 'debts', diary: 'meals' })[name] || name, barTab = () => barOf(tab);
 const FOOD_PART = { v: 'over' }, UP = { y: 0 }; // UP.y: where the first page was scrolled to, for the way back
-const PARTS = { spent: ['Spending', 'Расходы'], bills: ['Bills', 'Счета'], income: ['Income', 'Доход'], debts: ['Debts', 'Долги'], sum: ['How it adds up', 'Из чего это'], rem: ['Reminders', 'Напоминания'], dates: ['Dates', 'Даты'],
+const PARTS = { spent: ['Spending', 'Расходы'], bills: ['Bills', 'Счета'], income: ['Income', 'Доход'], debts: ['Debts', 'Долги'], jar: ['Savings', 'Копилка'], sum: ['How it adds up', 'Из чего это'], rem: ['Reminders', 'Напоминания'], dates: ['Dates', 'Даты'], chores: ['Chores', 'По дому'],
   ideas: ['Meal ideas', 'Идеи блюд'], week: ['Week plan', 'На неделю'], home: ['At home', 'Что есть дома'], needs: ['Food needs', 'Пожелания'], diet: ['My diet', 'Моя диета'], food: ['Food diary', 'Дневник еды'], weight: ['Weight', 'Вес'], fasting: ['Fasting', 'Голодание'] };
 const PART_LINE = { // what stands under the title of a part
   sum: () => monthOf(nowDay()), spent: () => '', income: () => { const x = incomeLine(); return x && localLabel('Received ', 'Получено ') + x; },
   bills: () => { const by = {}; unpaidBills().forEach(b => { by[b.cur] = (by[b.cur] || 0) + b.amount; }); return Object.keys(by).length ? localLabel(coins(by) + ' to pay', 'Оплатить ' + coins(by)) : S.money?.bills?.length ? localLabel('All paid', 'Всё оплачено') : ''; },
+  jar: () => jars().some(j => j.sum > 0) ? localLabel(jarSaved() + ' put aside', 'Отложено ' + jarSaved()) : '',
   dates: () => { const d = (S.dates || [])[0]; return d ? (d.inDays < 2 ? up1(inDays(d.inDays)) : localLabel('The next one is ', 'Ближайшая ') + inDays(d.inDays)) : ''; },
+  chores: () => { const L = choresOf(nowDay()), k = L.filter(x => !x.done).length; return !chores().length ? '' : !L.length ? localLabel('Nothing today', 'Сегодня ничего') : k ? localLabel(`${k} left today`, `Сегодня ещё ${k}`) : localLabel('All done for today', 'На сегодня всё'); },
   home: () => { const n = familyMeals()?.stock?.length; return n ? localLabel(`${n} things`, `${n} ${ruN(n, 'продукт', 'продукта', 'продуктов')}`) : ''; },
   diet: () => DIET.data?.on ? up1(dietDayN()) : '', food: () => { const d = FOOD.data?.days?.[FOOD.day]; return d ? dayName(isoDay(d.day)) : ''; }
 };
@@ -2025,7 +2047,7 @@ function tabFit() { // the words under the icons are as large as they fit
   let f = 13; for (set(f); f > 9.5 && words.some(w => w.offsetWidth > w.parentNode.offsetWidth - 4 && w.offsetWidth); set(f -= .5));
 }
 function tabLit() { document.querySelectorAll('.tab').forEach(x => { const on = x.dataset.t === barTab(); x.classList.toggle('on', on); on ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'); }); }
-function moneySection(sub) { // over, sum, spent, bills, income, debts
+function moneySection(sub) { // over, sum, spent, bills, income, debts, jar
   toPart('debts', sub === 'over'); MONEY.sub = sub; if (sub !== 'spent') thisMonth(); const page = sub === 'spent' ? 'spent' : 'debts';
   if (tab !== page) return goTab(page, true);
   window.scrollTo(0, 0); render();
@@ -2132,7 +2154,7 @@ async function trafficAnswer({ place: asked }) {
 }
 function afterDomo(j) {
   if (!j || !j.go) return;
-  const [page, part] = String(j.go).split(':');
+  const [page, part] = String(j.go).split(':'); if (j.shelf === 'chores' && choresOn()) return setRemMode('chores'); if (j.shelf === 'jar' && jarsOn()) return moneySection('jar');
   if (page === 'money') return moneySection(part || 'bills');
   if (page === 'debts') { if (part) MONEY.side = part; return moneySection('debts'); }
   if (page === 'expenses') return moneySection('spent');
@@ -2190,7 +2212,7 @@ const SND = {
   load(name) {
     if (this.bag[name]) return this.bag[name].wait; if (Date.now() - this.lost < 20000) return Promise.resolve(null); const B = this.bag[name] = {};
     return B.wait = (async () => {
-      const r = await fetch(`world/${/-/.test(name) ? 's5' : name === 'road' ? 's8' : name === 'yule' ? 's9' : name === 'paper' ? 's10' : name === 'cook' ? 's11' : name === 'hug' ? 's12' : name === 'cake' ? 's13' : name === 'pets' ? 's4' : name === 'cat' ? 's7' : /^(hobby|treats)$/.test(name) ? 's3' : 's1'}/${name}.mp3`); if (!r.ok) throw Error(r.status); const data = await r.arrayBuffer(), Off = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      const r = await fetch(`world/${/-/.test(name) ? 's5' : name === 'road' ? 's8' : name === 'yule' ? 's9' : name === 'paper' ? 's10' : name === 'cook' ? 's11' : name === 'hug' ? 's12' : name === 'cake' ? 's13' : name === 'jar' ? 's14' : name === 'pets' ? 's4' : name === 'cat' ? 's7' : /^(hobby|treats)$/.test(name) ? 's3' : 's1'}/${name}.mp3`); if (!r.ok) throw Error(r.status); const data = await r.arrayBuffer(), Off = window.OfflineAudioContext || window.webkitOfflineAudioContext;
       let c; try { c = new Off(1, 1, name === 'ui' ? 44100 : 24000); } catch (_) { c = new Off(1, 1, 44100); } // half the memory where it is allowed
       const buf = await new Promise((ok, no) => { c.decodeAudioData(data, ok, no)?.catch?.(no); }), s = buf.getChannelData(0), n = buf.sampleRate * .4; let i = 0; while (i < n && Math.abs(s[i]) < .3) i++;
       B.off = i < n ? i / buf.sampleRate - .05 : 0; B.buf = buf; return B;
@@ -2338,7 +2360,7 @@ document.addEventListener('click', event => {
   if (heardBefore === undefined) return;
   setTimeout(() => { if (heardBefore === uiSoundSequence) uiSound(); }, 0);
 });
-const num = n => (Math.round(n * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
+const num = n => (Math.round(n * 100) / 100).toLocaleString(LANG === 'ru' ? 'ru' : 'en-US', { maximumFractionDigits: 2 });
 // Money keeps two decimals once it has cents (412.50, not 412.5); whole amounts stay whole.
 const cash = n => { const v = Math.round(n * 100) / 100; return v.toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
 const COLORS = ['#F28A2E', '#9C6BC9', '#E0607E', '#4FA98A', '#4A87D6', '#D9A21B'];
@@ -2368,15 +2390,15 @@ const byDay = k => { const n = nowDay() + k, w = dayParts(n).w; return k === 0 ?
 const inDays = k => k === 0 ? t('todayL') : k === 1 ? t('tomorrowL') : localLabel(`in ${k} days`, `через ${k} ${ruN(k, 'день', 'дня', 'дней')}`);
 const clock = ts => fmtParts(ts).time;
 const pick = (attr, label, now, options) => `<span class="selw"><span aria-hidden="true">${esc(now)}</span>${DOWN}<select class="sel" ${attr} aria-label="${esc(label)}">${options}</select></span>`;
-const dec = v => digits(Math.round(Math.abs(v) * 10) / 10).replace(/(\.\d)0$/, '$1'); // 68.4
+const dec = v => digits(Math.round(Math.abs(v) * 10) / 10).replace(/([.,]\d)0$/, '$1'); // 68.4 or 68,4
 const MIC = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
 const DOWN = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>', PLUS = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.500v13M5.500 12h13"/></svg>';
 const TICK = '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12"/><path d="M8.5 14.5l3.7 3.7 7.4-7.8"/></svg>', CROSS = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
 const tickBtn = (attr, label, off) => `<button type="button" class="tk" ${attr} aria-label="${esc(label)}"${off ? ' disabled aria-busy="true"' : ''}>${TICK}</button>`;
 const lk = (attr, text) => `<a role="button" tabindex="0" class="lk" ${attr}>${esc(text)}</a>`; // a link inside a sentence breaks across lines like words do
 /** A line that leads somewhere ends in an arrow; one that adds something is a small button with a plus, and any other deed a small button. */
-const PL_ADD = /^data-(billadd|incadd|debtadd|dateadd|rem-add|note-add|fast-log|manualmeal|repay|hug-new)\b/, PL_DO = /^data-(diet-(toggle|shop|setup)|place-setup)\b/;
-const PL_ICON = [['part="spent"', 'store'], ['part="bills"', 'bill'], ['part="income"', 'income'], ['part="debts"', 'people'], ['sec="rem"', 'bell'], ['sec="dates"', 'gift'], ['sec="ideas"', 'idea'], ['sec="week"', 'plan'], ['sec="home"', 'fridge'], ['sec="needs"', 'people'], ['sec="food"', 'food'], ['sec="diet"', 'heart'], ['sec="weight"', 'scale'], ['sec="fasting"', 'clock'], ['data-door', 'note'], ['diet-week', 'plan'], ['data-health', 'heart'], ['deals', 'price'], ['data-src', 'way'], ['bank', 'money'], ['basket', 'list'], ['bp-', 'bell']];
+const PL_ADD = /^data-(jaradd|choreadd|billadd|incadd|debtadd|dateadd|rem-add|note-add|fast-log|manualmeal|repay|hug-new)\b/, PL_DO = /^data-(diet-(toggle|shop|setup)|place-setup)\b/;
+const PL_ICON = [['part="spent"', 'store'], ['part="bills"', 'bill'], ['part="income"', 'income'], ['part="debts"', 'people'], ['part="jar"', 'jar'], ['sec="rem"', 'bell'], ['sec="dates"', 'gift'], ['sec="chores"', 'broom'], ['sec="ideas"', 'idea'], ['sec="week"', 'plan'], ['sec="home"', 'fridge'], ['sec="needs"', 'people'], ['sec="food"', 'food'], ['sec="diet"', 'heart'], ['sec="weight"', 'scale'], ['sec="fasting"', 'clock'], ['data-door', 'note'], ['diet-week', 'plan'], ['data-health', 'heart'], ['deals', 'price'], ['data-src', 'way'], ['bank', 'money'], ['basket', 'list'], ['bp-', 'bell']];
 const plIcon = attr => { const at = PL_ICON.find(x => attr.includes(x[0])); return at ? `<i class="mi" aria-hidden="true">${lineIcon(at[1])}</i>` : ''; };
 const pl = (attr, text, more = '') => PL_ADD.test(attr) ? `<button type="button" class="pl do" ${attr}>${PLUS}${esc(text)}</button>` : PL_DO.test(attr) ? `<button type="button" class="pl do" ${attr}>${esc(text)}</button>`
   : `<button type="button" class="pl" ${attr}>${plIcon(attr)}<b>${esc(text)}</b><span>${more}</span><i class="chev" aria-hidden="true">›</i></button>`;
@@ -3173,7 +3195,7 @@ async function call(action, extra, opt) {
         if (action !== 'state') domoWriteEpoch++;
         cacheSet(stateKey(), j.state);
         if (!quiet) {
-          PLAN.known = new Set((S?.reminders || []).map(r => r.id)); S = projectDomoState(LIVE.take(j.state, began));
+          PLAN.known = new Set((S?.reminders || []).map(r => r.id)); const keep = SHELF.way && S?.household?.id === j.state.household?.id && S?.shelf; S = projectDomoState(LIVE.take(j.state, began)); if (keep && S.shelf) S.shelf = keep; // what is still on its way stays as it is shown
           skySalaryReady = true;
           appliedState = true;
           if (action === 'state') { render.network = true; STATE_TAG.tag = j.tag || ''; STATE_TAG.at = Date.now(); }
@@ -3398,9 +3420,9 @@ function subsList() { // payments that repeat about monthly
 function bankReviewSheet() {
   if (!BANKX.rows.length) { closeInfo(); return render(); }
   openInfo(`<div class="hd"><h3>${localLabel('Bank payments', 'Банковские платежи')}</h3></div><div id="bankList">${BANKX.rows.map(r => `<div class="bankrow" data-bid="${r.id}">
-    <div class="kv"><span><b>${esc(r.note || '—')}</b><br><small>${esc(when(r.ts))}</small></span><b>${cash(r.amount)} ${esc(r.cur)}</b></div>
-    <div class="bankcats">${BANKX.cats.map(c => `<button class="chip${c.k === r.cat ? ' on' : ''}" data-bcat="${esc(c.k)}">${c.e} ${esc(c.n)}</button>`).join('')}
-      <button class="chip ok" data-bok>${localLabel('Right', 'Верно')}</button><button class="chip bad" data-bdel>${localLabel('Not mine', 'Не моё')}</button></div></div>`).join('')}</div>`);
+    <div class="kv"><span><b>${esc(r.note || '—')}</b><br><small>${esc(when(r.ts))}</small></span><b>${coin(r.amount, r.cur)}</b></div>
+    <div class="pick bankcats">${BANKX.cats.map(c => `<button type="button" class="${c.k === r.cat ? 'on' : ''}" data-bcat="${esc(c.k)}">${esc(plain(c.n))}</button>`).join('')}</div>
+    <div class="two eq"><button type="button" class="pb main" data-bok>${localLabel('That’s right', 'Верно')}</button><button type="button" class="pb" data-bdel>${localLabel('Not mine', 'Не моё')}</button></div></div>`).join('')}</div>`);
   $('bankList').addEventListener('click', e => {
     const b = e.target.closest('[data-bcat],[data-bok],[data-bdel]'); if (!b) return;
     const id = +b.closest('[data-bid]').dataset.bid; uiSound(b.matches('[data-bdel]') ? 'medium' : 'ok');
@@ -3437,7 +3459,7 @@ async function healthReport() {
   openInfo(`<div id="healthRep"><div class="hd"><h3>${localLabel('Health report', 'Отчёт о здоровье')}, ${esc(j.name)}</h3></div>
     <p class="fine">${esc(new Date().toLocaleDateString(ru ? 'ru' : 'en-GB'))}, ${age ? age + (ru ? ' лет' : ' y') + ', ' : ''}${j.body.height ? j.body.height + ' cm, ' : ''}${esc(conds.join(', '))}${meds.length ? ', ' + esc(meds.join(', ')) : ''}</p>
     <h4>${localLabel('Last 7 days', 'Последние 7 дней')}</h4>
-    ${W.kgNow ? kv(localLabel('Weight', 'Вес'), num(W.kgNow) + ' kg' + (W.kgChange != null ? ` (${W.kgChange > 0 ? '+' : ''}${num(W.kgChange)})` : '')) : ''}
+    ${W.kgNow ? kv(localLabel('Weight', 'Вес'), dec(W.kgNow) + '\u00a0' + localLabel('kg', 'кг') + (W.kgChange ? ` (${sgn(W.kgChange)})` : '')) : ''}
     ${W.bpCount ? kv(localLabel('Blood pressure, average', 'Давление, среднее'), `${W.bpSys}/${W.bpDia}, ${W.bpCount}×`) : ''}
     ${W.measured ? kv(localLabel('Days within salt limit', 'Дней в норме соли'), `${W.saltOk}/${W.measured}`) : ''}
     ${W.planned ? kv(localLabel('Planned meals eaten', 'Съедено по плану'), `${W.meals}/${W.planned}`) : ''}
@@ -3466,7 +3488,7 @@ const MONEY = { sub: 'over', side: 'owe' };
 const ord = d => LANG === 'ru' ? d + '\u2011го' : d + (d % 10 === 1 && d !== 11 ? 'st' : d % 10 === 2 && d !== 12 ? 'nd' : d % 10 === 3 && d !== 13 ? 'rd' : 'th');
 const walletMoney = (cents, cur) => cash(cents / 100) + ' ' + esc(cur);
 const unexpectedName = () => localLabel('Unexpected / Uncategorized', 'Непредвиденные / Без категории');
-const walletLabel = wallet => localLabel(wallet.name + '’s Actual Balance', 'Фактический остаток, ' + wallet.name);
+const walletLabel = wallet => localLabel(wallet.name + '’s actual balance', 'Фактический остаток, ' + wallet.name);
 
 async function saveWalletLedger(cur, month, data, after) {
   const errorBox = $('walletError'), actions = [...$('infoActs').querySelectorAll('button')];
@@ -3595,6 +3617,11 @@ const ICON = {
   bell: '<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4"/>', camera: '<path d="M4 8.500h3.500L9 6h6l1.500 2.500H20v10.500H4z"/><circle cx="12" cy="13.500" r="3.200"/>', scale: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8.500 10.500a5 5 0 0 1 7 0L13.500 13h-3z"/>',
   note: '<path d="M5 5h14v9.500L14.500 19H5zM14.500 19v-4.500H19M8.500 9h7M8.500 12.500h4"/>', people: '<circle cx="9" cy="8.500" r="3"/><path d="M3.500 19a5.500 5.500 0 0 1 11 0M15.500 6a3 3 0 0 1 0 5.500M17 14.500a5 5 0 0 1 3.500 4.500"/>', income: '<path d="M12 4v10.500M8 11l4 4 4-4M5 19.500h14"/>', fridge: '<rect x="6" y="3.500" width="12" height="17" rx="2.500"/><path d="M6 10h12M9 6.200v1.600M9 12.500v2.500"/>', spark: '<path d="M12 4l1.800 5.200L19 11l-5.200 1.800L12 18l-1.800-5.200L5 11l5.200-1.800zM18.500 16.500v3M17 18h3"/>',
   idea: '<path d="M9 17.500h6M10 20.500h4M8.300 14.500a6 6 0 1 1 7.400 0c-.7.600-1 1.400-1 2.200v.8H9.300v-.8c0-.8-.3-1.600-1-2.200z"/>', heart: '<path d="M12 19.500S4.500 15 4.500 9.500A3.900 3.900 0 0 1 12 8a3.900 3.900 0 0 1 7.500 1.500c0 5.500-7.500 10-7.500 10z"/>', clock: '<circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/>',
+  jar: '<path d="M8 3.500h8v3H8zM8.200 6.500C6 7.300 5 8.700 5 11v7a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-7c0-2.300-1-3.700-3.200-4.500M9 17.500h6M9.800 14.500h4.400"/>',
+  bin: '<path d="M5.500 7.500h13M9.500 7.500v-2h5v2M7 7.500l.900 12h8.200l.900-12M10.500 11v5M13.500 11v5"/>', dish: '<circle cx="14" cy="12" r="6.500"/><circle cx="14" cy="12" r="3"/><path d="M3.500 5v3.500a1.500 1.500 0 0 0 3 0V5M5 10v9"/>',
+  plant: '<path d="M7.500 14.500h9l-1 5.500h-7zM12 14.500V9.500M12 10.500c0-3 2-4.500 5-4.500 0 3-2 4.500-5 4.500zM12 12.500c0-2.300-1.600-3.600-4.500-3.600 0 2.300 1.600 3.600 4.500 3.600z"/>', vacuum: '<circle cx="8.500" cy="15.500" r="4"/><circle cx="8.500" cy="15.500" r=".9" fill="currentColor"/><path d="M12 13.500c3.500-1 1.500-8.500 4.500-8.500 2 0 1.500 4 1.500 14.500M15.500 19.500h5"/>',
+  wash: '<rect x="5" y="3.500" width="14" height="17" rx="2.500"/><circle cx="12" cy="13.500" r="4"/><path d="M8 6.800h2.500M15.500 6.800h.01M9 13.800c1-.8 2-.8 3 0s2 .8 3 0"/>', paw: '<path d="M12 12.500c-2.500 0-4.500 2.300-4.500 4.300 0 1.500 1.200 2.200 2.300 2.200.9 0 1.400-.5 2.200-.5s1.300.5 2.200.5c1.100 0 2.300-.7 2.300-2.200 0-2-2-4.300-4.500-4.300z"/><circle cx="6.300" cy="11.300" r="1.400"/><circle cx="9.600" cy="7.300" r="1.500"/><circle cx="14.400" cy="7.300" r="1.500"/><circle cx="17.700" cy="11.300" r="1.400"/>',
+  bed: '<path d="M4 18.500V6.500M4 15.500h16v3M20 15.500v-1.500a3 3 0 0 0-3-3h-5.500v4.500"/><circle cx="7.700" cy="11.500" r="1.700"/>', bath: '<path d="M4 12.500h16V14a4.500 4.500 0 0 1-4.500 4.500h-7A4.500 4.500 0 0 1 4 14zM6.500 12.500V6.800a2 2 0 0 1 3.800-.9M8 18.500l-1 2M16 18.500l1 2"/>', window: '<rect x="5" y="4" width="14" height="16" rx="1.500"/><path d="M12 4v16M5 12h14"/>',
   bill: '<path d="M6 3.500h12v17l-2.400-1.600-1.800 1.600-1.800-1.600-1.800 1.600-1.800-1.600L6 20.500zM9.500 8.500h5M9.500 12h5"/>'
 };
 const lineIcon = name => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[name]}</svg>`;
@@ -3604,8 +3631,10 @@ function viewToday() { // one sentence, who is asking, today's plan; the notes a
   const plan = now.length ? heads(localLabel('Today', 'Сегодня')) + `<ul>${now.map(r => remRow(r, geoDay(r.ts) < today)).join('')}</ul>`
     : next ? heads(localLabel('Next', 'Дальше')) + `<ul>${remRow(next, true)}</ul>` : '';
   const fresh = !(S.items || []).length && !R.length && !(S.money?.bills || []).length;
-  return `<div class="pg"><p class="lead">${todayLead()}${canTell() ? ` <button type="button" class="tell" data-tell aria-label="${localLabel('Domo tells you about the day', 'Домо расскажет про день')}">${lineIcon('loud')}</button>` : ''}</p>${findRow() || newsRow()}${fresh ? `<p class="say">${localLabel('Hold the microphone or type below: “buy milk and bread”, “remind me to call Mom at six”, “spent 40 on taxi”.', 'Удерживайте микрофон или пишите внизу: «купить молоко и хлеб», «напомни позвонить маме в шесть», «потратили 40 на такси».')}</p>` : ''}${viewPending()}${plan}${installBanner()}</div>`;
+  return `<div class="pg"><p class="lead">${todayLead()}${canTell() ? ` <button type="button" class="tell" data-tell aria-label="${localLabel('Domo tells you about the day', 'Домо расскажет про день')}">${lineIcon('loud')}</button>` : ''}</p>${findRow() || newsRow()}${fresh ? `<p class="say">${localLabel('Hold the microphone or type below: “buy milk and bread”, “remind me to call Mom at six”, “spent 40 on taxi”.', 'Удерживайте микрофон или пишите внизу: «купить молоко и хлеб», «напомни позвонить маме в шесть», «потратили 40 на такси».')}</p>` : ''}${viewPending()}${plan}${todayChores()}${installBanner()}</div>`;
 }
+/** My turns today, and what is left for whoever has time. */
+function todayChores() { const L = myChores(), n = nowDay(); return L.length ? `<h2>${localLabel('At home', 'По дому')}<button type="button" data-go="rem" data-part="chores">${localLabel('All chores', 'Все дела')}</button></h2><ul>${L.slice(0, 5).map(x => choreRow(x, n)).join('')}</ul>` : ''; }
 /** Can Domo tell the day? Before the view is there the phone remembers it from last time, so that nothing on the page moves when he wakes up. */
 const canTell = () => SCN.go ? SCN.go.speaks : /"hi":1\b/.test(store.get('nest_talk') || '');
 const tellDay = (n = 60) => { if (SCN.go) SCN.go.tell(); else if (n) setTimeout(tellDay, 200, n - 1); };
@@ -3652,8 +3681,36 @@ function dayFacts() {
   const may = a => S && !S.needsSetup && lvOf(a) !== 'off', today = nowDay(), w = wxOn() ? cacheGet('wx') : null, sky = w && w.loc === wxLoc().name && Date.now() - w.at < 3 * 36e5 && !isNaN(w.temp) ? w : null;
   const B = may('money') ? unpaidBills() : [], meals = may('meals') && (familyMeals() || tonight()), D = may('reminders') ? (S.dates || []).filter(d => d.inDays >= 0 && d.inDays <= 7) : [];
   return { hour: new Date().getHours(), light: !/night/.test(SCN.time), sky: sky?.kind || '', temp: sky ? +sky.temp : null, buy: may('list') ? (S.items || []).filter(i => !i.done).map(i => i.n) : null, rem: may('reminders') ? (S.reminders || []).filter(r => r.ts && geoDay(r.ts) <= today).map(r => r.text) : null,
-    late: B.filter(b => b.inDays < 0).map(b => b.name), due: B.filter(b => b.inDays === 0 || b.inDays === 1).map(b => ({ name: b.name, in: b.inDays })), dinner: meals ? tonight()?.title || '' : null, date: D.find(d => d.kind === 'birthday') || D.find(d => !d.inDays) || null, notes: may('notes') ? famNotes().filter(n => n.ts > seenNotes() && !isMe(n.by)).length : 0 };
+    late: B.filter(b => b.inDays < 0).map(b => b.name), due: B.filter(b => b.inDays === 0 || b.inDays === 1).map(b => ({ name: b.name, in: b.inDays })), dinner: meals ? tonight()?.title || '' : null, date: D.find(d => d.kind === 'birthday') || D.find(d => !d.inDays) || null, notes: may('notes') ? famNotes().filter(n => n.ts > seenNotes() && !isMe(n.by)).length : 0,
+    chores: choresOn() && chores().length ? myChores().filter(x => !x.any).map(x => x.c.v.n) : null, free: choresOn() ? choresOf(nowDay()).filter(x => x.any && !x.done).map(x => x.c.v.n) : [], open: choresOn() ? choresOf(nowDay()).filter(x => !x.any && !x.done && x.who && !isMe(x.who)).map(x => `${x.c.v.n} (${x.who})`) : [], first: may('meals') && foodDates() ? eatToday().map(q => q.x.n) : null };
 }
+/** The week from Monday `mon` on (a day's number) for the Sunday edition of Domo News (world/src/week.js): what has been done, and what comes next. Only what this person may see. */
+const weekMonday = () => { const n = nowDay(); return n - (dayParts(n).w + 6) % 7; }, BOUGHT_KEPT = 15; // the server keeps the last 15 things that were bought
+function weekFacts(mon) {
+  const may = a => S && !S.needsSetup && lvOf(a) !== 'off', today = nowDay(), here = ts => ts > 0 && geoDay(ts) >= mon && geoDay(ts) <= mon + 6, who = {}, jars_ = {};
+  if (choresOn()) for (const c of chores()) for (const e of c.log) if (here(e[0]) && e[1]) who[e[1]] = (who[e[1]] || 0) + 1;
+  if (jarsOn() && may('money')) for (const j of jars()) for (const e of j.log) if (here(e[0]) && !/^s0/.test(e[3] || '')) jars_[j.v.cur] = Math.round(((jars_[j.v.cur] || 0) + e[2]) * 100) / 100;
+  const next = []; /* what somebody has to think of in the next seven days */
+  if (may('reminders')) { for (const d of S.dates || []) if (d.inDays > 0 && d.inDays <= 7) next.push({ n: today + d.inDays, at: 0, text: d.kind === 'birthday' && !/birthday|день рожд/i.test(d.name) ? localLabel(`${d.name}’s birthday`, `${d.name}: день рождения`) : d.name, go: () => goPart('rem', 'dates') });
+    for (let n = today + 1; n <= today + 7; n++) for (const x of onDay(n)) if (x.r.repeatCode !== 'daily') next.push({ n, at: x.ts, text: `${x.r.text}, ${clock(x.ts)}`, go: () => { goPart('rem', 'plan'); PLAN.day = n; render(); } }); }
+  if (may('money')) for (const b of unpaidBills()) if (b.inDays > 0 && b.inDays <= 7) next.push({ n: today + b.inDays, at: 1, text: `${b.name}, ${plain(coin(b.amount, b.cur))}`, go: () => goPart('debts', 'bills') });
+  return { cap: BOUGHT_KEPT, money: lvOf('spent') !== 'off' && !!S?.spending, bought: may('list') ? (S.items || []).filter(i => i.done && here(i.doneAt)).length : 0, bills: may('money') ? (S.money?.bills || []).filter(b => here(b.lastPaid)).length : 0, chores: Object.keys(who).length ? who : null, hugs: (S?.notes || []).filter(n => isHug(n) && here(n.ts)).length,
+    jars: Object.keys(jars_).filter(c => jars_[c]).map(c => ({ x: jars_[c], text: (jars_[c] > 0 ? '+' : '−') + plain(plainCoin(jars_[c], c)) })), next: may('reminders') || may('money') ? next.sort((a, b) => a.n - b.n || a.at - b.at).slice(0, 6).map(x => ({ ...x, day: `${shortDay(x.n)} ${dayParts(x.n).d}` })) : null };
+}
+/** What was spent in that week, day by day, and in the one before. The state only knows the latest few entries, so whole months are asked for; the answer is kept for half an hour. */
+async function weekMoney(mon) {
+  const key = `week_${spentMonthContext()}_${mon}`, had = cacheAge(key) < 18e5 && cacheGet(key); if (had) return had; const last = Math.min(mon + 6, nowDay()), rows = new Map(), ask = (o, ym) => call('expenses', { ...o, month: ym }, { quiet: true });
+  for (const ym of [...new Set([mon - 7, mon - 1, last].map(n => isoOf(n).slice(0, 7)))]) {
+    const cats = S.shelf ? ['*'] : [...new Set(((ym === S.spending?.ym ? S.spending : (await ask({}, ym)).spending)?.cats || []).filter(c => c.key && c.amount).map(c => c.key))]; /* an older server hands out one category at a time */
+    for (let i = 0; i < cats.length; i += 3) (await Promise.all(cats.slice(i, i + 3).map(cat => ask({ cat }, ym)))).forEach(j => (j.expenses?.list || []).forEach(r => rows.set(r.id, r)));
+  }
+  const all = [...rows.values()].filter(r => r.hasTotal !== false && r.amount).map(r => ({ ...r, n: geoDay(r.ts) })), week = all.filter(r => r.n >= mon && r.n <= mon + 6), count = {}, sum = L => Math.round(L.reduce((q, r) => q + r.amount, 0) * 100) / 100; for (const r of week) count[r.cur] = (count[r.cur] || 0) + 1;
+  const cur = Object.keys(count).sort((a, b) => count[b] - count[a])[0] || S.spending?.totals?.[0]?.cur || 'GEL', mine = week.filter(r => r.cur === cur), top = mine.slice().sort((a, b) => b.amount - a.amount)[0], other = Object.keys(count).filter(c => c !== cur).map(c => plain(coin(sum(week.filter(r => r.cur === c)), c)));
+  const v = { cur, sum: sum(mine), before: sum(all.filter(r => r.cur === cur && r.n >= mon - 7 && r.n < mon && r.ts <= Date.now() - 6048e5)), /* no further than this hour a week ago: like with like */ days: [0, 1, 2, 3, 4, 5, 6].map(i => sum(mine.filter(r => r.n === mon + i))), names: [0, 1, 2, 3, 4, 5, 6].map(i => [up1(localLabel(DAYS.en[(i + 1) % 7], DAYS.ru[(i + 1) % 7])), shortDay(mon + i)]), top: top && top.amount > 0 && mine.length > 1 && String(top.note || '').trim() ? { note: String(top.note).trim().slice(0, 40), amount: top.amount } : null, also: other.join(', ') };
+  cacheSet(key, v); return v;
+}
+/** On Sunday, until it has been read. */
+const weekWaits = () => { if (!SCN.go?.week || dayParts(nowDay()).w !== 0) return false; let v = {}; try { v = JSON.parse(store.get('nest_week')) || {}; } catch (e) {} return v.seen !== weekMonday(); };
 const familyMeals = () => MEALS.scope === 'family' && MEALS.data || cacheGet('meals_family_' + LANG);
 const mealIn = (M, id) => id && (M?.list || []).concat(M?.savedMeals || []).find(m => m && m.id === id) || null;
 /** What is for dinner: the diet's own dinner for whoever is on it, otherwise the family's plan for today. */
@@ -3679,7 +3736,7 @@ function reminderDone(id) {
 }
 // Overview: what is left, what still has to be paid, how the budgets are doing, who owes whom.
 function viewMoney() {
-  const M = S.money, part = { income: viewIncome, bills: viewBills, debts: viewDebts, sum: viewSum }[MONEY.sub]; if (part && M) return `<div class="pg">${part()}</div>`;
+  const M = S.money, part = { income: viewIncome, bills: viewBills, debts: viewDebts, sum: viewSum, jar: jarsOn() && viewJars }[MONEY.sub]; if (part && (M || MONEY.sub === 'jar')) return `<div class="pg">${part()}</div>`;
   const bills = unpaidBills(), due = {}, spent = lvOf('spent') !== 'off' && S.spending, debts = S.debts || [], rows = spent ? spendRows(spent) : [];
   bills.forEach(b => { due[b.cur] = (due[b.cur] || 0) + b.amount; });
   const side = (L, label) => { const by = {}; L.forEach(d => { by[d.cur] = (by[d.cur] || 0) + Math.abs(d.amount); }); return L.length ? `<button type="button" class="row" data-go="debts" data-part="debts"><span class="t"><b>${label}</b><small>${esc(L.slice(0, 2).map(d => d.person).join(', '))}${L.length > 2 ? localLabel(` and ${L.length - 2} more`, ` и ещё ${L.length - 2}`) : ''}</small></span><span class="e ink">${coins(by)}</span></button>` : ''; };
@@ -3687,9 +3744,10 @@ function viewMoney() {
   return `<div class="pg">${moneyOverview() || `<p class="lead">${localLabel('Add your income, and Domo shows what is left for the month.', 'Добавьте доход, и Домо покажет, сколько осталось на месяц.')}</p>`}
     ${canDo('spent') || !moneyLeft().length ? `<div class="two eq">${!moneyLeft().length && canDo('money') ? `<button type="button" class="pb main" data-incadd>${localLabel('Add income', 'Добавить доход')}</button>` : ''}${canDo('spent') ? SPEND_BTNS() : ''}</div>` : ''}
     ${heads(localLabel('To pay', 'Оплатить'), coins(due))}${bills.length ? `<ul>${bills.slice(0, 4).map(b => billRow(b)).join('')}</ul>` : `<p class="say">${M?.bills?.length ? localLabel('Nothing left to pay this month.', 'В этом месяце всё оплачено.') : t('noBillsHint')}</p>`}
+    ${jarRows()}
     ${rows.length ? heads(localLabel('Where it went', 'На что ушло'), coins(Object.fromEntries((spent.totals || []).map(x => [x.cur, x.amount])))) + `<div class="rows">${rows.slice(0, 5).join('')}</div>` : ''}
     ${owe ? heads(localLabel('Debts', 'Долги')) + `<div class="rows">${owe}</div>` : ''}
-    <div class="pls">${spent || lvOf('spent') !== 'off' ? pl('data-go="debts" data-part="spent"', localLabel('All spending', 'Все расходы')) : ''}${pl('data-go="debts" data-part="bills"', localLabel('All bills', 'Все счета'), M?.bills?.length || '')}${pl('data-go="debts" data-part="income"', localLabel('Income', 'Доход'), incomeLine())}${owe ? '' : pl('data-go="debts" data-part="debts"', localLabel('Debts', 'Долги'))}</div></div>`;
+    <div class="pls">${spent || lvOf('spent') !== 'off' ? pl('data-go="debts" data-part="spent"', localLabel('All spending', 'Все расходы')) : ''}${pl('data-go="debts" data-part="bills"', localLabel('All bills', 'Все счета'), M?.bills?.length || '')}${pl('data-go="debts" data-part="income"', localLabel('Income', 'Доход'), incomeLine())}${owe ? '' : pl('data-go="debts" data-part="debts"', localLabel('Debts', 'Долги'))}${jarsOn() && !jars().length && jarMine() ? pl('data-go="debts" data-part="jar"', localLabel('Savings jar', 'Копилка')) : ''}</div></div>`;
 }
 /** A paid bill leaves the list at once; the server hears about it in the background and it comes back if that fails. */
 function billPaid(id, row) {
@@ -3771,7 +3829,7 @@ function skySalaryStats(income, money) {
     [localLabel('Earned', 'Заработано'), income.earned, income.completed, localLabel('completed', 'готово')]
   ];
   return `<dl class="sky-pay-stats">${rows.map(([label,amount,count,unit]) =>
-    `<div><dt>${label}</dt><dd>${num(amount)} GEL<small>${num(count)} ${unit}</small></dd></div>`).join('')}</dl>`;
+    `<div><dt>${label}</dt><dd>${coin(amount, 'GEL')}<small>${num(count)} ${unit}</small></dd></div>`).join('')}</dl>`;
 }
 function skySalaryDetails(income, money) {
   return skySalaryStats(income, money) +
@@ -3836,7 +3894,7 @@ function otherIncomeForm(entry = null) {
   if (entry && lvOf('money') !== 'full') {
     const type = oneIncomeTypes[entry.kind] || oneIncomeTypes.other;
     openInfo(`<div class="hd"><h3>${t(type.label)}</h3>${voiceDetailButton(entry.voiceId)}</div>
-      ${kv(t('fPerson'), esc(entry.person))}${kv(t('fAmount'), num(entry.amount) + ' ' + esc(entry.cur))}
+      ${kv(t('fPerson'), esc(entry.person))}${kv(t('fAmount'), coin(entry.amount, entry.cur))}
       ${kv(t('dateReceived'), esc(entry.date))}${entry.source ? kv(t('incomeSource'), esc(entry.source)) : ''}`, []);
     return;
   }
@@ -4092,21 +4150,191 @@ async function locationTick() {
 function placesChanged() { window.syncAndroidPlaces?.(); }
 setTimeout(locationTick, 6000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(locationTick, 1500); });
+// ---------- chores: who does what this week, taking turns. The server keeps them for the whole family and works out the turns the same way (Shelf.js, choreTurn_) ----------
+const choresOn = () => !!(S && S.shelf && lvOf('reminders') !== 'off'), chores = () => choresOn() ? (S.shelf.chores || []).filter(c => c.v && c.v.n) : [], choresMine = () => canDo('reminders') && !isKid(), family = () => S?.household?.members || [];
+/** Whose turn it is on a day, and the day it counts for (a chore for any day of the week: its Monday). null: nothing to do. */
+function choreTurn(v, n) {
+  const from = v.from ? isoDay(v.from) : n, wd = m => (m + 3) % 7, mon = m => m - wd(m), days = v.days || [], who = v.who || [];
+  if (n < (days.length ? from : mon(from)) || days.length && !days.includes(wd(n) + 1)) return null;
+  const past = m => (mon(m) - mon(from)) / 7 * days.length + days.filter(q => q - 1 < wd(m)).length, turn = v.each && days.length ? past(n) - past(from) : (mon(n) - mon(from)) / 7;
+  return { who: who.length ? who[(turn + (v.o || 0)) % who.length] : '', key: isoOf(days.length ? n : mon(n)) };
+}
+const choreDone = (c, key) => (c.log || []).find(e => e[2] === key);
+/** The chores of a day: whose turn, and who has done it already. */
+const choresOf = n => chores().map(c => { const q = choreTurn(c.v, n); return q && { c, who: q.who, key: q.key, done: choreDone(c, q.key), any: !(c.v.days || []).length }; }).filter(Boolean);
+/** For Today: my own turns, and what is left for whoever has time. */
+const myChores = () => choresOf(nowDay()).filter(x => !x.done && (!x.who || isMe(x.who)));
+const CHORE = [['window', /window|окн/i, '🪟'], ['bin', /trash|garbage|rubbish|\bbins?\b|recycl|мусор|отход/i, '🗑'], ['dish', /dish|plates|посуд|тарел/i, '🍽'], ['paw', /\b(dogs?|cats?|pets?|fish|hamster|parrot|kitten|puppy)\b|собак|кошк|(^|\s)кот(а|у|ик|ика|ов)?(\s|$)|питом|рыбок|корм|хомяк|попуга/i, '🐾'], ['plant', /plant|flower|garden|lawn|water the|цветы|цветок|растен|полить|полив|огород|газон/i, '🪴'], ['vacuum', /vacuum|hoover|пылесос/i, '🧹'],
+  ['wash', /laundry|washing|\biron|clothes|стирк|стира|бель[её]|глаж|глади|одежд/i, '🧺'], ['bath', /bath|toilet|shower|\bsink|ванн|туалет|унитаз|душев|раковин/i, '🛁'], ['bed', /\bbeds?\b|sheets|bedding|постел|кроват/i, '🛏'], ['food', /cook|dinner|lunch|breakfast|готовить|ужин|обед|завтрак/i, '🍳'], ['store', /shop|grocer|магазин|закуп|продукт/i, '🛒']];
+const choreKind = n => CHORE.find(q => q[1].test(n)) || ['broom', null, '🧹'], choreIcon = n => lineIcon(choreKind(n)[0]);
+/** Everybody has a colour of their own on the week. */
+const colourOf = who => { const i = family().findIndex(m => sameName(m, who)); return i < 0 ? 'var(--cream-3)' : NOTE_COLORS[i % NOTE_COLORS.length]; };
+/** One letter for a person, two when somebody else begins the same way. */
+const letterOf = who => { const a = String(who || '').trim(), k = family().some(m => !sameName(m, a) && m.charAt(0).toLowerCase() === a.charAt(0).toLowerCase()) ? 2 : 1; return up1(a.slice(0, k)); };
+const turnText = x => x.done ? (!x.done[1] ? localLabel('Done', 'Готово') : isMe(x.done[1]) ? localLabel('You did it', 'Сделали вы') : localLabel(`${x.done[1]} did it`, `Сделано: ${x.done[1]}`))
+  : [family().length < 2 ? '' : !x.who ? localLabel('Whoever has time', 'Кто успеет') : isMe(x.who) ? localLabel('Your turn', 'Ваша очередь') : localLabel(`${x.who}’s turn`, `Очередь: ${x.who}`), x.any ? localLabel('any day this week', 'в любой день недели') : ''].filter(Boolean).join(', ');
+const choreTick = x => tickBtn(`data-choretick="${esc(x.c.id)}" data-key="${x.key}"${x.done ? ' aria-pressed="true"' : ''}`, (x.done ? localLabel('Not done after all: ', 'Ещё не сделано: ') : localLabel('Done: ', 'Готово: ')) + x.c.v.n);
+/** A chore as one line of a day. Ticks are for today and the days before. */
+const choreRow = (x, n) => `<li class="row${x.done ? ' done' : ''}" data-chore="${esc(x.c.id)}"${choresMine() ? ` data-sw="chore:${esc(x.c.id)}"` : ''}><span class="tc chi">${choreIcon(x.c.v.n)}</span><button type="button" class="t" data-choreopen="${esc(x.c.id)}"><b>${esc(x.c.v.n)}</b>${turnText(x) ? `<small>${esc(up1(turnText(x)))}</small>` : ''}</button>${n <= nowDay() ? choreTick(x) : ''}</li>`;
+/** The week of one chore: a letter for everybody whose turn it is, with a tick once it is done. */
+function choreWeek(c, mon) {
+  const n = nowDay(), days = Array.from({ length: 7 }, (_, i) => mon + i), one = (d, q, wide) => { const done = q && choreDone(c, q.key), who = done ? done[1] : q?.who; return { d, q, done, who, html: `<span class="${[wide ? 'any' : '', d === n || wide ? 'now' : '', !q ? 'no' : done ? 'ok' : !wide && d < n ? 'past' : ''].filter(Boolean).join(' ')}"${q && who ? ` style="--pc:${colourOf(who)}"` : ''}>${q ? `<b>${esc(wide ? who || (family().length < 2 ? localLabel('This week', 'На этой неделе') : localLabel('Whoever has time', 'Кто успеет')) : letterOf(who))}</b>` : ''}${done ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 12.500l3.700 3.700 7.300-8"/></svg>' : ''}</span>` }; };
+  const L = (c.v.days || []).length ? days.map(d => one(d, choreTurn(c.v, d))) : [one(n, choreTurn(c.v, n), true)];
+  return `<div class="chw" role="img" aria-label="${esc(L.filter(x => x.q).map(x => [x.html.includes('any') ? '' : localLabel(DAYS.en[dayParts(x.d).w], DAYS.ru[dayParts(x.d).w]), x.who, x.done && localLabel('done', 'сделано')].filter(Boolean).join(' ')).join(', '))}">${L.map(x => x.html).join('')}</div>`;
+}
+/** The page with all of them: today’s ticks, and below each one its week. */
+function viewChores() {
+  const L = chores(), n = nowDay(), mon = n - (dayParts(n).w + 6) % 7, can = choresMine(), add = can ? `<div class="pls">${pl('data-choreadd', localLabel('New chore', 'Новое дело'))}</div>` : '';
+  if (!L.length) { const [a] = famMates(); return `<p class="say big">${localLabel('Who does what at home?', 'Кто что делает по дому?')}</p><p class="say">${can ? localLabel(`Add a chore, and Domo keeps track of whose turn it is. Or say “new chore: dishes every day, ${a ? `${a} and I take turns` : 'in the evening'}”.`, `Добавьте дело, и Домо запомнит, чья очередь. Или скажите: «новое дело: посуда каждый день${a ? `, по очереди ${a} и я` : ''}».`) : localLabel('A grown-up can add chores here.', 'Дела сюда добавляют взрослые.')}</p>${can ? `<div class="quick chq">${choreIdeas().map(q => `<button type="button" data-choreadd="${esc(q)}">${choreIcon(q)}${esc(q)}</button>`).join('')}</div>` : ''}${add}`; }
+  const next = c => { for (let k = 1; k < 15; k++) { const q = choreTurn(c.v, n + k); if (q) return localLabel('Next: ', 'Дальше: ') + [dayIn(n + k), q.who].filter(Boolean).join(', '); } return ''; };
+  const row = c => { const q = choreTurn(c.v, n), x = q && { c, who: q.who, key: q.key, done: choreDone(c, q.key), any: !(c.v.days || []).length }, id = esc(c.id);
+    return `<li class="chore${x?.done ? ' done' : ''}" data-chore="${id}"${can ? ` data-sw="chore:${id}"` : ''}><div class="row"><span class="mi">${choreIcon(c.v.n)}</span><button type="button" class="t" data-choreopen="${id}"><b>${esc(c.v.n)}</b><small>${esc(up1((x ? turnText(x) : next(c)) || localLabel('Today', 'Сегодня')))}</small></button>${x ? choreTick(x) : ''}</div>${choreWeek(c, mon)}</li>`; };
+  return `<div class="chh" aria-hidden="true">${Array.from({ length: 7 }, (_, i) => `<span${mon + i === n ? ' class="now"' : ''}>${shortDay(mon + i)}</span>`).join('')}</div><ul class="chl">${L.map(row).join('')}</ul>${add}`;
+}
+const choreIdeas = () => localLabel(['Dishes', 'Trash', 'Vacuuming', 'Laundry', 'Water the plants', 'Bathroom'], ['Посуда', 'Мусор', 'Пропылесосить', 'Стирка', 'Полить цветы', 'Ванная']);
+const SHELF = { way: 0, q: Promise.resolve() };
+const jarsOn = () => !!(S && S.shelf && lvOf('money') !== 'off');
+/** A change on a shelf shows at once and goes to the server, one after the other. Its answer counts as soon as nothing else is on the way. */
+function shelfTell(action, data, back) {
+  SHELF.way++; domoWriteEpoch++; cacheSet(stateKey(), S); render(); window.syncAndroidReminders?.();
+  const home = S.household?.id; return SHELF.q = SHELF.q.then(() => call(action, data, { quiet: true })).then(j => { SHELF.way--; if (!SHELF.way && j?.shelf && S?.household?.id === home) { S.shelf = j.shelf; cacheSet(stateKey(), S); render(); } return true; }, e => { SHELF.way--; toast(e.message); uiSound('heavy'); if (S?.household?.id === home) { back?.(); render(); } return false; });
+}
+const shelfKey = () => 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), onShelf = (name, id, f) => { S.shelf = { ...S.shelf, [name]: (S.shelf[name] || []).map(x => x.id === id ? f(x) : x) }; };
+/** Done, or not done after all. */
+function choreMark(id, key, on) {
+  const c = chores().find(x => x.id === id), e = c && choreDone(c, key); if (!c || !!e === on) return; const k = on ? shelfKey() : e[3];
+  if (!on && !choresMine() && !isMe(e[1])) return toast(t('askGrown'));
+  onShelf('chores', id, x => ({ ...x, n: (x.n || 0) + (on ? 1 : -1), log: on ? (x.log || []).concat([[Date.now(), S.me, key, k]]) : x.log.filter(q => q !== e) }));
+  shelfTell(on ? 'shelf_log' : 'shelf_unlog', on ? { shelf: 'chores', id, x: key, k } : { shelf: 'chores', id, k }, () => onShelf('chores', id, x => ({ ...x, log: on ? (x.log || []).filter(q => q[3] !== k) : (x.log || []).concat([e]) })));
+  if (on) SCN.go?.chore?.('h' + id + key, myChores().filter(x => !x.any).length);
+}
+function shelfPut(name, id, v) { const was = S.shelf[name] || [], old = was.find(x => x.id === id); S.shelf = { ...S.shelf, [name]: !v ? was.filter(x => x.id !== id) : old ? was.map(x => x.id === id ? { ...x, v } : x) : was.concat({ id, v, by: S.me, ts: Date.now(), n: 0, sum: 0, log: [] }) }; shelfTell('shelf_set', { shelf: name, id, v }, () => { S.shelf = { ...S.shelf, [name]: was }; }); }
+const choreSet = (id, v) => shelfPut('chores', id, v), choreDrop = id => shelfDrop('chores', id);
+/** Taken off: with a moment to change one's mind. */
+function shelfDrop(name, id) {
+  const was = S.shelf[name] || [], c = was.find(x => x.id === id); if (!c) return; S.shelf = { ...S.shelf, [name]: was.filter(x => x.id !== id) }; SHELF.way++; render();
+  undoBar(c.v.n).then(go => { SHELF.way--; if (!S?.shelf) return; if (!go) { S.shelf = { ...S.shelf, [name]: was }; return render(); } const L = S.shelf[name] || []; S.shelf = { ...S.shelf, [name]: L.concat(L.some(x => x.id === id) ? [] : [c]) }; shelfPut(name, id, null); });
+}
+/** The next turns in words: today Anna, tomorrow Mark, on Monday Lena. */
+function choreNext(v, count = 3) {
+  const n = nowDay(), L = []; if (!(v.days || []).length) return (v.who || []).length > 1 ? localLabel(`This week ${choreTurn(v, n).who}, next week ${choreTurn(v, n + 7).who}.`, `На этой неделе: ${choreTurn(v, n).who}, на следующей: ${choreTurn(v, n + 7).who}.`) : localLabel('Once a week, on any day.', 'Раз в неделю, в любой день.');
+  for (let k = 0; k < 60 && L.length < count; k++) { const q = choreTurn(v, n + k); if (q) L.push([k < 7 ? dayIn(n + k) : longDate(n + k), q.who]); }
+  return L.length ? up1(L.map(([d, w]) => w ? `${d} ${LANG === 'ru' ? '— ' : ''}${w}` : d).join(', ')) + '.' : '';
+}
+function choreForm(id, preset = '') {
+  const c = id ? chores().find(x => x.id === id) : null; if (id && !c) return; if (id && !choresMine()) return openInfo(`<h3>${esc(c.v.n)}</h3><p>${esc(choreNext(c.v, 5))}</p>`, []);
+  const v = c ? c.v : { n: preset, who: [], days: [1, 2, 3, 4, 5, 6, 7], each: 1, b: 1 }, M = family().concat((v.who || []).filter(w => !family().some(m => sameName(m, w)))), pick = (box, f) => $(box).addEventListener('click', e => { const b = e.target.closest('button'); if (b) { uiSound('light'); f(b); draw(); } });
+  let who = (v.who || []).slice(), days = (v.days || []).slice(), mode = !days.length ? 'week' : days.length > 6 ? 'every' : 'some', some = days.length && days.length < 7 ? days.slice() : [], each = !!v.each, tell = !!v.b;
+  openInfo(`<h3>${c ? localLabel('Chore', 'Домашнее дело') : localLabel('New chore', 'Новое дело')}</h3>
+    <label class="fld"><span>${localLabel('What has to be done', 'Что нужно сделать')}</span><input id="chName" maxlength="40" autocomplete="off" enterkeyhint="done" value="${esc(v.n)}"></label>
+    ${c || preset ? '' : `<div class="quick" id="chIdea">${choreIdeas().map(q => `<button type="button">${esc(q)}</button>`).join('')}</div>`}
+    ${M.length > 1 ? `<h4>${localLabel('Who', 'Кто')}</h4><div class="pick chp" id="chWho">${M.map(m => `<button type="button" data-v="${esc(m)}">${esc(m)}</button>`).join('')}</div>` : ''}
+    <h4>${localLabel('When', 'Когда')}</h4><div class="seg three" id="chWhen">${[['every', localLabel('Every day', 'Каждый день')], ['some', localLabel('Some days', 'По дням')], ['week', localLabel('Once a week', 'Раз в неделю')]].map(([k, l]) => `<button type="button" data-v="${k}">${l}</button>`).join('')}</div>
+    <div class="wdays" id="chDays">${[1, 2, 3, 4, 5, 6, 7].map(d => `<button type="button" data-v="${d}" aria-label="${up1(localLabel(DAYS.en[d % 7], DAYS.ru[d % 7]))}">${LANG === 'ru' ? up1(DAYS.sh[d % 7]) : DAYS.en[d % 7].slice(0, 2)}</button>`).join('')}</div>
+    <div id="chEachBox"><h4>${localLabel('Take turns', 'Меняться')}</h4><div class="seg" id="chEach"><button type="button" data-v="1">${localLabel('Every time', 'Каждый раз')}</button><button type="button" data-v="">${localLabel('Every week', 'Каждую неделю')}</button></div></div>
+    <p class="chn" id="chNext" aria-live="polite"></p>
+    ${M.length > 1 ? `<button type="button" class="mrow tap" id="chTell" role="switch"><span class="menu-item-icon" aria-hidden="true">${lineIcon('bell')}</span><span class="tl"><b>${localLabel('Say whose turn it is', 'Напоминать, чья очередь')}</b><i>${localLabel('In the morning, on the phone', 'Утром, на телефон')}</i></span><span class="switch" aria-hidden="true"><i></i></span></button>` : ''}`,
+    [...(c ? [{ label: t('del'), quiet: true, fn: () => { closeInfo(); uiSound('medium'); choreDrop(id); } }] : []), { label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
+      const n = $('chName').value.replace(/\s+/g, ' ').trim().slice(0, 40), w = now(); if (!n) return $('chName').focus(); if (mode === 'some' && !some.length) return $('chDays').classList.add('ask');
+      closeInfo(); uiSound('ok'); choreSet(id || 'c' + shelfKey(), { ...w, n, e: choreKind(n)[2] }); if (!(tab === 'rem' && REMSUB.v === 'chores')) setRemMode('chores'); } }]);
+  /** What the sheet says right now. The turns start anew only when somebody changes who or when. */
+  function now() { const d = mode === 'every' ? [1, 2, 3, 4, 5, 6, 7] : mode === 'some' ? some.slice().sort() : [], e = each && who.length > 1 && d.length > 0, same = c && String(who) === String(v.who || []) && String(d) === String(v.days || []) && !!v.each === e; return { who, days: d, from: same ? v.from : isoOf(nowDay()), ...(e ? { each: 1 } : {}), ...(same && v.o ? { o: v.o } : {}), ...(tell && who.length ? { b: 1 } : {}) }; }
+  function draw() {
+    const on = (box, f) => $(box)?.querySelectorAll('button').forEach(b => { const k = f(b); b.classList.toggle('on', !!k); b.setAttribute('aria-pressed', String(!!k)); });
+    on('chWho', b => who.includes(b.dataset.v)); $('chWho')?.querySelectorAll('button').forEach(b => { const i = who.indexOf(b.dataset.v); b.innerHTML = (i >= 0 && who.length > 1 ? `<i>${i + 1}</i>` : '') + esc(b.dataset.v); }); on('chWhen', b => b.dataset.v === mode); on('chDays', b => some.includes(+b.dataset.v)); on('chEach', b => !!b.dataset.v === each);
+    $('chDays').hidden = mode !== 'some'; $('chEachBox').hidden = mode === 'week' || who.length < 2; if ($('chTell')) { $('chTell').hidden = !who.length; $('chTell').setAttribute('aria-checked', String(tell)); $('chTell').querySelector('.switch').classList.toggle('on', tell); }
+    const w = now(); $('chNext').textContent = mode === 'some' && !some.length ? localLabel('Choose the days.', 'Выберите дни.') : who.length ? choreNext(w) : M.length > 1 ? localLabel('Nobody chosen: whoever has time does it. To take turns, tap the names in their order.', 'Никто не выбран: делает тот, кто успеет. Чтобы меняться, нажмите имена по очереди.') : choreNext(w); }
+  $('chIdea')?.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('chName').value = b.textContent; uiSound('light'); } });
+  if ($('chWho')) pick('chWho', b => { const n = b.dataset.v; who = who.includes(n) ? who.filter(x => x !== n) : who.concat(n); }); pick('chWhen', b => { mode = b.dataset.v; }); pick('chDays', b => { const d = +b.dataset.v; $('chDays').classList.remove('ask'); some = some.includes(d) ? some.filter(x => x !== d) : some.concat(d); }); pick('chEach', b => { each = !!b.dataset.v; });
+  $('chTell')?.addEventListener('click', () => { tell = !tell; uiSound(tell ? 'on' : 'off'); draw(); }); $('chName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('chName').blur(); } }); draw();
+}
+// ---------- savings jars: what the family puts aside for something. The app only counts, it moves no money ----------
+const jars = () => jarsOn() ? (S.shelf.jar || []).filter(j => j.v && j.v.n) : [], jarMine = () => canDo('money') && !isKid(), JAR = { lv: {}, by: 'январю февралю марту апрелю маю июню июлю августу сентябрю октябрю ноябрю декабрю'.split(' ') };
+const jarShare = j => +j.v.goal > 0 ? Math.max(0, j.sum || 0) / j.v.goal : (j.sum || 0) > 0 ? 1 - .88 ** Math.max(1, j.n || 0) : 0; // without a goal it fills a little with every coin
+const jarLevel = q => q <= 0 ? 0 : q >= 1 ? 11 : Math.min(10, 1 + Math.floor(q * 10)), jarSaved = () => { const by = {}; jars().forEach(j => { by[j.v.cur] = Math.round(((by[j.v.cur] || 0) + (j.sum || 0)) * 100) / 100; }); return coins(by); };
+function jarPic(j) { const l = jarLevel(jarShare(j)), up = j.id in JAR.lv && l > JAR.lv[j.id]; JAR.lv[j.id] = l; return `<i class="jp${up ? ' up' : ''}" style="--l:${l}" aria-hidden="true"></i>`; }
+const jarSum = j => +j.v.goal > 0 ? `<b>${coin(j.sum || 0, j.v.cur)}</b> ${localLabel('of', 'из')} ${coin(j.v.goal, j.v.cur)}` : `<b>${coin(j.sum || 0, j.v.cur)}</b>`;
+/** When it will be full if things go on like this. Said only when there is something to go by. */
+function jarWhen(j) {
+  const L = (j.log || []).filter(e => e[0] > Date.now() - 150 * 864e5 && !/^s0/.test(e[3])), days = (Date.now() - Math.min(...L.map(e => e[0]))) / 864e5, got = L.reduce((a, e) => a + +e[2], 0), rest = j.v.goal - j.sum; if (L.length < 2 || days < 14 || got <= 0 || !(rest > 0)) return '';
+  const n = nowDay() + Math.ceil(rest / got * (days + days / (L.length - 1))), d = dayParts(n), now = dayParts(nowDay()); if (n - nowDay() > 900) return ''; const y = d.y !== now.y && n - nowDay() > 300 ? ' ' + d.y : '';
+  return d.m === now.m && d.y === now.y ? localLabel('At this rate you’ll have it this month.', 'Если так и дальше, хватит уже в этом месяце.') : localLabel(`At this rate you’ll have it by ${MONTH_NAMES.en[d.m]}${y}.`, `Если так и дальше, хватит к ${JAR.by[d.m]}${y}.`);
+}
+const jarLine = j => !(+j.v.goal > 0) ? localLabel('No goal, it just grows.', 'Без цели, просто копится.') : j.sum >= j.v.goal ? localLabel('Goal reached!', 'Цель достигнута!') : localLabel(`${coin(j.v.goal - j.sum, j.v.cur)} to go.`, `Осталось ${coin(j.v.goal - j.sum, j.v.cur)}.`);
+const jarIdeas = () => localLabel(['A trip', 'New phone', 'Bicycle', 'Presents', 'Just in case'], ['Отпуск', 'Новый телефон', 'Велосипед', 'Подарки', 'Про запас']);
+function viewJars() {
+  const L = jars(), can = jarMine(), add = can ? `<div class="pls">${pl('data-jaradd', localLabel('New jar', 'Новая копилка'))}</div>` : ''; setTimeout(jarNews, 600);
+  if (!L.length) return `<i class="jp jempty" style="--l:0" aria-hidden="true"></i><p class="say big">${localLabel('What are you saving for?', 'На что копим?')}</p><p class="say">${can ? localLabel('Give the jar a name and a goal. Whenever you put something aside, Domo drops the coins in. Or say “let’s save 1000 for the summer”.', 'Дайте копилке имя и цель. Каждый раз, когда вы что-то откладываете, Домо бросает туда монеты. Или скажите: «копим 1000 на отпуск».') : localLabel('A grown-up can start a savings jar here.', 'Копилку здесь заводят взрослые.')}</p>${can ? `<div class="quick">${jarIdeas().map(q => `<button type="button" data-jaradd="${esc(q)}">${esc(q)}</button>`).join('')}</div>` : ''}${add}`;
+  const log = L.flatMap(j => (j.log || []).map((e, i) => ({ j, e, i }))).sort((a, b) => b.e[0] - a.e[0] || b.i - a.i).slice(0, 8);
+  return L.map(j => { const id = esc(j.id), full = +j.v.goal > 0 && j.sum >= j.v.goal, when = full ? '' : jarWhen(j);
+    return `<section class="jar"><${can ? 'button type="button"' : 'div'} class="jt"${can ? ` data-jaropen="${id}"` : ''}>${jarPic(j)}<span class="t"><b>${esc(j.v.n)}</b><span class="jv">${jarSum(j)}</span><small${full ? ' class="ok"' : ''}>${jarLine(j)}${when ? ' ' + when : ''}</small></span></${can ? 'button' : 'div'}>${can ? `<div class="two eq"><button type="button" class="pb main" data-jarin="${id}">${localLabel('Put in', 'Положить')}</button><button type="button" class="pb" data-jarout="${id}"${j.sum > 0 ? '' : ' disabled'}>${localLabel('Take out', 'Взять')}</button></div>` : ''}</section>`; }).join('')
+    + (log.length ? heads(localLabel('Latest', 'Последнее')) + `<ul>${log.map(({ j, e }) => { const inner = `<b>${esc(e[1] || localLabel('Somebody', 'Кто-то'))}</b><small>${esc([L.length > 1 ? j.v.n : '', geoDay(e[0]) > nowDay() - 2 ? dayName(geoDay(e[0])) : longDate(geoDay(e[0]))].filter(Boolean).join(', '))}</small>`, sum = `<span class="e ink">${e[2] > 0 ? '+' : '−'}${coin(Math.abs(e[2]), j.v.cur)}</span>`; return `<li class="row">${can ? `<button type="button" class="t" data-jarlog="${esc(j.id)}:${esc(e[3])}">${inner}</button>` : `<span class="t">${inner}</span>`}${sum}</li>`; }).join('')}</ul>` : '') + add;
+}
+/** On the first page of Money: every jar in one line. */
+const jarRows = () => { const L = jars(); return L.length ? heads(localLabel('Savings', 'Копилка'), L.length > 1 ? jarSaved() : '') + `<div class="rows">${L.slice(0, 3).map(j => `<button type="button" class="row jr" data-go="debts" data-part="jar">${jarPic(j)}<span class="t"><b>${esc(j.v.n)}</b><small>${jarLine(j)}</small></span><span class="e ink">${coin(j.sum || 0, j.v.cur)}</span></button>`).join('')}</div>` : ''; };
+/** An amount as people type it: 1 000, 12,50, 2,500 or 2.500 for two and a half thousand. */
+const amountOf = s => { let q = String(s).replace(/[^\d.,]/g, ''); q = /^\d{1,3}([.,])\d{3}(\1\d{3})*([.,]\d{1,2})?$/.test(q) ? q.replace(/[.,](?=\d{3})/g, '').replace(',', '.') : q.replace(/,(?=.*[.])/g, '').replace(',', '.'); const v = Math.round(parseFloat(q) * 100) / 100; return isFinite(v) ? v : 0; };
+/** What Domo does with it: drops the coins in, or takes some out. */
+function jarShow(j, was, x, words) { const is = jarShare(j), full = +j.v.goal > 0 && was < 1 && is >= 1; SCN.go?.jar?.({ name: j.v.n, was, is, out: x < 0, full, text: words && !full ? words : (full ? localLabel('We did it! It’s full!', 'Ура, накопили!') : x < 0 ? localLabel('Have fun with it!', 'Приятных покупок!') : localLabel(`${plainCoin(x, j.v.cur)} more. Well done!`, `Ещё ${plainCoin(x, j.v.cur)}. Так держать!`)) }); }
+const plainCoin = (v, cur) => coin(Math.abs(v), CUR_SIGN[cur] ? cur : '') + (CUR_SIGN[cur] ? '' : cur);
+function jarLog(id, x, key = shelfKey()) {
+  const j = jars().find(q => q.id === id); if (!j) return; const was = jarShare(j), cents = v => Math.round(v * 100) / 100;
+  onShelf('jar', id, q => ({ ...q, n: (q.n || 0) + 1, sum: cents((q.sum || 0) + x), log: (q.log || []).concat([[Date.now(), S.me, x, key]]) })); jarSeen();
+  shelfTell('shelf_log', { shelf: 'jar', id, x, k: key }, () => { onShelf('jar', id, q => ({ ...q, n: q.n - 1, sum: cents(q.sum - x), log: q.log.filter(e => e[3] !== key) })); jarSeen(); }); return was;
+}
+/** An entry that was a mistake. */
+function jarUndo(id, key) {
+  const j = jars().find(q => q.id === id), e = j && (j.log || []).find(q => q[3] === key); if (!e) return; const cents = v => Math.round(v * 100) / 100;
+  openInfo(`<h3>${e[2] > 0 ? '+' : '−'}${coin(Math.abs(e[2]), j.v.cur)}</h3><p>${esc([e[1], longDate(geoDay(e[0])), j.v.n].filter(Boolean).join(', '))}</p>`, [{ label: localLabel('Undo this entry', 'Отменить запись'), danger: true, fn: () => { closeInfo(); uiSound('medium');
+    onShelf('jar', id, q => ({ ...q, n: Math.max(0, (q.n || 0) - 1), sum: cents(q.sum - e[2]), log: q.log.filter(w => w[3] !== key) })); jarSeen(); shelfTell('shelf_unlog', { shelf: 'jar', id, k: key }, () => { onShelf('jar', id, q => ({ ...q, n: q.n + 1, sum: cents(q.sum + e[2]), log: q.log.concat([e]) })); jarSeen(); }); } }, { label: t('close'), fn: closeInfo }]);
+}
+function jarSeen() { store.set('nest_jars', JSON.stringify(Object.fromEntries(jars().map(j => [j.id, j.sum || 0])))); }
+/** Something has changed since this phone looked last, by voice or by somebody else: Domo shows it. */
+function jarNews() {
+  if (!(tab === 'debts' && MONEY.sub === 'jar') || document.hidden || !SCN.go?.jar || SHELF.way || $('infoSheet').classList.contains('on')) return; let was = null; try { was = JSON.parse(store.get('nest_jars')); } catch (e) { /* the first time */ }
+  let best = null; if (was) for (const j of jars()) { const e = (j.log || [])[(j.log || []).length - 1], x = Math.round((j.sum - was[j.id]) * 100) / 100; if (j.id in was && e && x && (x > 0 ? e[2] > 0 : isMe(e[1]))) best = { j, was: jarShare({ ...j, sum: was[j.id], n: Math.max(0, (j.n || 1) - 1) }), x, who: isMe(e[1]) ? '' : e[1] }; }
+  jarSeen(); if (best) jarShow(best.j, best.was, best.x, best.who && `${best.who}: +${plainCoin(best.x, best.j.v.cur)}`);
+}
+/** Four amounts that suit the goal. */
+const jarSteps = goal => { const v = (+goal > 0 ? goal : 1000) / 100, p = 10 ** Math.floor(Math.log10(v)), base = [1, 2, 5, 10].find(k => k * p >= v * .999) * p; return [1, 2, 5, 10].map(k => k * base).filter(k => k >= 1); };
+function jarMove(id, way, preset = '') {
+  const j = jars().find(q => q.id === id); if (!j || !jarMine()) return; const rest = +j.v.goal > 0 ? Math.round((j.v.goal - j.sum) * 100) / 100 : 0, most = way > 0 ? Infinity : j.sum, Q = jarSteps(j.v.goal).filter(v => v < (way > 0 ? rest > 0 ? rest : Infinity : j.sum)), all = way > 0 ? rest : j.sum;
+  openInfo(`<div class="jhead"><i class="jp" style="--l:${jarLevel(jarShare(j))}" aria-hidden="true"></i><div><h3>${way > 0 ? localLabel('Put in', 'Положить') : localLabel('Take out', 'Взять')}</h3><p>${esc(j.v.n)}, ${jarSum(j).replace(/<\/?b>/g, '')}</p></div></div>
+    <div class="quick jq" id="jrQ">${Q.map(v => `<button type="button" data-v="${v}">${coin(v, j.v.cur)}</button>`).join('')}${all > 0 ? `<button type="button" data-v="${all}">${way > 0 ? localLabel(`The rest, ${coin(all, j.v.cur)}`, `Остаток, ${coin(all, j.v.cur)}`) : localLabel(`All, ${coin(all, j.v.cur)}`, `Всё, ${coin(all, j.v.cur)}`)}</button>` : ''}</div>
+    ${field('jrAmt', localLabel('Or another amount', 'Или другая сумма') + ', ' + (CUR_SIGN[j.v.cur] || esc(j.v.cur)), preset, '', 'decimal')}<p class="chn" id="jrNote" aria-live="polite">${localLabel('This only counts. Domo moves no money.', 'Это только учёт. Деньги Домо не переводит.')}</p>`,
+    [{ label: t('cancel'), fn: closeInfo }, { label: way > 0 ? localLabel('Put in', 'Положить') : localLabel('Take out', 'Взять'), main: true, fn: () => { const x = amountOf($('jrAmt').value); if (!(x > 0)) return $('jrAmt').focus(); if (x > most) { $('jrNote').textContent = localLabel(`There is only ${plainCoin(most, j.v.cur)} in it.`, `В копилке только ${plainCoin(most, j.v.cur)}.`); uiSound('heavy'); return $('jrAmt').focus(); }
+      closeInfo(); uiSound('ok'); const was = jarLog(id, way * x), now = jars().find(q => q.id === id); if (!(tab === 'debts' && MONEY.sub === 'jar')) moneySection('jar'); if (now) jarShow(now, was, way * x); } }]);
+  const main = $('infoActs').querySelector('.btn.main'), draw = () => { const x = amountOf($('jrAmt').value); $('jrQ').querySelectorAll('button').forEach(b => { const on = +b.dataset.v === x; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); if (main) main.textContent = (way > 0 ? localLabel('Put in', 'Положить') : localLabel('Take out', 'Взять')) + (x > 0 ? ' ' + plainCoin(x, j.v.cur) : ''); };
+  $('jrQ').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { uiSound('light'); $('jrAmt').value = String(b.dataset.v).replace('.', LANG === 'ru' ? ',' : '.'); draw(); } }); $('jrAmt').addEventListener('input', draw); draw();
+}
+function jarForm(id, preset = '') {
+  const j = id ? jars().find(x => x.id === id) : null; if (id && !j || !jarMine()) return; const v = j ? j.v : { n: preset, cur: moneyLeft()[0]?.cur || 'GEL' };
+  openInfo(`<h3>${j ? localLabel('Savings jar', 'Копилка') : localLabel('New jar', 'Новая копилка')}</h3>
+    <label class="fld"><span>${localLabel('What are you saving for', 'На что копим')}</span><input id="jrName" maxlength="40" autocomplete="off" enterkeyhint="next" value="${esc(v.n)}"></label>${j || preset ? '' : `<div class="quick" id="jrIdea">${jarIdeas().map(q => `<button type="button">${esc(q)}</button>`).join('')}</div>`}
+    <div class="frow">${field('jrGoal', localLabel('Goal', 'Цель'), +v.goal > 0 ? v.goal : '', '1000', 'decimal')}${field('jrCur', t('fCur'), v.cur, 'GEL')}</div>${j ? '' : field('jrHas', localLabel('Already put aside', 'Уже отложено'), '', '0', 'decimal')}
+    <p class="chn">${localLabel('Without a goal the jar just grows.', 'Без цели копилка просто растёт.')}</p>`,
+    [...(j ? [{ label: t('del'), quiet: true, fn: () => { closeInfo(); uiSound('medium'); shelfDrop('jar', id); } }] : []), { label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
+      const n = $('jrName').value.replace(/\s+/g, ' ').trim().slice(0, 40), goal = Math.max(0, amountOf($('jrGoal').value)), said = $('jrCur').value.trim(), cur = Object.keys(CUR_SIGN).find(k => CUR_SIGN[k] === said) || (/^[a-z]{3}$/i.test(said) ? said.toUpperCase() : v.cur), /* a sign is as good as three letters */ has = j ? 0 : amountOf($('jrHas').value), key = id || 'j' + shelfKey(); if (!n) return $('jrName').focus();
+      closeInfo(); uiSound('ok'); shelfPut('jar', key, { ...(v.e ? { e: v.e } : {}), n, goal, cur }); if (has > 0) jarLog(key, has, 's0' + shelfKey()); if (!(tab === 'debts' && MONEY.sub === 'jar')) moneySection('jar'); if (has > 0) { const now = jars().find(q => q.id === key); if (now) jarShow(now, 0, has); } } }]);
+  $('jrIdea')?.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('jrName').value = b.textContent; uiSound('light'); } }); $('jrName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('jrGoal').focus(); } });
+}
+/** From the + menu: straight to the amount when there is only one jar. */
+function jarNew(txt = '') { const L = jars(), x = amountOf((String(txt).match(/\d[\d\s]*(?:[.,]\d+)?/) || [''])[0]) || ''; if (L.length === 1) return jarMove(L[0].id, 1, x); if (L.length) return moneySection('jar'); jarForm('', x ? '' : String(txt).slice(0, 40)); }
 // Reminders read like a day plan: today, tomorrow, this week, later.
 function viewRem() {
-  if (REMSUB.v !== 'plan') return `<div class="pg">${REMSUB.v === 'dates' ? viewDates() : allReminders()}</div>`;
+  if (REMSUB.v !== 'plan') return `<div class="pg">${REMSUB.v === 'dates' ? viewDates() : REMSUB.v === 'chores' && choresOn() ? viewChores() : allReminders()}</div>`;
   const today = nowDay(), at = PLAN.day || today, start = today - (dayParts(today).w + 6) % 7, R = S.reminders || [], D = S.dates || [], L = onDay(at), missed = at === today ? R.filter(r => r.ts && geoDay(r.ts) < today) : [];
   const busy = n => D.some(d => d.inDays === n - today) || R.some(r => r.ts && r.repeatCode !== 'daily' && comesOn(r, n)) || R.some(r => r.ts && r.repeatCode === 'daily' && geoDay(r.ts) === n && n > today);
   const strip = Array.from({ length: 28 }, (_, i) => start + i).map(n => `<button type="button" data-pday="${n === today ? 0 : n}" aria-pressed="${n === at}" aria-label="${esc(dayName(n) + (Math.abs(n - today) < 7 ? ', ' + longDate(n) : ''))}" class="${n === today ? 'now ' : ''}${busy(n) ? 'dot' : ''}"><small>${shortDay(n)}</small>${dayParts(n).d}</button>`).join('');
   const dates = D.filter(d => d.inDays === at - today).map(dateRow).join('');
-  const body = dates + missed.map(r => remRow(r, true)).join('') + L.map(x => remRow(x.r, false, x.later ? x.ts : 0)).join('');
+  const body = dates + missed.map(r => remRow(r, true)).join('') + L.map(x => remRow(x.r, false, x.later ? x.ts : 0)).join('') + choresOf(at).filter(x => !x.any || at === today).map(x => choreRow(x, at)).join('');
   const soon = R.filter(r => r.ts && geoDay(r.ts) > today && geoDay(r.ts) !== at && r.repeatCode !== 'daily').map(r => ({ n: geoDay(r.ts), html: `<li class="row" data-sw="rem:${r.id}"><button type="button" class="t" data-open="${r.id}"><b>${esc(r.text)}</b><small>${esc([dayName(geoDay(r.ts)) + localLabel(' at ', ' в ') + clock(r.ts), r.repeat].filter(Boolean).join(', '))}</small></button><span class="e">${inDays(geoDay(r.ts) - today)}</span></li>` }))
     .concat(D.filter(d => d.inDays > 0 && d.inDays < 60 && d.inDays !== at - today).map(d => ({ n: today + d.inDays, html: dateRow(d) }))).sort((a, b) => a.n - b.n).slice(0, 5);
   return `<div class="pg"><div class="week" id="week" role="group" aria-label="${localLabel('Days', 'Дни')}">${strip}</div>
     <h2>${esc(dayName(at))}${canDo('reminders') ? `<button type="button" data-rem-add>${localLabel('Add', 'Добавить')}</button>` : ''}</h2>
     ${body ? `<ul>${body}</ul>` : `<p class="say">${localLabel('Nothing planned. Say “dinner at Mom’s on Sunday” to fill it.', 'Ничего не запланировано. Скажите «ужин у мамы в воскресенье».')}</p>`}
     ${viewArrive()}${soon.length ? heads(localLabel('Coming up', 'Впереди')) + `<ul>${soon.map(x => x.html).join('')}</ul>` : ''}
-    <div class="pls">${pl('data-plan-sec="rem"', localLabel('All reminders', 'Все напоминания'), R.length || '')}${pl('data-plan-sec="dates"', localLabel('Birthdays and dates', 'Дни рождения и даты'), D.length || '')}</div></div>`;
+    <div class="pls">${choresOn() && (chores().length || choresMine()) ? pl('data-plan-sec="chores"', localLabel('Chores', 'Домашние дела'), chores().length || '') : ''}${pl('data-plan-sec="rem"', localLabel('All reminders', 'Все напоминания'), R.length || '')}${pl('data-plan-sec="dates"', localLabel('Birthdays and dates', 'Дни рождения и даты'), D.length || '')}</div></div>`;
 }
 /** Does this reminder come on that day? Repeating ones come again and again. */
 function comesOn(r, n) {
@@ -4446,21 +4674,26 @@ function foodFirst() {
     if (next.length) h += heads(localLabel('Next days', 'Дальше')) + `<ul>${next.map(([day, id]) => { const x = mealIn(M, id); return `<li class="row"><span class="tc">${shortDay(isoDay(day))}</span><button type="button" class="t" data-meal="${esc(id)}"><b>${esc(x.title)}</b></button><span class="e">${mins(x.minutes)}</span></li>`; }).join('')}</ul>`;
     if (rest.length) h += heads(localLabel('You could cook', 'Можно приготовить')) + `<ul>${rest.map(mealRow).join('')}</ul>`;
   }
-  const n = M?.stock?.length, eaten = lvOf('diary') === 'off' ? 0 : myDay()?.kcal;
+  if (M) h += firstFoods(3); const n = M?.stock?.length, eaten = lvOf('diary') === 'off' ? 0 : myDay()?.kcal;
   return h + `<div class="pls">${pl('data-food-sec="ideas"', localLabel('Meal ideas', 'Идеи блюд'), M?.list?.length || '')}${pl('data-food-sec="week"', localLabel('Week plan', 'План на неделю'))}${pl('data-food-sec="home"', localLabel('What is at home', 'Что есть дома'), n || '')}${pl('data-food-sec="needs"', localLabel('Everyone’s food needs', 'Пожелания к еде'))}</div>
     <div class="pls">${lvOf('diary') === 'off' ? '' : pl('data-food-sec="food"', localLabel('Food diary', 'Дневник еды'), eaten ? digits(eaten) + ' ' + KC() : '') + diaryLines()}${pl('data-food-sec="diet"', localLabel('Diet mode', 'Режим диеты'), on ? dietDayN() || localLabel('on', 'включён') : localLabel('off', 'выключен'))}</div>`;
 }
 const isoDay = iso => Math.round(Date.parse(iso + 'T00:00:00Z') / 864e5), isoOf = n => new Date(n * 864e5).toISOString().slice(0, 10);
 const diaryLines = () => pl('data-food-sec="weight"', localLabel('Weight', 'Вес')) + (canFast() ? pl('data-food-sec="fasting"', localLabel('Fasting', 'Голодание'), (f => f.mode === 'fast' ? fastElapsed(f.elapsed) : '')(fastMode(readFast()))) : '');
-const mealRow = m => { const day = Object.entries(familyMeals()?.plan || {}).find(([, id]) => id === m.id)?.[0]; return `<li class="row"><button type="button" class="t" data-meal="${esc(m.id)}"><b>${esc(m.title)}</b><small>${mins(m.minutes)}, ${mealNote(m)}</small></button>${day ? `<span class="e">${dayName(isoDay(day))}</span>` : ''}</li>`; };
+const mealRow = m => { const day = Object.entries(familyMeals()?.plan || {}).find(([, id]) => id === m.id)?.[0]; return `<li class="row"><button type="button" class="t" data-meal="${esc(m.id)}"><b>${esc(m.title)}</b><small>${mins(m.minutes)}, ${mealNote(m)}${usesUp(m)}</small></button>${day ? `<span class="e">${dayName(isoDay(day))}</span>` : ''}</li>`; };
+/** Which of the foods that cannot wait go into this dish. */
+function usesUp(m) {
+  const L = eatFirst(); if (!L.length) return ''; const root = s => String(s).toLowerCase().replace(/ё/g, 'е').split(/[^\p{L}]+/u).filter(w => w.length > 2).map(w => w.slice(0, Math.max(3, w.length - 2))), I = (m.ingredients || []).map(i => root(i.name));
+  const hit = L.map(q => q.x).filter(x => { const R = root(x.n); return R.length && I.some(W => W.some(w => R[0].startsWith(w) || w.startsWith(R[0]))); }).slice(0, 2); return hit.length ? esc(localLabel(`, uses up the ${hit.map(x => dishIn(x.n)).join(' and ')}`, `, пойдёт: ${hit.map(x => dishIn(x.n)).join(', ')}`)) : '';
+}
 /** What this person has eaten today, if the diary was opened before. */
 function myDay() { const F = FOOD.data || cacheGet('food'), D = F?.days?.find(d => d.day === dayKey()), me = D && Object.keys(D.people || {}).find(isMe); return me ? D.people[me] : null; }
 const dayKey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const scopeSeg = (on, lock) => `<div class="scope" role="group" aria-label="${localLabel('Who for', 'Для кого')}">${[['family', t('family')], ['me', t('me')]].map(([k, label]) =>
   `<button type="button" data-scope="${k}"${lock || ''} class="${on === k ? 'on' : ''}" aria-pressed="${on === k}">${esc(plain(label))}</button>`).join('')}</div>`;
 function viewIdeas() {
-  const M = MEALS.data, busy = !!MEALS.gen, lock = busy ? ' disabled' : '';
-  let h = scopeSeg(MEALS.scope, lock) + `<p class="say">${MEALS.scope === 'family' ? localLabel('From what you have at home and what everyone likes.', 'Из того, что есть дома, с учётом пожеланий каждого.') : localLabel('From what you have at home and what you like.', 'Из того, что есть дома, с учётом ваших пожеланий.')}</p><div class="two"><button type="button" class="pb main" data-gen${lock}>${busy ? localLabel('Thinking…', 'Думаю…') : M?.list?.length ? localLabel('Suggest others', 'Предложить другие') : localLabel('Suggest meals', 'Предложить блюда')}</button></div>`;
+  const M = MEALS.data, busy = !!MEALS.gen, lock = busy ? ' disabled' : '', first = eatFirst().slice(0, 4).map(q => q.x);
+  let h = scopeSeg(MEALS.scope, lock) + `<p class="say">${MEALS.scope === 'family' ? localLabel('From what you have at home and what everyone likes.', 'Из того, что есть дома, с учётом пожеланий каждого.') : localLabel('From what you have at home and what you like.', 'Из того, что есть дома, с учётом ваших пожеланий.')}${first.length ? ' ' + esc(localLabel(`First of all ${foodWords(first)}.`.replace(/all (\p{L})/u, (_, c) => 'all ' + c.toLowerCase()), `В первую очередь ${foodWords(first)}.`)) : ''}</p><div class="two"><button type="button" class="pb main" data-gen${lock}>${busy ? localLabel('Thinking…', 'Думаю…') : M?.list?.length ? localLabel('Suggest others', 'Предложить другие') : localLabel('Suggest meals', 'Предложить блюда')}</button></div>`;
   if (!M || busy) return h + (busy ? `<p class="say" role="status">${esc(t('cooking'))}</p>` : '') + '<div class="skel"></div><div class="skel"></div>';
   if (!M.list.length) return h + `<p class="say">${localLabel('No ideas yet.', 'Идей пока нет.')}</p>`;
   return h + `<ul class="gap">${M.list.map(mealRow).join('')}</ul><p class="quiet">${t('disclaimer')}</p>`;
@@ -4489,7 +4722,7 @@ function viewBody() {
   if (!B.current) return `<p class="lead">${localLabel('No weight written down yet.', 'Вес ещё не записан.')}</p><p class="say">${localLabel('Write it here or tell Domo “I weigh 82”.', 'Запишите его здесь или скажите Домо «я вешу 82».')}</p>` + btns;
   const diff = Math.round((B.current - B.start) * 10) / 10, total = B.goal ? B.start - B.goal : 0, pct = total ? Math.max(0, Math.min(100, (B.start - B.current) / total * 100)) : 0, togo = B.goal ? Math.round(Math.abs(B.current - B.goal) * 10) / 10 : 0, reached = total && (total > 0 ? B.current <= B.goal : B.current >= B.goal);
   const text = [diff ? localLabel(`${kg(Math.abs(diff))} ${diff < 0 ? 'less' : 'more'} than at the start`, `${diff < 0 ? 'Меньше' : 'Больше'} на ${kg(Math.abs(diff))}, чем в начале`) : '', !total ? '' : reached ? localLabel(`the goal of ${kg(B.goal)} is reached`, `цель ${kg(B.goal)} достигнута`) : localLabel(`${kg(togo)} to go to ${kg(B.goal)}`, `до цели ${kg(B.goal)} осталось ${kg(togo)}`)].filter(Boolean).join(', ');
-  return `<button type="button" class="sum" data-whist><b>${dec(B.current)}</b> <small>${localLabel('kg', 'кг')}</small></button>${text ? `<p class="say">${esc(up1(text))}.${B.bmi ? ` ${localLabel('BMI', 'ИМТ')} ${B.bmi}, ${t('bmi_' + bmiCat(B.bmi))}.` : ''}</p>` : B.bmi ? `<p class="say">${localLabel('BMI', 'ИМТ')} ${B.bmi}, ${t('bmi_' + bmiCat(B.bmi))}.</p>` : ''}${spark(B.log)}${total ? `<div class="meter big"><span class="fill" data-w="${pct.toFixed(0)}"></span></div>` : ''}${btns}${fcOn() ? viewForecast(B) : ''}`;
+  return `<button type="button" class="sum" data-whist><b>${dec(B.current)}</b> <small>${localLabel('kg', 'кг')}</small></button>${text ? `<p class="say">${esc(up1(text))}.${B.bmi ? ` ${localLabel('BMI', 'ИМТ')} ${dec(B.bmi)}, ${t('bmi_' + bmiCat(B.bmi))}.` : ''}</p>` : B.bmi ? `<p class="say">${localLabel('BMI', 'ИМТ')} ${dec(B.bmi)}, ${t('bmi_' + bmiCat(B.bmi))}.</p>` : ''}${spark(B.log)}${total ? `<div class="meter big"><span class="fill" data-w="${pct.toFixed(0)}"></span></div>` : ''}${btns}${fcOn() ? viewForecast(B) : ''}`;
 }
 function viewForecast(B) {
   const F = B.forecast; let body;
@@ -4505,7 +4738,7 @@ function weighForm() {
     <label class="fld"><span>${t('weightKg')}</span><input id="wIn" inputmode="decimal" placeholder="${B.current ? num(B.current) : ''}" value=""></label>`,
     [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
       const kg = parseFloat($('wIn').value.replace(',', '.')); if (!kg) return $('wIn').focus();
-      closeInfo(); uiSound('ok'); safe(call('weight_add', { kg }, { quiet: true }).then(j => { if (j && j.body) { BODY.data = j.body; render(); toast(num(kg) + ' kg'); } }));
+      closeInfo(); uiSound('ok'); safe(call('weight_add', { kg }, { quiet: true }).then(j => { if (j && j.body) { BODY.data = j.body; render(); toast(dec(kg) + '\u00a0' + localLabel('kg', 'кг')); } }));
     } }]);
   setTimeout(() => $('wIn') && $('wIn').focus(), 350);
 }
@@ -4565,6 +4798,8 @@ function renderNotes() {
   const line = (attr, text, sub, fresh) => `<button type="button" class="hline${fresh ? ' new' : ''}" ${attr}><p>${esc(text)}</p><small>${esc(sub)}</small></button>`;
   let h = (fxOn() ? partyToday() : []).map(d => line('data-party', d.kind === 'birthday' ? plain(t('hbd', d.name)) : d.name + ', ' + plain(t('hAnniv')), [d.turns ? (d.kind === 'birthday' ? t('turnsN', d.turns) : t('yearsN', d.turns)) : '', document.body.classList.contains('still') ? (d.turns ? '' : localLabel('Tap to celebrate', 'Нажмите, чтобы отпраздновать')) : localLabel('Domo has baked a cake', 'Домо испёк торт')].filter(Boolean).join(' · '))).join('');
   h += prog.map(p => line(`data-prog="${esc(p.uid)}"`, `${p.name} ${sgn(p.diff)} ${localLabel('kg', 'кг')}`, p.pct != null ? t('toGoalPct', p.pct) : t('progShared'), true)).join('');
+  if (weekWaits()) h += line('data-week', localLabel('The week in numbers', 'Неделя в цифрах'), localLabel('Sunday edition of Domo News', 'Воскресный выпуск «Вестей Домо»'));
+  const hurry = eatToday(); if (hurry.length) h += line('data-first', localLabel('Eat this first: ', 'Съесть в первую очередь: ') + (hurry.length > 3 ? hurry.slice(0, 2).map(q => dishIn(q.x.n)).join(', ') + localLabel(` and ${hurry.length - 2} more`, ` и ещё ${hurry.length - 2}`) : hurry.map(q => dishIn(q.x.n)).join(', ')), hurry.length > 1 ? localLabel('See what can be cooked with it', 'Посмотрите, что из этого приготовить') : tillLong(hurry[0].g));
   if (N.length || canDo('notes')) h += heads(localLabel('On the fridge door', 'На дверце холодильника'))
     + N.slice(0, 3).map(n => line(`data-note="${esc(n.id)}"`, n.text, (n.by || '?') + (n.to ? localLabel(' to ', ' → ') + n.to : '') + ', ' + agoText(n.ts), n.ts > seen && !isMe(n.by))).join('')
     + (N.length > 3 ? pl('data-door', localLabel('All notes', 'Все записки'), N.length) : '') + (canDo('notes') ? pl('data-note-add', localLabel('Leave a note', 'Оставить записку')) + (famMates().length ? pl('data-hug-new', localLabel('Send a hug', 'Послать объятия')) : '') : '');
@@ -4653,6 +4888,8 @@ function newNote() {
   setTimeout(() => $('nIn') && $('nIn').focus(), 350);
 }
 $('notes').addEventListener('click', e => {
+  if (e.target.closest('[data-first]')) { uiSound('light'); return goPart('meals', 'home'); }
+  if (e.target.closest('[data-week]')) { uiSound('light'); SCN.go?.week?.(); return; }
   if (e.target.closest('[data-party]')) { uiSound('ok'); if (SCN.go?.cake?.()) return; confettiRain(60); if (!SCN.go?.cheer()) fireworks(2000); return; }
   if (e.target.closest('[data-note-add]')) { uiSound('light'); return newNote(); }
   if (e.target.closest('[data-hug-new]')) { uiSound('light'); return newHug(); }
@@ -4734,11 +4971,12 @@ function swAct(what, kind, id, row, providedExpense) {
   const fin = (op, data) => safe(call('fin', { op, data }));
   const key = kind + ':' + id;
   if (what === 'del' && SWX.gone[key]) return; // already deleting this one
-  if (what === 'del' && kind !== 'item' && kind !== 'rem') swTomb(key);
+  if (what === 'del' && !/^(item|rem|chore|jar)$/.test(kind)) swTomb(key);
   const go = p => safe(p.catch(e => { delete SWX.gone[key]; render(); throw e; })); // failed → show it again
   if (what === 'del') return swGone(row, () => {
     if (kind === 'item') queueDomoRow('del_item', +id);
     else if (kind === 'rem') queueDomoRow('cancel_reminder', +id);
+    else if (kind === 'chore') choreDrop(id);
     else if (kind === 'date') { S.dates = S.dates.filter(d => d.id !== id); render(); go(call('date_del', { id })); }
     else if (kind === 'person') { S.debts = S.debts.filter(d => d.key !== id); render(); go(call('person_del', { key: id }).then(() => toast(t('deleted')))); }
     else if (kind === 'bill') { S.money.bills = S.money.bills.filter(b => b.id !== +id); render(); go(call('fin', { op: 'bill_del', data: { id: +id } })); }
@@ -4753,6 +4991,7 @@ function swAct(what, kind, id, row, providedExpense) {
   });
   swClose(row, true);
   if (kind === 'rem') return openSheet(+id);
+  if (kind === 'chore') return choreForm(id);
   if (kind === 'date') return dateForm((S.dates || []).find(x => x.id === id));
   if (kind === 'bill') return billForm(S.money.bills.find(b => b.id === +id) || {});
   if (kind === 'inc') return incomeForm(S.money.income.find(i => i.id === +id) || {});
@@ -4887,7 +5126,7 @@ async function openPastGroceryDeals() {
   if (!j || j.unavailable) return openInfo(`<h3>${title}</h3><p>${ru ? 'Цены MyPrices временно недоступны.' : 'MyPrices is temporarily unavailable.'}</p>`, []);
   const renderOffer = (offer, kind) => `<div class="deal"><div class="txt">
     <a href="${esc(offer.url)}" target="_blank" rel="noopener noreferrer"><b>${esc(offer.name)}</b></a>
-    <i>${esc(offer.store)}, ${ru ? 'В чеке' : 'On receipt'}: ${esc(offer.bought)}</i>
+    <i>${esc(offer.store)}, ${ru ? 'в чеке' : 'on the receipt'}: ${esc(offer.bought)}</i>
     ${offer.pack ? `<i>${num(offer.pack.size)} ${esc(offer.pack.unit)}, ${coin(offer.pack.pricePerUnit, 'GEL')}/${esc(offer.pack.unit)}</i>` : ''}
     ${kind !== 'similar' && offer.oldPrice > 0 ? `<i>${ru ? 'Прошлая цена' : 'Last paid'}: ${coin(offer.oldPrice, 'GEL')}</i>` : ''}
     </div><span class="${kind === 'deal' ? 'save' : 'amt'}">${coin(offer.price, 'GEL')}</span></div>`;
@@ -4968,7 +5207,7 @@ function dateForm(d) {
     <div class="pick" id="dKind">${['birthday', 'anniversary', 'nameday', 'other'].map(k => `<button data-v="${k}" class="${kind === k ? 'on' : ''}">${t('kind_' + k)}</button>`).join('')}</div>
     <div class="frow" style="grid-template-columns:.8fr 1.4fr 1fr">${field('dDay', t('dayL'), d.d || '', '14', 'numeric')}
       <label class="fld"><span>${t('monthL')}</span><select id="dMon">${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}"${(d.m || new Date().getMonth() + 1) === i + 1 ? ' selected' : ''}>${esc(monthName(i + 1))}</option>`).join('')}</select></label>
-      ${field('dYear', localLabel('Year', 'Год'), d.y || '', localLabel('if known', 'если есть'), 'numeric')}</div>
+      ${field('dYear', localLabel('Year', 'Год'), d.y || '', '—', 'numeric')}</div>
     <h4>${t('whoSees')}</h4><div class="pick" id="dScope"><button data-v="family" class="${scope === 'family' ? 'on' : ''}">${t('seeFamily')}</button><button data-v="me" class="${scope === 'me' ? 'on' : ''}">${t('seeMe')}</button></div>
     <h4>${t('remindL')}</h4><div class="pick" id="dLeads">${[0, 1, 3, 7, 14].map(n => `<button data-v="${n}" class="${leads.indexOf(n) !== -1 ? 'on' : ''}">${t('lead' + n)}</button>`).join('')}</div>`,
     [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
@@ -5327,24 +5566,82 @@ $('av').addEventListener('click', () => { if (fxOn() && (myBirthdayToday() || fe
 // ---------- 🧊 what we have at home (fridge photos, voice) ----------
 const STOCK = { open: false, photos: [] };
 function viewHome() {
-  const M = MEALS.data || familyMeals(); if (!M) return '<div class="skel"></div><div class="skel"></div>'; const L = M.stock || [], can = canDo('meals');
+  const M = MEALS.data || familyMeals(); if (!M) return '<div class="skel"></div><div class="skel"></div>'; const L = M.stock || [], can = canDo('meals'), first = eatFirst().slice(0, 6).map(q => q.x);
   return (L.length ? `<p class="say">${localLabel('Checked ', 'Проверено ')}${dayIn(geoDay(Math.max(...L.map(x => x.ts))))}.</p>` : `<p class="say big">${localLabel('Take a photo of the fridge and the shelves. Domo writes down what you have and plans meals around it.', 'Сфотографируйте холодильник и полки. Домо запишет, что у вас есть, и подберёт блюда.')}</p>`)
     + (SCN.go && L.length ? `<button type="button" class="pb main wide" data-fridge>${localLabel('Open the fridge', 'Открыть холодильник')}</button>` : '')
     + (can ? `<div class="two eq"><button type="button" class="pb${L.length ? '' : ' main'}" data-stockscan>${localLabel('Take photos', 'Снять фото')}</button><button type="button" class="pb" data-stockadd>${localLabel('Type it', 'Написать')}</button></div>` : '')
-    + ['fridge', 'pantry', 'freezer'].map(w => { const its = L.filter(x => x.w === w); return its.length ? heads(plain(t('place_' + w)), its.length) + `<ul class="tight">${its.map(x => `<li class="row"><span class="t"><b>${esc(x.n)}</b></span>${x.q ? `<span class="e">${esc(x.q)}</span>` : ''}${can ? `<button type="button" class="xx" data-stdel="${esc(x.id)}" aria-label="${localLabel('Remove: ', 'Убрать: ')}${esc(x.n)}">${CROSS}</button>` : ''}</li>`).join('')}</ul>` : ''; }).join('');
+    + firstFoods() + ['fridge', 'pantry', 'freezer'].map(w => { const its = L.filter(x => x.w === w && !first.includes(x)); return its.length ? heads(plain(t('place_' + w)), its.length) + `<ul class="tight">${its.map(x => foodRow(x, can)).join('')}</ul>` : ''; }).join('');
 }
 /** The food at home, wherever it is shown: this page, the fridge with its doors, and the copy on the phone change together. */
 const stockList = () => (MEALS.data || familyMeals())?.stock || [];
 function stockIs(list) {
   const key = 'meals_family_' + LANG, c = cacheGet(key); if (c) { c.stock = list; cacheSet(key, c); }
   if (MEALS.data) { MEALS.data.stock = list; if (mealsKey() !== key) cacheSet(mealsKey(), MEALS.data); }
-  SCN.go?.food(); if (tab === 'meals') render();
+  SCN.go?.food(); if (tab === 'meals') render(); window.syncAndroidReminders?.();
 }
-const stockTell = (action, data) => safe(call(action, data, { quiet: true }).then(j => { if (j?.stock) stockIs(j.stock); }));
-function stockGone(id) { stockIs(stockList().filter(x => x.id !== id)); stockTell('stock_del', { id }); }
-function stockPut(names, where) {
-  const items = names.map(name => ({ name, emoji: guessEmoji(name), qty: '', where })), same = new Set(names.map(n => n.toLowerCase())), now = Date.now();
-  stockIs(stockList().filter(x => !same.has(x.n.toLowerCase())).concat(items.map((i, k) => ({ id: 'tmp' + now + k, n: i.name, e: i.emoji, q: '', w: where, ts: now })))); stockTell('stock_commit', { items, places: [] });
+// Food has a date as soon as the server keeps one (S.shelf). Either somebody wrote it down (x.s), or it is what is usual for such food; then it says "≈". Frozen food can wait.
+/** For how many days a food is good, roughly, by its picture: in the fridge, and on the shelf, where only a few things are in a hurry. */
+const KEEPS = { milk: 5, kefir: 7, yogurt: 10, sourcream: 10, curd: 5, eggs: 28, sulguni: 14, cheese: 21, meat: 3, chicken: 3, fish: 2, shrimp: 2, sausages: 7, salami: 12, greens: 5, strawberry: 3, berries: 3, cherry: 5, grapes: 7, salad: 2, pot: 4, box: 4, rice: 4, pasta: 4, cake: 4, khachapuri: 3, khinkali: 3, pizza: 3, bread: 6, shoti: 4, mushroom: 5, cucumber: 8, tomato: 9, avocado: 5, broccoli: 6, banana: 5, peach: 5, juice: 6, bacon: 10, tofu: 6, cauliflower: 7, radish: 8, mango: 6, babyfood: 2, beans: 4, croissant: 4, fries: 2 };
+const KEEPS_OUT = { bread: 4, shoti: 2, croissant: 2, banana: 4, tomato: 6, cucumber: 4, peach: 4, plum: 5, pear: 7, kiwi: 8, mango: 5, avocado: 4, strawberry: 1, berries: 1, cherry: 2, grapes: 4, cake: 2, khachapuri: 1, pizza: 1, pot: 1 };
+const foodDates = () => !!(S && S.shelf), keepsFor = (name, emoji, w) => (w === 'fridge' ? KEEPS : w === 'pantry' ? KEEPS_OUT : {})[PICS[picOf(name, emoji)]] || 0;
+/** Until which day a food is good: { day, left: how many days from today, guess }, or null when nobody can say. */
+function goodTill(x) {
+  const d = x.u ? isoDay(x.u) : (k => k && geoDay(x.ts) + k)(keepsFor(x.n, x.e, x.w)); return d ? { day: d, left: d - nowDay(), guess: !(x.u && x.s) } : null;
+}
+/** What wants to be eaten first: what somebody dated, for two days ahead and a week after; a guess only on its day and shortly after. */
+const eatFirst = () => !foodDates() || lvOf('meals') === 'off' ? [] : stockList().map(x => ({ x, g: goodTill(x) })).filter(({ x, g }) => g && (x.w !== 'freezer' || !g.guess) && (g.guess ? g.left <= 1 && g.left >= -3 : g.left <= 2 && g.left >= -7)).sort((a, b) => a.g.left - b.g.left || a.g.guess - b.g.guess);
+/** Those that cannot wait: worth a line on Today and a word from Domo. */
+const eatToday = () => eatFirst().filter(({ g }) => g.guess ? !g.left : g.left <= 1 && g.left >= -1);
+const tillDay = g => { const w = dayParts(g.day).w; return g.left === 0 ? localLabel('until today', 'до сегодня') : g.left === 1 ? localLabel('until tomorrow', 'до завтра') : g.left > 1 && g.left < 7 ? localLabel('until ' + DAYS.en[w], 'до ' + DAYS.till[w]) : localLabel('until ', 'до ') + longDate(g.day); };
+/** On the label: "until Fri", a guess "≈ Fri". */
+function tillShort(g) {
+  const k = g.left, x = dayParts(g.day), d = k < 7 ? shortDay(g.day) : x.d + ' ' + MONTH_NAMES[LANG === 'ru' ? 'ru' : 'en'][x.m].slice(0, 3), day = LANG === 'ru' ? d.toLowerCase() : d;
+  if (k < 0) return g.guess ? localLabel('still good?', 'ещё годится?') : k === -1 ? localLabel('yesterday', 'вчера') : localLabel(`${-k} days ago`, `${-k} ${ruN(-k, 'день', 'дня', 'дней')} назад`);
+  const near = k === 0 ? localLabel('today', 'сегодня') : k === 1 ? localLabel('tomorrow', 'завтра') : ''; return g.guess ? '≈ ' + (near || day) : near || localLabel('until ', 'до ') + day;
+}
+/** The same as a sentence. */
+function tillLong(g) {
+  const past = () => g.left === -1 ? localLabel('yesterday', 'вчера') : localLabel(`${-g.left} days ago`, `${-g.left} ${ruN(-g.left, 'день', 'дня', 'дней')} назад`);
+  if (g.guess) return g.left < 0 ? localLabel('It has been here for a while. Better have a look at it.', 'Лежит уже давно. Лучше проверить.') : g.left === 0 ? localLabel('Such food is usually good until about today.', 'Обычно такое хранится примерно до сегодняшнего дня.') : localLabel(`Such food is usually good ${tillDay(g)}.`, `Обычно такое хранится ${tillDay(g)}.`);
+  return g.left < 0 ? localLabel(`Its last day was ${past()}.`, `Срок вышел ${past()}.`) : g.left === 0 ? localLabel('Today is its last day.', 'Сегодня последний день.') : localLabel(`Good ${tillDay(g)}.`, `Годится ${tillDay(g)}.`);
+}
+const tillTone = g => g.left < 0 && !g.guess ? ' over' : g.left <= (g.guess ? 0 : 1) ? ' soon' : '';
+const CALENDAR = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7a1.500 1.500 0 0 1 1.500-1.500h11A1.500 1.500 0 0 1 19 7v11a1.500 1.500 0 0 1-1.500 1.500h-11A1.500 1.500 0 0 1 5 18zM5 10h14M9 3.800v3.200M15 3.800v3.200"/></svg>';
+/** One food as a line: its picture, its name, until when, and a cross for "used up". */
+function foodRow(x, can, place) {
+  const g = foodDates() ? goodTill(x) : null, sub = [x.q, place && x.w !== 'fridge' && plain(t('place_' + x.w))].filter(Boolean).join(', '), n = esc(x.n);
+  const chip = !foodDates() ? (x.q ? `<span class="e">${esc(x.q)}</span>` : '') : !can ? (g ? `<span class="dchip${tillTone(g)}"><span>${tillShort(g)}</span></span>` : '')
+    : `<button type="button" class="dchip${g ? tillTone(g) : ' none'}" data-until="${esc(x.id)}" aria-label="${n}. ${g ? esc(tillLong(g)) + ' ' + localLabel('Change', 'Изменить') : localLabel('Until when is it good?', 'До какого числа годится?')}">${g ? `<span>${tillShort(g)}</span>` : CALENDAR}</button>`;
+  return `<li class="row">${rowPic({ n: x.n, e: x.e })}<span class="t"><b>${n}</b>${sub && foodDates() ? `<small>${esc(sub)}</small>` : ''}</span>${chip}${can ? `<button type="button" class="xx" data-stdel="${esc(x.id)}" aria-label="${localLabel('Used up: ', 'Закончилось: ')}${n}">${CROSS}</button>` : ''}</li>`;
+}
+/** The foods in a sentence: kefir, tomatoes and cheese. */
+const foodWords = L => { const N = L.map((x, i) => i || LANG === 'ru' ? dishIn(x.n) : x.n); return N.length < 2 ? N.join('') : N.slice(0, -1).join(', ') + localLabel(' and ', ' и ') + N[N.length - 1]; };
+function firstFoods(n = 6) {
+  const L = eatFirst().slice(0, n), can = canDo('meals'); if (!L.length) return '';
+  return heads(localLabel('Use it first', 'Съесть в первую очередь')) + `<ul class="tight">${L.map(({ x }) => foodRow(x, can, true)).join('')}</ul>${can ? `<button type="button" class="pb wide" data-gen>${localLabel('What can I cook with it?', 'Что из этого приготовить?')}</button>` : ''}`;
+}
+function foodUntil(id, until) { // until: 'yyyy-mm-dd', or '' for no date
+  const was = stockList(); stockIs(was.map(x => x.id === id ? { ...x, u: until, s: until ? 1 : 0 } : x)); if (!/^tmp/.test(id)) stockTell('stock_until', { id, until }, was);
+}
+/** Until when is it good? A tap on a day is enough. */
+function foodDate(id) {
+  const x = stockList().find(q => q.id === id); if (!x) return; const n = nowDay(), g = goodTill(x), picks = [[0, localLabel('Today', 'Сегодня')], [1, localLabel('Tomorrow', 'Завтра')], [3, localLabel('In 3 days', 'Через 3 дня')], [7, localLabel('In a week', 'Через неделю')], [14, localLabel('In 2 weeks', 'Через 2 недели')], [30, localLabel('In a month', 'Через месяц')]];
+  const set = until => { closeInfo(); uiSound('ok'); foodUntil(id, until); toast(until ? `${x.n}: ${tillDay({ day: isoDay(until), left: isoDay(until) - n })}` : localLabel(`${x.n}: no date`, `${x.n}: без даты`)); };
+  openInfo(`<div class="fdhead">${rowPic({ n: x.n, e: x.e })}<div><h3>${esc(x.n)}</h3><p>${g ? esc(tillLong(g)) : localLabel('Until when is it good?', 'До какого числа годится?')}</p></div></div>
+    <div class="fdays">${picks.map(([k, l]) => `<button type="button" data-d="${isoOf(n + k)}"${!x.s || !g || g.left !== k ? '' : ' class="on"'}><b>${l}</b><small>${k < 2 ? longDate(n + k) : k < 7 ? up1(localLabel(DAYS.en[dayParts(n + k).w], DAYS.ru[dayParts(n + k).w])) : longDate(n + k)}</small></button>`).join('')}</div>
+    <label class="fld"><span>${localLabel('Or the date on the packet', 'Или дата с упаковки')}</span><input id="fdDay" type="date" min="${isoOf(n - 7)}" max="${isoOf(n + 720)}" value="${x.u && x.s ? esc(x.u) : ''}"></label>
+    ${x.u && x.s ? `<button type="button" class="pb wide" id="fdNone">${localLabel('No date', 'Без даты')}</button>` : ''}`,
+    [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => { const v = $('fdDay').value; /^\d{4}-\d\d-\d\d$/.test(v) ? set(v) : $('fdDay').focus(); } }]);
+  $('infoBody').querySelector('.fdays').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) set(b.dataset.d); }); $('fdNone')?.addEventListener('click', () => set(''));
+}
+/** A date for what comes in: what is usual, as long as nobody says so. */
+const withGuess = i => { const k = !i.until && keepsFor(i.name, i.emoji, i.where); return k ? { ...i, until: isoOf(nowDay() + k), guess: 1 } : i; };
+/** Tells the server; if it did not work, the shelves look as they did before. While more is on its way, the last answer counts. */
+let stockWay = 0; const stockTell = (action, data, was) => { stockWay++; return safe(call(action, data, { quiet: true }).then(j => { if (!--stockWay && j?.stock) stockIs(j.stock); }, e => { if (!--stockWay && was) stockIs(was); throw e; })); };
+function stockGone(id) { const was = stockList(); stockIs(was.filter(x => x.id !== id)); stockTell('stock_del', { id }, was); }
+function stockPut(names, where, until) {
+  const items = names.map(name => withGuess({ name, emoji: guessEmoji(name), qty: '', where, ...(until ? { until } : {}) })), same = new Set(names.map(n => n.toLowerCase())), now = Date.now(), was = stockList();
+  stockIs(was.filter(x => !same.has(x.n.toLowerCase())).concat(items.map((i, k) => ({ id: 'tmp' + now + k, n: i.name, e: i.emoji, q: '', w: where, ts: now, u: i.until || '', s: i.until && !i.guess ? 1 : 0 })))); stockTell('stock_commit', { items, places: [] }, was);
 }
 /** Somebody opens the fridge: what the others took out or put in should be there. */
 function stockFresh() {
@@ -5565,9 +5862,9 @@ function reviewSheet(focusLast) {
      { label: t('saveN', n), main: true, fn: () => {
        revSync(); const items = REV.items.filter(i => String(i.name).trim()); if (!items.length) return closeInfo();
        closeInfo(); uiSound('ok');
-       safe(call('stock_commit', { items, places: REV.places }).then(j => {
+       safe(call('stock_commit', { items: items.map(withGuess), places: REV.places }).then(j => {
          if (j && j.stock) stockIs(j.stock);
-         toast(t('foundN', items.length)); REV.items = []; }));
+         toast(t('foundN', items.length) + (foodDates() && items.some(i => withGuess(i).guess) ? ' ' + localLabel('The dates are my guess, tap one to change it.', 'Даты я прикинул сам, нажмите, чтобы изменить.') : '')); REV.items = []; }));
      } }]);
   if (keep) $('infoSheet').scrollTop = keep;
   const box = $('infoSheet');
@@ -5585,10 +5882,11 @@ function reviewSheet(focusLast) {
 function stockAddForm(where = 'fridge') {
   openInfo(`<div class="hd"><h3>${t('haveAdd')}</h3></div>${field('stN', localLabel('What is it? Several at once: use commas', 'Что это? Можно несколько через запятую'), '', localLabel('Milk, eggs, cheese', 'Молоко, яйца, сыр'))}
     <h4>${t('whereL')}</h4><div class="pick" id="stW">${['fridge', 'freezer', 'pantry'].map(w => `<button data-v="${w}" class="${w === where ? 'on' : ''}">${t('place_' + w)}</button>`).join('')}</div>
+    ${foodDates() ? `<label class="fld"><span>${localLabel('Good until, if you know it', 'Годится до, если знаете')}</span><input id="stU" type="date" min="${isoOf(nowDay())}" max="${isoOf(nowDay() + 720)}"></label>` : ''}
     <button type="button" class="pb wide" id="stShot">${localLabel('Take photos instead', 'Лучше сфотографирую')}</button>`,
     [{ label: t('cancel'), fn: closeInfo }, { label: t('save'), main: true, fn: () => {
       const names = handNames($('stN').value); if (!names.length) return $('stN').focus();
-      closeInfo(); uiSound('ok'); stockPut(names, where);
+      const until = $('stU')?.value || ''; closeInfo(); uiSound('ok'); stockPut(names, where, /^\d{4}-\d\d-\d\d$/.test(until) ? until : '');
     } }]);
   $('stW').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; where = b.dataset.v;
     document.querySelectorAll('#stW button').forEach(x => x.classList.toggle('on', x === b)); uiSound('light'); });
@@ -5600,6 +5898,7 @@ $('view').addEventListener('click', e => {
   if (e.target.closest('[data-stockscan]')) { uiSound('light'); return stockShots(); }
   if (e.target.closest('[data-fridge]')) { uiSound('light'); return SCN.go?.door(true); }
   if (e.target.closest('[data-stockadd]')) { uiSound('light'); return stockAddForm(); }
+  const u = e.target.closest('[data-until]'); if (u) { uiSound('light'); return foodDate(u.dataset.until); }
   const d = e.target.closest('[data-stdel]');
   if (d) { foldRow(d.closest('.row')); uiSound('medium'); stockGone(d.dataset.stdel); }
 });
@@ -5615,7 +5914,7 @@ function tabOff(name, bar) {
   if (bar && name === 'debts') return lvOf('money') === 'off' && lvOf('spent') === 'off';
   return lvOf(TAB_AREA[name]) === 'off';
 }
-const SW_AREA = { item: 'list', person: 'money', dent: 'money', bill: 'money', inc: 'money', exp: 'spent', rem: 'reminders', date: 'reminders', food: 'diary' };
+const SW_AREA = { chore: 'reminders', jar: 'money', item: 'list', person: 'money', dent: 'money', bill: 'money', inc: 'money', exp: 'spent', rem: 'reminders', date: 'reminders', food: 'diary' };
 const lvOf = area => (S && S.perm && S.perm.lv && S.perm.lv[area]) || 'full';
 const canDo = area => lvOf(area) === 'full';
 function applyAccess() {
@@ -5678,7 +5977,7 @@ function memberForm(u) {
         <i class="fnote">${t('roleHint_' + role)}</i>
         <h4>${t('accessL')}</h4><div class="pg rows">${AREAS.map(a => `<div class="row"><span class="t"><b>${t('area_' + a)}</b></span>${pick(`data-area="${a}"`, t('area_' + a), t('lv_' + lv[a]), LEVELS.map(v => `<option value="${v}"${lv[a] === v ? ' selected' : ''}>${t('lv_' + v)}</option>`).join(''))}</div>`).join('')}</div>
         <div class="mrow" style="margin-top:8px"><span><b>${t('voiceL')}</b><i>${t('voiceLHint')}</i></span><button class="switch${voice ? ' on' : ''}" id="mVoice"><i></i></button></div>` : ''}`,
-      [].concat(admin && !u.me ? [{ label: localLabel('Account', 'Аккаунт'), fn: () => personActions(u.id) }] : [],
+      [].concat(admin && !u.me ? [{ label: localLabel('Account', 'Аккаунт'), fn: () => personActions(u.id) }] : full && !u.me && ACC.data?.can?.signOut ? [{ label: localLabel('Sign out everywhere', 'Выйти везде'), fn: () => signOutSheet(u) }] : [],
         [{ label: t('save'), main: true, fn: () => { closeInfo(); uiSound('ok');
           const x = { id: u.id, role, badge, lv, voice }; if (bdStr() !== (u.birthday || '')) x.birthday = bdStr();
           loadAccounts('member_save', x).then(j => { if (j) toast(t('saved')); }); } }]));
@@ -6113,7 +6412,7 @@ function openFood(id) {
   openInfo(`<div class="hd"><div><h3>${esc(e.title)}</h3>
       <i style="font-style:normal;color:var(--mute)">${esc((t('meals')[e.meal] || '') + ', ' + dayLabel(D.day, FOOD.day))}${e.by ? ', ' + esc(t('loggedBy', e.by)) : ''}</i></div>${voiceDetailButton(e.voiceId)}</div>
     <div class="card hero" style="margin:6px 0 4px"><div class="sub">${t('perPerson')}</div><div class="big">≈ ${e.per.kcal} <small>${t('kcal')}</small></div>
-      <div style="margin-top:6px">${['protein', 'carbs', 'fat', 'fiber'].map(k => `<span class="chip">${t(k)} ${e.per[k]} g</span>`).join('')}</div></div>
+      <div style="margin-top:6px">${['protein', 'carbs', 'fat', 'fiber'].map(k => `<span class="chip">${t(k)} ${num(e.per[k])}\u00a0${localLabel('g', 'г')}</span>`).join('')}</div></div>
     <h4>${t('ate')}</h4><div>${e.eaters.map(n => `<span class="chip o">${esc(n)}</span>`).join('')}</div>
     <h4>${t('foods')}</h4>${e.foods.map(f => `<div class="kv"><span>${esc(f.name)}<br><small style="color:var(--mute)">${esc(f.portion)}</small></span>
       <b class="mac">≈ ${f.kcal} ${t('kcal')}${f.protein === undefined ? '' : `<small>${localLabel(`protein ${f.protein}, carbs ${f.carbs}, fat ${f.fat}, fiber ${f.fiber}`, `белки ${f.protein}, углеводы ${f.carbs}, жиры ${f.fat}, клетчатка ${f.fiber}`)}</small>`}</b></div>`).join('')}`, [
@@ -6455,12 +6754,12 @@ function manualExpenseForm(r = null) {
   const ru = LANG === 'ru', today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tbilisi' }).format(new Date());
   const requestId = window.crypto?.randomUUID?.() || (Date.now().toString(36) + Math.random().toString(36).slice(2));
   openInfo(`<h3>${r ? t('editEntry') : (ru ? 'Добавить расход' : 'Add expense')}</h3>
-    <div class="frow">${field('manualTotal', t('total'), r?.totalInput, ru ? 'Необязательно' : 'Optional', 'decimal')}
+    <div class="frow">${field('manualTotal', t('total'), r?.totalInput, '0', 'decimal')}
       ${field('manualCurrency', t('fCur'), r?.currency, 'GEL')}</div>
     <div class="frow">
       <label class="fld"><span>${ru ? 'Дата покупки' : 'Purchase date'}</span><input id="manualDate" type="date" value="${esc(r?.expenseDate || today)}" max="${esc(today)}"></label>
       <label class="fld"><span>${ru ? 'Категория' : 'Category'}</span><select id="manualCat">
-        <option value="">${ru ? 'Автоматически' : 'Automatic'}</option>
+        <option value="">${ru ? 'Авто' : 'Automatic'}</option>
         ${expenseCategories.map(([key, en, rus]) => `<option value="${key}"${r?.category === key ? ' selected' : ''}>${ru ? rus : en}</option>`).join('')}
       </select></label>
     </div>
@@ -6643,8 +6942,8 @@ function animateDomoRefresh(before, rows, root) {
 function sayHint() { // what a few bare words mean on this page; see meant()
   const page = barTab(), part = S && openPart();
   if (listField()) return localLabel('Add to the list…', 'Добавить в список…');
-  if (page === 'debts') return localLabel('What did you spend?', 'Что вы потратили?');
-  if (page === 'rem') return localLabel('Remind me to…', 'Напомнить мне…');
+  if (page === 'debts') return part === 'jar' && jarMine() ? localLabel('How much to put in?', 'Сколько отложить?') : localLabel('What did you spend?', 'Что вы потратили?');
+  if (page === 'rem') return part === 'chores' && choresMine() ? localLabel('A new chore…', 'Новое дело…') : localLabel('Remind me to…', 'Напомнить мне…');
   if (page === 'meals') return part === 'home' ? localLabel('What do you have?', 'Что есть дома?') : localLabel('What did you eat?', 'Что вы ели?');
   return t('say').split(' ').slice(0, 2).join(' ');
 }
@@ -6661,7 +6960,9 @@ const COMMAND = new RegExp('[?]|^(add|buy|remind|delete|remove|cancel|move|chang
 const MONEY_WORD = /(^|[^\p{L}])(owe\p{L}*|lent|borrow\p{L}*|paid|pay|spent|bought|got|receiv\p{L}*|salary|income|budget|bill|должен|должна|должны|должн\p{L}*|занял\p{L}*|одолж\p{L}*|заплат\p{L}*|потрат\p{L}*|купил\p{L}*|получ\p{L}*|зарплат\p{L}*|доход\p{L}*|бюджет\p{L}*|счёт\p{L}*|счет\p{L}*)(?!\p{L})/iu, FOOD_WORD = /(^|[^\p{L}])(ate|had|eat\p{L}*|have|weigh\p{L}*|ел\p{L}*|съел\p{L}*|поел\p{L}*|есть|вешу|вес)(?!\p{L})/iu;
 function meant(text) {
   const page = barTab(); if (COMMAND.test(text)) return text;
+  if (page === 'debts' && openPart() === 'jar' && jars().length && /\d/.test(text) && !MONEY_WORD.test(text)) return localLabel('Put into the savings jar: ', 'Положи в копилку: ') + text + (jars().length > 1 ? '' : ` (${jars()[0].v.n})`);
   if (page === 'debts') return /\d/.test(text) && !MONEY_WORD.test(text) ? localLabel('Spent: ', 'Потратили: ') + text : text;
+  if (page === 'rem' && openPart() === 'chores') return localLabel('New chore: ', 'Новое дело: ') + text;
   if (page === 'rem') return localLabel('Remind me: ', 'Напомни: ') + text;
   if (page === 'meals' && !FOOD_WORD.test(text)) return (openPart() === 'home' ? localLabel('At home we have: ', 'Дома есть: ') : localLabel('We ate: ', 'Мы ели: ')) + text;
   return text;
@@ -6943,7 +7244,7 @@ $('view').addEventListener('click', e => {
     if (FOOD_PART.v !== 'ideas') foodPart('ideas');
     if (MEALS.gen) return;
     MEALS.gen = mealN(); render(); const stopRoll = rollUiSound();
-    return safe(call('meals_generate', { scope: MEALS.scope, count: MEALS.gen })).finally(() => { stopRoll(); MEALS.gen = false; render(); });
+    const first = eatFirst().slice(0, 6).map(q => q.x.n); return safe(call('meals_generate', { scope: MEALS.scope, count: MEALS.gen, ...(first.length ? { first } : {}) })).finally(() => { stopRoll(); MEALS.gen = false; render(); });
   }
   const mc = e.target.closest('[data-meal]'); if (mc) return openMeal(mc.dataset.meal);
   const fc = e.target.closest('[data-food]'); if (fc) return openFood(fc.dataset.food);
@@ -6957,6 +7258,15 @@ $('view').addEventListener('click', e => {
   if (e.target.closest('[data-mealphoto]')) { uiSound('light'); return $('mealIn').click(); }
   if (e.target.closest('[data-logmeal]')) { window.scrollTo({ top: 0, behavior: 'smooth' }); $('say').placeholder = t('logPh'); $('say').focus(); return; }
   if (e.target.closest('[data-nobanner]')) { store.set('nest_nobanner', '1'); return render(); }
+  const jb = e.target.closest('[data-jarin],[data-jarout],[data-jaropen],[data-jaradd],[data-jarlog]'); if (jb) { const q = jb.dataset; uiSound('light'); if ('jarin' in q) return jarMove(q.jarin, 1); if ('jarout' in q) return jarMove(q.jarout, -1); if ('jaropen' in q) return jarForm(q.jaropen); if ('jarlog' in q) { const [id, key] = q.jarlog.split(':'); return jarUndo(id, key); } return jarForm('', q.jaradd); }
+  const ca = e.target.closest('[data-choreadd]'); if (ca) { uiSound('light'); return choreForm('', ca.dataset.choreadd); }
+  const co = e.target.closest('[data-choreopen]'); if (co) { uiSound('light'); return choreForm(co.dataset.choreopen); }
+  const ct = e.target.closest('[data-choretick]');
+  if (ct) { // on Today a finished one folds away, on the pages of the plan it stays with its tick
+    const id = ct.dataset.choretick, key = ct.dataset.key, row = ct.closest('[data-chore]'), on = !row.classList.contains('done'); e.stopPropagation(); if (!on) { uiSound('untick'); return choreMark(id, key, false); }
+    row.classList.add('done', 'pop'); row.querySelector('.row')?.classList.add('pop'); uiSound('tick'); SCN.go?.act('tick'); if (tab !== 'today') { holdFor(420); return choreMark(id, key, true); }
+    const name = chores().find(c => c.id === id)?.v.n || ''; foldRow(row); return setTimeout(() => { choreMark(id, key, true); undoBar(name, localLabel('Done', 'Готово')).then(ok => { if (!ok) choreMark(id, key, false); }); }, 480);
+  }
   const rd = e.target.closest('[data-remdone]');
   if (rd) {
     const id = +rd.dataset.remdone, row = rd.closest('.row'); if (domoRowBusy('reminders', id) || !row) return; e.stopPropagation(); rd.disabled = true;
@@ -7110,7 +7420,9 @@ function handActions() { // [page, icon, English, Russian, action]
     can('money') && ['debts', 'bill', 'Bill', 'Счёт', () => billForm()],
     can('money') && ['debts', 'income', 'Income', 'Доход', () => chooseIncome()],
     can('money') && ['debts', 'people', 'Debt or loan', 'Долг', txt => debtForm(txt)],
+    jarsOn() && jarMine() && ['debts', 'jar', 'Into the savings jar', 'В копилку', txt => jarNew(txt)],
     can('reminders') && ['rem', 'bell', 'Reminder', 'Напоминание', txt => { newReminderForm(); handFill('newRemText', txt); }],
+    choresOn() && choresMine() && ['rem', 'broom', 'Chore', 'Домашнее дело', txt => choreForm('', txt)],
     can('reminders') && ['rem', 'gift', 'Birthday or date', 'День рождения, дата', () => dateForm()],
     can('diary') && ['meals', 'food', 'What you ate', 'Что вы ели', txt => handFood(txt)],
     can('meals') && ['meals', 'fridge', 'Food at home', 'Продукты дома', txt => { stockAddForm(); handFill('stN', txt); }],
@@ -7510,7 +7822,7 @@ function showVoiceResult(result, heard) {
   openInfo(`<h3>${result.clarify ? (ru ? 'Что нужно исправить?' : 'What should I change?') : (ru ? 'Голосовая команда' : 'Voice command')}</h3>
     ${heard ? `<blockquote class="voice-result-quote">${esc(heard)}</blockquote>` : ''}
     <div class="voice-result-list">${result.effects.map((e, i) => `<div class="voice-result-panel">
-      <b>${esc(e.title || kinds[e.kind])}${e.amount != null ? ', ' + num(e.amount) + ' ' + esc(e.currency) : ''}</b>
+      <b>${esc(e.title || kinds[e.kind])}${e.amount != null ? ', ' + coin(e.amount, e.currency) : ''}</b>
       ${e.time || e.day ? `<small>${esc((e.time || e.day).replace('T', ', '))}</small>` : ''}
       <div class="voice-result-actions"><button type="button" class="small-btn ghost" data-voice-view="${i}">${ru ? 'Открыть' : 'View'}</button>
       <button type="button" class="small-btn ghost" data-voice-edit="${i}">${ru ? 'Изменить' : 'Edit'}</button>
@@ -7967,8 +8279,9 @@ document.addEventListener('visibilitychange', () => {
 setInterval(() => { if (!document.hidden && !busy && S) call('state', null, { silent: true }).then(prefetch).catch(() => {}); }, 30000);
 
 // ---------- what's new, versions, the Android app ----------
-/** What changed, newest first: [version, picture in news20.webp, title, text, where its button leads]. Shown once after an update and any time from the menu. */
+/** What changed, newest first: [version, picture in news21.webp, title, text, where its button leads]. Shown once after an update and any time from the menu. */
 const NEWS = [
+  ['2026.12.27-aeo', 30, ['The week in numbers', 'Неделя в цифрах'], ['On Sundays Domo News adds it all up: what the week has cost, day by day, what you carried home, how much the tree has grown, and what comes next. If you miss it, Monday’s paper still leads to it.', 'По воскресеньям «Вести Домо» подводят итоги: сколько потратили и в какой день, что принесли домой, насколько подросло дерево и что впереди. Пропустили? Понедельничный выпуск приведёт к ней.'], 'paper'],
   ['2026.12.27-aen', 29, ['A birthday cake with candles', 'Торт со свечами'], ['On birthdays Domo brings a cake with a candle for every year. The light goes down, you make a wish and blow them out, into the phone or with a finger. Then he and the cat get their slices. On any other day you can rehearse.', 'В день рождения Домо приносит торт, и на нём столько свечей, сколько исполнилось лет. Свет гаснет, вы загадываете желание и задуваете огоньки: в телефон или пальцем. А потом Домо и котик едят по кусочку. В другие дни можно порепетировать.'], 'cake'],
   ['2026.12.26-aem', 28, ['Hide and seek with Domo', 'Прятки с Домо'], ['You close your eyes, Domo hides: behind the lamp, on the roof edge, in a heap of leaves or far away in the village. A tap tells you cold, warm or hot. Listen for his giggle, and if you are stuck, ask the cat.', 'Вы закрываете глаза, Домо прячется: за фонарём, над краем картинки, в куче листьев или далеко в деревне. Коснитесь картинки, и он подскажет: холодно, тепло или горячо. Слушайте, где он хихикает, а если не выходит, спросите котика.'], 'play'],
   ['2026.12.26-ael', 26, ['Cook with Domo', 'Готовьте вместе с Домо'], ['Open a recipe in Food and tap “Cook with Domo”: one step at a time in big letters, and every time in it becomes a timer. Domo chops, stirs and whisks along at his own stove.', 'Откройте рецепт в «Еде» и нажмите «Готовить с Домо»: шаги по одному, крупными буквами, а любое время в них становится таймером. Домо у своей плиты режет, помешивает и взбивает вместе с вами.'], 'food'],
@@ -8010,10 +8323,17 @@ const NEWS = [
 ];
 const VER = APP_VERSION.replace(/^\w+ /, ''), SITE = 'https://nikolsword.github.io/Domo/', onAndroid = /Android/i.test(navigator.userAgent), appHere = () => Number(window.DomoAndroid?.nativeVersion?.() || 0);
 const APPNEWS = [19, 4, ['A new Domo for Android', 'Новый Домо для Android'], ['Cards you make with Domo go out as real pictures, and the screen stays on while you cook together or the candles burn. Updates install from here, and holding his icon shows shortcuts.', 'Открытки, которые вы делаете с Домо, отправляются настоящей картинкой, а экран не гаснет, пока вы вместе готовите или горят свечи. Обновления ставятся отсюда, а если подержать значок, появятся быстрые действия.']];
+/** What needs the newer server: told as soon as it is there, whenever that is. */
+const HOMENEWS = [
+  [0, 31, ['Chores, taking turns', 'Дела по дому по очереди'], ['Whose turn is the trash today? Domo keeps count and reminds whoever is next. Everything you tick off helps something grow beside him, and after the last chore of the day he wants a high five.', 'Чья сегодня очередь выносить мусор? Домо помнит и напоминает. С каждым сделанным делом рядом с ним что-то подрастает, а после последнего он просит дать пять.'], 'chores', () => choresOn()],
+  [0, 32, ['A savings jar', 'Копилка'], ['Save together for a trip or a new bicycle. Put some in or take some out, and Domo drops the coins into the jar one by one. It only counts along; no money is moved.', 'Копите вместе на поездку или новый велосипед. Кладите и берите, а Домо опускает монетки в банку одну за другой. Копилка только считает, сами деньги никуда не переводятся.'], 'jar', () => jarsOn()],
+  [0, 33, ['Eat this first', 'Что съесть первым'], ['The food you have at home now says how long it keeps. Once a day Domo sniffs at whatever has to go, and meal ideas start with it.', 'Продукты дома теперь подсказывают, сколько ещё хранятся. Раз в день Домо принюхивается к тому, что пора съесть, и идеи для ужина начинаются с этого.'], 'first', () => foodDates() && !tabOff('meals')],
+  [0, 4, ['If a phone gets lost', 'Если телефон потерялся'], ['One tap signs you out everywhere else: open the menu, then Accounts. And every night Domo now makes a copy of the family’s data, so that a day can be brought back.', 'Одно касание, и вы вышли на всех остальных устройствах: меню, затем «Аккаунты». А каждую ночь Домо делает копию данных семьи, чтобы любой день можно было вернуть.'], 'safe', () => S?.perm?.role !== 'kid'],
+], ofHome = all => S?.shelf && (all || !store.get('nest_news_home')) ? HOMENEWS.filter(n => n[5]()) : [];
 const newsTop = NEWS[0][0] > VER ? NEWS[0][0] : VER; let newsFrom = store.get('nest_news'); // whoever used Domo before is told what is new; on a new phone there is nothing to tell yet
-if (!newsFrom) { const known = ['nest_token', 'nest_nseen', 'nc_snap'].some(k => store.get(k)); store.set('nest_news', newsFrom = known ? '2026.12.24' : newsTop); if (!known) store.set('nest_news_app', String(appHere())); }
+if (!newsFrom) { const known = ['nest_token', 'nest_nseen', 'nc_snap'].some(k => store.get(k)); store.set('nest_news', newsFrom = known ? '2026.12.24' : newsTop); if (!known) { store.set('nest_news_app', String(appHere())); store.set('nest_news_home', '1'); } }
 const ofApp = all => appHere() >= APPNEWS[0] && (all || Number(store.get('nest_news_app') || 0) < APPNEWS[0]) ? [APPNEWS] : [];
-const freshNews = () => ofApp().concat(NEWS.filter(n => n[0] > newsFrom)), newsRead = () => { store.set('nest_news', newsFrom = newsTop); store.set('nest_news_app', String(appHere())); };
+const freshNews = () => ofApp().concat(ofHome(), NEWS.filter(n => n[0] > newsFrom)), newsRead = () => { store.set('nest_news', newsFrom = newsTop); store.set('nest_news_app', String(appHere())); if (S?.shelf) store.set('nest_news_home', '1'); };
 function newsRow() {
   const L = freshNews(), i = LANG === 'ru' ? 1 : 0; if (!L.length) return '';
   return `<div class="rows newsrow"><div class="row"><button type="button" class="t" data-news><i class="nwi" style="--n:${(L.find(n => n[4]) || L[0])[1]}"></i><span><b>${localLabel('New in Domo', 'Новое в Домо')}</b><small>${L.slice(0, 3).map((n, k) => k ? n[2][i].charAt(0).toLowerCase() + n[2][i].slice(1) : n[2][i]).join(', ').replace(/\bdomo\b/g, 'Domo')}</small></span></button><button type="button" class="xx" data-nonews aria-label="${localLabel('Hide', 'Скрыть')}">${CROSS}</button></div></div>`;
@@ -8029,13 +8349,13 @@ function paintFinds() {
   $('mFinds').querySelector('b').textContent = localLabel('Domo’s album', 'Альбом Домо'); $('mFinds').querySelector('span i').textContent = f.due ? localLabel('Something new is waiting', 'Есть новая находка') : localLabel(`${f.n} of ${f.all} finds`, `Находки: ${f.n} из ${f.all}`);
 }
 function openNews(all) {
-  const L = freshNews(), i = LANG === 'ru' ? 1 : 0, can = k => k === 'list' || k === 'food' && !tabOff('meals') || k === 'hug' && canDo('notes') && famMates().length > 0 || k && !/^(food|hug)$/.test(k) && SCN.go && (/fridge|finds|grown|talk|paper/.test(k) || SCN.d) || k === 'way' && !!placesKey() && S.perm?.role !== 'kid';
-  openInfo(`<h3>${localLabel('New in Domo', 'Новое в Домо')}</h3><div class="news">${(all || !L.length ? ofApp(true).concat(NEWS) : L).map(n => `<div class="nw"><i class="nwi" style="--n:${n[1]}"></i><span><b>${n[2][i]}</b><small>${n[3][i]}</small>${can(n[4]) ? `<button type="button" data-try="${n[4]}">${/play|cat/.test(n[4]) ? localLabel('Play now', 'Играть') : n[4] === 'feed' ? localLabel('Feed Domo', 'Угостить Домо') : n[4] === 'way' ? SCN.road ? localLabel('Show me', 'Показать') : localLabel('Set it up', 'Настроить') : n[4] === 'cake' ? localLabel('Light the candles', 'Зажечь свечи') : n[4] === 'hug' ? localLabel('Send a hug', 'Обнять') : n[4] === 'food' ? localLabel('Open Food', 'Открыть «Еду»') : localLabel('Open it', 'Открыть')}</button>` : ''}</span></div>`).join('')}</div>`, []);
+  const L = freshNews(), i = LANG === 'ru' ? 1 : 0, can = k => /^(list|chores|jar|first|safe)$/.test(k) || k === 'food' && !tabOff('meals') || k === 'hug' && canDo('notes') && famMates().length > 0 || k && !/^(food|hug)$/.test(k) && SCN.go && (/fridge|finds|grown|talk|paper/.test(k) || SCN.d) || k === 'way' && !!placesKey() && S.perm?.role !== 'kid';
+  openInfo(`<h3>${localLabel('New in Domo', 'Новое в Домо')}</h3><div class="news">${(all || !L.length ? ofApp(true).concat(ofHome(true), NEWS) : L).map(n => `<div class="nw"><i class="nwi" style="--n:${n[1]}"></i><span><b>${n[2][i]}</b><small>${n[3][i]}</small>${can(n[4]) ? `<button type="button" data-try="${n[4]}">${/play|cat/.test(n[4]) ? localLabel('Play now', 'Играть') : n[4] === 'feed' ? localLabel('Feed Domo', 'Угостить Домо') : n[4] === 'way' ? SCN.road ? localLabel('Show me', 'Показать') : localLabel('Set it up', 'Настроить') : n[4] === 'cake' ? localLabel('Light the candles', 'Зажечь свечи') : n[4] === 'hug' ? localLabel('Send a hug', 'Обнять') : n[4] === 'food' ? localLabel('Open Food', 'Открыть «Еду»') : localLabel('Open it', 'Открыть')}</button>` : ''}</span></div>`).join('')}</div>`, []);
   if (L.length) { newsRead(); if (tab === 'today') render(); }
 }
 $('infoBody').addEventListener('click', e => {
   const b = e.target.closest('[data-try]'); if (!b) return;
-  menuParent = false; closeInfo(); goTab({ list: 'list', food: 'meals' }[b.dataset.try] || 'today', true); window.scrollTo(0, 0); if (/^(list|food)$/.test(b.dataset.try)) return; if (b.dataset.try === 'hug') return newHug();
+  menuParent = false; closeInfo(); { const to = { chores: () => goPart('rem', 'chores'), jar: () => goPart('debts', 'jar'), first: () => goPart('meals', 'home'), safe: () => setTimeout(openAccounts, 300) }[b.dataset.try]; if (to) { SCN.go?.leave(); to(); return window.scrollTo(0, 0); } } goTab({ list: 'list', food: 'meals' }[b.dataset.try] || 'today', true); window.scrollTo(0, 0); if (/^(list|food)$/.test(b.dataset.try)) return; if (b.dataset.try === 'hug') return newHug();
   if (b.dataset.try === 'way') { if (SCN.road && SCN.go?.road && SCN.d) SCN.go.road(true, true); else placesSettings(false); return; }
   if (b.dataset.try === 'talk') { if (SCN.go.speaks) SCN.go.tell(); else SCN.go.finds('abc'); } else if (b.dataset.try === 'fridge') SCN.go.door(true); else if (b.dataset.try === 'grown') SCN.go.finds('grown'); else if (b.dataset.try === 'card') { if (SCN.go.card.can) SCN.go.card.open(); else SCN.go.visit(true, 'cozy'); } else if (b.dataset.try === 'paper') SCN.go.paper(); else if (b.dataset.try === 'tree') SCN.go.visit(true, 'cozy'); else if (b.dataset.try === 'finds') { if (SCN.go.found.due) SCN.go.unwrap(); else SCN.go.finds(); } else SCN.go.visit(true, b.dataset.try);
 });
@@ -8117,17 +8437,17 @@ function showConnect() {
   $('view').innerHTML = `<div class="card connect">
     <h2>${t('welcome')}</h2><p>${t('welcomeHint')}</p>
     <button class="tgbtn" id="connectBtn"><svg viewBox="0 0 24 24"><path d="M21.9 4.6 18.7 19.7c-.2 1-.9 1.3-1.7.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.4 13.4l-4.7-1.5c-1-.3-1-1 .2-1.5l18.4-7.1c.9-.3 1.6.2 1.6 1.3z"/></svg>${t('connect')}</button>
-    <div class="wait" id="waitTxt">${t('waiting')}</div>
+    <div class="wait" id="waitTxt" role="status"></div>
     ${GOOGLE_CLIENT_ID ? `<div class="or">— ${t('or')} —</div><div class="gbtn" id="gBtn"></div>` : ''}</div>`;
-  googleButton($('gBtn'));
+  googleButton($('gBtn')); const wait = code => { $('waitTxt').innerHTML = t('waiting', code.slice(-4)); $('waitTxt').classList.add('on'); };
   $('connectBtn').addEventListener('click', () => {
     let code = store.get('nest_pair');
     if (!code) { code = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 56]).join(''); store.set('nest_pair', code); }
-    $('waitTxt').classList.add('on'); uiSound('light');
+    wait(code); uiSound('light');
     location.href = 'https://t.me/' + BOT + '?start=pair_' + code;
     pollPair();
   });
-  if (store.get('nest_pair')) { $('waitTxt').classList.add('on'); pollPair(); }
+  if (store.get('nest_pair')) { wait(store.get('nest_pair')); pollPair(); }
 }
 let polling = false;
 async function pollPair() {
@@ -8760,6 +9080,7 @@ function adminRender() {
   document.querySelectorAll('[data-at]').forEach(b => b.classList.toggle('on', b.dataset.at === ADM.tab));
   v.classList.toggle('shut', !ADM.tab);
   if (!ADM.tab) { v.innerHTML = ''; return; } // tapped again → folded away
+  if (ADM.tab === 'backup') { copyRender(v); return; }
   const A = ADM.data; if (!A) { v.innerHTML = '<div class="skel"></div>'; return; }
   if (ADM.reveal) { ADM.reveal = false; setTimeout(() => { const sh = $('acctSheet'), top = $('adminBox').offsetTop - 10; sh.scrollTo({ top, behavior: 'smooth' }); }, 60); }
   const hhName = id => (A.households.find(h => h.id === id) || {}).title || id;
@@ -8784,11 +9105,43 @@ function adminRender() {
     setTimeout(() => location.replace(location.pathname + '?v=' + Date.now() + location.hash), 600); }); }
   if (ADM.tab === 'usage') { const mx = Math.max(1, ...A.usage.map(u => u.n));
     v.innerHTML = `<div class="card"><h2>${t('gemini7')}</h2><div class="ubars">${A.usage.map(u => `<div><b style="color:var(--plum)">${u.n}</b><i style="height:${Math.max(4, u.n / mx * 80)}px"></i>${esc(u.day.slice(8))}</div>`).join('')}</div></div>
-      <div class="card">${kv(t('botStatus'), A.hook.error && Date.now() - A.hook.errorAt < 3600000 ? esc(A.hook.error) : t('allGood'))}${kv('', t('pending', A.hook.pending || 0))}</div>`; }
+      <div class="card">${kv(t('botStatus'), A.hook.error && Date.now() - A.hook.errorAt < 3600000 ? esc(A.hook.error) : t('allGood'))}${kv(localLabel('Messages in the queue', 'Сообщений в очереди'), String(+A.hook.pending || 0))}</div>`; }
+}
+// ---------- a copy of everything every night, and the way back ----------
+const COPY = { data: null, busy: '' }, copyDay = ts => dayName(geoDay(ts)) + ', ' + new Date(ts).toLocaleTimeString(LOCALE(), { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tbilisi' });
+const COPY_RU = [[/no longer there/, 'Этой копии больше нет.'], [/damaged/, 'Эта копия повреждена.'], [/not in that copy/, 'Этой семьи нет в копии.'], [/lost its sheet/, 'В файле копий нет листа «Days».'], [/does not open the table/, 'Google сейчас не открывает таблицу с расходами. Попробуйте через минуту.']];
+const copyError = m => LANG === 'ru' ? (COPY_RU.find(x => x[0].test(m)) || [])[1] || m : m;
+async function copyLoad(action, extra) {
+  if (COPY.busy) return; COPY.busy = action || 'admin_backups'; copyRender();
+  try { const j = await call(COPY.busy, extra || {}, { quiet: true }); if (j && j.admin) COPY.data = j.admin; return j; }
+  catch (e) { toast(copyError(e.message)); uiSound('heavy'); if (!COPY.data) COPY.data = { backups: [], last: 0, error: e.message, url: '' }; }
+  finally { COPY.busy = ''; copyRender(); }
+}
+function copyRender(v = $('adminView')) {
+  if (!v || ADM.tab !== 'backup') return; const A = COPY.data; if (!A) { v.innerHTML = '<div class="skel"></div><div class="skel"></div>'; if (!COPY.busy) copyLoad(); return; }
+  if (ADM.reveal) { ADM.reveal = false; setTimeout(() => $('acctSheet').scrollTo({ top: $('adminBox').offsetTop - 10, behavior: 'smooth' }), 60); }
+  const home = S?.household?.id || ACC.data?.home?.id, count = x => { const H = x.homes[home] || Object.values(x.homes)[0], n = H ? H.n : [0, 0, 0, 0]; return [n[0] && localLabel(`${n[0]} to buy`, `купить: ${n[0]}`), n[1] && localLabel(`${n[1]} ${n[1] === 1 ? 'reminder' : 'reminders'}`, `${n[1]} ${ruN(n[1], 'напоминание', 'напоминания', 'напоминаний')}`), n[3] && localLabel(`${n[3]} ${n[3] === 1 ? 'expense' : 'expenses'}`, `${n[3]} ${ruN(n[3], 'расход', 'расхода', 'расходов')}`)].filter(Boolean).join(', '); };
+  v.innerHTML = `<div class="card"><p class="fnote" style="margin:0 0 10px">${localLabel('Every night Domo packs the lists, money, food, notes, dates and chores of all families into a private table in your Google Drive. Photos of receipts are not in it.', 'Каждую ночь Домо складывает списки, деньги, еду, записки, даты и дела всех семей в закрытую таблицу на вашем Google Диске. Фото чеков туда не входят.')}</p>
+      ${kv(localLabel('Last copy', 'Последняя копия'), A.last ? esc(copyDay(A.last)) : t('never'))}${A.error ? `<p class="copybad">${localLabel('The last try did not work: ', 'Последняя попытка не удалась: ')}${esc(copyError(A.error))}</p>` : ''}
+      <div class="copyacts"><button type="button" class="small-btn" data-copynow${COPY.busy ? ' disabled' : ''}>${COPY.busy === 'admin_backup_now' ? localLabel('Copying…', 'Копирую…') : localLabel('Copy now', 'Сделать копию')}</button>${A.url && /^https:/.test(A.url) ? `<a class="small-btn calm" href="${esc(A.url)}" target="_blank" rel="noopener noreferrer">${localLabel('Open table', 'Открыть таблицу')}</a>` : ''}</div></div>
+    ${A.backups.length ? `<div class="card">${A.backups.map(x => `<button type="button" class="arow tap" data-copy="${esc(x.id)}"><span class="txt"><b>${esc(copyDay(x.ts))}</b><i>${esc(up1([x.kind === 'before' && localLabel('before a change', 'перед изменением'), count(x)].filter(Boolean).join(', ')))}</i></span><span class="chev">›</span></button>`).join('')}</div>` : `<div class="card"><div class="kv"><span>${localLabel('No copies yet', 'Копий пока нет')}</span></div></div>`}`;
+}
+/** One copy: which family goes back to that day, then one more question. */
+function copySheet(id) {
+  const x = COPY.data?.backups.find(q => q.id === id); if (!x) return; const homes = Object.entries(x.homes).filter(h => h[1]), mine = S?.household?.id || ACC.data?.home?.id, now = Object.fromEntries([].concat(ACC.data?.home || [], ACC.data?.households || []).map(h => [h.id, h.title]));
+  homes.sort((a, b) => (b[0] === mine) - (a[0] === mine));
+  openInfo(`<h3>${esc(copyDay(x.ts))}</h3><p>${localLabel('Whose Domo should go back to this day?', 'Чей Домо вернуть к этому дню?')}</p>
+    <div class="pls">${homes.map(([h, v]) => pl(`data-copyhome="${esc(h)}"`, now[h] || v.t || (h === mine ? t('personalNest') : h), now[h] || h === mine ? '' : localLabel('deleted since then', 'с тех пор удалён'))).join('')}</div>`, []);
+  $('infoBody').querySelectorAll('[data-copyhome]').forEach(b => b.addEventListener('click', async () => {
+    const chat = b.dataset.copyhome, name = b.querySelector('b')?.textContent || '';
+    if (!await askSheet(localLabel(`Go back to ${copyDay(x.ts).replace(/^[TY]/, c => c.toLowerCase())}?`, `Вернуть, как было ${copyDay(x.ts).replace(/^[А-Я]/, c => c.toLowerCase()).replace(', ', ' в ')}?`), localLabel(`${name}: lists, reminders, notes, food, dates and chores will be as they were then. Whatever was added since is gone, only expenses stay. Domo copies today first, so this can be undone.`, `${name}: списки, напоминания, записки, еда, даты и дела станут такими, как тогда. Добавленное позже пропадёт, останутся только расходы. Сначала Домо сделает копию сегодняшнего дня, поэтому всё можно отменить.`), localLabel('Go back', 'Вернуть'))) return;
+    closeInfo(); toast(localLabel('Domo is putting everything back…', 'Домо всё возвращает…')); const j = await copyLoad('admin_backup_back', { id, chat }); if (!j) return;
+    uiSound('ok'); toast(localLabel('Everything is back', 'Всё вернулось')); safe(call('state', null, { fresh: true })); loadAccounts();
+  }));
 }
 $('adminBox').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  const d = b.dataset; uiSound('light');
+  const d = b.dataset; uiSound('light'); if (d.copynow !== undefined) { copyLoad('admin_backup_now').then(j => j && toast(localLabel('Copied', 'Копия готова'))); return; } if (d.copy) { copySheet(d.copy); return; }
   if (d.at) { ADM.tab = ADM.tab === d.at ? null : d.at; ADM.reveal = !!ADM.tab; adminRender(); if (ADM.tab) { $('adminView').classList.remove('pop'); void $('adminView').offsetWidth; $('adminView').classList.add('pop'); } }
   else if (d.inv) adminLoad('admin_invite', { chat: d.inv });
   else if (d.ren) { const n = prompt(t('newName')); if (n) adminLoad('admin_rename', { chat: d.ren, title: n }); }
@@ -8997,12 +9350,15 @@ function openAccounts() {
   const c = cacheGet('acc'); if (c) ACC.data = c;
   renderAccounts();
   // 👑 admin tools (access & usage) live here, under the people they apply to
-  $('adminBox').innerHTML = S && S.admin ? `<h4 class="mh">${t('admin')}</h4><div class="admin-tabs">
-      ${['access', 'usage'].map(k => `<button data-at="${k}" class="${ADM.tab === k ? 'on' : ''}">${t(k)}</button>`).join('')}</div>
-      <div id="adminView" class="shut"></div>` : '';
+  $('adminBox').innerHTML = S && S.admin ? `<h4 class="mh">${t('admin')}</h4><div class="admin-tabs"></div>
+      <div id="adminView" class="shut"></div>` : ''; COPY.data = null; adminTabs();
   if (S && S.admin) adminLoad();
   $('shade').classList.add('on'); $('acctSheet').classList.add('on'); uiSound('open');
   loadAccounts();
+}
+function adminTabs() {
+  const box = document.querySelector('#adminBox .admin-tabs'); if (!box) return; const L = ACC.data?.can?.backup ? ['access', 'usage', 'backup'] : ['access', 'usage']; if (box.children.length === L.length) return;
+  box.style.gridTemplateColumns = `repeat(${L.length},1fr)`; box.innerHTML = L.map(k => `<button data-at="${k}" class="${ADM.tab === k ? 'on' : ''}">${t(k)}</button>`).join('');
 }
 function loadAccounts(action, extra) {
   return safe(call(action || 'accounts', extra || {}, { quiet: true }).then(j => {
@@ -9031,7 +9387,9 @@ function renderAccounts() {
   h += `<h4 class="mh">${t('myHome')}</h4><div class="card"><div class="hh-head">
       <div class="txt"><b>${esc(H.kind === 'personal' ? t('personalNest') : H.title)}</b><i>${t('k2_' + H.kind)}</i></div></div>
     ${H.members.map(u => personRow(u, !!u.manage)).join('')}
-    ${H.kind === 'personal' ? `<button class="small-btn wide" data-mkhome>${t('createHome')}</button>` : `<button class="small-btn wide calm" data-hinv>${esc(t('inviteTo', H.title))}</button>`}</div>`;
+    ${H.kind === 'personal' ? `<button class="small-btn wide" data-mkhome>${t('createHome')}</button>` : A.me.perm?.role === 'kid' ? '' : `<button class="small-btn wide calm" data-hinv>${esc(t('inviteTo', H.title))}</button>`}</div>`;
+  if (A.can?.signOut) h += `<div class="card mcard" style="margin-top:12px"><button type="button" class="mrow tap" style="width:100%;text-align:start" data-signout>
+    <span><b>${localLabel('Sign out everywhere else', 'Выйти на других устройствах')}</b><i>${localLabel('When a phone is lost or sold', 'Если телефон потерян или продан')}</i></span><span class="chev">›</span></button></div>`;
   if (A.admin) {
     const others = (A.households || []).filter(x => x.id !== H.id);
     if (others.length) h += `<h4 class="mh">${t('otherHomes')}</h4>` + others.map(x => `<div class="card"><div class="hh-head">
@@ -9040,7 +9398,23 @@ function renderAccounts() {
       ${x.members.map(u => personRow(u, !u.me)).join('') || `<div class="kv"><span>${t('noMembers')}</span></div>`}</div>`).join('');
     if ((A.personal || []).length) h += `<h4 class="mh">${t('personalAccts')}</h4><div class="card">${A.personal.map(u => personRow(u, !u.me)).join('')}</div>`;
   }
-  box.innerHTML = h;
+  box.innerHTML = h; adminTabs();
+}
+/** Every other phone and browser of a person has to sign in again. For oneself, and for whom one looks after. */
+function signOutSheet(u) {
+  const me = !u || u.me, A = ACC.data, name = u ? esc(u.name) : '', tg = me && (A.me.type !== 'google' || A.me.linked), go = me && (A.me.type === 'google' || A.me.linked);
+  openInfo(`<h3>${me ? localLabel('Sign out everywhere else?', 'Выйти на других устройствах?') : localLabel(`Sign ${name} out everywhere?`, `${name}: выйти на всех устройствах?`)}</h3>
+    <p>${me ? localLabel('Your other phones, tablets and browsers have to sign in to Domo again, and get no more notices. Here you stay signed in.', 'На других ваших телефонах, планшетах и в браузерах придётся войти в Домо заново, уведомления туда больше не придут. Здесь вы остаётесь.')
+      : localLabel(`Every phone and browser where ${name} uses Domo has to sign in again.`, `На каждом телефоне и в каждом браузере, где ${name} пользуется Домо, придётся войти заново.`)}</p>
+    ${tg ? `<p>${localLabel('Is Telegram on the lost phone? End its session there too: Telegram, Settings, Devices.', 'На потерянном телефоне есть Telegram? Завершите его сеанс и там: Telegram, Настройки, Устройства.')}</p>` : ''}
+    ${go ? `<p>${localLabel('Sign that phone out of your Google account as well: Google account, Security, Your devices.', 'Выйдите на том телефоне и из аккаунта Google: Аккаунт Google, Безопасность, Ваши устройства.')}</p>` : ''}`, [
+    { label: t('cancel'), fn: closeInfo },
+    { label: me ? localLabel('Sign out the others', 'Выйти на других') : localLabel('Sign out', 'Выйти'), danger: true, fn: async () => {
+      const b = $('infoActs').querySelector('.item-delete-confirm'); if (b.disabled) return; b.disabled = true;
+      let endpoint = ''; if (me) try { endpoint = (await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription())?.endpoint || ''; } catch (e) {} // this phone keeps its notices
+      const j = await loadAccounts('sign_out_all', me ? { endpoint } : { id: u.id }); if (!j) { b.disabled = false; return; }
+      if (j.token && !inTG) { store.set('nest_token', j.token); window.syncAndroidPlaces?.(); }
+      closeInfo(); uiSound('ok'); toast(me ? localLabel('Signed out everywhere else', 'На других устройствах выполнен выход') : localLabel(`${u.name} is signed out`, `${u.name}: выполнен выход`)); } }]);
 }
 function allPeople() { const A = ACC.data; return [].concat(A.home.members, ...(A.households || []).map(x => x.members), A.personal || []); }
 function personActions(id) {
@@ -9056,6 +9430,7 @@ function personActions(id) {
     u.status === 'paused' || u.status === 'revoked'
       ? { label: t('resume'), main: true, fn: () => { closeInfo(); loadAccounts('admin_user', { id, op: 'resume' }).then(() => loadAccounts()); } }
       : { label: t('pause'), fn: () => { closeInfo(); loadAccounts('admin_user', { id, op: 'pause' }).then(() => loadAccounts()); } },
+    ...(A.can?.signOut ? [{ label: localLabel('Sign out everywhere', 'Выйти везде'), fn: () => signOutSheet(u) }] : []),
     { label: t('revoke'), fn: () => { if (!confirm(t('revokeQ', u.name))) return; closeInfo(); loadAccounts('admin_user', { id, op: 'revoke' }).then(() => loadAccounts()); } },
   ]);
   $('mvPick').addEventListener('click', e => { const b = e.target.closest('[data-mv]'); if (!b) return; uiSound('ok'); closeInfo();
@@ -9073,9 +9448,10 @@ function homeActions(hid) {
   ]);
 }
 $('acctBody').addEventListener('click', e => {
-  const b = e.target.closest('[data-newinv],[data-applink],[data-hinv],[data-mkhome],[data-u],[data-hact],[data-link-account]'); if (!b) return;
+  const b = e.target.closest('[data-newinv],[data-applink],[data-hinv],[data-mkhome],[data-u],[data-hact],[data-link-account],[data-signout]'); if (!b) return;
   uiSound('light'); const d = b.dataset;
   if (d.linkAccount !== undefined) openAccountLink();
+  else if (d.signout !== undefined) signOutSheet();
   else if (d.newinv !== undefined) loadAccounts('admin_invite').then(j => j && j.admin && j.admin.invite && shareLink(j.admin.invite));
   else if (d.applink !== undefined) shareLink(ACC.data.appUrl);
   else if (d.hinv !== undefined) loadAccounts('home_invite').then(j => j && j.invite && shareLink(j.invite, ACC.data.home.title));
@@ -9211,16 +9587,16 @@ function googleButton(el, link) {
 
 try { history.scrollRestoration = 'manual'; } catch (e) {} // Back closes a window; the page under it stays where it is
 // ---------- 🏠 the view with Domo: his files come once the page is usable, and nothing waits for them ----------
-const WORLD = {"three":"three-1cf3b209.js","domo-make":"domo-make-5bdda191.js","domo-shape":"domo-shape-da7b8990.js","domo-skin":"domo-skin-fc7bf85a.js","domo":"domo-1f36a22e.js","domo-pace":"domo-pace-1f36a22e.js","domo-arms":"domo-arms-1f36a22e.js","domo-place":"domo-place-1f36a22e.js","domo-light":"domo-light-1f36a22e.js","domo-snow":"domo-snow-1f36a22e.js","scene":"scene-1f36a22e.js"}; // written by tools/build-world.mjs
+const WORLD = {"three":"three-1cf3b209.js","domo-make":"domo-make-5bdda191.js","domo-shape":"domo-shape-da7b8990.js","domo-skin":"domo-skin-fc7bf85a.js","domo":"domo-c3ca450f.js","domo-pace":"domo-pace-c3ca450f.js","domo-arms":"domo-arms-c3ca450f.js","domo-place":"domo-place-c3ca450f.js","domo-light":"domo-light-c3ca450f.js","domo-snow":"domo-snow-c3ca450f.js","scene":"scene-c3ca450f.js"}; // written by tools/build-world.mjs
 function startWorld() {
   if (startWorld.on || !WORLD.scene) return; startWorld.on = 1;
   const go = () => {
     for (const k in WORLD) if (k !== 'scene') document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: 'world/' + WORLD[k] }));
     import('./world/' + WORLD.scene).then(m => m.start({ $, SCN, store, esc, say: localLabel, pics: PICS, pic: picOf, plural: ruN, basket: () => (S?.items || []).filter(i => i.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0)).map(rowPicN),
-      food: { get off() { return tabOff('meals'); }, list: stockList, known: () => !!(MEALS.data || familyMeals()), fresh: stockFresh, gone: stockGone, buy: n => addToList([n]), add: stockAddForm, scan: stockShots, page: foodPart }, get tab() { return tab; }, get S() { return S; }, get ru() { return LANG === 'ru'; },
+      food: { get off() { return tabOff('meals'); }, get dates() { return foodDates(); }, good: goodTill, told: tillLong, date: foodDate, first: eatToday, list: stockList, known: () => !!(MEALS.data || familyMeals()), fresh: stockFresh, gone: stockGone, buy: n => addToList([n]), add: stockAddForm, scan: stockShots, page: foodPart }, get tab() { return tab; }, get S() { return S; }, get ru() { return LANG === 'ru'; },
       busy: () => !!document.querySelector('.sheet.on') || WXP.open || $('remTranscriptDialog').open || !!voiceInProgress() || editableTextTarget(document.activeElement), can: canDo, isMe, when, seen: seenNotes, markSeen: notesSeen, takeDown: noteDown, newNote, hugs: { is: isHug, words: hugWords, fresh: hugsNew, shown: hugsShown, got: hugsGot, away: hugAway, make: newHug, can: () => canDo('notes') && famMates().length > 0 },
-      fx: fxOn, newYear: () => confettiRain(90), nav: navSync, party: () => fxOn() && partyToday().length > 0, festive: () => document.body.classList.contains('festive'), birthday: () => fxOn() && myBirthdayToday(), talk: () => $('av').click(), sound: uiSound, feel: buzz, snd: SND, unlock: unlockUiAudio, hear: () => domoSoundsOn() && !document.hidden && !voiceInProgress(), waiting: () => wakeAllowed() && wakeWanted(), sounds: { get on() { return domoSoundsOn(); }, set: domoSounds }, day: dayFacts, open(to, part) { SCN.go.visit(false); goPart(to, part); }, family: () => S?.household?.members || [], toast, awake: stayAwake, breath: { get on() { return !!BREATH.now; }, get can() { return !!(window.DomoAndroid || navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }, start: breathOn, stop: breathOff, ready: breathReady }, warmth: () => { const w = wxOn() ? cacheGet('wx') : null; return w && w.loc === wxLoc().name && Date.now() - w.at < 3 * 36e5 ? +w.temp : null; }, weather() { SCN.go.visit(false); setTimeout(openWxPop, 60); }, sheet: openInfo, close: closeInfo, sure: (q, ok) => askSheet(q, '', ok), ate: dietAte, /* kitchen timers: the Android app rings for them even when the phone is locked */ alarms: () => { try { window.syncAndroidReminders?.(); } catch (_) {} }, rings: () => !!window.domoRings?.(), paint: () => { if (tab === 'today' && S && !S.needsSetup) render(); } }))
-      .catch(e => { console.warn('Domo is shown as a picture:', e.message); document.body.classList.add('still'); });
+      fx: fxOn, newYear: () => confettiRain(90), nav: navSync, party: () => fxOn() && partyToday().length > 0, festive: () => document.body.classList.contains('festive'), birthday: () => fxOn() && myBirthdayToday(), talk: () => $('av').click(), sound: uiSound, feel: buzz, snd: SND, unlock: unlockUiAudio, hear: () => domoSoundsOn() && !document.hidden && !voiceInProgress(), waiting: () => wakeAllowed() && wakeWanted(), sounds: { get on() { return domoSoundsOn(); }, set: domoSounds }, day: dayFacts, week: { get day() { return dayParts(nowDay()).w; }, get monday() { return weekMonday(); }, facts: weekFacts, money: weekMoney, read: () => setTimeout(renderNotes, 500) }, sum: (v, cur, short) => short ? digits(Math.round(v)) : plain(coin(v, cur)), open(to, part) { SCN.go.visit(false); goPart(to, part); }, family: () => S?.household?.members || [], toast, awake: stayAwake, breath: { get on() { return !!BREATH.now; }, get can() { return !!(window.DomoAndroid || navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }, start: breathOn, stop: breathOff, ready: breathReady }, warmth: () => { const w = wxOn() ? cacheGet('wx') : null; return w && w.loc === wxLoc().name && Date.now() - w.at < 3 * 36e5 ? +w.temp : null; }, weather() { SCN.go.visit(false); setTimeout(openWxPop, 60); }, sheet: openInfo, close: closeInfo, sure: (q, ok) => askSheet(q, '', ok), ate: dietAte, /* kitchen timers: the Android app rings for them even when the phone is locked */ alarms: () => { try { window.syncAndroidReminders?.(); } catch (_) {} }, rings: () => !!window.domoRings?.(), paint: () => { if (tab === 'today' && S && !S.needsSetup) render(); } }))
+      .then(() => { if (weekWaits()) renderNotes(); }).catch(e => { console.warn('Domo is shown as a picture:', e.message); document.body.classList.add('still'); });
   }, soon = () => window.requestIdleCallback ? requestIdleCallback(go, { timeout: 900 }) : setTimeout(go, 150);
   document.readyState === 'complete' ? soon() : addEventListener('load', soon, { once: true });
 }

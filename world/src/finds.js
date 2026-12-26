@@ -189,7 +189,7 @@ export function finds(app, ask) {
     A.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.say) return X.abc?.tap(b); if (b.dataset.tree) return X.tree?.tap(b); if (b.dataset.p) go(b.dataset.p, true); else if (b.dataset.f) card(b.dataset.f, null, true); else { app.close(); setTimeout(unwrap, 380); } });
     A.querySelector('.albt').addEventListener('keydown', e => { const i = tabs.indexOf(document.activeElement), j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : -1; if (tabs[j]) { e.preventDefault(); tabs[j].tabIndex = 0; tabs[j].focus(); go(keys[j], true); } });
   }
-  return { get due() { return due().length; }, lay, album, count, all: ALL, opened() { out = 1; },
+  return { get due() { return due().length; }, lay, album, count, /** Found for the first time since that day. */ since: day => Object.entries(read().got).filter(([k, v]) => NAME[k] && v[1] >= day && v[1] <= day + 6).length, all: ALL, opened() { out = 1; },
     /** The bundle, or the thing that stands there, was tapped. */
     tap() { if (busy) return; if (due().length) unwrap(); else card(last()); },
     /** A new day has begun while the page was open. */

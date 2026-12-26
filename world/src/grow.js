@@ -99,8 +99,8 @@ export function begin(L, now, kind, home) { const t = dayOf(now), k = L.filter((
 export function growing(app, ask) {
   const { store, say } = app, KEY = 'nest_grow', ru = () => app.ru ? 1 : 0, md = () => { const d = new Date(); return (d.getMonth() + 1) * 100 + d.getDate(); }, kind = was => kindOf(app.SCN.season, md(), was), cap = s => s[0].toUpperCase() + s.slice(1);
   let v = null, W = null, busy = 0, odd = 0, asked = 0; const save = () => store.set(KEY, JSON.stringify(v));
-  /** Everything on this phone that is done: what was bought, by whomever, and the bills with their last payment. */
-  const events = () => [...(app.S.items || []).filter(i => i.done && i.doneAt).map(i => ['i' + i.id, +i.doneAt]), ...(app.S.money?.bills || []).filter(b => b.lastPaid).map(b => ['b' + b.id, +b.lastPaid])];
+  /** Everything on this phone that is done: what was bought, by whomever, the bills with their last payment, and the chores at home. */
+  const events = () => [...(app.S.items || []).filter(i => i.done && i.doneAt).map(i => ['i' + i.id, +i.doneAt]), ...(app.S.money?.bills || []).filter(b => b.lastPaid).map(b => ['b' + b.id, +b.lastPaid]), ...(app.S.shelf?.chores || []).flatMap(c => (c.log || []).map(e => ['h' + c.id + e[2], +e[0]]))];
   const ready = () => {
     if (!app.S?.household) return false; const home = String(app.S.household.id || ''); if (!v) { try { const q = JSON.parse(store.get(KEY)); if (q?.days && q.seen && q.made) v = q; } catch (e) {} if (!v) { v = begin(events(), Date.now(), kind, home); save(); } }
     if (v.home !== home) { const w = begin(events(), Date.now(), kind, home); v = { ...v, home, seen: w.seen }; save(); } /* another family: what they did before does not count */ return true; };
@@ -111,7 +111,7 @@ export function growing(app, ask) {
     if (v.shown >= NEED) { ask.bub(K.whole[ru()], 5600); ask.cheer(); } else if (ask.home()) ask.bub(first ? K.begin[ru()] : cap(step(v.shown)) + '!', first ? 7000 : 2600); };
   async function show() {
     const d = ask.d(); if (busy || !v?.kind) return;
-    if (v.n < NEED && !suits(v.kind, app.SCN.season, md())) { odd = odd || Date.now(); if (Date.now() - odd < 9000) return; v.kind = kind(v.was); save(); } odd = 0; if (!d?.grows) return; // the forecast may still be on its way: no hurry
+    const whole = v.n >= NEED; if (!suits(v.kind, app.SCN.season, md()) && (!whole || dayOf(Date.now()) > v.full)) { odd = odd || Date.now(); if (Date.now() - odd < 9000) return; if (whole) { v.was = v.kind; v.n = 1; v.shown = 0; } /* no finished snowman on the grass either: it has melted, and the next thing begins */ v.kind = kind(v.was); save(); } odd = 0; if (!d?.grows) return; // the forecast may still be on its way: no hurry
     busy = 1; try {
       W = W || await d.grows(); if (W.kind && (W.kind !== v.kind || W.goal > v.n)) await W.leave(); if (W.kind !== v.kind || W.white !== (d.kind === 'snow')) await W.plant(v.kind, v.shown); // the ground has turned white, or green again
       if (v.n > v.shown) { const n = v.n; if (ask.calm) { if (!ask.home() || ask.free()) { W.set(n); landed(n); } } else if (ask.home() && !d.sky?.live) { if (ask.free()) ask.act('tend', { n }); } else if (ask.home() ? ask.under() : ask.seen()) { W.pop(n); landed(n); } } // with the umbrella in his hand he leaves it to the rain; on the other pages it grows at once
@@ -130,7 +130,7 @@ export function growing(app, ask) {
       if (!v && !ready()) return null; const K = KIND[v.kind], n = Math.min(v.n, NEED), whole = n >= NEED, full = (v.days[dayOf(Date.now())] || 0) >= A_DAY, at = k => `--n:${KINDS.indexOf(k)}`, all = KINDS.filter(k => v.made[k]).length;
       return { paint(A) { const at = A.querySelector('.grw .grp'); if (!at || !W?.kind || W.kind !== v.kind || W.gone || v.shown < 1) return; try { const c = W.picture(384, v.shown); c.className = 'grpc'; at.replaceWith(c); } catch (e) { console.warn('No picture of it:', e.message); } },
         key: 'grown', name: say('Grown together', 'Вырастили вместе'), got: all, all: KINDS.length, html: `<div class="grw"><i class="grp${whole ? '' : ' soon'}" style="${at(v.kind)}"></i><div><b>${K.name[ru()]}</b><span>${say(`${n} of ${NEED}`, `${n} из ${NEED}`)}</span><div class="grb" role="img" aria-label="${say(`${n} of ${NEED} pieces`, `Готово ${n} из ${NEED}`)}">${Array.from({ length: NEED }, (_, i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</div><small>${whole ? K.whole[ru()] : (full ? say('Tomorrow: ', 'Завтра: ') : say('Next: ', 'Дальше: ')) + step(n + 1)}</small></div></div>
-        <p class="grt">${say('Everything your family gets done adds a piece: something bought, a bill paid, a reminder finished. Up to five a day.', 'Каждое дело семьи добавляет кусочек: покупка, оплаченный счёт, выполненное напоминание. До пяти в день.')}</p>
+        <p class="grt">${say('Everything your family gets done adds a piece: something bought, a bill paid, a reminder or a chore finished. Up to five a day.', 'Каждое дело семьи добавляет кусочек: покупка, оплаченный счёт, выполненное напоминание, работа по дому. До пяти в день.')}</p>
         <div class="albg gr3">${KINDS.map(k => { const m = v.made[k]; return `<span role="img" class="${m ? 'has' : ''}" aria-label="${m ? K && KIND[k].name[ru()] + (m > 1 ? ', ×' + m : '') : say('Not grown yet', 'Ещё не выросло')}"><i class="grp" style="${at(k)}"></i>${m > 1 ? `<em>×${m}</em>` : ''}</span>`; }).join('')}</div>` }; },
     get state() { return v; } };
 }
