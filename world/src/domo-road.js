@@ -17,10 +17,10 @@ const sign = (c, what, x, y, k = 1) => { c.save(); c.translate(x, y); c.scale(k,
 export class Dial {
   constructor(d) { this.d = d; this.a = 0; this.till = -9; this.q = null; }
   /** The minutes, for so many seconds; `drive`: until then he sees the road. */
-  show(q, sec, drive = 0) { const t = this.d.t; this.q = q; this.from = t; this.till = t + sec; this.turn = t + drive; this.d.dirty = true; }
+  show(q, sec, drive = 0) { const t = this.d.t; this.q = q; this.with = this.d.act; this.from = t; this.till = t + sec; this.turn = t + drive; this.d.dirty = true; }
   end() { this.till = min(this.till, this.d.t + .34); }
   get on() { return this.d.t < this.till; }
-  key() { const t = this.d.t; if (!this.q || t > this.till) { this.a = 0; return ''; } this.a = min(ss(0, .34, t - this.from), 1 - ss(0, .34, t - this.till + .34)); return 'd' + (this.d.calm && this.a === 1 ? 'x' + (t < this.turn) : t * 30 | 0); }
+  key() { const t = this.d.t, act = this.d.act; if (act && act !== this.with && act.name !== 'road') this.end(); if (!this.q || t > this.till) { this.a = 0; return ''; } this.a = min(ss(0, .34, t - this.from), 1 - ss(0, .34, t - this.till + .34)); return 'd' + (this.d.calm && this.a === 1 ? 'x' + (t < this.turn) : t * 30 | 0); }
   draw(c) { if (this.d.t < this.turn) this.road(c); else this.time(c); c.shadowBlur = 0; }
   /** A bend to the left, one to the right; the wheel, the road and his body follow the same line. */
   bend(t = this.d.t - this.from) { return sin((t - .5) * PI) * ss(.35, .8, t) * (1 - ss(3.2, 3.7, t)); }

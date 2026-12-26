@@ -35,7 +35,7 @@ const LOOK = `
 .fd.eaten i{animation:eaten .4s both}@keyframes eaten{35%{transform:scale(1.12)}to{transform:scale(0);opacity:0}}
 .fglass{position:absolute;z-index:2;left:calc(140*var(--u));width:calc(689*var(--u));pointer-events:none;background:url(${AT}cooler-open.webp) no-repeat;background-size:calc(964*var(--u)) calc(1991*var(--u));clip-path:${GLASS};opacity:.5}
 .fnone{position:absolute;left:calc(170*var(--u));right:calc(170*var(--u));top:calc(270*var(--u));text-align:center;color:#6A4A22;font:650 25px/1.12 Caveat,Onest,cursive}.fnone button{margin-top:14px}
-.fleaf{position:absolute;left:0;width:100%;perspective:calc(2900*var(--u));pointer-events:none}.fleaf.up{top:0;height:calc(1240*var(--u));perspective-origin:50% 72%}.fleaf.low{top:calc(1224*var(--u));height:calc(754*var(--u));perspective-origin:50% -45%}
+.fleaf{position:absolute;z-index:3;left:0;width:100%;perspective:calc(2900*var(--u));pointer-events:none}.fleaf.up{top:0;height:calc(1240*var(--u));perspective-origin:50% 72%}.fleaf.low{top:calc(1224*var(--u));height:calc(754*var(--u));perspective-origin:50% -45%}
 .fl,.ff,.fb{position:absolute;top:0;right:0;bottom:0;left:0}.fl{transform-origin:100% 50%}.ff,.fb{pointer-events:auto;touch-action:pan-y;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .ff::before,.fb::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:var(--pic) 0 0/100% 100% no-repeat;pointer-events:none}
 .fb{visibility:hidden;transform:translateZ(calc(-64*var(--u))) rotateY(180deg)}.ajar .fb{visibility:visible}
