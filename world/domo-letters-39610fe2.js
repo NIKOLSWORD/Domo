@@ -1,6 +1,6 @@
 // The letters Domo learns. Two hide around him every day: he fetches one with his long arm, looks at it, lets it fly into his glass and says it.
 // In the game they hang from balloons that rise behind him; words are laid out of them on the ground before him. What is found, the texts, the album: letters.js.
-import * as T from './three-1cf3b209.js'; import { Domo } from './domo-99e9ffbc.js'; import { clamp, mix, ss, net, pack } from './domo-make-5bdda191.js'; import { pot, add, done, ball } from './domo-place-99e9ffbc.js'; import { long } from './domo-arms-99e9ffbc.js'; import { star } from './domo-finds-99e9ffbc.js';
+import * as T from './three-1cf3b209.js'; import { Domo } from './domo-39610fe2.js'; import { clamp, mix, ss, net, pack } from './domo-make-5bdda191.js'; import { pot, add, done, ball } from './domo-place-39610fe2.js'; import { long } from './domo-arms-39610fe2.js'; import { star } from './domo-finds-39610fe2.js';
 const { face, hands, once, MOVES, UP, V } = Domo.kit, { sin, cos, abs, max, min, PI, hypot, random } = Math, rest = () => new Promise(f => setTimeout(f));
 const back = q => { const c = 1.9, u = clamp(q) - 1; return 1 + (c + 1) * u * u * u + c * u * u; };
 

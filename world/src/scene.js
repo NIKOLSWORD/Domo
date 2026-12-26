@@ -144,11 +144,11 @@ export async function start(app) {
   const warm = n => { const k = new Date().toDateString(), w = read('nest_warm', {}), v = w.d === k ? w : { d: k, n: 0 }; if (n) { v.n += n; keep('nest_warm', v); } if (d) d.warm = Math.min(1, .3 + v.n * .07); return v.n; };
 
   // ---------- the way to work: the minutes on his glass (domo-road.js); in the morning and in the evening he plays once that he drives there ----------
-  const R = { next: 0, seen: 0, busy: false, wait: 0, then: false, shown: false, half: () => dayOf(Date.now()) + (new Date().getHours() < 14 ? 'a' : 'b'), due: () => !!SCN.road && !calm && R.fits(SCN.road) && store.get('nest_road') !== R.half(), line(q) { const n = q.min, m = q.late, w = app.ru ? app.plural(n, 'минута', 'минуты', 'минут') : n === 1 ? 'minute' : 'minutes', to = q.to === 'work' ? say('to work', 'До работы') : q.to === 'home' ? say('home', 'До дома') : q.name; return (app.ru ? `${to}${q.to === 'work' || q.to === 'home' ? '' : ':'} ${n} ${w}` : /work|home/.test(q.to) ? `${n} ${w} ${to}` : `${to}: ${n} ${w}`) + (m ? say(`, ${m} of them in traffic`, `, из них ${m} в пробках`) : '') + '.'; },
+  const R = { ask: 0, all: false, next: 0, seen: 0, busy: false, wait: 0, then: false, shown: false, half: () => dayOf(Date.now()) + (new Date().getHours() < 14 ? 'a' : 'b'), due: () => !!SCN.road && !calm && R.fits(SCN.road) && store.get('nest_road') !== R.half(), line(q) { const n = q.min, m = q.late, w = app.ru ? app.plural(n, 'минута', 'минуты', 'минут') : n === 1 ? 'minute' : 'minutes', to = q.to === 'work' ? say('to work', 'До работы') : q.to === 'home' ? say('home', 'До дома') : q.name; return (app.ru ? `${to}${q.to === 'work' || q.to === 'home' ? '' : ':'} ${n} ${w}` : /work|home/.test(q.to) ? `${n} ${w} ${to}` : `${to}: ${n} ${w}`) + (m ? say(`, ${m} of them in traffic`, `, из них ${m} в пробках`) : '') + '.'; },
     fits(q) { const h = new Date().getHours(); return q.to === 'work' ? h > 5 && h < 12 : q.to === 'home' ? h > 13 && h < 23 : h > 6 && h < 23; },
     /** Asked for with a tap he answers at once, otherwise in a quiet moment. */
     look(now) { const q = SCN.road; if (!q || !d || R.busy || !today() || visiting() || F.el || document.hidden) return false; if (q.at !== R.seen) R.next = 0; if (now ? d.act && !d.leisure || d.sky?.live || d.mood !== 'idle' : !quiet() || d.astray || d.fridge?.on || Date.now() - last < 2600 || Date.now() < R.next) return false; R.seen = q.at; R.busy = R.shown = true;
-      const first = R.due(), it = { ...q, ru: app.ru }; R.next = Date.now() + (R.fits(q) || q.late ? 50000 : 200000);
+      const first = R.due() || R.all && !calm, it = { ...q, ru: app.ru }; R.ask = 0; R.all = false; R.next = Date.now() + (R.fits(q) || q.late ? 50000 : 200000);
       last = hinted = Date.now(); Promise.race([Promise.all([d.roads(), first && app.sounds.on && app.snd.load('road'), document.fonts?.load('700 40px Onest', '0')]).catch(() => 0), new Promise(ok => setTimeout(ok, 2500))]).then(() => { R.busy = false; if (!d.dial || !today() || visiting() || F.el || d.sky?.live || d.act && !d.leisure) return void (R.next = 0); if (first) { store.set('nest_road', R.half()); last = Date.now(); ownAt = Math.max(ownAt, Date.now() + 20000); act('road', it); setTimeout(() => { if (d.act?.name === 'road' && today() && !visiting()) bub(R.line(q), 4400); }, 4150); } else { d.dial.show(it, 5.6); if (now || q.late) bub(R.line(q), 4600); } }); return true; } };
 
   // ---------- the time, the season, the weather ----------
@@ -299,7 +299,7 @@ export async function start(app) {
     helped(id) { warm(1); H.helped(id); if (visiting()) room(); },
     /** Something to celebrate: a birthday, New Year, or simply a tap on the party. */
     cheer(why) { touched = Date.now(); const n = why === 'ny' ? 'love' : 'party'; if (d?.act?.name !== 'unwrap') act(n); if (!d || calm || !today() || !seenStage) return false; app.snd.load('party'); d.toys().then(B => { box = B; B.show(why === 'ny' ? 8 : why ? 5 : 3); }).catch(() => 0); return true; }, get game() { return game; },
-    /** The travel time has just been worked out; `asked`: somebody is waiting for it. */ road(asked) { if (asked) setTimeout(() => R.look(true), 60); },
+    /** The travel time has just been worked out; `asked`: somebody is waiting for it; `all`: with the drive. While he is busy he remembers it. */ road(asked, all) { if (!asked) return; R.ask = Date.now() + 15000; R.all = !!all; setTimeout(() => R.ask && R.look(true), 60); },
     note(mine) { if (mine) { touched = Date.now(); if (today() && !visiting()) deliver(true); } else if (fresh().length) F.want = 1; else if (F.el || d?.fridge?.on) { paint3d(); doorIn(); } } };
   let hold = 0, offer = 0; if (fresh().length) F.want = 1; if (today() && tale.can !== !!document.querySelector('.lead .tell')) app.paint(); /* the button that lets him tell the day */
 
@@ -345,7 +345,7 @@ export async function start(app) {
       if (goal) setOff(); else if (d.dial?.on) return; // the minutes on his glass: one thing at a time
       else if (offer > Date.now() && !visiting() && quiet() && !d.astray && Date.now() - last > 1200) { offer = 0; five(true); }
       else if (F.want && today() && !visiting() && quiet() && Date.now() - last > 1500) deliver(false);
-      else if (R.look()) {} // the way to work
+      else if (R.ask > Date.now() ? R.look(true) : R.look()) {} // the way to work
       else if (R.then && !R.busy && !d.act) { R.then = false; R.wait = 9; report(true); }
       else if (!F.want && !d.astray && quiet() && Date.now() - last > 2600 && !d.fridge?.on && G.tell()) last = hinted = Date.now();
       else if (!F.want && !d.astray && quiet() && Date.now() - last > 5200 && Date.now() - hinted > 75000 /* one thing at a time */ && !d.fridge?.on && !(d.house?.here) && (O.tell() || A.tell())) last = hinted = Date.now();

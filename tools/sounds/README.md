@@ -1,6 +1,6 @@
 # Domo's sounds
 
-Everything Domo plays is in `world/s1/`, and what came later in `world/s3/` to `world/s7/`. Apart from his sentences (`s6`) these are packs, each one MP3 with many short sounds. `SND.at.ui` in `index.html` and `MAP` in
+Everything Domo plays is in `world/s1/`, and what came later in `world/s3/` to `world/s8/`. Apart from his sentences (`s6`) these are packs, each one MP3 with many short sounds. `SND.at.ui` in `index.html` and `MAP` in
 `world/src/domo-sound.js` say where each sound begins and how long it is (seconds). Every pack starts with a click, so the app can
 measure where a phone's decoder really starts. The three `voice-*.wav` files are the short signals of the microphone.
 
@@ -12,6 +12,7 @@ measure where a phone's decoder really starts. The three `voice-*.wav` files are
 | `storm`, `rain`, `wind`, `birds`, `night`, `fire` | nature around him | when they are needed |
 | `hobby`, `treats` (`s3`) | his guitar and book; his later snacks and the banana peel | in a visit |
 | `pets` (`s4`) | the cat at play, the animals that visit, his elbows sliding open and shut | in a visit; on Today with the first long reach |
+| `road` (`s8`) | the way to work: his little car, its horn and the brakes | before he shows the minutes |
 | `cat` (`s7`) | the cat's purr, two stretches that lie over each other as long as it lasts, and its four trills | with the 3D Domo |
 | `abc-en`, `abc-ru` (`s5`) | the letters, one after the other, in Domo's speaking voice | when a letter is near |
 | `say-en`, `say-ru` (`s5`) | the words of the word game | with the word game |
@@ -36,6 +37,8 @@ The tune is his own (`MEL` and `BASS`, six bars of 6/8); every note of it is a r
 `SND=<folder> python3 treats.py` writes `world/s3/treats.mp3`: what is heard while he eats his ten later snacks, and what his banana peel does (`TREAT` in
 `world/src/domo-sound.js` says when). His own voice, the kettle, the flame, the seeds and the telephone are computed; the crisp bites and
 the popcorn are cut from the recordings `3-169907-A-29` and `4-117627-A-25`.
+`SND=<folder> python3 road.py` writes `world/s8/road.mp3`: the car, the horn and the brakes of his way to work. All of it is computed or hummed in his own
+voice (`MOVES.road` in `world/src/domo-road.js` shows it).
 `SND=<folder> python3 pets.py` writes `world/s4/pets.mp3` and the times for `MAP.pets`. It needs the folder `el/` with the generated takes below; they
 are not in this repository. The whistle, the wool, the bowl, the beaks and the sliding elbows are computed.
 `SND=<folder> python3 cat.py` writes `world/s7/cat.mp3` and the times for `MAP.cat`. It needs the folder `purr/` with the generated takes below; they are

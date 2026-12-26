@@ -1,5 +1,5 @@
 // His shopping basket: what is ticked off on the list falls into it. It shows the same things as "In the basket" on the page.
-import * as T from './three-1cf3b209.js'; import { Domo, kit, AIR } from './domo-99e9ffbc.js'; import { clamp, mix, ss, hex, blend } from './domo-make-5bdda191.js'; import { tube, pot, add, done } from './domo-place-99e9ffbc.js';
+import * as T from './three-1cf3b209.js'; import { Domo, kit, AIR } from './domo-39610fe2.js'; import { clamp, mix, ss, hex, blend } from './domo-make-5bdda191.js'; import { tube, pot, add, done } from './domo-place-39610fe2.js';
 const { face, hands, once, up, MOVES, UP, V } = Domo.kit, { sin, cos, abs, max, min, PI, atan2, sqrt, floor, exp } = Math;
 
 const H = .3, wide = y => .25 + .1 * (y / H) ** .8, FLAT = .78, TILE = 112, SLOTS = 8; // the height of the basket, its half width up there, and how much less deep than wide it is
