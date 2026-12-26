@@ -55,7 +55,9 @@ export function dresser(app, ask) {
     async first(d) { d.eve = year() ? 1 : 0; const to = fits(), k = due() && tries().n < 6 ? '' : ask.calm || to === 'party' ? to : was(); if (!k) return; await d.sewn(k); d.put(k); wore(k); },
     /** Somebody picks something for him. It stays on until the next morning, or for as long as is said. */
     choose(k, long) { const y = year(), n = (dayOf(Date.now()) + 1) * 864e5 + 36e5; paged = false; next = Date.now() + 9000; if (/^(tree|santa)$/.test(k) && y) { shut(); keep('nest_eve', { y, pick: k }); store.set('nest_own', null); } else keep('nest_own', { k, till: long ? Date.now() + long : n }); wore(k); },
-    wait(ms) { next = Math.max(next, Date.now() + ms); },
+    /** He came back from a page and still wears what went with it: that comes first. */
+    get back() { return paged && ask.home(); },
+    wait(ms) { if (!paged) next = Math.max(next, Date.now() + ms); },
     /** What happened while he tried things on. */
     heard(what, i) { if (what === 'no') { const t = NO[i]; ask.bub(t[app.ru ? 1 : 0], t[2]); ask.say(SOUND[i][0], { v: 1, wait: SOUND[i][1] || 0 }); if (i < 2) app.feel?.('light'); } else if (what === 'ask') { ask.say('hey|ooh', { v: .9 }); open(); } else if (what === 'over') { shut(); if (i) wore(i); else { const e = tries(); keep('nest_try', { ...e, at: Date.now() }); } next = Date.now() + 12000; ask.room(); } },
     /** A page is turned, a visit begins: the question can wait. */
@@ -67,6 +69,6 @@ export function dresser(app, ask) {
       if (card && !d.act) { if (!ask.calm) shut(); return true; } if (due() && tries().n < 6) { if (!home || ask.visiting() || !may() || ask.idle() < 2200 || !ask.quiet() || new Date(now).getHours() * 60 + new Date(now).getMinutes() > 1436) return false; wonder(); return true; }
       const to = fits(), has = on(); if (to === has) return false; if (soon) return true; if (/^(change|twirl|which)$/.test(d.act?.name || '')) return false; const page = !home && to === PAGE[app.tab];
       if (ask.calm || !ask.seen()) { if (!d.act && now - since > 700 && (ask.calm || !home)) { paged = page; quietly(d, to); } return false; }
-      if (paged || !home) { if (now < next || now - since < 1800 || !ask.free()) return false; next = now + 5000; soon = 1; d.sewn(to).then(() => { soon = 0; if (fits() !== to || !ask.free()) return; paged = page; wore(to); d.do('twirl', { to }); }, () => { soon = 0; }); return true; }
+      if (paged || !home) { if (now < next || now - since < 1800 || !ask.free()) return home && now - since < 6000; next = now + 5000; soon = 1; d.sewn(to).then(() => { soon = 0; if (fits() !== to || !ask.free()) return; paged = page; wore(to); d.do('twirl', { to }); }, () => { soon = 0; }); return true; }
       if (d.fridge?.on || !ask.quiet() || next - now > 12000) return false; if (now < next || ask.idle() < 5000) return true; next = now + 45000; soon = 1; d.sewn(to).then(() => { soon = 0; if (fits() !== to || !ask.quiet()) return void (next = Date.now() + 4000); wore(to); d.do('change', { to }); ask.room(); }, () => { soon = 0; }); return true; } };
 }

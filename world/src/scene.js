@@ -122,7 +122,7 @@ export async function start(app) {
   /** The New Year card (card.js). */
   const N = cards(app, { d: () => d, worn: () => Z.on, act: (n, o) => act(n, o), tell: (t, ms, go) => bub(t, ms, go), sent: () => { touched = last = hinted = Date.now(); if (!d) return; act('love'); E.say('yay|wee', { v: .9 }); bub(say('Off it goes!', 'Полетела!'), 2400); } });
   /** The newspaper (paper.js): it comes flying in once a morning, by day he reads it, and now and then the cat does. */
-  const X = papers(app, { d: () => d, calm, idle: () => Date.now() - last, here: () => quiet() && !F.want && !goal && !d.astray && !d.later && !d.fridge?.on && !(d.petting > 0), act: (n, o) => { act(n, o); hinted = Date.now(); ownAt = Math.max(ownAt, Date.now() + 45000); }, tell: (t, ms, go) => visiting() ? t && words(t, false) : bub(t, ms, go), fx: (n, o) => E.fx(n, o), load: p => app.sounds.on && app.snd.load(p), notes: () => door(false, false), album: () => G.album(), corner: () => ({ finds: G.count(), letters: A.page()?.got || 0, friends: C.page()?.got || 0 }) });
+  let asked = 0; const X = papers(app, { d: () => d, calm, /* the paper is for two: first the cat comes and sits down, but nobody waits for her for long */ cat: () => { if (d.sky?.sits) return true; if (!asked) { asked = Date.now(); d.pal().then(S => S.visit()).catch(() => 0); } return Date.now() - asked > 10000; }, idle: () => Date.now() - last, here: () => quiet() && !F.want && !goal && !d.astray && !d.later && !d.fridge?.on && !(d.petting > 0), act: (n, o) => { act(n, o); hinted = Date.now(); ownAt = Math.max(ownAt, Date.now() + 45000); }, tell: (t, ms, go) => visiting() ? t && words(t, false) : bub(t, ms, go), fx: (n, o) => E.fx(n, o), load: p => app.sounds.on && app.snd.load(p), notes: () => door(false, false), album: () => G.album(), corner: () => ({ finds: G.count(), letters: A.page()?.got || 0, friends: C.page()?.got || 0 }) });
   const door = (slap, inside) => { bub(''); K.open(slap, inside); }, shut = () => K.shut(), doorIn = slap => K.notes(slap);
 
   /** A new note: he looks up, the fridge lands beside him, he reads it, and the door comes close. */
@@ -360,7 +360,7 @@ export async function start(app) {
     setInterval(() => {
       if (document.hidden) return; SCN.paint(); dot(); midnight(); G.turn(); C.stay(); A.turn(); X.turn(); O.look(); P5.lay();
       if (goal) setOff(); else if (d.dial?.on) return; // the minutes on his glass: one thing at a time
-      else if (Z.asks) { ownAt = Math.max(ownAt, Date.now() + 20000); Z.look(); } else if (Z.due && Z.look()) {} // the last day of the year: which one shall he wear?
+      else if (Z.asks) { ownAt = Math.max(ownAt, Date.now() + 20000); Z.look(); } else if ((Z.due || Z.back) && Z.look()) {} // the last day of the year: which one shall he wear? And back from a page he first puts on his own clothes again
       else if (offer > Date.now() && !visiting() && quiet() && !d.astray && Date.now() - last > 1200) { offer = 0; five(true); }
       else if (F.want && today() && !visiting() && quiet() && Date.now() - last > 1500) deliver(false);
       else if (R.ask > Date.now() ? R.look(true) : R.look()) {} // the way to work

@@ -79,7 +79,7 @@ export function papers(app, ask) {
     /** A new day, a new paper: yesterday's is not read any more. */ turn() { if (printed && printed !== today() && !busy) { printed = today(); ready(); } },
     /** In the morning it comes flying in, once a day. */
     look() {
-      if (busy || !bring() || !ask.here() || ask.idle() < 2200) return false; busy = 1; ask.load('paper');
+      if (busy || !bring() || !ask.here() || ask.idle() < 2200 || !ask.cat()) return false; busy = 1; ask.load('paper');
       ready().then(ok => { if (ok && ask.here() && bring()) { store.set(KEY, String(today())); ask.act('paper', { fresh: 1 }); } }).finally(() => { busy = 0; }); return true; },
     /** What happens to the paper in his hands: page by page it is heard, and at the end he holds it out to us. */
     event(what, fresh) { const d = ask.d(); if (what === 'open' && fresh && d.kitty && d.sky?.sits) d.kitty.wish = 'news'; /* the cat wants one, too */ if (what === 'show' && fresh) ask.tell(say('Fresh off the press! Shall we read it?', 'Свежая газета! Почитаем?'), 5200, () => this.open()); },
