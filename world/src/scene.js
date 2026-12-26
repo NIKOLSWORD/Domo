@@ -142,6 +142,14 @@ export async function start(app) {
     ownAt = Date.now() + 15000; const H = await d.hobbies(); if (!idle()) return; const L = H.fits(d).filter(n => n !== own), near = d.cat?.g.visible && d.sky.sits && !d.kitty?.on && !d.kitty?.toy; own = near && own !== 'pat' && Math.random() < .3 ? 'pat' : L[Math.random() * L.length | 0]; d.do(own); /* the cat beside him gets stroked now and then */ ownAt = Date.now() + (here ? 26000 : 46000) + Math.random() * 20000; }
   /** Snow goes on falling while nobody looks: about three hours from a bare roof to a thick one. */
   const snowed = () => { if (!d || SCN.season !== 'snow') return; const [a = .3, b = .3, t = Date.now()] = read('nest_roof', []), h = Math.max(0, Date.now() - t) / 36e5; d.snow = Math.min(.93, a + h * .3); d.snowR = Math.min(.93, b + h * .3); };
+  /** A photo of him just as he stands there, for the first moment of the next opening (SCN.photo): taken with the first living picture, and again in a quiet moment when his clothes, the light or the snow on his roof have changed. */
+  let photo = ''; const snap = first => {
+    const key = SCN.key(d.on), tag = key + Math.round((d.snowR || 0) * 4); if (tag === photo || innerWidth >= 900 || !today() || visiting() || d.framed !== 'home') return;
+    if (!first && (!quiet(true) || d.look || d.guest || d.astray || d.petting > 0 || d.sky?.umb?.visible || d.blink - d.t < .2 || Math.abs(d.view.h - d.goal.h) + Math.abs(d.view.x - d.goal.x) > .01)) return; photo = tag;
+    const keep = new Set([d.root, d.shade, d.place.floor, d.drift, d.rays.net, d.flame, d.halo, d.aura, d.foot, d.post?.g]), off = d.scene.children.filter(o => o.visible && !o.isLight && !keep.has(o)), c = document.createElement('canvas'), webp = c.toDataURL('image/webp').startsWith('data:image/webp'), k = Math.min(1, innerWidth * (webp ? 2.2 : 1.5) / cv.width); // whatever comes later on its own (the cat, the bundle, letters) is not in it
+    for (const o of off) o.visible = false; d.draw(); c.width = Math.round(cv.width * k); c.height = Math.round(cv.height * k); c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height); for (const o of off) o.visible = true; if (off.length) d.draw();
+    setTimeout(() => c.toBlob(b => { if (!b || b.size > 6e5) return; const r = new FileReader(); r.onload = () => { try { localStorage.setItem('nest_photo', JSON.stringify({ key, src: r.result })); } catch (e) { localStorage.removeItem('nest_photo'); } }; r.readAsDataURL(b); }, 'image/webp', .86), first ? 1500 : 0);
+  };
   const roof = () => { if (d && SCN.season === 'snow') keep('nest_roof', [+Math.min(1, d.snow).toFixed(2), +Math.min(1, d.snowR).toFixed(2), Date.now()]); };
   /** His lamp burns brighter with everything done today. */
   const warm = n => { const k = new Date().toDateString(), w = read('nest_warm', {}), v = w.d === k ? w : { d: k, n: 0 }; if (n) { v.n += n; keep('nest_warm', v); } if (d) d.warm = Math.min(1, .3 + v.n * .07); return v.n; };
@@ -344,7 +352,7 @@ export async function start(app) {
     d.onFridge = k => { if (k === 'thud') { E.thud(); app.feel?.(18); } else if (k === 'look' && F.busy) { F.busy = false; clearTimeout(F.guard); F.till = Date.now() + 75000; if (today() && !visiting() && !app.busy() && scrollY < 200) door(F.mine); } };
     import('./domo-sound.js').then(m => { E = m.ears(d, app.snd, { on: () => app.hear(), visit: () => visiting() || !!F.el, near: () => visiting() || !!F.el || d.visible !== false && (Date.now() - touched < 6500 || d.act?.name === 'which'), waiting: () => app.waiting(), late: () => { const h = new Date().getHours(); return h > 21 || h < 8; }, tongue: speech, lang: () => app.ru ? 'ru' : 'en', word: w => A.word(w), wordy: () => A.wordy }); if (visiting() || heard) E.ready(); else if (app.sounds.on && !navigator.connection?.saveData) setTimeout(() => E.ready(), 3000); }).catch(e => console.warn('Domo makes no sounds:', e.message));
     d.run(); setTimeout(() => K.warm(false), 2500); setTimeout(() => G.lay().catch(e => console.warn('No finds today:', e.message)), 1600); setTimeout(() => peel().catch(() => 0), 4200); new IntersectionObserver(e => { seenStage = e[0].isIntersecting; if (!F.el) d.visible = seenStage; }).observe($('stage')); document.addEventListener('visibilitychange', () => document.hidden ? roof() : snowed()); addEventListener('pagehide', roof);
-    requestAnimationFrame(() => requestAnimationFrame(() => { body.classList.add('live'); if (today() && !d.act) act('wave'); if (SCN.ask) { const s = SCN.ask; SCN.ask = null; setTimeout(() => report(s.show && today()), 1700); } else if (SCN.sky !== 'clear') report(false); }));
+    requestAnimationFrame(() => requestAnimationFrame(() => { try { snap(true); } catch (e) { console.warn('No photo:', e.message); } body.classList.add('live'); if (today() && !d.act) act('wave'); if (SCN.ask) { const s = SCN.ask; SCN.ask = null; setTimeout(() => report(s.show && today()), 1700); } else if (SCN.sky !== 'clear') report(false); }));
     setInterval(() => {
       if (document.hidden) return; SCN.paint(); dot(); midnight(); G.turn(); C.stay(); A.turn(); O.look(); P5.lay();
       if (goal) setOff(); else if (d.dial?.on) return; // the minutes on his glass: one thing at a time
@@ -361,7 +369,7 @@ export async function start(app) {
       else if (d.fridge?.mode === 'stand' && !F.el && !F.busy && Date.now() > F.till) { if (today() && !visiting()) { if (quiet() && Date.now() - last > 4000) d.do('push'); } else d.fridge.set(false); }
       else if (C.look()) { ownAt = Math.max(ownAt, Date.now() + 16000); Z.wait(20000); }
       else if (visiting() && quiet() && Date.now() - last > 2400 && Q.whole()) { last = Date.now(); hush = last + 7000; act('love'); E.fx('twinkle', { v: .5 }); words(say('That was our whole day. See you tomorrow!', 'Вот и весь наш день. До завтра!')); room(); }
-      else if (!Z.look()) leisure();
+      else if (!Z.look()) { snap(); leisure(); }
       if (d.astray && !d.act && !press && Date.now() - last > 24000) d.home();
       if (SCN.time === 'night' && !Z.awake && !Z.asks && !d.sky?.live && Date.now() - last > (visiting() ? 75000 : 40000) && d.mood === 'idle' && !d.act && !d.fridge?.on) { if (visiting()) words(say('Good night!', 'Спокойной ночи!'), false); d.sleep(); }
     }, 1500);

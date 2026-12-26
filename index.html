@@ -942,7 +942,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke
 .ping{position:absolute;z-index:1;width:58px;height:20px;margin:-10px 0 0 -29px;border-radius:50%;border:2.5px solid rgba(255,255,255,.92);pointer-events:none;animation:ping .85s cubic-bezier(.2,.7,.3,1) forwards}@keyframes ping{from{transform:scale(.25);opacity:1}60%{opacity:.8}to{transform:scale(1.15);opacity:0}}
 #stage canvas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block;touch-action:pan-y;opacity:0;transition:opacity .4s}
 #stage img{position:absolute;left:50%;bottom:calc((330px - var(--h))*.115);height:100%;width:auto;max-width:none;transform:translateX(-50%);transition:opacity .4s}.peek #stage img{bottom:calc((212px - var(--h))*.115)}.visiting #stage img{left:0;bottom:0;width:100%;height:100%;transform:none;object-fit:contain;object-position:50% 100%}
-.live #stage canvas{opacity:1}.live #stage img{opacity:0}
+.live #stage canvas{opacity:1}.live #stage img{opacity:0}#stage img.own{left:0;bottom:0;width:100%;transform:none;filter:none}.live #stage img.own{transition:opacity 0s .4s}
 [data-time=morning] #stage img{filter:saturate(.9) hue-rotate(-4deg) brightness(.96)}
 /* Domo himself: a clear place to tap (talk) and hold (weather) until the living one takes over */
 .avatar{position:absolute;z-index:3;left:50%;bottom:22px;width:min(46%,190px);height:min(66%,210px);margin-left:8px;border-radius:50%;padding:0;background:none;box-shadow:none}
@@ -1302,9 +1302,17 @@ const SCN = (() => {
     remeasure() { again.forEach(clearTimeout); again = [60, 650].map(t => setTimeout(() => me.measure(document.querySelector('#sky img.on')), t)); },
     // What the family's settings and the forecast say; kept for the next opening.
     know(p) { know = Object.assign(know, p); try { const { demo, demoSky, preview, ...k } = know; localStorage.setItem('nest_scene', JSON.stringify(k)); } catch (e) {} me.paint(); },
+    // A photo of him from the last time, taken in scene.js: it is right as long as his clothes, the light and the window are the same. So he is there at once, just as he was.
+    key: k => [me.season, me.yule ? 1 : 0, me.time, me.sky, innerWidth, screen.height, k || ''].join(),
+    photo() {
+      try {
+        const read = k => JSON.parse(localStorage.getItem(k)) || {}, p = read('nest_photo'), w = read('nest_worn'), q = new Date(Date.now() - 18e6), asks = me.yule && q.getMonth() === 11 && q.getDate() === 31 && !(read('nest_eve').y >= q.getFullYear()); // on the last day of the year he has not made up his mind yet and wears nothing special
+        return p.key === me.key(asks || Math.floor((Date.now() - 36e5) / 864e5) - w.on > 1 ? '' : w.k) ? p.src : '';
+      } catch (e) { return ''; }
+    },
     // His picture until the living one takes over, and for good where 3D does not work: the big one on Today, the small one on the other pages.
     still() {
-      if (me.d || innerWidth >= 900) return; const i = $('still'), u = 'world/v1/wait-' + (B.classList.contains('peek') ? 'peek' : 'still') + (me.season === 'snow' ? innerWidth > 640 || innerWidth > innerHeight ? '-snow-wide' : '-snow' : '') + (/night|evening/.test(me.time) ? '-' + me.time : '') + '.webp'; // from 900 px the page has two columns and no stand-in
+      if (me.d || innerWidth >= 900) return; const i = $('still'), peek = B.classList.contains('peek'), own = peek ? '' : me.photo(), u = own || 'world/v1/wait-' + (peek ? 'peek' : 'still') + (me.season === 'snow' ? (me.yule ? '-yule' : '-snow') + (innerWidth > 640 || innerWidth > innerHeight ? '-wide' : '') : '') + (/night|evening/.test(me.time) ? '-' + me.time : '') + '.webp'; i.classList.toggle('own', !!own); // from 900 px the page has two columns and no stand-in
       if (i.getAttribute('src') !== u) { i.style.visibility = 'hidden'; i.onload = () => { i.style.visibility = ''; }; i.src = u; }
     },
     paint() {
@@ -9007,7 +9015,7 @@ function googleButton(el, link) {
 
 try { history.scrollRestoration = 'manual'; } catch (e) {} // Back closes a window; the page under it stays where it is
 // ---------- 🏠 the view with Domo: his files come once the page is usable, and nothing waits for them ----------
-const WORLD = {"three":"three-1cf3b209.js","domo-make":"domo-make-5bdda191.js","domo-shape":"domo-shape-da7b8990.js","domo-skin":"domo-skin-fc7bf85a.js","domo":"domo-91efccd0.js","domo-pace":"domo-pace-91efccd0.js","domo-arms":"domo-arms-91efccd0.js","domo-place":"domo-place-91efccd0.js","domo-light":"domo-light-91efccd0.js","domo-snow":"domo-snow-91efccd0.js","scene":"scene-91efccd0.js"}; // written by tools/build-world.mjs
+const WORLD = {"three":"three-1cf3b209.js","domo-make":"domo-make-5bdda191.js","domo-shape":"domo-shape-da7b8990.js","domo-skin":"domo-skin-fc7bf85a.js","domo":"domo-c80a272e.js","domo-pace":"domo-pace-c80a272e.js","domo-arms":"domo-arms-c80a272e.js","domo-place":"domo-place-c80a272e.js","domo-light":"domo-light-c80a272e.js","domo-snow":"domo-snow-c80a272e.js","scene":"scene-c80a272e.js"}; // written by tools/build-world.mjs
 function startWorld() {
   if (startWorld.on || !WORLD.scene) return; startWorld.on = 1;
   const go = () => {
