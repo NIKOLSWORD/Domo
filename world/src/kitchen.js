@@ -37,7 +37,7 @@ const CLOSED = 6 * 36e5;
 
 export function kitchen(app, ask) {
   const { $, store, esc, say } = app, body = document.body, calm = ask.calm, still = () => { try { return JSON.parse(store.get('nest_cook')); } catch { return null; } };
-  let S = null, on = false, el = null, lock = null, wait = 0, rings = 0, spoke = 0, fade = 0, shown = '', from = 0, scroll = 0, focus = null, plan = [], heard = false;
+  let S = null, on = false, el = null, wait = 0, rings = 0, spoke = 0, fade = 0, shown = '', from = 0, scroll = 0, focus = null, plan = [], heard = false;
   const keep = () => { if (S) { S.on = Date.now(); S.ring = alarms(); store.set('nest_cook', JSON.stringify(S)); } else localStorage.removeItem('nest_cook'); };
   const clock = ms => { const s = max(0, ceil(ms / 1000)), h = floor(s / 3600), m = String(floor(s / 60) % 60), q = String(s % 60).padStart(2, '0'); return h ? `${h}:${m.padStart(2, '0')}:${q}` : `${m}:${q}`; };
   const long = s => { const h = floor(s / 3600), m = floor(s % 3600 / 60), q = s % 60; return [h && say(`${h} h`, `${h} ч`), m && say(`${m} min`, `${m} мин`), q && say(`${q} sec`, `${q} сек`)].filter(Boolean).join(' '); };
@@ -130,10 +130,10 @@ export function kitchen(app, ask) {
     if (el) return; el = document.createElement('section'); el.className = 'cook'; el.id = 'cook'; el.setAttribute('aria-label', say('Cook with Domo', 'Готовим с Домо'));
     el.innerHTML = `<div><div class="ck-b" role="img"></div><div class="ck-h"><div><h2></h2><b></b></div><button type="button" class="ck-g" data-ck="all">${say('All here', 'Всё есть')}</button><button type="button" class="ck-g" data-ck="list" aria-label="${say('Ingredients', 'Продукты')}">${ICO.list}<span>${say('Ingredients', 'Продукты')}</span></button><button type="button" class="ck-g ck-i" data-ck="read" aria-label="${say('Read aloud', 'Читать вслух')}">${ICO.loud}</button></div><div class="ck-c" aria-live="polite"></div><div class="ck-ts"></div><div class="ck-go"><button type="button" class="btn" data-ck="back">${say('Back', 'Назад')}</button><button type="button" class="btn main" data-ck="next"></button></div></div>`; body.append(el); void el.offsetWidth;
     addEventListener('pointerdown', () => { hand = Date.now(); const d = ask.d(); if (d) d.slow = false; }, { passive: true, capture: true }); el.addEventListener('click', tap); const c = el.querySelector('.ck-c'); c.addEventListener('pointerdown', down); addEventListener('pointermove', move, { passive: true }); addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('resize', () => on && setTimeout(fit, 80)); addEventListener('keydown', e => { if (!on || app.busy() || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1); });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (S) turn(); if (on) awake(); } });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (S) turn(); } });
   }
   /** The screen stays on as long as the recipe is open. Not every phone allows it. */
-  const awake = async () => { try { if (!navigator.wakeLock || lock && !lock.released) return; lock = await navigator.wakeLock.request('screen'); if (!on) sleep(); else if (S?.at < 1) words(say('The screen stays on.', 'Экран не погаснет.')); } catch { lock = null; } }, sleep = () => { const l = lock; lock = null; l?.release?.().catch?.(() => 0); };
+  const awake = async () => { const q = await app.awake(true); if (!on) sleep(); else if (q && S?.at < 1) words(say('The screen stays on.', 'Экран не погаснет.')); }, sleep = () => app.awake(false);
 
   return {
     get on() { return on; }, get busy() { return !!S; }, title: () => S?.title || '',

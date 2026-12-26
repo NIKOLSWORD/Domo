@@ -48,6 +48,8 @@ export class Rays {
   heed(g, who, high = .35) { const G = [].concat(g), L = { g: G[0], who, high, fire: { value: V() }, tint: { value: V(1, 1, 1) }, to: { value: V(-.9, .1, .42) }, edge: { value: V() } }; for (const o of G) o.traverse(m => { const u = m.material?.uniforms; if (u?.uFire === AIR.uFire) { u.uFire = L.fire; u.uFireAt = L.to; u.uEdge = L.edge; if (u.uTint === AIR.uTint) u.uTint = L.tint; } }); this.own.push(L); return L; }
   /** The lamp as somebody at a place sees it: from where, and how strongly (1 where Domo usually stands). */
   warm(o, to, from, n) { const l = this.U.uLamp.value, v = this.q.set(l.x - o.x, l.y - o.y, l.z - o.z), f = v.length(), k = min(2.4, 5.7 / (f * f + .6)); v.multiplyScalar(1 / f); const s = from === undefined ? 1 : this.open(o, v, f, l.w, from, n, this.few); to.set(v.x, v.y, v.z + .42).normalize(); return k * s; }
+  /** The candles on his cake shine on everybody near them; their light joins that of the lamp, from wherever it is stronger. */
+  candles(o, to, s) { const C = this.candle; if (!C || C.k < .01) return s; const v = this.q.set(C.at.x - o.x, C.at.y - o.y, C.at.z - o.z), f = v.length(), k = C.k * min(1.1, 1.24 / (f * f + .7)); s *= 1 - .6 * C.k; /* beside so many candles the lamp seems weaker */ v.set(v.x / f, v.y / f, v.z / f + .2).normalize(); to.multiplyScalar(s).addScaledVector(v, k); const n = to.length() || 1; to.multiplyScalar(1 / n); return max(n, .8 * (s + k)); }
   /** Who stands where at this moment. */
   gather() {
     const at = this.where || (this.where = {}), mark = (k, f) => { const n = this.n; f(); at[k] = [n, this.n]; };
@@ -73,8 +75,8 @@ export class Rays {
   /** Before every picture. `lamp`: how bright it burns, 0 to 1 and a little over while it flickers. */
   step(lamp) {
     const d = this.d, U = this.U, L = d.post; this.gather(); U.uDark.value = this.hour.dark * (.18 + .82 * (d.sky?.dull ?? 1) ** 1.3); U.uGlow.value = lamp; if (L?.g) { const l = L.now || L.light, a = U.uLamp.value; a.x = AT[0] + l[0]; a.y = max(.5, L.g.position.y + l[1]); a.z = AT[2] + l[2]; }
-    const F = this.fire || 0, c = this.aim, sh = this.hour.dark * (d.sky?.dull ?? 1), o = d.root.position; c.set(o.x, o.y + 1.25, o.z); AIR.uFire.value.set(1, .7, .3).multiplyScalar(F * this.warm(c, AIR.uFireAt.value));
-    for (const L of this.own) { if (!L.g.visible) continue; L.g.getWorldPosition(c); c.y += L.high; const [a, b] = this.where[L.who] || [0, 0], s = this.open(c, this.at, 9, .2, a, b); L.fire.value.set(1, .7, .3).multiplyScalar(F * this.warm(c, L.to.value, a, b)); L.tint.value.copy(AIR.uTint.value).multiplyScalar(1 - .5 * sh * (1 - s)); L.edge.value.copy(AIR.uEdge.value).multiplyScalar(s); }
+    const F = this.fire || 0, c = this.aim, sh = this.hour.dark * (d.sky?.dull ?? 1), o = d.root.position; c.set(o.x, o.y + 1.25, o.z); AIR.uFire.value.set(1, .7, .3).multiplyScalar(this.candles(c, AIR.uFireAt.value, F * this.warm(c, AIR.uFireAt.value)));
+    for (const L of this.own) { if (!L.g.visible) continue; L.g.getWorldPosition(c); c.y += L.high; const [a, b] = this.where[L.who] || [0, 0], s = this.open(c, this.at, 9, .2, a, b); const lamp = F * this.warm(c, L.to.value, a, b); L.fire.value.set(1, .7, .3).multiplyScalar(L.after ? lamp : this.candles(c, L.to.value, lamp)); L.tint.value.copy(AIR.uTint.value).multiplyScalar(1 - .5 * sh * (1 - s)); L.edge.value.copy(AIR.uEdge.value).multiplyScalar(s); L.after?.(L); }
   }
 }
 /** What a costume adds to his outline: on his head or body, from here to there. */

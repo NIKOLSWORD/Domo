@@ -2,7 +2,7 @@
 // On the button that leads there a dot says that something waits. Only the days on which something was done are counted, on this phone (nest_day).
 import { dayOf } from './finds.js';
 
-const KINDS = { gift: [0, 'Presents under the tree', 'Подарки под ёлкой', 'gft'], find: [0, 'The find of the day', 'Находка дня'], abc: [1, 'Letters', 'Буквы'], word: [2, 'Words', 'Слова'], treat: [3, 'A treat for Domo', 'Угощение для Домо'], tree: [4, 'Our tree', 'Наше дерево'], talk: [0, 'Our day', 'Наш день', 'tlk'] };
+const KINDS = { cake: [0, 'The cake', 'Праздничный торт', 'cke'], gift: [0, 'Presents under the tree', 'Подарки под ёлкой', 'gft'], find: [0, 'The find of the day', 'Находка дня'], abc: [1, 'Letters', 'Буквы'], word: [2, 'Words', 'Слова'], treat: [3, 'A treat for Domo', 'Угощение для Домо'], tree: [4, 'Our tree', 'Наше дерево'], talk: [0, 'Our day', 'Наш день', 'tlk'] };
 
 /** `ask.state()`: how much waits of each kind, 0 when it is done, null when it is not part of the day. */
 export function daily(app, ask) {

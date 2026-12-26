@@ -1,6 +1,6 @@
 # Domo's sounds
 
-Everything Domo plays is in `world/s1/`, and what came later in `world/s3/` to `world/s12/`. Apart from his sentences (`s6`) these are packs, each one MP3 with many short sounds. `SND.at.ui` in `index.html` and `MAP` in
+Everything Domo plays is in `world/s1/`, and what came later in `world/s3/` to `world/s13/`. Apart from his sentences (`s6`) these are packs, each one MP3 with many short sounds. `SND.at.ui` in `index.html` and `MAP` in
 `world/src/domo-sound.js` say where each sound begins and how long it is (seconds). Every pack starts with a click, so the app can
 measure where a phone's decoder really starts. The three `voice-*.wav` files are the short signals of the microphone.
 
@@ -17,6 +17,7 @@ measure where a phone's decoder really starts. The three `voice-*.wav` files are
 | `paper` (`s10`) | "Domo News": shaken open, two page turns, folded up, and the rolled-up one that he catches in the morning | before Domo or the cat reads it |
 | `cook` (`s11`) | the kitchen: the timer that rings, the knife on the board, things set down, a splash in the soup, the whisk, the spoon on the rim, fingers that wait, the lid | with the first timer or at the stove |
 | `hug` (`s12`) | a hug from the family: a heart that floats down, is caught and glows, felt that is squeezed, a heart that flies off, and what Domo hums while he holds you | before he brings a hug or sends one |
+| `cake` (`s13`) | the birthday cake: a waltz of our own with music box and "la la la", a match, a candle that catches, one that goes out, Domo's long breath | when somebody lights the cake |
 | `cat` (`s7`) | the cat's purr, two stretches that lie over each other as long as it lasts, and its four trills | with the 3D Domo |
 | `abc-en`, `abc-ru` (`s5`) | the letters, one after the other, in Domo's speaking voice | when a letter is near |
 | `say-en`, `say-ru` (`s5`) | the words of the word game | with the word game |
@@ -57,6 +58,8 @@ are not in this repository. Timer, splash, spoon, lid and fingers are computed. 
 `SND=<folder> VOC=<folder with the recordings> python3 speech.py abc [en|ru]` writes the letters and words, `… speech.py talk [en|ru]` the sentences of
 `lines.json`. The recordings are not in this repository. The voice is made small by moving its pitch and its mouth apart (`VOICE`, `STEADY`, `CLEAR`), so the words stay clear.
 `SND=<folder> python3 hug.py` writes `world/s12/hug.mp3` and the times for `MAP.hug`. Everything in it is computed.
+
+`SND=<folder> python3 cake.py` writes `world/s13/cake.mp3` and the times for `MAP.cake`. The waltz (eight bars, melody and basses in `SONG` and `BASS`) and the candle's note are computed; match, puff and breath start from three ElevenLabs sound effects (`match-c`, `breath-b`, `breath-c` in `<folder>/cake`), made for Domo.
 A changed sound after a release goes into a new folder (next: `world/s13/`): phones keep the files of a folder for good.
 Every sound needs a name of its own across all packs: `node tools/build-world.mjs` stops when two packs use the same one.
 
