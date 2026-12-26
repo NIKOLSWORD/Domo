@@ -123,7 +123,7 @@ export class Abc {
   }
   /** May it be seen right now? It ducks away when somebody needs its place. */
   room(h) {
-    const d = this.d, q = h.is, a = d.act?.name; if (/peek|cup|ball/.test(d.framed) || a === 'wx' || a === 'change' || a === 'which' || d.solo || this.game || this.word || q.pole && !d.post) return false;
+    const d = this.d, q = h.is, a = d.act?.name; if (/peek|cup|ball|cook/.test(d.framed) || a === 'wx' || a === 'change' || a === 'which' || a === 'hug' || a === 'kitchen' || d.solo || this.game || this.word || q.pole && !d.post) return false;
     if (q.on) return !d.wear.suit && !d.wear.party && !d.slip && !(d.over > .05) && a !== 'lift' && a !== 'tumble' && d.mood !== 'sleep'; if (q.fly) return !(d.gust > .3) && !d.house?.g?.is?.air; const near = (x, z, r) => hypot(x - h.p.x, z - h.p.z) < r + q.far; if (!q.far) return true;
     if (a !== 'learn' && near(d.s.px || 0, d.s.pz || 0, .66 + .8 * (d.cut.wide || 0)) || d.astray && near(d.at.x, d.at.z, .7)) return false; const C = d.sky?.cat, G = d.house?.g; if (C?.g.visible && near(C.at.x, C.at.z, .24) || G?.g?.visible && near(G.at.x, G.at.z, .2)) return false; const S = d.sky?.mind; return !(S?.toy && h.where === 'front') && !(d.fridge?.mode && d.fridge.mode !== 'gone' && d.fridge.mode !== 'stand' && h.where === 'behind');
   }

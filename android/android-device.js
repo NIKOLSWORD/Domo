@@ -77,10 +77,21 @@ function syncAndroidReminders() {
       if (+date > now) alarms.push({id:'d:'+item.id+':'+(+date), at:+date, text:String(item.name || "").slice(0,160)});
     }
   }
+  try { for (const t of JSON.parse(localStorage.getItem('nest_cook')).ring) if (t.at > now) alarms.push(t); } catch (_) {} // the kitchen timers: nothing is cooking, nothing to add
   const data = JSON.stringify(alarms.sort((a,b) => a.at - b.at).slice(0,150));
   if (data === lastAndroidAlarms) return;
   lastAndroidAlarms = data;
   AndroidDevice.syncReminders(data);
+}
+
+/** Can a kitchen timer ring while Domo is closed? */
+window.domoRings = () => AndroidDevice.notificationsEnabled();
+
+/** A notification was tapped: a kitchen timer that has just rung leads back to the stove, everything else to the reminders. */
+function androidOpenReminder(tries = 40) {
+  let rang = false; try { rang = JSON.parse(localStorage.getItem('nest_cook')).timers.some(t => t.end < Date.now() + 5000 && t.end > Date.now() - 9e5); } catch (_) {}
+  if (!rang) return goTab('rem');
+  const stove = SCN.go && SCN.go.cooks; if (stove) return stove.open(); if (tries > 0) setTimeout(androidOpenReminder, 250, tries - 1);
 }
 
 let clearAndroidReminders = function () {
@@ -101,7 +112,7 @@ window.domoNativeEvent = kind => {
     void restoreWakeOnOpen();
     androidApplyUpdate(false);
   } else if (kind === 'reminders') {
-    if (S && !S.needsSetup) goTab('rem');
+    if (S && !S.needsSetup) androidOpenReminder();
     else pendingReminderRoute = true;
   } else if (kind === 'update-ready') {
     updateReady = true;

@@ -78,7 +78,7 @@ export function fridge(app, ask) {
   
   let R = null, meal = 0, view, box, card, him, bubble, back, raf = 0, born = 0, down = false, mute = 0, times = 0, tick = 0, key = '', L = [], sel = null, sayT = 0, place = null; const leaf = {};
   const el = (cls, html = '', tag = 'div') => Object.assign(document.createElement(tag), { className: cls, innerHTML: html }), q = s => R.querySelector(s), wide = () => innerWidth >= 900 || innerWidth >= 740 && innerHeight <= 520, OPEN = () => wide() ? 116 : 94, can = a => app.can(a);
-  const notes = () => (app.S?.notes || []).slice().sort((a, b) => b.ts - a.ts);
+  const notes = () => (app.S?.notes || []).filter(n => !app.hugs.is(n)).sort((a, b) => b.ts - a.ts);
   { const s = document.createElement('style'); s.textContent = LOOK; document.head.append(s); window.rowGaps?.(s.sheet); }
   /** The pictures come while nobody waits: first the doors, then what is behind them. */
   const warm = all => (all ? ['cooler-up', 'cooler-low', 'cooler-open', 'cooler-up-in', 'cooler-low-in', 'food'] : ['cooler-up', 'cooler-low']).map(n => { const i = new Image(); i.src = AT + n + '.webp'; return i.decode?.().catch(() => 0); });

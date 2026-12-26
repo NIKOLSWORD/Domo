@@ -24,7 +24,7 @@ def world():
     d = .16; f = sweep(d, 500, 2100, .8, 1.6); t = T_(.09); H['lid'] = mixat([(0, .45 * f / np.abs(f).max()), (.12, .9 * np.sin(2 * pi * np.cumsum(240 + 420 * (t / .09) ** 1.5) / SR) * np.sin(pi * t / .09) ** .7), (.125, .8 * felt(170, .08)), (.15, .3 * bp(nz(.3), 1300, 5200) * np.exp(-T_(.3) * 14) * np.interp(np.arange(int(.3 * SR)), np.linspace(0, int(.3 * SR), 40), Q.uniform(.1, 1, 40)))])
     # a small golden bell on a ribbon
     ding = lambda v, k=1: modes([(2350 * k, .62, 1), (2362 * k, .5, .5), (3870 * k, .32, .42), (5960 * k, .16, .2), (8100 * k, .07, .1)], .7, .0008) * v
-    H['jingle'] = lp(mixat([(0, ding(.9)), (.085, ding(.5, 1.004)), (.19, ding(.75)), (.29, ding(.38, 1.006)), (.43, ding(.5)), (.6, ding(.22, 1.003))]), 8200)
+    H['bells'] = lp(mixat([(0, ding(.9)), (.085, ding(.5, 1.004)), (.19, ding(.75)), (.29, ding(.38, 1.006)), (.43, ding(.5)), (.6, ding(.22, 1.003))]), 8200)
     # a sparkler: fine dry crackle over a breath of hiss; its end runs into its beginning
     d = 3.0; n = int(d * SR); y = np.zeros(n + SR // 4)
     for i in range(520):

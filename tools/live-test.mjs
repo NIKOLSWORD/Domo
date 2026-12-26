@@ -91,6 +91,7 @@ const tests = {
   async 'an answer that got lost does not pay a bill twice'(g, s) {
     const anna = await new Phone(s, 'u1').open(), before = g.data.expenses.length; g.fail('fin', 'lost'); await anna.change('fin', { op: 'bill_paid', data: { id: 32 } }); is('paid at once', anna.S.money.bills.find(b => b.id === 32).paid);
     await until('settled', async () => !(await anna.ask()).waiting.length); is('one expense', g.data.expenses.length === before + 1); is('still paid', anna.S.money.bills.find(b => b.id === 32).paid);
+    for (const [to, cid] of [['Mark', 'cid-hug-1'], ['Lena', 'cid-hug-2'], ['', 'cid-hug-3']]) await anna.change('note_add', { text: '🤗', to }, cid); await until('settled', async () => !(await anna.ask()).waiting.length); is('three hugs, one for each', g.data.notes.filter(n => n.text === '🤗').map(n => n.to || '-').sort().join() === '-,Lena,Mark', g.data.notes);
     g.fail('note_add', 'lost'); await anna.change('note_add', { text: 'Call me' }); await until('settled', async () => !(await anna.ask()).waiting.length); is('one note', g.data.notes.filter(n => n.text === 'Call me').length === 1);
     g.fail('place_rem_add', 'lost'); await anna.change('place_rem_add', { text: 'Stamps', place: 'work' }); await until('settled', async () => !(await anna.ask()).waiting.length); is('one reminder', g.data.placeRems.filter(r => r.text === 'Stamps').length === 1);
   },

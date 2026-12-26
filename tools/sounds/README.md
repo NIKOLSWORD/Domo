@@ -1,6 +1,6 @@
 # Domo's sounds
 
-Everything Domo plays is in `world/s1/`, and what came later in `world/s3/` to `world/s10/`. Apart from his sentences (`s6`) these are packs, each one MP3 with many short sounds. `SND.at.ui` in `index.html` and `MAP` in
+Everything Domo plays is in `world/s1/`, and what came later in `world/s3/` to `world/s12/`. Apart from his sentences (`s6`) these are packs, each one MP3 with many short sounds. `SND.at.ui` in `index.html` and `MAP` in
 `world/src/domo-sound.js` say where each sound begins and how long it is (seconds). Every pack starts with a click, so the app can
 measure where a phone's decoder really starts. The three `voice-*.wav` files are the short signals of the microphone.
 
@@ -15,6 +15,8 @@ measure where a phone's decoder really starts. The three `voice-*.wav` files are
 | `road` (`s8`) | the way to work: his little car, its horn and the brakes | before he shows the minutes |
 | `yule` (`s9`) | the holidays: presents that rattle, a lid coming off, the golden bell on the Christmas tree, sparklers, "nooo" and "ho ho ho" | from the first to the last day of the holidays |
 | `paper` (`s10`) | "Domo News": shaken open, two page turns, folded up, and the rolled-up one that he catches in the morning | before Domo or the cat reads it |
+| `cook` (`s11`) | the kitchen: the timer that rings, the knife on the board, things set down, a splash in the soup, the whisk, the spoon on the rim, fingers that wait, the lid | with the first timer or at the stove |
+| `hug` (`s12`) | a hug from the family: a heart that floats down, is caught and glows, felt that is squeezed, a heart that flies off, and what Domo hums while he holds you | before he brings a hug or sends one |
 | `cat` (`s7`) | the cat's purr, two stretches that lie over each other as long as it lasts, and its four trills | with the 3D Domo |
 | `abc-en`, `abc-ru` (`s5`) | the letters, one after the other, in Domo's speaking voice | when a letter is near |
 | `say-en`, `say-ru` (`s5`) | the words of the word game | with the word game |
@@ -50,9 +52,13 @@ are not in this repository. The whistle, the wool, the bowl, the beaks and the s
 not in this repository. The purr's low hum is lifted into what a phone's speaker can play, and its beat is evened out only as far as a cat still sounds like a cat.
 `SND=<folder> python3 paper.py` writes `world/s10/paper.mp3` and the times for `MAP.paper`. It needs the folder `paper/` with the generated takes below; they
 are not in this repository. (Paper that is only computed, thousands of tiny clicks, sounds like a fire.)
+`SND=<folder> python3 cook.py` writes `world/s11/cook.mp3` and the times for `MAP.cook`. It needs the folder `cook/` with the generated takes below; they
+are not in this repository. Timer, splash, spoon, lid and fingers are computed. (Computed simmering sounds like a drum machine, so the soup is silent.)
 `SND=<folder> VOC=<folder with the recordings> python3 speech.py abc [en|ru]` writes the letters and words, `… speech.py talk [en|ru]` the sentences of
 `lines.json`. The recordings are not in this repository. The voice is made small by moving its pitch and its mouth apart (`VOICE`, `STEADY`, `CLEAR`), so the words stay clear.
-A changed sound after a release goes into a new folder (next: `world/s11/`): phones keep the files of a folder for good.
+`SND=<folder> python3 hug.py` writes `world/s12/hug.mp3` and the times for `MAP.hug`. Everything in it is computed.
+A changed sound after a release goes into a new folder (next: `world/s13/`): phones keep the files of a folder for good.
+Every sound needs a name of its own across all packs: `node tools/build-world.mjs` stops when two packs use the same one.
 
 ## Where the sounds come from
 
@@ -65,6 +71,7 @@ Generated with the family's own ElevenLabs plan (`eleven_text_to_sound_v3`), the
 the cat (a short friendly chirrup, a tiny sneeze, a squeaky yawn, lapping water), wings taking off, a duckling's peeps and its hop into a puddle,
 a tree frog's ribbit, a wet nose sniffing, a ball rolling over dry leaves, a rabbit nibbling a carrot, two owls.
 By `paper.py`: a newspaper that is folded together, a page that crinkles while it is turned, and a rolled-up paper that smacks softly into a palm.
+By `cook.py`: a small knife that slices a raw carrot on a wooden board, and a hand whisk in a ceramic bowl.
 By `cat.py`: a relaxed cat purring close to the microphone, and a cat's short friendly trills. (The first purr came from a recording of a person snoring, and sounded like one.)
 
 Real recordings, all CC0 or public domain:

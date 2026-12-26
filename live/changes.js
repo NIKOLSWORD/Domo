@@ -166,7 +166,7 @@ const QUICK = (() => {
       }
       case 'date_del': return set({ dates: (S.dates || []).filter(e => e.id !== d.id) });
       case 'note_add': { const text = cut(d.text, 200), to = /^(everyone|all|все|всем)$/i.test(d.to || '') ? '' : cut(d.to, 40), L = S.notes || [];
-        return !sees(S, 'notes') || L.some(n => n.id === c.id || (n.text === text && n.ts >= at - 6e4)) ? S : set({ notes: L.concat({ id: c.id, by: who, uid: '', to: to && view.name(to), text, ts: at }).slice(-12) }); }
+        return !sees(S, 'notes') || L.some(n => n.id === c.id || (n.text === text && n.ts >= at - 6e4 && low(n.to) === low(to && view.name(to)))) ? S : set({ notes: L.concat({ id: c.id, by: who, uid: '', to: to && view.name(to), text, ts: at }).slice(-12) }); }
       case 'note_del': return set({ notes: (S.notes || []).filter(n => n.id !== d.id) });
       case 'fin': return S.money ? set(changeBills(S, c, who)) : S;
     }
@@ -194,11 +194,13 @@ const QUICK = (() => {
   }
   /** Sending these twice would do them twice at Google: look first whenever it is not certain what happened. */
   const once = c => c.action === 'note_add' || c.action === 'place_rem_add' || isPaid(c);
+  /** The same words can go to two people: is this note for somebody else than the one asked for? Google may write a name another way, so only names of the family count. */
+  const other = (S, n, to) => { const all = /^(everyone|all|все|всем)$/i, L = (S.household?.members || []).map(low), a = low(n.to), b = all.test(to || '') ? '' : low(to); return a !== b && (!a || L.includes(a)) && (!b || L.includes(b)); };
   /** Has Google already done it? S: what Google says now. c.had: what was there before the change was made. */
   function there(S, c) {
     if (isPaid(c)) return !!S.money?.bills.find(b => b.id === bill(c).id)?.paid;
     const d = c.data, text = cut(d.text, 200), added = L => (L || []).filter(x => !c.had?.includes(x.id) && x.text === text);
-    return c.action === 'note_add' ? added(S.notes).length > 0 : c.action === 'place_rem_add' && added(S.placeReminders).some(r => low(r.place) === low(cut(d.place, 40)));
+    return c.action === 'note_add' ? added(S.notes).some(n => !other(S, n, d.to)) : c.action === 'place_rem_add' && added(S.placeReminders).some(r => low(r.place) === low(cut(d.place, 40)));
   }
   /** Compared with what Google says now: 'ok': send it. 'done': it is there already. 'clash': somebody has changed the same thing meanwhile, and theirs stays. */
   function fits(S, c) {
@@ -230,7 +232,7 @@ const QUICK = (() => {
       const left = fresh(before.items, after.items), rest = [];
       c.rows.forEach(r => { if (!isTemp(r.id)) return; const named = x => low(x.n) === low(r.n), i = left.findIndex(named), old = i < 0 && (after.items || []).find(named); if (i >= 0) take(r.id, left.splice(i, 1)[0]); else if (old) take(r.id, old); else rest.push(r); });
       rest.forEach(r => take(r.id, left.shift())); // shown in another language than it was typed in: by order
-    } else if (c.action === 'note_add') { const text = cut(c.data.text, 200); take(c.id, (after.notes || []).filter(n => n.text === text && !c.had?.includes(n.id)).pop() || fresh(before.notes, after.notes).pop()); }
+    } else if (c.action === 'note_add') { const text = cut(c.data.text, 200); take(c.id, (after.notes || []).filter(n => n.text === text && !c.had?.includes(n.id) && !other(after, n, c.data.to)).pop() || fresh(before.notes, after.notes).pop()); }
     else if (c.action === 'place_rem_add') { const text = cut(c.data.text, 200); take(c.id, (after.placeReminders || []).filter(x => x.text === text && !c.had?.includes(x.id)).pop() || fresh(before.placeReminders, after.placeReminders).pop()); }
     else if (c.action === 'date_save') { const x = c.data.data; take(c.id, (after.dates || []).find(e => low(e.name) === low(x.name) && e.kind === dateKind(x)) || fresh(before.dates, after.dates)[0]); }
     else if (c.action === 'fin' && c.data.op === 'bill_save') take(c.id, billNamed(after.money?.bills || [], bill(c).name) || fresh(before.money?.bills, after.money?.bills)[0]);

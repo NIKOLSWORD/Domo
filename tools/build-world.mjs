@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 const PIC = 'v1', src = 'world/src/', out = 'world/';
 const SOLO = ['three', 'domo-make', 'domo-shape', 'domo-skin'];              // big, change rarely: one hash each
-const GROUP = ['domo', 'domo-pace', 'domo-arms', 'domo-place', 'domo-light', 'domo-snow', 'domo-food', 'domo-snack', 'domo-wear', 'domo-work', 'domo-sky', 'domo-cat', 'domo-pal', 'domo-kitty', 'domo-forms', 'domo-soft', 'domo-beasts', 'domo-guests', 'domo-fridge', 'domo-sound', 'domo-play', 'domo-hobby', 'domo-finds', 'domo-grow', 'domo-tree', 'domo-letters', 'domo-talk', 'domo-out', 'domo-cart', 'domo-road', 'domo-yule', 'domo-gift', 'domo-eve', 'domo-card', 'domo-paper', 'dress', 'card', 'gifts', 'cart', 'tongue', 'aloud', 'talk', 'finds', 'grow', 'guests', 'letters', 'tree', 'today', 'cooler', 'paper', 'scene']; // import each other in circles: one hash together
+const GROUP = ['domo', 'domo-pace', 'domo-arms', 'domo-place', 'domo-light', 'domo-snow', 'domo-food', 'domo-snack', 'domo-wear', 'domo-work', 'domo-sky', 'domo-cat', 'domo-pal', 'domo-kitty', 'domo-forms', 'domo-soft', 'domo-beasts', 'domo-guests', 'domo-fridge', 'domo-sound', 'domo-play', 'domo-hobby', 'domo-finds', 'domo-grow', 'domo-tree', 'domo-letters', 'domo-talk', 'domo-out', 'domo-cart', 'domo-road', 'domo-yule', 'domo-gift', 'domo-eve', 'domo-card', 'domo-paper', 'domo-cook', 'kitchen', 'domo-hug', 'hug', 'dress', 'card', 'gifts', 'cart', 'tongue', 'aloud', 'talk', 'finds', 'grow', 'guests', 'letters', 'tree', 'today', 'cooler', 'paper', 'scene']; // import each other in circles: one hash together
 const hash = s => createHash('sha256').update(s).digest('hex').slice(0, 8), text = {}, name = {};
 for (const n of [...SOLO, ...GROUP]) text[n] = readFileSync(src + n + '.js', 'utf8').replace(/\r\n/g, '\n');
 // pictures are found next to the scripts, wherever the page itself is
@@ -17,6 +17,7 @@ once('domo-place', '`p-${kind}.webp`', '`${new URL(\'' + PIC + '/\', import.meta
 once('domo-soft', '`coat-${name}.webp`', '`${new URL(\'' + PIC + '/\', import.meta.url).href}coat-${name}.webp`');
 once('domo', "'food2.webp'", `new URL('${PIC}/food2.webp', import.meta.url).href`);
 once('domo-cart', "'list2.webp'", `new URL('${PIC}/list2.webp', import.meta.url).href`);
+once('domo-cook', "'list2.webp'", `new URL('${PIC}/list2.webp', import.meta.url).href`);
 once('cooler', "const AT = './';", `const AT = new URL('${PIC}/', import.meta.url).href;`);
 const link = s => s.replace(/(['"])\.\/([\w-]+)\.js\1/g, (m, q, n) => { if (!name[n]) throw Error('unknown file ' + n); return `${q}./${name[n]}${q}`; });
 for (const n of SOLO) { if (/['"]\.\//.test(text[n].slice(0, 2000)) && /^\s*import /m.test(text[n].slice(0, 2000))) throw Error(n + ' imports something: it cannot stand alone'); name[n] = `${n}-${hash(text[n])}.js`; }
@@ -24,6 +25,8 @@ const together = hash(GROUP.map(n => text[n]).join('\0') + SOLO.map(n => name[n]
 for (const n of GROUP) name[n] = `${n}-${together}.js`;
 for (const n of GROUP) { const m = text[n].match(/.{0,40}(?:\|\||&&|\?\?)=.{0,20}/); if (m) throw Error(`${n}: phones with a browser from 2020 cannot read "${m[0]}": write a || (a = b)`); }
 for (const n in text) { const r = spawnSync(process.execPath, ['--input-type=module', '--check', '-'], { input: text[n], encoding: 'utf8' }); if (r.status) throw Error(`${n}.js does not run:\n${r.stderr.split('\n').slice(0, 5).join('\n')}`); }
+// Every sound has a name of its own: with two of the same name only the later one would ever be heard.
+{ const s = text['domo-sound'], i = s.indexOf('const MAP = ') + 12, M = new Function('return ' + s.slice(i, s.indexOf('}};', i) + 2))(), seen = {}; for (const p in M) for (const n in M[p]) { if (seen[n]) throw Error(`two sounds are called "${n}": in ${seen[n]} and in ${p}`); seen[n] = p; } }
 const keep = new Set(Object.values(name));
 // The files of the version that is live now stay on the site one more release: a page that is still open may ask for one of them later.
 const live = ['origin/main', 'HEAD'].map(v => spawnSync('git', ['show', v + ':sw.js'], { encoding: 'utf8' })).map(r => r.status ? '' : r.stdout).join('\n');
