@@ -374,7 +374,7 @@ export async function start(app) {
       else if (d.fridge?.mode === 'stand' && !F.el && !F.busy && Date.now() > F.till) { if (today() && !visiting()) { if (quiet() && Date.now() - last > 4000) d.do('push'); } else d.fridge.set(false); }
       else if (C.look()) { ownAt = Math.max(ownAt, Date.now() + 16000); Z.wait(20000); }
       else if (visiting() && quiet() && Date.now() - last > 2400 && Q.whole()) { last = Date.now(); hush = last + 7000; act('love'); E.fx('twinkle', { v: .5 }); words(say('That was our whole day. See you tomorrow!', 'Вот и весь наш день. До завтра!')); room(); }
-      else if (!Z.look()) { snap(); leisure(); }
+      else if (!Z.look()) { snap(); if (!Z.near) leisure(); }
       if (d.astray && !d.act && !press && Date.now() - last > 24000) d.home();
       if (SCN.time === 'night' && !Z.awake && !Z.asks && !d.sky?.live && Date.now() - last > (visiting() ? 75000 : 40000) && d.mood === 'idle' && !d.act && !d.fridge?.on) { if (visiting()) words(say('Good night!', 'Спокойной ночи!'), false); d.sleep(); }
     }, 1500);

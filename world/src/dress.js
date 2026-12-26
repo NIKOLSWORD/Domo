@@ -48,7 +48,9 @@ export function dresser(app, ask) {
     try { ask.touch(); await Promise.race([Promise.all([d.eves(), ask.load('yule')]), new Promise(ok => setTimeout(ok, 4000))]); await d.eves(); new Image().src = 'world/v1/wear2.webp'; if (!ask.quiet()) return; keep('nest_try', { y, n: n + 1, at: Date.now() }); if (ask.calm) return open(); d.do('which', {}); if (n) d.hurry(); } catch (e) { console.warn('No question today:', e.message); keep('nest_try', { y, n, at: Date.now() + 60000 }); } finally { soon = 0; } }
 
   return {
-    get on() { return on(); }, get due() { return due(); }, get asks() { return !!card || ask.d()?.act?.name === 'which'; },
+    get on() { return on(); }, get due() { return due(); },
+    /** He is about to ask: then he begins nothing long before it. */
+    get near() { const e = tries(); return due() && e.n < 6 && Date.now() > e.at + [0, 25, 90, 400, 1200, 2400][e.n] * 1000 - 18000; }, get asks() { return !!card || ask.d()?.act?.name === 'which'; },
     /** It is New Year's Eve, and nobody goes to bed. */
     get awake() { const h = new Date().getHours(); return !!year() && (h >= 17 || h < 5); },
     /** What he has on when the app opens: what he wore when it was closed. The rest happens before your eyes. */
