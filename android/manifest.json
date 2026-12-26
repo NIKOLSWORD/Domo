@@ -3,7 +3,7 @@
  "minNative": 9,
  "latestNative": 16,
  "apkUrl": "https://github.com/NIKOLSWORD/Domo/releases/latest/download/DOMO-Android.apk",
- "reinstallNative": 17,
+ "reinstallNative": 18,
  "files": {
   "about.html": {
    "sha256": "204befae38229075430543fb2c1c78dced47008e11b631a9ff82e5365fc61231",
