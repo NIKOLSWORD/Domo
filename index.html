@@ -2398,9 +2398,9 @@ function thinking(on) {
 // ---------- on-device cache: show saved data instantly, refresh in the background ----------
 const cacheGet = k => { try { const x = JSON.parse(localStorage.getItem('nc_' + k) || 'null'); return x ? x.v : null; } catch (e) { return null; } };
 const cacheAge = k => { try { const x = JSON.parse(localStorage.getItem('nc_' + k) || 'null'); return x ? Date.now() - x.t : Infinity; } catch (e) { return Infinity; } };
-/** Saves something on this device. When it is full, old pages make room. false: it could not be saved. */
+/** Saves something on this device. When it is full, Domo's photo goes first, then old pages make room. false: it could not be saved. */
 function putHere(k, text) {
-  for (let i = 0; i < 2; i++) try { localStorage.setItem(k, text); return true; } catch (e) { try { Object.keys(localStorage).filter(x => /^nc_[prc]_/.test(x)).forEach(x => localStorage.removeItem(x)); } catch (e2) {} }
+  for (let i = 0; i < 3; i++) try { localStorage.setItem(k, text); return true; } catch (e) { try { if (!i) localStorage.removeItem('nest_photo'); else Object.keys(localStorage).filter(x => /^nc_[prc]_/.test(x)).forEach(x => localStorage.removeItem(x)); } catch (e2) {} }
   return false;
 }
 const cacheSet = (k, v) => putHere('nc_' + k, JSON.stringify({ t: Date.now(), v }));
@@ -9019,7 +9019,7 @@ function googleButton(el, link) {
 
 try { history.scrollRestoration = 'manual'; } catch (e) {} // Back closes a window; the page under it stays where it is
 // ---------- 🏠 the view with Domo: his files come once the page is usable, and nothing waits for them ----------
-const WORLD = {"three":"three-1cf3b209.js","domo-make":"domo-make-5bdda191.js","domo-shape":"domo-shape-da7b8990.js","domo-skin":"domo-skin-fc7bf85a.js","domo":"domo-dfc9a26b.js","domo-pace":"domo-pace-dfc9a26b.js","domo-arms":"domo-arms-dfc9a26b.js","domo-place":"domo-place-dfc9a26b.js","domo-light":"domo-light-dfc9a26b.js","domo-snow":"domo-snow-dfc9a26b.js","scene":"scene-dfc9a26b.js"}; // written by tools/build-world.mjs
+const WORLD = {"three":"three-1cf3b209.js","domo-make":"domo-make-5bdda191.js","domo-shape":"domo-shape-da7b8990.js","domo-skin":"domo-skin-fc7bf85a.js","domo":"domo-a3b1753a.js","domo-pace":"domo-pace-a3b1753a.js","domo-arms":"domo-arms-a3b1753a.js","domo-place":"domo-place-a3b1753a.js","domo-light":"domo-light-a3b1753a.js","domo-snow":"domo-snow-a3b1753a.js","scene":"scene-a3b1753a.js"}; // written by tools/build-world.mjs
 function startWorld() {
   if (startWorld.on || !WORLD.scene) return; startWorld.on = 1;
   const go = () => {
