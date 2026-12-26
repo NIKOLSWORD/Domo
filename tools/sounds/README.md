@@ -1,6 +1,6 @@
 # Domo's sounds
 
-Everything Domo plays is in `world/s1/`, and what came later in `world/s3/` to `world/s9/`. Apart from his sentences (`s6`) these are packs, each one MP3 with many short sounds. `SND.at.ui` in `index.html` and `MAP` in
+Everything Domo plays is in `world/s1/`, and what came later in `world/s3/` to `world/s10/`. Apart from his sentences (`s6`) these are packs, each one MP3 with many short sounds. `SND.at.ui` in `index.html` and `MAP` in
 `world/src/domo-sound.js` say where each sound begins and how long it is (seconds). Every pack starts with a click, so the app can
 measure where a phone's decoder really starts. The three `voice-*.wav` files are the short signals of the microphone.
 
@@ -14,6 +14,7 @@ measure where a phone's decoder really starts. The three `voice-*.wav` files are
 | `pets` (`s4`) | the cat at play, the animals that visit, his elbows sliding open and shut | in a visit; on Today with the first long reach |
 | `road` (`s8`) | the way to work: his little car, its horn and the brakes | before he shows the minutes |
 | `yule` (`s9`) | the holidays: presents that rattle, a lid coming off, the golden bell on the Christmas tree, sparklers, "nooo" and "ho ho ho" | from the first to the last day of the holidays |
+| `paper` (`s10`) | "Domo News": shaken open, two page turns, folded up, and the rolled-up one that he catches in the morning | before Domo or the cat reads it |
 | `cat` (`s7`) | the cat's purr, two stretches that lie over each other as long as it lasts, and its four trills | with the 3D Domo |
 | `abc-en`, `abc-ru` (`s5`) | the letters, one after the other, in Domo's speaking voice | when a letter is near |
 | `say-en`, `say-ru` (`s5`) | the words of the word game | with the word game |
@@ -47,9 +48,11 @@ voice (`MOVES.road` in `world/src/domo-road.js` shows it).
 are not in this repository. The whistle, the wool, the bowl, the beaks and the sliding elbows are computed.
 `SND=<folder> python3 cat.py` writes `world/s7/cat.mp3` and the times for `MAP.cat`. It needs the folder `purr/` with the generated takes below; they are
 not in this repository. The purr's low hum is lifted into what a phone's speaker can play, and its beat is evened out only as far as a cat still sounds like a cat.
+`SND=<folder> python3 paper.py` writes `world/s10/paper.mp3` and the times for `MAP.paper`. It needs the folder `paper/` with the generated takes below; they
+are not in this repository. (Paper that is only computed, thousands of tiny clicks, sounds like a fire.)
 `SND=<folder> VOC=<folder with the recordings> python3 speech.py abc [en|ru]` writes the letters and words, `… speech.py talk [en|ru]` the sentences of
 `lines.json`. The recordings are not in this repository. The voice is made small by moving its pitch and its mouth apart (`VOICE`, `STEADY`, `CLEAR`), so the words stay clear.
-A changed sound after a release goes into a new folder (next: `world/s10/`): phones keep the files of a folder for good.
+A changed sound after a release goes into a new folder (next: `world/s11/`): phones keep the files of a folder for good.
 
 ## Where the sounds come from
 
@@ -61,6 +64,7 @@ What he says in words was spoken once with the family's own ElevenLabs plan (`el
 Generated with the family's own ElevenLabs plan (`eleven_text_to_sound_v3`), then cut, cleaned and tuned by `pets.py`. What was asked for:
 the cat (a short friendly chirrup, a tiny sneeze, a squeaky yawn, lapping water), wings taking off, a duckling's peeps and its hop into a puddle,
 a tree frog's ribbit, a wet nose sniffing, a ball rolling over dry leaves, a rabbit nibbling a carrot, two owls.
+By `paper.py`: a newspaper that is folded together, a page that crinkles while it is turned, and a rolled-up paper that smacks softly into a palm.
 By `cat.py`: a relaxed cat purring close to the microphone, and a cat's short friendly trills. (The first purr came from a recording of a person snoring, and sounded like one.)
 
 Real recordings, all CC0 or public domain:

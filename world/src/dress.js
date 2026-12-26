@@ -3,7 +3,7 @@
 import { dayOf } from './finds.js';
 
 /** What goes with a page. */
-const PAGE = { meals: 'chef' };
+const PAGE = { list: 'shop', debts: 'bank', spent: 'bank', rem: 'bell', meals: 'chef', diary: 'art' };
 /** What he says to the things he tries on, one after the other. */
 const NO = [['Nooo!', 'Не-е-ет!', 1150], ['No, no, nooo!', 'Нет-нет-нет!', 1250], ['Oops, no!', 'Ой, нет!', 800], ['Ooh! …No.', 'О-о! …Нет.', 900], ['Santa at the beach?', 'Санта на пляже?', 950]], SOUND = [['noo1'], ['noo2'], ['uhoh|noo3', .1], ['ooh', 0], ['hmm|hm', 0]];
 
@@ -21,7 +21,8 @@ export function dresser(app, ask) {
     if (last && !first) return chosen(last) || (tries().n > 5 ? 'tree' : was()); if (app.party()) return 'party';
     if (!ask.home() && PAGE[app.tab]) return PAGE[app.tab]; if (h >= 21 || h < 7) return 'night';
     if (first) return chosen(last) === 'santa' ? 'tree' : 'santa'; if (SCN.yule && !SCN.feast?.trial) return 'tree';
-    if (/rain|storm/.test(sky)) return 'rain'; return app.warmth?.() >= 27 && SCN.season !== 'snow' && SCN.time !== 'night' ? 'summer' : ''; };
+    if (/rain|storm/.test(sky)) return 'rain'; const t = app.warmth?.(); if (t == null) return ''; if (t >= 27 && SCN.season !== 'snow' && SCN.time !== 'night') return 'summer';
+    return (t <= 0 || t < 3 && was() === 'frost') && SCN.season !== 'snow' ? 'frost' : ''; }; // while it snows his roof stays bare, so that the snow can pile up on it
   const own = () => { const o = read('nest_own', null); return o && o.till > Date.now() ? o : null; }, was = () => { const w = read('nest_worn', null); return w && dayOf(Date.now()) - w.on < 2 ? w.k : ''; }, fits = () => { const o = own(); return o ? o.k : rule(); };
   /** What he wears, or is just putting on. */
   const on = () => { const d = ask.d(), a = d?.act; return !d ? '' : a && /^(change|twirl)$/.test(a.name) ? a.opt.to : d.on; };
@@ -44,7 +45,7 @@ export function dresser(app, ask) {
   /** He goes, tries things on and asks. Interrupted, he comes back to it later and then asks at once. */
   async function wonder() {
     const d = ask.d(), y = year(), { n } = tries(); if (soon || !y) return; soon = 1;
-    try { ask.touch(); await Promise.race([Promise.all([d.eves(), ask.load('yule')]), new Promise(ok => setTimeout(ok, 4000))]); await d.eves(); new Image().src = 'world/v1/wear.webp'; if (!ask.quiet()) return; keep('nest_try', { y, n: n + 1, at: Date.now() }); if (ask.calm) return open(); d.do('which', {}); if (n) d.hurry(); } catch (e) { console.warn('No question today:', e.message); keep('nest_try', { y, n, at: Date.now() + 60000 }); } finally { soon = 0; } }
+    try { ask.touch(); await Promise.race([Promise.all([d.eves(), ask.load('yule')]), new Promise(ok => setTimeout(ok, 4000))]); await d.eves(); new Image().src = 'world/v1/wear2.webp'; if (!ask.quiet()) return; keep('nest_try', { y, n: n + 1, at: Date.now() }); if (ask.calm) return open(); d.do('which', {}); if (n) d.hurry(); } catch (e) { console.warn('No question today:', e.message); keep('nest_try', { y, n, at: Date.now() + 60000 }); } finally { soon = 0; } }
 
   return {
     get on() { return on(); }, get due() { return due(); }, get asks() { return !!card || ask.d()?.act?.name === 'which'; },

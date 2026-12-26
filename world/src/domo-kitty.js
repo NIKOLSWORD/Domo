@@ -160,7 +160,7 @@ export class Kitty {
 
   // ---------- strokes and taps ----------
   /** A finger moves over it: `x` from -1 (left) to 1. */
-  stroke(x = 0) { this.petAt = this.t; this.petX = clamp(x, -1, 1); if (this.name === 'petted') return 1; if (/nap|wash|stretch|spin|yawn|paw|mew/.test(this.name) || !this.on) return this.start('petted') ? 1 : 0; return 0; }
+  stroke(x = 0) { this.petAt = this.t; this.petX = clamp(x, -1, 1); if (this.name === 'petted') return 1; if (/nap|wash|stretch|spin|yawn|paw|mew|news/.test(this.name) || !this.on) return this.start('petted') ? 1 : 0; return 0; }
   *petted() {
     const { c, S } = this, fresh = () => this.t - this.petAt < .55; let k = 0, h = 9; c.to = 'sit'; if (!S.sits) c.want = c.ry; this.tell('purr', c.at.x);
     while (fresh() && k < 3) { const dt = yield; k += dt; h += dt; c.face('sleep'); c.eye = -.45 * this.petX; c.tip = -.24 * this.petX + .05 * sin(this.t * 4); c.near = .3; c.up = .18; if (h > 1.5) { h = 0; S.purr(); } }
@@ -174,7 +174,7 @@ export class Kitty {
   /** Is the finger on its nose? */
   nose(px, py) { return near(this.d, px, py, this.c.P.head.localToWorld(V(0, -.05, .24)), .1) < .55; }
   /** One touch: it answers, each time in another way. */
-  tap(nose) { if (this.on && !/nap|wash|stretch|spin|yawn|petted/.test(this.name)) return ''; const woke = this.name === 'nap', what = woke ? 'stretch' : nose ? 'boop' : ['mew', 'paw', 'wash', 'spin'][this.taps++ % 4]; return this.start(what) ? what : ''; }
+  tap(nose) { if (this.on && !/nap|wash|stretch|spin|yawn|petted|news/.test(this.name)) return ''; const woke = this.name === 'nap', what = woke ? 'stretch' : nose ? 'boop' : ['mew', 'paw', 'wash', 'spin'][this.taps++ % 4]; return this.start(what) ? what : ''; }
   *mew() { const c = this.c; c.to = 'sit'; this.tell('mew', c.at.x); c.up = .3; c.tip = .16; c.face('happy', true); yield* this.wait(.42); c.face('happy'); yield* this.wait(.7); }
   *paw() { const c = this.c, w = c.want; c.to = 'paw'; c.want = -.15; c.lift = 0; c.face('happy'); this.tell('paw', c.at.x); yield* this.wait(.3, u => { c.lift = u; }); yield* this.wait(1.7, (u, t) => { c.lift = 1 + .06 * sin(t * 6); c.tip = .12; }); c.want = w; yield* this.wait(.25, u => { c.lift = 1 - u; }); }
   *boop() { const c = this.c; c.to = 'sit'; c.quick = 1; c.face('wide'); c.near = -.3; c.up = .1; this.tell('boop', c.at.x); yield* this.wait(.35); c.quick = 0; c.near = 0; yield* this.wait(.5, (u, t) => { c.eye = .12 * sin(t * 26) * (1 - u); }); c.face('strain'); yield* this.wait(.3, u => { c.up = .4 * u; }); c.quick = 1; c.up = -.5; c.near = .5; c.face('strain'); this.tell('sneeze', c.at.x); yield* this.wait(.28); c.quick = 0; c.up = c.near = 0; c.face('happy'); yield* this.wait(.5); }
@@ -195,7 +195,7 @@ export class Kitty {
     const M = hypot(x, z); if (M < .003) return; const f = air ? 1 : min(1, 2.2 * dt / M); c.at.x += x * f; c.at.z = min(c.at.z + z * f, max(c.at.z, 1.3)); }
   step(dt) {
     const { d, S, c } = this, a = d.act; this.t += dt; if (this.toy && (this.t - this.used > 80 || S.wet())) { this.play(''); this.tell('tired'); } this.wool.step(dt); this.glow.step(dt); if (!c?.g.visible) return; if (this.co && (S.arms || S.leap || c.go || this.busy(a) && (this.name !== 'back' || a.name === 'wx'))) this.end(1); if (!this.co && !S.sits && !S.arms && !S.leap && !c.go && (!a && c.to === 'sit' || /^(change|which)$/.test(a?.name) && !a.mem.ph)) { this.co = this.back(); this.name = 'back'; } // left somewhere: home. He goes to change: it wants to come along
-    if (!this.co && S.sits && !S.busy && !S.arms && !S.leap && !this.busy(a)) { if (this.toy === 'wool' && !S.wet()) this.start('chase'); else if (this.toy === 'light' && !S.wet()) this.start('hunt'); else if (this.wish) { const w = this.wish; this.wish = ''; this.start(w); } else if (this.t > this.next && !d.calm && /home|play/.test(d.framed) && !S.wet() && !(S.gust() > .2) && !/ball|snow/.test(d.mood) && !(c.glad > S.t)) { this.next = this.t + 16 + random() * 16; const n = (d.night || d.mood === 'sleep' ? ['nap', 'yawn', 'lounge'] : ['wash', 'stretch', 'yawn', 'lounge', 'wash', 'spin', 'nap']).filter(x => x !== this.last), w = n[random() * n.length | 0]; this.last = w; this.start(w); } }
+    if (!this.co && S.sits && !S.busy && !S.arms && !S.leap && !this.busy(a)) { if (this.toy === 'wool' && !S.wet()) this.start('chase'); else if (this.toy === 'light' && !S.wet()) this.start('hunt'); else if (this.wish) { const w = this.wish; this.wish = ''; this.start(w); } else if (this.t > this.next && !d.calm && /home|play/.test(d.framed) && !S.wet() && !(S.gust() > .2) && !/ball|snow/.test(d.mood) && !(c.glad > S.t)) { this.next = this.t + 16 + random() * 16; const n = (d.night || d.mood === 'sleep' ? ['nap', 'yawn', 'lounge'] : ['wash', 'stretch', 'yawn', 'lounge', 'wash', 'spin', 'nap', ...d.press?.key ? ['news', 'news'] : []]).filter(x => x !== this.last), w = n[random() * n.length | 0]; this.last = w; this.start(w); } }
     if (this.co) { if (this.co.next(dt).done) this.end(S.sits); if (this.co && !S.sits) this.apart(dt); }
   }
 
