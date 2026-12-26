@@ -1104,7 +1104,7 @@ body.peek:not(.live) #sky{-webkit-mask-image:linear-gradient(#000 80%,transparen
 .two{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}.two .pb{flex:0 1 auto}.two.eq .pb{flex:1 1 auto}
 .pg .ask2{flex-wrap:wrap;gap:0 10px;padding:4px 0 10px;transition:transform .22s ease-in,opacity .22s}.pg .ask2 .t{flex:1 1 auto;max-width:100%}.pg .ask2 .yn{display:flex;gap:8px;margin-left:auto}.ask2.okd{transform:translateX(40px);opacity:0}.ask2.out{transform:translateX(-40px);opacity:0}
 .newsrow{margin-top:14px}.newsrow .row .t{display:flex;align-items:center;gap:12px;padding:6px 0;min-width:0}.newsrow .t b{color:var(--orange-t);font-weight:620}.newsrow .nwi{--s:52px}
-.nwi{--s:76px;flex:none;width:var(--s);height:var(--s);background:url(world/v1/news15.webp) calc(var(--n)*var(--s)*-1) 0/calc(var(--s)*20) var(--s) no-repeat}
+.nwi{--s:76px;flex:none;width:var(--s);height:var(--s);background:url(world/v1/news16.webp) calc(var(--n)*var(--s)*-1) 0/calc(var(--s)*24) var(--s) no-repeat}
 /* what Domo brings home: the find close up, and the album */
 .fnd{text-align:center;padding:6px 0 4px}.fnp{position:relative;width:min(236px,62vw);aspect-ratio:1;margin:0 auto;background:radial-gradient(closest-side,rgba(255,206,120,.55),rgba(255,206,120,.2) 58%,rgba(255,206,120,0))}
 .fnp i,.fnp img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;background-repeat:no-repeat}.fnp img{opacity:0;transition:opacity .25s}.fnp.on img{opacity:1}.fnp.on i{opacity:0;transition:opacity .2s .15s}
@@ -1464,7 +1464,7 @@ try {
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.26-aei';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.26-aej';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -7781,8 +7781,12 @@ document.addEventListener('visibilitychange', () => {
 setInterval(() => { if (!document.hidden && !busy && S) call('state', null, { silent: true }).then(prefetch).catch(() => {}); }, 30000);
 
 // ---------- what's new, versions, the Android app ----------
-/** What changed, newest first: [version, picture in news15.webp, title, text, where its button leads]. Shown once after an update and any time from the menu. */
+/** What changed, newest first: [version, picture in news16.webp, title, text, where its button leads]. Shown once after an update and any time from the menu. */
 const NEWS = [
+  ['2026.12.26-aej', 21, ['Tree or Santa? You decide', 'Ёлка или Санта? Решаете вы'], ['On 31 December Domo cannot make up his mind. He tries on one outfit after another, then leans in and asks you. Whichever it is, he lights the sparklers.', '31 декабря Домо никак не может выбрать. Он примеряет один наряд за другим, а потом выглядывает и спрашивает вас. Бенгальские огни он зажжёт в любом случае.']],
+  ['2026.12.26-aej', 20, ['A Christmas tree with presents', 'Ёлка с подарками'], ['For the holidays a tree stands in place of the lamp post, and its star lights the evening. Tap a present: Domo shakes it and guesses what is inside. From 1 January he opens them with you.', 'На праздники вместо фонаря стоит ёлка, и вечером светит её звезда. Коснитесь подарка: Домо потрясёт его и попробует угадать, что внутри. А с 1 января вы откроете их вместе.'], 'play'],
+  ['2026.12.26-aej', 22, ['A New Year card from you', 'Новогодняя открытка от вас'], ['Write your wish, and Domo holds it up beside the tree. Pick his outfit and the light, then send the picture to whoever you like.', 'Напишите пожелание, и Домо поднимет его над головой у ёлки. Выберите наряд и свет и отправьте картинку кому захотите.'], 'card'],
+  ['2026.12.26-aej', 23, ['Dressed for the day', 'Одет по случаю'], ['Domo no longer changes by chance: pyjamas at night, a raincoat in the rain, the chef’s hat when you open Food, a party hat on birthdays. What you pick for him stays on until the next morning.', 'Домо больше не переодевается наугад: ночью он в пижаме, в дождь — в плаще, в «Еде» — в колпаке, а на дни рождения — в праздничном. Наряд, который выбрали вы, он носит до следующего утра.'], 'dress'],
   ['2026.12.26-aei', 19, ['The way to work on his face', 'Дорога до работы у него на лице'], ['In the morning Domo gets behind the wheel and shows how many minutes it is to work, in the afternoon how many to home. The small button under the greeting opens the directions.', 'Утром Домо садится за руль и показывает, сколько минут до работы, а после обеда — сколько до дома. Маленькая кнопка под приветствием открывает маршрут.'], 'way'],
   ['2026.12.26-aei', 4, ['Buttons you can find', 'Кнопки, которые видно'], ['Everything you can press looks like it now, and the groups in the menu have their own signs. Swipes, windows and visits move the way your finger goes.', 'Всё, что нажимается, теперь так и выглядит, а у разделов меню свои значки. Страницы, окна и визиты двигаются туда же, куда и палец.']],
   ['2026.12.26-aei', 3, ['Quietly listening', 'Слушает тихо'], ['“Ready for Hello Domo” shows for six seconds. After that, small waves at the microphone tell you that he is listening.', '«Жду „Привет, Домо“» видно шесть секунд. Дальше о том, что он слушает, говорят маленькие волны у микрофона.']],
