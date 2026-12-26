@@ -40,7 +40,7 @@ MOVES.which = {
       p.px = mix(D, X, u < I ? 1 - (1 - u / I) ** 1.7 : u > O ? 1 - min(1, (u - O) / (len - O)) ** 1.5 : 1); face(p, 'happy'); TRY[m.i](p, u, d); if (u < I + .16) run(p, k, -1, 1 - ss(I * .7, I + .14, u)); else if (u > O - .06) run(p, k, 1, ss(O - .06, O + .1, u)); if (u > len) { m.in = 0; m.i++; m.q = k; d.onSay?.(''); } return; }
     // he leans in from the side, only his head and one hand to be seen, and waits
     const e = ss(.3, .72, q), r = m.pick ? k - m.got : 0, back = m.pick ? ss(.62, .98, r) : 0, w = e * (1 - back), c = q % 6.4; p.px = mix(D + .3, E - .14, w); p.rz = LEAN * w; p.ry = -.12; p.hz = -.27 * w + .045 * sin(q * 1.7) * w; p.hy = -.12 * w; p.uy = .04 * w;
-    if (!m.pick) { face(p, q < 2.6 ? 'open' : 'happy'); const L = wave(c, 1.5, 3.6, .2); p.lx = -.85 * L; p.ly = -.25 * L; p.hy -= .16 * L; p.hz += .07 * wave(c, 4.3, 5.4, .2); hands(p, [.98, 1.0 + .04 * sin(q * 2.3), .42], null, e); if (q > .62) once(d, 'ask', () => d.onWhich?.('ask')); return; }
+    if (!m.pick) { face(p, q < 2.6 ? 'open' : 'happy'); const L = wave(c, 1.5, 3.6, .2); p.lx = -.85 * L; p.ly = -.25 * L; p.hy -= .16 * L; p.hz += .07 * wave(c, 4.3, 5.4, .2); hands(p, [.98, 1.0 + .04 * sin(q * 2.3), .42], null, e); if (q > 1.04) once(d, 'ask', () => d.onWhich?.('ask')); /* once his face is where it stays: the two buttons stand right beside it */ return; }
     face(p, 'grin'); p.hx += .16 * abs(sin(r * 9)) * (1 - ss(.5, .7, r)); hands(p, [.8, 1.2, .4], null, w); if (r > 1.05) { a.opt.to = m.pick; m.mid = 3; m.ph = 2; m.at = k; m.sewn = m.has[m.pick]; m.on = m.cat = m.t2 = 0; } } };
 Object.assign(Domo.prototype, {
   /** The answer. */
