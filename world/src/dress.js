@@ -9,7 +9,7 @@ const NO = [['Nooo!', 'Не-е-ет!', 1150], ['No, no, nooo!', 'Нет-нет-�
 
 export function dresser(app, ask) {
   const { $, SCN, store, say } = app, read = (k, v) => { try { return JSON.parse(store.get(k)) ?? v; } catch { return v; } }, keep = (k, v) => store.set(k, JSON.stringify(v)), hero = document.querySelector('.scene'), hello = document.querySelector('.hello');
-  let at = '', since = Date.now(), next = Date.now() + 5000, paged = false, card = null, waits = 0, soon = 0;
+  let at = '', since = Date.now(), next = Date.now() + 5000, paged = false, card = null, waits = 0, soon = 0, longing = 0;
   // ---------- the rules ----------
   /** Which day it is for him: his days begin at five in the morning. The last one of the year, the first one, or neither. */
   const feast = () => { const q = new Date(dayOf(Date.now()) * 864e5), m = q.getUTCMonth(), t = q.getUTCDate(), y = q.getUTCFullYear(); return !app.fx() ? {} : m === 11 && t === 31 ? { last: y } : m === 0 && t === 1 ? { first: y, last: y - 1 } : {}; };
@@ -49,6 +49,8 @@ export function dresser(app, ask) {
 
   return {
     get on() { return on(); }, get due() { return due(); },
+    /** At home he still wears something that no longer fits: nobody drops in and nobody goes to bed before he has changed (but he does not wait for ever). */
+    get wants() { const d = ask.d(); if (!d || !ask.home() || due() || fits() === on()) { longing = 0; return false; } longing = longing || Date.now(); return Date.now() - longing < 90000; },
     /** He is about to ask: then he begins nothing long before it. */
     get near() { const e = tries(); return due() && e.n < 6 && Date.now() > e.at + [0, 25, 90, 400, 1200, 2400][e.n] * 1000 - 18000; }, get asks() { return !!card || ask.d()?.act?.name === 'which'; },
     /** It is New Year's Eve, and nobody goes to bed. */
