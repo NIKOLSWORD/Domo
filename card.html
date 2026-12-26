@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Domo card</title>
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#FBF6EF">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<style>
+@font-face{font-family:Onest;font-weight:400 640;src:url(onest-cyrillic.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+20BD,U+2116}
+@font-face{font-family:Onest;font-weight:400 640;src:url(onest-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:calc(18px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));background:#FBF6EF;color:#2F1F2C;font:16px/1.4 Onest,system-ui,sans-serif}
+img{display:block;max-width:100%;max-height:calc(100vh - 190px);border-radius:22px;box-shadow:0 10px 34px rgb(40 22 36/.24)}p{max-width:340px;margin:16px 0 0;text-align:center;color:#6E5A64}
+div{display:flex;flex-wrap:wrap;justify-content:center;margin:12px -5px 0}button{min-height:52px;margin:5px;padding:0 26px;border:0;border-radius:18px;font:600 17px/1 Onest,system-ui,sans-serif;background:#F9E3D0;color:#8A3A05}button.main{background:#B14A07;color:#fff}button:active{transform:scale(.97)}[hidden]{display:none!important}
+@media(prefers-color-scheme:dark){body{background:#241A22;color:#FBF3EC}p{color:#C9B6BF}button{background:#47302A;color:#FFB27A}}
+</style></head><body>
+<img alt="" hidden><p role="status"></p><div hidden><button type="button" id="save"></button><button type="button" id="send" class="main"></button></div>
+<script>
+// The Android app hands a finished New Year card over to the browser, because only the browser can pass it on. The picture stands behind the # of the address and never leaves the phone.
+(function () {
+  var h = location.hash.slice(1), ru = h.slice(0, 2) === 'ru', q = function (s) { return document.querySelector(s); }, say = function (en, r) { return ru ? r : en; }, note = q('p'), file = null, url = '';
+  document.documentElement.lang = ru ? 'ru' : 'en'; document.title = say('A card from Domo', 'Открытка от Домо');
+  try {
+    var s = atob(h.slice(3).replace(/-/g, '+').replace(/_/g, '/')), b = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+    var webp = b[0] === 82 && b[1] === 73 && b[8] === 87 && b[9] === 69; if (b.length < 2000 || !(webp || b[0] === 255 && b[1] === 216 && b[2] === 255)) throw Error('no picture');
+    var blob = new Blob([b], { type: webp ? 'image/webp' : 'image/jpeg' }); url = URL.createObjectURL(blob);
+    var im = q('img'), take = function (j) { if (!j) return; if (j !== blob) { url = URL.createObjectURL(j); im.onload = null; im.src = url; } try { file = new File([j], 'domo-new-year.jpg', { type: 'image/jpeg' }); } catch (e) {} ready(); };
+    // It travelled as WebP, which is smaller; other apps want a JPEG.
+    im.onload = function () { if (!webp) return take(blob); var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); c.toBlob(take, 'image/jpeg', .93); };
+    im.onerror = none; im.alt = say('Domo holds up your words beside the Christmas tree', 'Домо у ёлки держит ваши слова'); im.src = url; im.hidden = false;
+  } catch (e) { none(); }
+  function none() { q('img').hidden = true; note.textContent = say('There is no card here. Make one in Domo: Visit, Cozy, New Year card.', 'Здесь нет открытки. Сделайте её в Домо: В гости, Уют, Открытка.'); }
+  function ready() {
+  var can = !!(file && navigator.canShare && navigator.canShare({ files: [file] })), save = function () { var a = document.createElement('a'); a.href = url; a.download = 'domo-new-year.jpg'; document.body.appendChild(a); a.click(); a.remove(); note.textContent = say('Saved with your downloads.', 'Сохранено в загрузках.'); };
+  q('#save').textContent = say('Save picture', 'Сохранить'); q('#send').textContent = say('Send', 'Отправить'); q('#send').hidden = !can; q('#save').className = can ? '' : 'main'; note.textContent = say('Your card is ready.', 'Ваша открытка готова.');
+  q('#save').onclick = save; q('#send').onclick = function () { navigator.share({ files: [file] }).then(function () { note.textContent = say('Sent. Happy New Year!', 'Отправлено. С Новым годом!'); }, function (e) { if (!e || e.name !== 'AbortError') save(); }); }; q('div').hidden = false;
+  }
+})();
+</script></body></html>

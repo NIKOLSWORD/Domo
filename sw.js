@@ -2,7 +2,7 @@
 const CACHE = 'domo-v165';
 const WAKE_CACHE = 'wake-model-1'; // the 17 MB wake-word model: kept across app versions
 const WORLD_CACHE = 'world-1'; // the 3D Domo and his views: each file has its own unchanging name, so it is downloaded once and kept
-const WORLD_FILES = ["three-1cf3b209.js","domo-make-5bdda191.js","domo-shape-da7b8990.js","domo-skin-fc7bf85a.js","domo-0a5eaf3c.js","domo-pace-0a5eaf3c.js","domo-arms-0a5eaf3c.js","domo-place-0a5eaf3c.js","domo-light-0a5eaf3c.js","domo-snow-0a5eaf3c.js","domo-food-0a5eaf3c.js","domo-snack-0a5eaf3c.js","domo-wear-0a5eaf3c.js","domo-sky-0a5eaf3c.js","domo-cat-0a5eaf3c.js","domo-pal-0a5eaf3c.js","domo-kitty-0a5eaf3c.js","domo-forms-0a5eaf3c.js","domo-soft-0a5eaf3c.js","domo-beasts-0a5eaf3c.js","domo-guests-0a5eaf3c.js","domo-fridge-0a5eaf3c.js","domo-sound-0a5eaf3c.js","domo-play-0a5eaf3c.js","domo-hobby-0a5eaf3c.js","domo-finds-0a5eaf3c.js","domo-grow-0a5eaf3c.js","domo-tree-0a5eaf3c.js","domo-letters-0a5eaf3c.js","domo-talk-0a5eaf3c.js","domo-out-0a5eaf3c.js","domo-cart-0a5eaf3c.js","domo-road-0a5eaf3c.js","domo-yule-0a5eaf3c.js","domo-gift-0a5eaf3c.js","domo-eve-0a5eaf3c.js","dress-0a5eaf3c.js","gifts-0a5eaf3c.js","cart-0a5eaf3c.js","tongue-0a5eaf3c.js","aloud-0a5eaf3c.js","talk-0a5eaf3c.js","finds-0a5eaf3c.js","grow-0a5eaf3c.js","guests-0a5eaf3c.js","letters-0a5eaf3c.js","tree-0a5eaf3c.js","today-0a5eaf3c.js","cooler-0a5eaf3c.js","scene-0a5eaf3c.js"]; // written by tools/build-world.mjs
+const WORLD_FILES = ["three-1cf3b209.js","domo-make-5bdda191.js","domo-shape-da7b8990.js","domo-skin-fc7bf85a.js","domo-eacb71ea.js","domo-pace-eacb71ea.js","domo-arms-eacb71ea.js","domo-place-eacb71ea.js","domo-light-eacb71ea.js","domo-snow-eacb71ea.js","domo-food-eacb71ea.js","domo-snack-eacb71ea.js","domo-wear-eacb71ea.js","domo-sky-eacb71ea.js","domo-cat-eacb71ea.js","domo-pal-eacb71ea.js","domo-kitty-eacb71ea.js","domo-forms-eacb71ea.js","domo-soft-eacb71ea.js","domo-beasts-eacb71ea.js","domo-guests-eacb71ea.js","domo-fridge-eacb71ea.js","domo-sound-eacb71ea.js","domo-play-eacb71ea.js","domo-hobby-eacb71ea.js","domo-finds-eacb71ea.js","domo-grow-eacb71ea.js","domo-tree-eacb71ea.js","domo-letters-eacb71ea.js","domo-talk-eacb71ea.js","domo-out-eacb71ea.js","domo-cart-eacb71ea.js","domo-road-eacb71ea.js","domo-yule-eacb71ea.js","domo-gift-eacb71ea.js","domo-eve-eacb71ea.js","domo-card-eacb71ea.js","dress-eacb71ea.js","card-eacb71ea.js","gifts-eacb71ea.js","cart-eacb71ea.js","tongue-eacb71ea.js","aloud-eacb71ea.js","talk-eacb71ea.js","finds-eacb71ea.js","grow-eacb71ea.js","guests-eacb71ea.js","letters-eacb71ea.js","tree-eacb71ea.js","today-eacb71ea.js","cooler-eacb71ea.js","scene-eacb71ea.js"]; // written by tools/build-world.mjs
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'domo.png', 'nest.png', 'domo-face.webp',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'skylab-logo.png', 'onest-latin.woff2', 'onest-cyrillic.woff2', 'caveat-latin.woff2', 'caveat-cyrillic.woff2', 'wake-local.js', 'wake-microphone.js', 'wake-detector.js', 'voice-start.wav', 'voice-end.wav', 'voice-wake.wav', 'qr.js'];
 
@@ -67,6 +67,8 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (u.origin !== location.origin) return; // data comes straight from the server
+
+  if (/\/(card|app)\.html$/.test(u.pathname)) return; // small pages of their own: the finished New Year card, and how to install the app
 
   if (e.request.mode === 'navigate') {
     // The page: show the saved copy right away, fetch the newest one in the background for next time.

@@ -451,6 +451,7 @@ void main() { vec3 c = texture2D(map, vU.xy).rgb; const vec2 at = vec2(.47, .33)
   async outside() { const { Out } = await (this.got.out || (this.got.out = import('./domo-out.js'))); return this.out || (this.out = new Out(this)); }
   /** The last day of the year: which of the two shall he wear? */
   eves() { return this.got.eve || (this.got.eve = import('./domo-eve.js')); }
+  cards() { return this.got.card || (this.got.card = import('./domo-card.js')); }
   /** The way to work on his glass. */
   async roads() { const { Dial } = await (this.got.road || (this.got.road = import('./domo-road.js'))); return this.dial || (this.dial = new Dial(this)); }
   /** The basket for what is bought. */
