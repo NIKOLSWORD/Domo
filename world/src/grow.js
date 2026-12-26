@@ -15,7 +15,7 @@ const T = `snowman|Snowman|Снеговик|Let’s build a snowman! Everything 
 1|a smile and buttons|улыбка и пуговицы
 1|twig arms|руки-веточки
 1|a warm scarf|тёплый шарф
-1|a felt hat from Svaneti|сванская шапка
+1|a knitted hat|вязаная шапочка
 fir|Fir tree|Ёлка|I planted a little tree! Everything you get done dresses it up.|Я посадил ёлочку! Каждое ваше дело её украшает.|Our tree is ready!|Наша ёлка готова!
 1|a little fir tree|маленькая ёлочка
 4|a taller tree|ёлка повыше
@@ -73,7 +73,7 @@ pumpkin|Pumpkin|Тыква|I planted a seed! Everything you get done helps it gr
 1|a candle inside|свеча внутри
 1|a crown of leaves|венок из листьев`;
 const KIND = {}; for (const line of T.split('\n')) { const w = line.split('|'); if (w.length > 3) KIND[w[0]] = { name: w.slice(1, 3), begin: w.slice(3, 5), whole: w.slice(5), steps: [] }; else { const L = Object.values(KIND).pop().steps; for (let i = +w[0]; i--;) L.push(w.slice(1)); } }
-/** The order of the pictures in grown.webp. */
+/** The order of the pictures in grown2.webp. */
 export const KINDS = Object.keys(KIND);
 
 /** What belongs to a season; `was` is the kind that has just been finished, so that the same one does not come twice where there is a choice. `md`: month and day, 1224 is Christmas Eve. */
