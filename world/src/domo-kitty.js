@@ -184,6 +184,15 @@ export class Kitty {
   *stretch() { const c = this.c, w = c.want; c.to = 'stretch'; c.want = -.75; c.face('sleep'); yield* this.wait(.55); c.face('sleep', true); this.tell('yawn', c.at.x); yield* this.wait(.95); c.face('happy'); yield* this.wait(.5); c.to = 'sit'; c.want = w; yield* this.wait(.4); }
   *yawn() { const c = this.c; c.to = 'sit'; c.up = .45; c.face('sleep', true); this.tell('yawn', c.at.x); yield* this.wait(.95); c.up = 0; c.face('sleep'); yield* this.wait(.4); c.face('happy'); }
   *spin() { const { c, S } = this, A = c.at.clone(), q = c.want; c.to = 'crouch'; c.face('wide'); c.wag = 0; yield* this.wait(.5, u => { c.eye = .9 * ss(0, .5, u); }); c.want = undefined; c.to = 'walk'; c.pace = 13; const r = c.ry; yield* this.wait(1.9, u => { const a = 15.7 * ss(0, 1, u); c.ry = r + a; c.eye = .9; c.at.set(A.x - .11 * (cos(c.ry) - cos(r)), A.y, A.z + .11 * (sin(c.ry) - sin(r))); }); c.at.copy(A); c.ry %= 2 * PI; c.want = q; c.to = 'sit'; c.eye = 0; c.face('strain'); this.tell('dizzy', A.x); yield* this.wait(1.4, (u, t) => { c.tip = .2 * sin(t * 6) * (1 - u); c.eye = .25 * cos(t * 6) * (1 - u); }); c.face('happy'); }
+  /** Hide and seek: it has seen where he went. First it only keeps looking there; asked, or when it takes too long, it goes and shows it. */
+  *spy() {
+    const { c, d } = this, D = d.den; c.to = 'sit'; c.face('happy'); const peer = q => { this.turn(q[2]); this.look(q[2]); c.up = q[3]; };
+    while (D?.mode === 'hid' && !D.told) { peer(D.clue()); c.tip = .1 * sin(this.t * 2.2); yield; }
+    if (D?.mode === 'hid') { this.tell('mew', c.at.x); c.face('happy', true); yield* this.wait(.4); c.face('happy'); yield* this.run(() => { const q = D.clue(); return V(q[0], 0, q[1]); }, 2.1, .05, 3); }
+    if (D?.at === 'top' && D.mode === 'hid') { c.to = 'beg'; c.want = 0; while (D.mode === 'hid') { c.up = .3; c.grab = .5 + .5 * sin(this.t * 7); yield; } c.grab = 0; }
+    else { c.to = 'sit'; for (let n = 1.2; D?.mode === 'hid';) { peer(D.clue()); n -= yield; if (n < 0) { n = 3.4; this.tell('mew', c.at.x); c.face('happy', true); yield* this.wait(.4); c.face('happy'); } } }
+    c.up = c.tip = 0; c.to = 'sit'; for (let n = 0; D?.mode === 'out' && n < 4;) { const q = V(d.s.px, 0, d.s.pz || 0); if (far(q, c.at) > .3) { this.turn(q); this.look(q); } n += yield; } /* out he comes: it stays where it is until he stands again */ c.want = -.35; yield* this.wait(.5);
+  }
   *lounge() { const c = this.c, w = c.want; c.to = 'lie'; c.want = -.8; c.face('happy'); yield* this.wait(7 + random() * 6, (u, t) => { c.eye = .35 + .3 * sin(t * .7); c.face(t % 4.3 > 3.9 ? 'sleep' : 'happy'); }); c.want = w; }
   *nap() { const { c, d } = this, w = c.want; c.to = 'lie'; c.want = -.62; c.eye = .2; c.face('sleep'); yield* this.wait(1.3); c.to = 'nap'; c.eye = 0; this.tell('nap', c.at.x); for (let t = 0; d.mood === 'sleep' || t < 38;) t += yield; c.want = w; }
 

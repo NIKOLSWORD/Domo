@@ -53,7 +53,7 @@ export class Rays {
     const at = this.where || (this.where = {}), mark = (k, f) => { const n = this.n; f(); at[k] = [n, this.n]; };
     const d = this.d, w = (o, x, y, z) => V(x, y, z).applyMatrix4(o.matrixWorld), both = f => { f(-1, 0); f(1, 1); }, known = this.known || (this.known = new Set()); this.n = 0;
     const here = g => { if (!g?.visible) { known.delete(g); return false; } if (!known.has(g)) { known.add(g); g.updateWorldMatrix(true, true); } return true; }; // whoever has just come does not know yet where they stand
-    if (d.root.visible) {
+    if (d.root.visible && !d.tiny && !(d.sunk > .05)) { // hidden, or far away: no shadow of his here
       const B = d.body, H = d.head, S = SUITS[d.wear.suit] || (d.wear.party ? SUITS.party : null); this.put(w(B, 0, .44, 0), .47, w(B, 0, .84, 0), .44); this.put(w(H, -.31, -.05, 0), .57, w(H, .31, -.05, 0), .57);
       both(k => this.put(w(H, k * .74, .37, 0), .14, w(H, k * .04, .86, 0), .15)); this.put(w(H, .568, .5, 0), .14, w(H, .568, .9, 0), .14); both((k, i) => this.put(w(d.feet[i], 0, .13, -.09), .15, w(d.feet[i], 0, .12, .12), .15));
       both((k, i) => { const a = d.arms[i]; this.put(a.s.clone().applyMatrix4(B.matrixWorld), a.o ? .13 : .17, a.hand.clone().applyMatrix4(B.matrixWorld), .15); }); if (S) for (const [on, a, r, b, q] of S) this.put(w(d[on], ...a), r, w(d[on], ...b), q);
@@ -64,6 +64,7 @@ export class Rays {
     const b = d.P.ball; if (b?.visible) this.put(b.getWorldPosition(V()), .27); const g = d.bag; if (g?.vis > .3 && g.at) mark('bag', () => this.put(V(g.at.x, g.at.y + .2, g.at.z), .21));
     const W = d.garden; if (W?.kind && W.vis > .3) mark('grow', () => W.sticks((...q) => this.put(...q)));
     const Y = d.tree; if (Y?.kind && Y.g.visible && Y.vis > .5) mark('tree', () => Y.sticks((...q) => this.put(...q)));
+    const D = d.den; if (D?.k > .3 && D.at === 'heap') this.put(V(-.2, .1, -.05), .95 * D.k, V(-.2, .85 * D.k, -.05), .5 * D.k);
     const T0 = d.sky?.umb; if (here(T0) && d.sky.top) this.put(w(d.sky.top, -.62, -.16, 0), .3 * (d.sky.open || .2), w(d.sky.top, .62, -.16, 0), .3 * (d.sky.open || .2));
     this.U.uFew.value = this.few = this.n; const L = d.post; // the lamp stands in the way of the sun only
     if (L?.g && L.g.visible && !(d.away > .5)) { const q = L.g.position.y, [x, y] = bent(L.B || 0, 0, TALL), l = L.now || L.light, a = V(AT[0], q, AT[2]), m = V(AT[0] + x * .5 * LOW, q + y * .52 * LOW, AT[2]); if (L.wide) { const at = h => { const [u, v] = bent(L.B || 0, 0, h); return V(AT[0] + u * LOW, q + v * LOW, AT[2]); }, [A, B, C] = L.wide; this.put(at(A[0]), A[1] * LOW, at(B[0]), B[1] * LOW); this.put(at(B[0]), B[1] * LOW, at(C[0]), C[1] * LOW); } else { this.put(a, .05, m, .045); this.put(m, .045, V(AT[0] + x * LOW * .96, q + y * .9 * LOW, AT[2]), .045); } this.put(V(AT[0] + l[0], q + l[1] - .04, AT[2] + l[2]), .17, V(AT[0] + l[0], q + l[1] + .1, AT[2] + l[2]), .15); }
