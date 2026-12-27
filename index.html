@@ -333,8 +333,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .shade{position:fixed;top:0;right:0;bottom:0;left:0;background:rgb(20 8 22/.45);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
 .shade.on{opacity:1;pointer-events:auto}
 .sheet{position:fixed;left:50%;bottom:0;width:min(560px,100%);transform:translate(-50%,105%);background:var(--cream);border-radius:24px 24px 0 0;
-  padding:10px 18px calc(20px + var(--sab));box-shadow:0 -10px 30px rgb(var(--sh)/.25);
-  transition:transform .36s var(--spring);z-index:41}
+  --under:calc(20px + var(--sab));padding:10px 18px var(--under); /* --under: the room below the buttons, in the app and on iPhones also for the system's own bar */box-shadow:0 -10px 30px rgb(var(--sh)/.25),inset 0 -2px 0 var(--cream);
+  transition:transform .36s var(--spring);z-index:41} /* the inner line: moved to its end, a window otherwise ends a hair above the edge of the screen */
 .sheet.on{transform:translate(-50%,0)}
 .sheet:not(.on){visibility:hidden;transition:transform .36s var(--spring),visibility 0s .35s}
 .grab{width:44px;height:5px;border-radius:9px;background:var(--cream-3);margin:0 auto 14px;position:relative}
@@ -455,7 +455,7 @@ body.working #workBar{opacity:1}#workBar::before{content:'';position:absolute;to
 #mealSheet .hd{display:flex;gap:14px;align-items:center;margin-bottom:8px}
 #mealSheet .why{font-size:14px;color:var(--plum-2);margin:8px 0 6px}
 #mealSheet h4{font-size:15px;font-weight:900;margin:16px 2px 6px}
-#mealSheet .acts{position:sticky;bottom:-20px;background:var(--cream);padding:12px 0 6px;margin-top:10px}
+#mealSheet .acts{position:sticky;bottom:calc(-1*var(--under));background:var(--cream);padding:12px 6px calc(6px + var(--under));margin:10px -6px calc(-1*var(--under))}
 /* Grocery detail actions */
 .item-detail-head h3{flex:1;min-width:0;overflow-wrap:anywhere}
 .item-options{position:relative;flex:none;z-index:2}
@@ -536,7 +536,8 @@ body.working #workBar{opacity:1}#workBar::before{content:'';position:absolute;to
 .pick-in{display:flex;gap:8px}
 .pick-in input{flex:1;min-width:0;border:0;border-radius:14px;padding:12px 14px;font:inherit;font-size:15px;background:var(--cream-2);color:var(--plum);
   box-shadow:none;outline:none}
-#infoActs{display:flex;gap:10px;position:sticky;bottom:-20px;background:var(--cream);padding:12px 0 6px;margin-top:12px}
+#infoActs{display:flex;gap:10px;position:sticky;bottom:calc(-1*var(--under));background:var(--cream);padding:12px 6px calc(6px + var(--under));margin:12px -6px calc(-1*var(--under))} /* reaches down to the edge of the window and a little past the words at the sides, so that nothing shows beside or below the buttons */
+#infoActs::before,#mealSheet .acts::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:12px;background:var(--cream);-webkit-mask-image:linear-gradient(to top,#000,transparent);mask-image:linear-gradient(to top,#000,transparent);pointer-events:none}
 #infoActs .btn{min-width:0;flex:1 1 auto}
 .view{--dx:0px}
 .view.l{--dx:-18px}.view.r{--dx:18px}
@@ -756,7 +757,7 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-sel
 .fld input[type="datetime-local"],.fld input[type="date"],.fld input[type="time"]{display:block;width:100%;min-width:0}
 .fld input::-webkit-date-and-time-value{text-align:start}
 .ios-layout :is(#sheet,#infoSheet,#menuSheet,#acctSheet,#mealSheet,#iosSheet){bottom:var(--domo-keyboard-inset,0px);max-height:calc(var(--domo-visible-height,100dvh) - 14px);overflow:auto;overscroll-behavior:contain;scroll-padding-bottom:25px}
-.ios-layout.keyboard-open .sheet{padding-bottom:16px}
+.ios-layout.keyboard-open .sheet{--under:16px}
 html.ios-layout{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* iOS draws date/time fields as centred pills that collapse when empty: make them ordinary left-aligned fields. */
 .ios-layout input:is([type=date],[type=time],[type=datetime-local],[type=month]){-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;min-height:48px;box-sizing:border-box;text-align:start;line-height:1.3}
@@ -1061,7 +1062,7 @@ body.peek:not(.live) #sky{-webkit-mask-image:linear-gradient(#000 80%,transparen
 .visiting .care{transform:none;visibility:visible;transition-delay:0s}.visiting:not(.going) .paper,.visiting:not(.going) .dock,.visiting .top,.visiting .avatar{display:none}.going .scene,.going #sky{transition:none!important}.going #bub{display:none}
 .visiting{overflow:hidden}.visiting .scene{height:calc(100vh - 276px - var(--sab));transition:none}.visiting #sky{height:calc(100vh - 246px - var(--sab));transform:none}@supports(height:1dvh){.visiting .scene{height:calc(100dvh - 276px - var(--sab))}.visiting #sky{height:calc(100dvh - 246px - var(--sab))}}.visiting #stage{--lip:0px;height:100%}.visiting #stage canvas{touch-action:none}
 .care>div{max-width:560px;margin:0 auto}.gauge{position:absolute;visibility:hidden;font-size:100px;line-height:1}.dsay{font-size:calc(19px*var(--ff,1));line-height:1.35;font-weight:500;letter-spacing:-.01em;min-height:52px;text-wrap:balance}
-.shelf{display:flex;gap:2px;margin:4px -14px 0;min-height:102px;align-items:flex-start;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.shelf button{flex:none;width:calc(80px*var(--big,1));padding:5px 2px 8px;border-radius:16px;min-height:100px;font-size:13px;line-height:1.2;font-weight:550;text-align:center;position:relative}
+.shelf{display:flex;gap:2px;margin:4px -14px 0;min-height:106px;align-items:flex-start;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.shelf button{flex:none;width:calc(80px*var(--big,1));padding:5px 2px 8px;border-radius:16px;min-height:100px;font-size:13px;line-height:1.2;font-weight:550;text-align:center;position:relative}
 .shelf i{display:block;width:58px;height:58px;margin:0 auto 3px;background:url(world/v1/snacks4.webp) calc(var(--n)*-58px) 0/1160px 58px no-repeat}.shelf[data-of] i.cke{background:url(world/v1/cake.webp) 0 0/58px 58px no-repeat}.dayrow i.cke{background:url(world/v1/cake.webp) 0 0/34px 34px no-repeat}.shelf[data-of] i.hgs{background:url(world/v1/hug.webp) calc(var(--n)*-58px) 0/116px 58px no-repeat}.shelf[data-of] i.tri{background:url(world/v1/today.webp) -232px 0/290px 58px no-repeat}.shelf[data-of] i.crd{background:url(world/v1/card.webp) 0 0/58px 58px no-repeat}.dayrow i.gft{background:url(world/v1/gift.webp) 0 0/34px 34px no-repeat}.shelf[data-of] i.tlk{background:url(world/v1/talk.webp) calc(var(--n)*-58px) 0/870px 58px no-repeat}.dayrow i.tlk{background:url(world/v1/talk.webp) calc(var(--n)*-34px) 0/510px 34px no-repeat}.shelf[data-of=talk] button{width:auto;min-width:86px;max-width:130px;padding-left:4px;padding-right:4px}.shelf[data-of=talk] span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word;hyphens:auto}.shelf .lit{animation:lit .5s cubic-bezier(.3,1.5,.5,1) both;background:var(--cream-2)}@keyframes lit{from{opacity:0;transform:translateY(18px) scale(.7)}}.shelf .held{width:0;min-width:0;padding-left:0;padding-right:0;margin-right:-2px;overflow:hidden;white-space:nowrap;opacity:0;transition:width .3s cubic-bezier(.4,0,.2,1) .18s,padding .3s .18s,margin .3s .18s,opacity .12s}.shelf .held i{visibility:hidden}.shelf .taken i{transform:translateY(-46px) scale(.66);opacity:0;transition:transform .18s cubic-bezier(.4,0,.9,.6),opacity .08s linear .1s}.shelf .worn i{background-image:url(world/v1/wear2.webp);background-size:754px 58px}.shelf[data-of=play]{gap:0}.shelf .game{flex:1 0 var(--tw,61px);max-width:calc(118px*var(--big,1));width:auto;letter-spacing:-.01em}@media(max-width:340px){.shelf .game{font-size:12px;letter-spacing:-.02em}}.shelf .game i{background-image:url(world/v1/games3.webp);background-size:464px 58px}.shelf[data-of=cozy]{gap:0}.shelf[data-of=cozy] button{flex:1 0 var(--tw,56px);min-width:0;max-width:calc(104px*var(--big,1));width:auto;padding-left:0;padding-right:0;font-size:12.5px;letter-spacing:-.01em}.shelf[data-of=cozy] i{background-image:url(world/v1/cozy3.webp);background-size:580px 58px}.shelf[data-of=cat] button{flex:1 0 calc(64px*var(--big,1));max-width:calc(110px*var(--big,1));width:auto;letter-spacing:-.01em}.shelf[data-of=cat] i{background-image:url(world/v1/kitty3.webp);background-size:638px 58px}.shelf[data-of=cat] i.vst{background-image:url(world/v1/pals.webp);background-size:348px 58px}.shelf .who,.pals span:not(.has) i{filter:brightness(0);opacity:.16}@media(prefers-color-scheme:dark){.shelf .who,.pals span:not(.has) i{filter:brightness(0) invert(1);opacity:.2}}.shelf svg{display:block;width:30px;height:58px;margin:0 auto 3px;color:var(--orange-d)}
 .shelf button[aria-pressed=true]{background:var(--cream-2);box-shadow:inset 0 0 0 2px var(--orange-d)}.shelf em{position:absolute;right:6px;top:4px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--orange-d);color:var(--on-orange);font:600 12.5px/22px Onest,sans-serif}.shelf p{color:var(--mute);padding:12px 14px;max-width:34em;font-size:16px;line-height:1.4}
 .ltr{display:block;background-repeat:no-repeat}.ltr::before{content:"";display:block;padding-top:100%}i.ltr-en{background-image:url(world/v1/abc-en.webp);background-size:2600% 100%;background-position:calc(var(--n)*4%) 0}i.ltr-ru{background-image:url(world/v1/abc-ru.webp);background-size:3300% 100%;background-position:calc(var(--n)*3.125%) 0}
@@ -1559,7 +1560,7 @@ try {
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.27-aer';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.27-aes';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -4377,6 +4378,12 @@ function allReminders() {
   R.forEach(r => { const k = r.ts ? geoDay(r.ts) - today : 99; G[k < 0 ? 0 : k < 2 ? k + 1 : k < 7 ? 3 : 4].push(r); });
   return G.map((L, i) => L.length ? heads(names[i], L.length) + `<ul>${L.map(r => remRow(r, i !== 1 && i !== 2)).join('')}</ul>` : '').join('') + viewArrive() + add;
 }
+/** The strip of days stays where it was moved to. A day that was just chosen in another week, by a new reminder or by the paper, comes into view. */
+function weekAt(left, fresh) {
+  const w = $('week'); if (!w) return; const i = [...w.children].findIndex(b => b.getAttribute('aria-pressed') === 'true'), W = w.clientWidth;
+  if (W && i >= 0 && (fresh || weekAt.day !== PLAN.day) && Math.abs((left || 0) / W - Math.floor(i / 7)) > .5) left = Math.floor(i / 7) * W;
+  weekAt.day = PLAN.day; if (left) w.scrollTo({ left, behavior: 'instant' });
+}
 function planNew() { const r = (S.reminders || []).find(x => PLAN.known && !PLAN.known.has(x.id)), n = r && geoDay(r.ts) - nowDay(); PLAN.day = n > 0 && n < 22 ? nowDay() + n : 0; }
 
 const SPENT_MONTH = { context: '', month: '', data: null, pending: false, failed: false, request: 0 };
@@ -7089,7 +7096,7 @@ function render() {
   const numsBefore = !fresh && !calm ? bigNumbers(host) : [];
   if (network && !fresh && !render.swap && render.html === v) { renderNotes(); return; }
   host.innerHTML = `<div class="view ${render.swap || (fresh ? dir : '')}">${v}</div>`;
-  if (strip) $('week')?.scrollTo({ left: strip, behavior: 'instant' });
+  weekAt(strip, fresh);
   piece(paintFastingView);
   render.html = v; render.swap = 0;
   piece(renderNotes); piece(() => swPrune($('view'))); piece(celebrate);
