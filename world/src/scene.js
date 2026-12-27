@@ -194,7 +194,7 @@ export async function start(app) {
   const Q = daily(app, { state: () => { const t = d && (treat(), read('nest_treats', null)); return { cake: d && app.party() ? B5.done ? 0 : 1 : null, find: G.due ? 1 : 0, abc: A.left, word: A.more, treat: d ? t?.fed ? 0 : 1 : null, tree: d ? O.waits : null, talk: tale.waits, gift: d?.gifts ? P5.left : null }; } });
   /** The dot on the way to him. */
   const dot = () => { const b = $('visitBtn'), n = Q.left; if (SCN.wait === n && b.dataset.wait === String(n)) return; SCN.wait = n; b.dataset.wait = n; b.setAttribute('aria-label', say('Visit Domo', 'В гости к Домо') + (n ? say(`, ${n} thing${n > 1 ? 's are' : ' is'} waiting`, `, ждёт дел: ${n}`) : '')); };
-  const report = show => { if (cooking() || game === 'cake') return; if (!d) { SCN.ask = { show }; return; } told = SCN.sky; if (show && (F.el || F.busy || visiting() || !today() || Z.due || Z.asks)) show = false; if (show && R.wait < 4 && (SCN.roadSoon || SCN.road && !R.shown)) { /* first the way to work, then the weather */ if (SCN.roadSoon) { R.wait++; setTimeout(() => report(true), 900); } else R.then = true; show = false; } d.forecast(SCN.sky, show && !calm).catch(e => console.warn('No weather today:', e.message)); };
+  const report = show => { if (cooking() || game === 'cake') return; if (!d) { SCN.ask = { show }; return; } told = SCN.sky; if (show && (F.el || F.busy || visiting() || !today() || Z.due || Z.asks)) show = false; if (show && Z.up) { R.then = true; show = false; } if (show && R.wait < 4 && (SCN.roadSoon || SCN.road && !R.shown)) { /* first the way to work, then the weather */ if (SCN.roadSoon) { R.wait++; setTimeout(() => report(true), 900); } else R.then = true; show = false; } d.forecast(SCN.sky, show && !calm).catch(e => console.warn('No weather today:', e.message)); };
 
   // ---------- visiting him ----------
   /** He stands so far away that his roof stays below the big letters. */
@@ -419,6 +419,7 @@ export async function start(app) {
       else if (Y.busy || today() && !visiting() && quiet(true) && Date.now() - last > 1200 && Y.look()) {} // a hug from the family
       else if (F.want && today() && !visiting() && quiet() && Date.now() - last > 1500) deliver(false);
       else if (R.ask > Date.now() ? R.look(true) : R.look()) {} // the way to work
+      else if (Z.up && Z.look()) {} // first he gets dressed
       else if (R.then && !R.busy && !d.act) { R.then = false; R.wait = 9; report(true); }
       else if (X.look()) last = hinted = Date.now(); // the morning paper
       else if (!F.want && !d.astray && quiet() && Date.now() - last > 2600 && Date.now() - hinted > 5000 && !d.fridge?.on && G.tell()) last = hinted = Date.now();

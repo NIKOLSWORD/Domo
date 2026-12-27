@@ -21,7 +21,7 @@ export function dresser(app, ask) {
   const rule = () => {
     const h = new Date().getHours(), { last, first } = feast(), sky = SCN.sky || '';
     if (last && !first) return chosen(last) || (tries().n > 5 || late() ? 'tree' : was()); if (app.party()) return 'party';
-    if (!ask.home() && PAGE[ask.page()]) return PAGE[ask.page()]; if (h >= 21 || h < 7) return 'night';
+    if (!ask.home() && PAGE[ask.page()]) return PAGE[ask.page()]; if (h >= 21 || h < 7 || h < 9 && SCN.time === 'night') return 'night'; /* he gets up when it is light */
     if (first) return chosen(last) === 'santa' ? 'tree' : 'santa'; if (SCN.yule && !SCN.feast?.trial) return 'tree';
     if (/rain|storm/.test(sky)) return 'rain'; const t = app.warmth?.(); if (t == null) return ''; if (t >= 27 && SCN.season !== 'snow' && SCN.time !== 'night') return 'summer';
     return (t <= 0 || t < 3 && was() === 'frost') && SCN.season !== 'snow' ? 'frost' : ''; }; // while it snows his roof stays bare, so that the snow can pile up on it
@@ -29,6 +29,8 @@ export function dresser(app, ask) {
   /** What he wears, or is just putting on. */
   const on = () => { const d = ask.d(), a = d?.act; return !d ? '' : a && /^(change|twirl)$/.test(a.name) ? a.opt.to : d.on; };
   const wore = k => { if (!paged) keep('nest_worn', { k, on: dayOf(Date.now()) }); };
+  /** He is about to go: no small habit begins just now. */
+  const still = d => { d.nextIdle = Math.max(d.nextIdle || 0, d.t + 2.5); };
   /** Without a word: nobody sees it, or somebody does not like things that move. */
   const quietly = async (d, to) => { if (soon) return; soon = 1; try { await d.sewn(to); if (fits() === to && !d.act) { d.put(to); wore(to); ask.room(); } } finally { soon = 0; } };
 
@@ -53,6 +55,8 @@ export function dresser(app, ask) {
     get on() { return on(); }, get due() { return due(); },
     /** At home he still wears something that no longer fits: nobody drops in and nobody goes to bed before he has changed (but he does not wait for ever). */
     get wants() { const d = ask.d(); if (!d || !ask.home() || due() || fits() === on()) { longing = 0; return false; } longing = longing || Date.now(); return Date.now() - longing < 90000; },
+    /** A new day, and he still stands there in his pyjamas: getting dressed comes before the weather, the paper and the presents. */
+    get up() { return on() === 'night' && fits() !== 'night' && this.wants; },
     /** He is about to ask: then he begins nothing long before it. */
     get near() { const e = tries(); return due() && e.n < 6 && Date.now() > e.at + [0, 25, 90, 400, 1200, 2400][e.n] * 1000 - 18000; }, get asks() { return !!card || ask.d()?.act?.name === 'which'; },
     /** It is New Year's Eve, and nobody goes to bed. */
@@ -75,8 +79,8 @@ export function dresser(app, ask) {
     look() {
       const d = ask.d(); if (!d) return false; const e = year() ? 1 : 0; if (d.eve !== e) { d.eve = e; } const now = Date.now(), home = ask.home(), place = home ? 'home' : ask.page(); if (place !== at) { at = place; since = now; if (paged || !home) next = Math.min(next, now + 1800); }
       if (card && !d.act) { if (!ask.calm) shut(); return true; } if (due() && tries().n < 6) { if (!home || ask.visiting() || !may() || ask.idle() < 2200 || !ask.quiet()) return false; wonder(); return true; }
-      const to = fits(), has = on(); if (to === has || e && new Date(now).getHours() === 23 && new Date(now).getMinutes() === 59) return false; /* nobody changes during the countdown */ if (soon) return true; if (/^(change|twirl|which)$/.test(d.act?.name || '')) return false; const page = !home && to === PAGE[ask.page()];
+      const to = fits(), has = on(); if (to === has || e && new Date(now).getHours() === 23 && new Date(now).getMinutes() === 59) return false; /* nobody changes during the countdown */ if (soon) { still(d); return true; } if (/^(change|twirl|which)$/.test(d.act?.name || '')) return false; const page = !home && to === PAGE[ask.page()];
       if (ask.calm || !ask.seen()) { if (!d.act && now - since > 700 && (ask.calm || !home)) { paged = page; quietly(d, to); } return false; }
       if (paged || !home) { if (now < next || now - since < 1800 || !ask.free()) return home && now - since < 6000; next = now + 5000; soon = 1; d.sewn(to).then(() => { soon = 0; if (fits() !== to || !ask.free()) return; paged = page; wore(to); d.do('twirl', { to }); }, () => { soon = 0; }); return true; }
-      if (d.fridge?.on || !ask.quiet() || next - now > 12000) return false; if (now < next || ask.idle() < 5000) return true; next = now + 45000; soon = 1; d.sewn(to).then(() => { soon = 0; if (fits() !== to || !ask.quiet()) return void (next = Date.now() + 4000); wore(to); d.do('change', { to }); ask.room(); }, () => { soon = 0; }); return true; } };
+      if (d.fridge?.on || !ask.quiet() || next - now > 12000) return false; if (now < next || ask.idle() < (has === 'night' ? 2200 : 5000)) { still(d); if (has === 'night') d.sewn(to); /* it is ready by the time he goes */ return true; } next = now + 45000; soon = 1; d.sewn(to).then(() => { soon = 0; if (fits() !== to || !ask.quiet()) return void (next = Date.now() + 4000); wore(to); d.do('change', { to }); ask.room(); }, () => { soon = 0; }); return true; } };
 }
