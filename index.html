@@ -1287,7 +1287,7 @@ body.cooking .toast{bottom:calc(var(--cook) + 14px)}
 .hh-head{display:flex;align-items:center;gap:12px;margin:2px 0 4px}.hh-head .txt{flex:1;min-width:0}.hh-head .txt b{font-size:19px;font-weight:600}.hh-head .txt i{display:block;font-style:normal;font-size:14.5px;color:var(--mute)}.tiny{min-height:44px;padding:0 12px;border-radius:12px;font-size:15px;font-weight:600;color:var(--orange-t);background:var(--cream-2);flex:none}
 /* the door: signing in, with or without an invitation */
 .card.connect.gate{padding:20px 18px 12px}.card.connect.gate h2{font-size:28px;line-height:1.18;font-weight:640;letter-spacing:-.02em;margin:0 auto 8px;text-wrap:balance}.gate>p{max-width:350px;margin:0 auto 20px;font-size:17px;line-height:1.42;color:var(--plum-2);text-wrap:pretty}
-.gate .tgbtn{width:300px;max-width:100%;min-height:54px;padding:8px 16px;justify-content:center;border-radius:16px;font-weight:600;font-size:17px;line-height:1.2;background:#1A74A5;box-shadow:none;gap:0}.gate .tgbtn svg{flex:none;margin-right:10px}.gate .wait{max-width:330px;margin:14px auto 0;font-size:16px;line-height:1.4;color:var(--plum-2)}.gate .or{margin:14px 0 4px;font-size:15px}.gate .gbtn{margin-top:8px}
+.gate .tgbtn{width:300px;max-width:100%;min-height:54px;padding:8px 10px;justify-content:center;border-radius:16px;font-weight:600;font-size:17px;line-height:1.2;background:#1A74A5;box-shadow:none;gap:0}.gate .tgbtn svg{flex:none;margin-right:10px}.gate .wait{max-width:330px;margin:14px auto 0;font-size:16px;line-height:1.4;color:var(--plum-2)}.gate .or{margin:14px 0 4px;font-size:15px}.gate .gbtn{margin-top:8px}
 .gate .boxed{max-width:340px;margin:8px auto 0;font-size:16px;line-height:1.4;color:var(--plum-2)}.boxed span{display:block}.boxed .pb{margin-top:10px}
 .gate>.gsay,.gsay{max-width:340px;margin:14px auto 0;font-size:16.5px;line-height:1.4;color:var(--plum-2)}.gate>.gsay.bad,.gsay.bad{color:var(--bad)}.gsay:empty{display:none}#infoBody .gsay{max-width:none;margin:12px 0 0;color:var(--plum-2)}#infoBody .gsay.bad{color:var(--bad)}
 #acctBody .arows{margin-top:18px;border-top:1px solid var(--line)}
@@ -8643,7 +8643,7 @@ function askInvite(code) {
     : `<h3>${L('An invitation to a family', 'Приглашение в семью')}</h3><p>${esc(L(`Is it for you? Then from now on you share one Domo with them, and what is in “${H.title}” stays behind. If you are only having a look, leave it: opening it hasn’t used it up.`, `Оно для вас? Тогда дальше у вас с ними один Домо, а всё из «${H.title}» останется там. Если вы просто смотрите, оставьте его: от открытия ссылка не тратится.`))}</p>`,
     [{ label: H.kind === 'personal' ? L('Not now', 'Не сейчас') : L('Leave it', 'Оставить'), fn: closeInfo }, { label: L('Join', 'Присоединиться'), main: true, fn: () => { closeInfo(); go(); } }]);
   inviteGone(code, true);
-  if (made) return openInfo(`<h3>${L('This is your own invitation', 'Это ваше приглашение')}</h3><p>${L('Opening it hasn’t used it up. Send it to the person it’s for: they open it and sign in right there.', 'Вы его открыли, но не истратили. Отправьте его тому, кого зовёте: ссылку нужно открыть и войти прямо там.')}</p>`, [{ label: L('Good', 'Хорошо'), main: true, fn: closeInfo }]);
+  if (made) return openInfo(`<h3>${L('This is your own invitation', 'Это ваше приглашение')}</h3><p>${L('Opening it hasn’t used it up. Send it to the person it’s for: they open it and sign in right there.', 'Вы его открыли, но не истратили. Отправьте его тому, кого зовёте: ссылку нужно открыть и войти прямо там.')}</p>`, [{ label: t('gotIt'), main: true, fn: closeInfo }]);
   openInfo(`<h3>${esc(L(`You’re already in “${H.title}”`, `Вы уже в «${H.title}»`))}</h3><p>${L('This link lets one person into a family, once. Opening it hasn’t used it up, so leave it for the person it was made for.', 'Эта ссылка впускает в семью одного человека, один раз. Вы её открыли, но не истратили: оставьте её тому, кому она предназначена.')}</p>`,
     [...(S.perm?.role === 'kid' ? [] : [{ label: L('Move to that family', 'Перейти в ту семью'), fn: async () => { if (await askSheet(L('Move to the other family?', 'Перейти в другую семью?'), L(`You leave “${H.title}” and no longer see its things. To come back you need an invitation from there.`, `Вы покинете «${H.title}» и перестанете видеть всё, что там есть. Чтобы вернуться, понадобится приглашение оттуда.`), L('Move', 'Перейти'), false)) go(); } }]), { label: L('Leave it for them', 'Оставить'), main: true, fn: closeInfo }]);
 }
@@ -9742,14 +9742,20 @@ function viewWelcome() {
 }
 
 // ---------- Google sign-in ----------
+/** Google's own button. Where its script doesn't arrive (a weak connection, a blocker), the card says so and tries again when asked, instead of silently leaving it out. */
 function googleButton(el, link) {
   if (!GOOGLE_CLIENT_ID || !el) return;
-  const go = () => {
+  let there = false; const or = v => { if (el.previousElementSibling?.matches('.or')) el.previousElementSibling.style.visibility = v; }, go = () => {
+    if (!el.isConnected) return; there = true; el.replaceChildren();
     google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, ux_mode: 'popup', ...(link ? { nonce: link.nonce } : {}), callback: r => link ? link.credential(r.credential) : googleIn(r.credential) });
-    google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', width: 300, locale: LANG }); if (el.previousElementSibling?.matches('.or')) el.previousElementSibling.style.visibility = '';
+    google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', width: 300, locale: LANG }); or('');
   };
   if (window.google && google.accounts) return go();
-  const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client?hl=' + LANG; sc.async = true; sc.onload = go; if (link) sc.onerror = link.failure;
+  const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client?hl=' + LANG; sc.async = true; sc.onload = go;
+  const box = words => { el.innerHTML = `<div class="boxed"><span>${words}</span></div>`; or(''); return el.firstChild; }, miss = () => { if (there || !el.isConnected) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pb'; b.id = 'gAgain'; b.textContent = localLabel('Try again', 'Повторить'); b.addEventListener('click', () => { uiSound('light'); there = true; box(localLabel('One moment…', 'Секунду…')); googleButton(el); });
+    box(localLabel('Google’s button isn’t loading. A weak connection or an ad blocker can be the reason.', 'Кнопка Google не загружается. Причиной может быть слабая связь или блокировщик рекламы.')).appendChild(b); };
+  if (link) sc.onerror = link.failure; else { sc.onerror = miss; setTimeout(miss, 9000); }
   document.head.appendChild(sc);
 }
 
