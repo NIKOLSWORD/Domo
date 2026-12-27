@@ -15,15 +15,17 @@ const sign = (c, what, x, y, k = 1) => { c.save(); c.translate(x, y); c.scale(k,
 
 /** What his glass shows instead of his face. `a` is how far it has turned: 0 his smile, 1 the picture; in between it closes to a line, like an eye. */
 export class Dial {
-  constructor(d) { this.d = d; this.a = 0; this.till = -9; this.q = null; }
+  constructor(d) { this.d = d; this.a = 0; this.till = -9; this.q = null; this.lap = 0; }
   /** The minutes, for so many seconds; `drive`: until then he sees the road. */
-  show(q, sec, drive = 0) { const t = this.d.t; this.q = q; this.with = this.d.act; this.from = t; this.till = t + sec; this.turn = t + drive; this.d.dirty = true; }
+  show(q, sec, drive = 0) { const t = this.d.t; this.q = q; this.with = this.d.act; this.from = t; this.till = t + sec; this.turn = t + drive; this.lap = 0; this.d.dirty = true; }
+  /** The minutes are still being looked up: the road goes on for that long. */
+  hold(dt) { this.from += dt; this.turn += dt; this.till += dt; this.lap += dt; }
   end() { this.till = min(this.till, this.d.t + .34); }
   get on() { return this.d.t < this.till; }
   key() { const t = this.d.t, act = this.d.act; if (act && act !== this.with && act.name !== 'road') this.end(); if (!this.q || t > this.till) { this.a = 0; return ''; } this.a = min(ss(0, .34, t - this.from), 1 - ss(0, .34, t - this.till + .34)); return 'd' + (this.d.calm && this.a === 1 ? 'x' + (t < this.turn) : t * 30 | 0); }
   draw(c) { if (this.d.t < this.turn) this.road(c); else this.time(c); c.shadowBlur = 0; }
   /** A bend to the left, one to the right; the wheel, the road and his body follow the same line. */
-  bend(t = this.d.t - this.from) { return sin((t - .5) * PI) * ss(.35, .8, t) * (1 - ss(3.2, 3.7, t)); }
+  bend(t = this.d.t - this.from) { return sin((t + this.lap - .5) * PI) * ss(.35, .8, t) * (1 - ss(3.2, 3.7, t)); }
   road(c) {
     const t = this.d.t - this.from, b = this.bend(), fast = ss(.3, 1, t) * (1 - ss(3.45, 4, t)), run = this.run = (this.run || 0) + min(.05, max(0, this.d.t - (this.was || 0))) * 5.2 * fast; this.was = this.d.t; const hy = 136, far = X + b * 92, at = (u, k) => { const v = u * u; return [mix(far, X + k * 236, v) + b * 34 * u * (1 - u), mix(hy, 330, v)]; };
     c.save(); c.beginPath(); c.roundRect(48, 30, 428, 292, 120); c.clip(); c.lineCap = 'round';
@@ -32,7 +34,7 @@ export class Dial {
     c.shadowBlur = 0; c.fillStyle = WARM; for (let i = 0; i < 5; i++) { const z = ((i + run) % 5) / 5, u = .14 + z * .9, w = 3 + 13 * u * u, p = at(u, 0), q = at(min(1.06, u + .1), 0); path(c, [[p[0] - w * .6, p[1]], [p[0] + w * .6, p[1]], [q[0] + w, q[1]], [q[0] - w, q[1]]], 1); c.fill(); }
     c.fillStyle = 'rgba(254,241,215,.8)'; for (const k of [-1, 1]) for (let i = 0; i < 3; i++) { const z = ((i + run * .6 + (k > 0 ? .5 : 0)) % 3) / 3, u = .16 + z * .92, p = at(u, k * 1.34), s = 5 + 40 * u * u; c.beginPath(); c.moveTo(p[0] - s * .42, p[1]); c.lineTo(p[0], p[1] - s * 1.5); c.lineTo(p[0] + s * .42, p[1]); c.fill(); } // little firs beside the road
     // his own car, seen from behind
-    const cx = X + 66 + b * 34, cy = 268 - abs(sin(t * 11)) * 4 * fast + 5 * wave(t, 3.45, 4.1, .2); c.translate(cx, cy); c.rotate(b * .07); c.fillStyle = '#4A1F42'; for (const k of [-1, 1]) { c.beginPath(); c.roundRect(k * 42 - 11, 4, 22, 24, 7); c.fill(); } c.fillStyle = WARM; c.shadowColor = SHINE; c.shadowBlur = 22; c.beginPath(); c.moveTo(-60, 16); c.bezierCurveTo(-66, -18, -54, -24, -44, -26); c.bezierCurveTo(-38, -52, -34, -58, -22, -58); c.lineTo(22, -58); c.bezierCurveTo(34, -58, 38, -52, 44, -26); c.bezierCurveTo(54, -24, 66, -18, 60, 16); c.closePath(); c.fill(); c.shadowBlur = 0; c.fillStyle = '#3A1735'; c.beginPath(); c.roundRect(-31, -50, 62, 24, 9); c.fill(); const stop = ss(3.35, 3.5, t); for (const k of [-1, 1]) { c.fillStyle = '#7A2338'; c.beginPath(); c.arc(k * 45, -7, 10, 0, 7); c.fill(); c.fillStyle = stop ? '#FF6A58' : '#E8453C'; c.shadowColor = '#FF5442'; c.shadowBlur = 24 * stop; c.beginPath(); c.arc(k * 45, -7, 7 + 2.5 * stop, 0, 7); c.fill(); c.shadowBlur = 0; } c.fillStyle = CREAM; c.beginPath(); c.roundRect(-15, -4, 30, 11, 4); c.fill(); c.restore();
+    const cx = X + 66 + b * 34, cy = 268 - abs(sin((t + this.lap) * 11)) * 4 * fast + 5 * wave(t, 3.45, 4.1, .2); c.translate(cx, cy); c.rotate(b * .07); c.fillStyle = '#4A1F42'; for (const k of [-1, 1]) { c.beginPath(); c.roundRect(k * 42 - 11, 4, 22, 24, 7); c.fill(); } c.fillStyle = WARM; c.shadowColor = SHINE; c.shadowBlur = 22; c.beginPath(); c.moveTo(-60, 16); c.bezierCurveTo(-66, -18, -54, -24, -44, -26); c.bezierCurveTo(-38, -52, -34, -58, -22, -58); c.lineTo(22, -58); c.bezierCurveTo(34, -58, 38, -52, 44, -26); c.bezierCurveTo(54, -24, 66, -18, 60, 16); c.closePath(); c.fill(); c.shadowBlur = 0; c.fillStyle = '#3A1735'; c.beginPath(); c.roundRect(-31, -50, 62, 24, 9); c.fill(); const stop = ss(3.35, 3.5, t); for (const k of [-1, 1]) { c.fillStyle = '#7A2338'; c.beginPath(); c.arc(k * 45, -7, 10, 0, 7); c.fill(); c.fillStyle = stop ? '#FF6A58' : '#E8453C'; c.shadowColor = '#FF5442'; c.shadowBlur = 24 * stop; c.beginPath(); c.arc(k * 45, -7, 7 + 2.5 * stop, 0, 7); c.fill(); c.shadowBlur = 0; } c.fillStyle = CREAM; c.beginPath(); c.roundRect(-15, -4, 30, 11, 4); c.fill(); c.restore();
   }
   time(c) {
     const { min: m, late, to, ru } = this.q, t = this.d.t - this.turn, pop = this.d.calm ? 1 : 1 + .16 * sin(ss(0, .4, t) * PI) * (1 - ss(.3, .7, t)), long = m > 99, n = long ? floor(m / 60) + ':' + String(m % 60).padStart(2, '0') : String(m), unit = long ? ru ? 'ч' : 'h' : ru ? 'мин' : 'min'; let z = long ? 128 : 172, w, u; const big = () => { c.font = `700 ${z}px Onest, sans-serif`; return c.measureText(n).width; }, small = () => { c.font = `640 ${z * .37}px Onest, sans-serif`; return c.measureText(unit).width; };
@@ -53,11 +55,14 @@ const wheel = d => (d.hob || (d.hob = {})).wheel || (d.hob.wheel = (() => {
 MOVES.road = {
   d: 9.2, long: .1, hobby: 1, start(d, o) { d.idle = null; d.dial?.show(o, 8.7, 4.05); }, end(d) { wheel(d).visible = false; d.dial?.end(); },
   f(p, k, d, a) {
-    const g = wheel(d), late = a.opt.late, D = d.dial, b = D ? D.bend(k) : 0, e = ss(.05, .35, k) * (1 - ss(4.05, 4.4, k)), run = ss(.35, .8, k) * (1 - ss(3.4, 3.8, k)), stop = wave(k, 3.4, 4.2, .28), horn = max(wave(k, 2.45, 2.66, .08), wave(k, 2.7, 2.98, .08)), out = ss(4.1, 4.5, k) * (1 - ss(8.3, 8.8, k)), z = .8 + d.front, y = .63, R = .25, turn = -b * .75, tilt = .5;
+    const g = wheel(d), o = a.opt, m = a.mem, D = d.dial, dt = d.t - (m.t || d.t); m.t = d.t; if (o.wait && k > 2.2) { a.t0 += dt; D?.hold(dt); k = d.t - a.t0; } // no answer yet: one more bend, and another one
+    if (o.lost && !m.lost) { m.lost = 1; a.d = 6.9; if (D) D.till = D.turn; } // and none to come: he brakes, and his face is back
+    const j = k + (D ? D.lap : 0), late = o.late, b = D ? D.bend(k) : 0, e = ss(.05, .35, k) * (1 - ss(4.05, 4.4, k)), run = ss(.35, .8, k) * (1 - ss(3.4, 3.8, k)), stop = wave(k, 3.4, 4.2, .28), horn = max(wave(k, 2.45, 2.66, .08), wave(k, 2.7, 2.98, .08)), out = o.lost ? 0 : ss(4.1, 4.5, k) * (1 - ss(8.3, 8.8, k)), z = .8 + d.front, y = .63, R = .25, turn = -b * .75, tilt = .5, l = b * (d.sky?.umb?.visible ? .5 : 1); // in the rain he drives carefully: the umbrella stands right beside his head
     face(p, k > 8.4 ? 'grin' : 'happy'); // behind the glass he smiles all the way
-    p.bz -= b * .075; p.hz -= b * .085; p.px += b * .05; p.yaw += b * .1; p.by += abs(sin(k * 10.5)) * .022 * run; p.sq += sin(k * 21) * .008 * run - .045 * horn; p.bx += .13 * stop - .05 * wave(k, .4, 1.1, .3); p.hx += .1 * stop - .04 * wave(k, .4, 1.1, .3);
-    const in_ = ss(0, .3, k), k1 = (in_ + .14 * sin(in_ * PI)) * (1 - ss(4.02, 4.3, k)); g.visible = k1 > .01; g.scale.setScalar(max(.001, k1)); g.position.set(0, y + .012 * sin(k * 21) * run, z); g.rotation.set(tilt, 0, turn, 'XYZ');
+    p.bz -= l * .075; p.hz -= l * .085; p.px += l * .05; p.yaw += l * .1; p.by += abs(sin(j * 10.5)) * .022 * run; p.sq += sin(j * 21) * .008 * run - .045 * horn; p.bx += .13 * stop - .05 * wave(k, .4, 1.1, .3); p.hx += .1 * stop - .04 * wave(k, .4, 1.1, .3);
+    const in_ = ss(0, .3, k), k1 = (in_ + .14 * sin(in_ * PI)) * (1 - ss(4.02, 4.3, k)); g.visible = k1 > .01; g.scale.setScalar(max(.001, k1)); g.position.set(0, y + .012 * sin(j * 21) * run, z); g.rotation.set(tilt, 0, turn, 'XYZ');
     const at = s => [R * cos(turn), y + s * R * sin(turn) * cos(tilt) - UP - .02, z + s * R * sin(turn) * sin(tilt) - .035]; hands(p, at(-1), horn > .1 ? [mix(R, .03, horn), y - UP + .02, z - .05] : at(1), e); p.palm = 0;
     if (out) { hands(p, [.74, .7, .34], [.74, .7, .34], out); p.hx += .05 * out; p.hz += (late ? .07 : .035) * sin((k - 4.2) * 2.4) * out; p.by += .05 * sin(ss(4.1, 4.6, k) * PI); }
-    for (const [i, t] of [.55, 1.25, 1.95, 2.65].entries()) if (k > t) once(d, 'puff' + i, () => d.puff(2, { size: .24, max: 1.5 })); if (k > 4.1) once(d, 'there', () => { d.v.sq += 1.5; d.shine(); }); if (k > 8.5) once(d, 'nod', () => { d.v.hx += 1.4; });
+    if (o.lost && k > 4.05) { const s = ss(4.1, 4.42, k) * (1 - ss(6.2, 6.7, k)), up = ss(4.1, 4.4, k) * (1 - ss(4.75, 5.15, k)); face(p, 'sorry', ss(4.05, 4.2, k)); hands(p, [.98, .66, .5], [.98, .66, .5], s); p.palm = .9 * s; p.by += .045 * up; p.sq -= .03 * up; p.hz += .13 * s; p.hx -= .05 * s; } // both palms up: who knows
+    const n = floor((j - .55) / .7); if (n >= 0 && run > .5) once(d, 'puff' + n, () => d.puff(2, { size: .24, max: 1.5 })); if (k > 4.1) once(d, 'there', () => { d.v.sq += 1.5; if (!o.lost) d.shine(); d.onRoad?.(o); }); if (k > 8.5) once(d, 'nod', () => { d.v.hx += 1.4; });
   } };
