@@ -1183,6 +1183,7 @@ body.cooking .toast{bottom:calc(var(--cook) + 14px)}
 @media(max-width:350px){.jp{--w:88px}.jt{gap:12px}.jv b{font-size:23px}}
 .chq button{display:inline-flex;align-items:center;gap:7px}.chq .i{width:20px;height:20px}.chp button{position:relative}.chp i{display:inline-grid;place-items:center;width:21px;height:21px;margin:-3px 7px -3px -4px;border-radius:50%;background:var(--on-orange);color:var(--btn);font-size:13px;font-style:normal;font-weight:700;vertical-align:1px}.seg.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .wdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-gap:5px;margin:0 0 12px}.wdays[hidden]{display:none}.wdays button{min-height:46px;border-radius:14px;background:var(--cream-2);font-size:15.5px;font-weight:550;color:var(--plum)}.wdays .on{background:var(--btn);color:var(--on-orange)}.wdays.ask{animation:askday .4s}@keyframes askday{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}.chn{min-height:2.8em;margin:4px 2px 8px;font-size:16px;line-height:1.4;color:var(--mute)}
+.lamps{display:flex;flex-wrap:wrap;align-items:center;gap:8px 7px;margin-top:18px}.lamps svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.lh{flex:none;display:grid;place-items:center;width:27px;height:44px;margin-left:-2px;color:var(--mute)}.lb{display:flex;align-items:center;justify-content:center;gap:7px;min-width:48px;min-height:44px;max-width:100%;padding:7px 12px;border-radius:22px;background:var(--orange-soft);color:var(--orange-t);font-weight:600;font-size:16px;line-height:1.2;text-align:start;transition:background .2s,color .2s}.lb svg{flex:none;width:20px;height:20px;margin-left:-1px}.lb span{min-width:0;overflow-wrap:anywhere}.lb:active{background:var(--orange-dip)}.lb[aria-pressed=true],.lb.ok{background:var(--btn);color:var(--on-orange)}.lb.go span{animation:lbgo 1s ease-in-out infinite alternate}@keyframes lbgo{to{opacity:.35}}@media(prefers-reduced-motion:reduce){.lb.go span{animation:none;opacity:.5}}
 .xx{flex:none;width:44px;height:44px;margin-right:-13px;display:grid;place-items:center;color:var(--mute)}.xx svg{width:20px;height:20px}
 .mi{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:13px;background:var(--orange-soft);color:var(--orange-t)}.mi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .pl{display:flex;align-items:center;gap:13px;width:100%;min-height:56px;padding:7px 0;text-align:start;color:var(--plum);border-top:1px solid var(--line)}.pl>b{flex:0 1 auto;min-width:0;font-weight:550}.pl>span{flex:1;min-width:0;min-width:min-content;color:var(--mute);font-weight:450;font-size:15px;text-align:end;font-variant-numeric:tabular-nums}.pl>.chev{margin-left:-3px}
@@ -1475,6 +1476,7 @@ try {
         <div class="mrow"><span><b id="domoSoundLabel"></b></span><button type="button" class="switch" id="domoSoundToggle" aria-labelledby="domoSoundLabel" aria-pressed="true"><i></i></button></div>
         <div class="mrow feelrow" id="feelRow" hidden><span><b id="feelLabel"></b></span><div class="mini-seg" id="feelSeg" role="group" aria-labelledby="feelLabel"><button type="button" data-feel="0"></button><button type="button" data-feel="1"></button><button type="button" data-feel="2"></button><button type="button" data-feel="3"></button></div></div>
         <div class="mrow"><span data-i="language"></span><div class="mini-seg"><button id="langEn">EN</button><button id="langRu">RU</button></div></div>
+        <button type="button" class="mrow tap" id="mLamps" hidden><span><b></b><i></i></span><span class="chev">›</span></button>
         <button type="button" class="mrow tap" id="mFx"><span><b data-i="fxSet"></b><i id="fxSub"></i></span><span class="chev">›</span></button>
         <div class="mrow" id="mLive" hidden><span><b id="liveName"></b><i id="liveSub"></i></span><button type="button" class="switch" id="liveBtn" aria-labelledby="liveName"><i></i></button></div>
       </div>
@@ -1575,7 +1577,7 @@ try {
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.27-aey';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.28-aez';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -2483,13 +2485,14 @@ async function submitToDomo(action, data, onResult, processingSound = true, onOf
   let result, failure;
   try {
     result = await call(action, data, { suppressNote: true });
-    if (result.failed) failure = result.note;
+    if (action === 'voice' && lampHeard(result)) result.lamp = true;
+    else if (result.failed) failure = result.note;
   } catch (error) {
     failure = error.message;
     if (onOffline && networkLost(error)) failure = onOffline;
   } finally {
     clearTimeout(rollDelay); stopRoll();
-    if (--domoRequests === 0) { progress.classList.remove('show'); SCN.go?.done(failure ? (failure === onOffline ? '' : 'no') : GO_MOVE[result?.go] ?? 'tick'); }
+    if (--domoRequests === 0) { progress.classList.remove('show'); SCN.go?.done(failure ? (failure === onOffline ? '' : 'no') : result?.lamp ? '' : GO_MOVE[result?.go] ?? 'tick'); }
   }
   if (failure === onOffline && onOffline) return onOffline();
   if (failure) {
@@ -2498,6 +2501,7 @@ async function submitToDomo(action, data, onResult, processingSound = true, onOf
       [{ label: LANG === 'ru' ? 'Хорошо' : 'OK', main: true, fn: closeInfo }]);
     return;
   }
+  if (result.lamp) return;
   if (result.note) toast(result.note);
   onResult(result);
 }
@@ -3674,6 +3678,7 @@ const ICON = {
   bell: '<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4"/>', camera: '<path d="M4 8.500h3.500L9 6h6l1.500 2.500H20v10.500H4z"/><circle cx="12" cy="13.500" r="3.200"/>', scale: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8.500 10.500a5 5 0 0 1 7 0L13.500 13h-3z"/>',
   note: '<path d="M5 5h14v9.500L14.500 19H5zM14.500 19v-4.500H19M8.500 9h7M8.500 12.500h4"/>', people: '<circle cx="9" cy="8.500" r="3"/><path d="M3.500 19a5.500 5.500 0 0 1 11 0M15.500 6a3 3 0 0 1 0 5.500M17 14.500a5 5 0 0 1 3.500 4.500"/>', income: '<path d="M12 4v10.500M8 11l4 4 4-4M5 19.500h14"/>', fridge: '<rect x="6" y="3.500" width="12" height="17" rx="2.500"/><path d="M6 10h12M9 6.200v1.600M9 12.500v2.500"/>', spark: '<path d="M12 4l1.800 5.200L19 11l-5.200 1.800L12 18l-1.800-5.200L5 11l5.200-1.800zM18.500 16.500v3M17 18h3"/>',
   idea: '<path d="M9 17.500h6M10 20.500h4M8.300 14.500a6 6 0 1 1 7.400 0c-.7.600-1 1.400-1 2.200v.8H9.300v-.8c0-.8-.3-1.600-1-2.200z"/>', heart: '<path d="M12 19.500S4.500 15 4.500 9.500A3.900 3.900 0 0 1 12 8a3.900 3.900 0 0 1 7.500 1.500c0 5.500-7.500 10-7.500 10z"/>', clock: '<circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/>',
+  lamp: '<path d="M8.300 4h7.400l3.300 8.500H5zM12 12.500V19M8.500 19.500h7M15.500 12.500v3"/>', plug: '<path d="M8.500 3.500V8M15.500 3.500V8M6 8h12v3.500a6 6 0 0 1-12 0zM12 17.500v3"/>',
   jar: '<path d="M8 3.500h8v3H8zM8.200 6.500C6 7.300 5 8.700 5 11v7a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-7c0-2.300-1-3.700-3.200-4.500M9 17.500h6M9.800 14.500h4.400"/>',
   bin: '<path d="M5.500 7.500h13M9.500 7.500v-2h5v2M7 7.500l.900 12h8.200l.900-12M10.500 11v5M13.500 11v5"/>', dish: '<circle cx="14" cy="12" r="6.500"/><circle cx="14" cy="12" r="3"/><path d="M3.500 5v3.500a1.500 1.500 0 0 0 3 0V5M5 10v9"/>',
   plant: '<path d="M7.500 14.500h9l-1 5.500h-7zM12 14.500V9.500M12 10.500c0-3 2-4.500 5-4.500 0 3-2 4.500-5 4.500zM12 12.500c0-2.300-1.600-3.600-4.500-3.600 0 2.300 1.600 3.600 4.500 3.600z"/>', vacuum: '<circle cx="8.500" cy="15.500" r="4"/><circle cx="8.500" cy="15.500" r=".9" fill="currentColor"/><path d="M12 13.500c3.500-1 1.500-8.500 4.500-8.500 2 0 1.500 4 1.500 14.500M15.500 19.500h5"/>',
@@ -3688,7 +3693,84 @@ function viewToday() { // one sentence, who is asking, today's plan; the notes a
   const plan = now.length ? heads(localLabel('Today', 'Сегодня')) + `<ul>${now.map(r => remRow(r, geoDay(r.ts) < today)).join('')}</ul>`
     : next ? heads(localLabel('Next', 'Дальше')) + `<ul>${remRow(next, true)}</ul>` : '';
   const fresh = !(S.items || []).length && !R.length && !(S.money?.bills || []).length;
-  return `<div class="pg"><p class="lead">${todayLead()}${canTell() ? ` <button type="button" class="tell" data-tell aria-label="${localLabel('Domo tells you about the day', 'Домо расскажет про день')}">${lineIcon('loud')}</button>` : ''}</p>${findRow() || newsRow()}${fresh ? `<p class="say">${localLabel('Hold the microphone or type below: “buy milk and bread”, “remind me to call Mom at six”, “spent 40 on taxi”.', 'Удерживайте микрофон или пишите внизу: «купить молоко и хлеб», «напомни позвонить маме в шесть», «потратили 40 на такси».')}</p>` : ''}${viewPending()}${plan}${todayChores()}${installBanner()}</div>`;
+  return `<div class="pg"><p class="lead">${todayLead()}${canTell() ? ` <button type="button" class="tell" data-tell aria-label="${localLabel('Domo tells you about the day', 'Домо расскажет про день')}">${lineIcon('loud')}</button>` : ''}</p>${todayLights()}${findRow() || newsRow()}${fresh ? `<p class="say">${localLabel('Hold the microphone or type below: “buy milk and bread”, “remind me to call Mom at six”, “spent 40 on taxi”.', 'Удерживайте микрофон или пишите внизу: «купить молоко и хлеб», «напомни позвонить маме в шесть», «потратили 40 на такси».')}</p>` : ''}${viewPending()}${plan}${todayChores()}${installBanner()}</div>`;
+}
+// ---------- lights and plugs at home: the Android app (20 and later) presses the buttons of Linus and Xiaomi Home on this phone ----------
+const LIGHTS = { got: null, wait: new Map(), n: 0, on: '', ok: '', at: 0 }, lightsApp = () => typeof window.DomoAndroid?.homePress === 'function';
+/** What the app knows: { apps: [{ key: light|plug, here, name, linked }], scenes: [], devices: [{ name, room, sw, on }] }. Null where it cannot be. */
+function lightsAt() {
+  if (!lightsApp()) return null;
+  if (!LIGHTS.got) lightsHeard(DomoAndroid.home());
+  return LIGHTS.got;
+}
+function lightsHeard(json) { let v = null; try { v = JSON.parse(json); } catch (e) {} LIGHTS.got = v && Array.isArray(v.apps) ? { apps: v.apps, scenes: (v.scenes || []).map(String), devices: v.devices || [] } : { apps: [], scenes: [], devices: [] }; }
+const lightsLinked = key => !!lightsAt()?.apps.some(a => a.linked && (!key || a.key === key)), lightsHere = () => !!lightsAt()?.apps.some(a => a.here);
+const lampScenes = () => lightsLinked('light') ? lightsAt().scenes : [], lampPlugs = () => lightsLinked('plug') ? lightsAt().devices.filter(d => d.sw) : [], plugName = d => String(d.name).replace(/^(?:xiaomi|mijia|mi)\s+(?=\S)/i, '');
+const LAMP_OFF = /^(?:(?:all|everything|lights?|turn|switch|вс[её]|свет)\s+)?(?:off|выкл\S*)$/i, isOffScene = n => LAMP_OFF.test(String(n).trim());
+
+/** The buttons on Today: one tap, one scene; the plug turns on or off. */
+function todayLights() {
+  const L = lampScenes(), P = lampPlugs(); if (!L.length && !P.length) return '';
+  const b = (kind, name, text, more = '', pic = '') => { const k = kind + ':' + name; return `<button type="button" class="lb${LIGHTS.on === k ? ' go' : ''}${LIGHTS.ok === k ? ' ok' : ''}" data-lamp="${esc(k)}"${LIGHTS.on === k ? ' aria-busy="true"' : ''}${more}>${pic}<span>${esc(text)}</span></button>`; };
+  return `<section class="lamps" role="group" aria-label="${localLabel('Lights and plugs', 'Свет и розетки')}"><i class="lh" aria-hidden="true">${lineIcon(L.length ? 'lamp' : 'plug')}</i>${L.map(n => b('light', n, n)).join('')}${P.map(d => b('plug', d.name, plugName(d) + (d.on === true ? localLabel(': on', ': вкл.') : d.on === false ? localLabel(': off', ': выкл.') : ''), d.on == null ? '' : ` aria-pressed="${d.on}"`, L.length ? lineIcon('plug') : '')).join('')}</section>`;
+}
+/** Only the buttons change, not the page around them. */
+function paintLights() { const el = $('view').querySelector('.lamps'); if (tab !== 'today' || !S || S.needsSetup) return; const h = todayLights(); if (!el || !h) { if (!!el !== !!h) render(); return; } if (el.outerHTML !== h) { const f = el.contains(document.activeElement) && document.activeElement.dataset.lamp; el.outerHTML = h; if (f) $('view').querySelector(`[data-lamp="${CSS.escape(f)}"]`)?.focus({ preventScroll: true }); } render.html = null; }
+/** The app has looked at the two others again. */
+window.domoHome = json => { const was = JSON.stringify(LIGHTS.got); LIGHTS.at = Date.now(); lightsHeard(json); if (JSON.stringify(LIGHTS.got) !== was) paintLights(); if ($('lampSheet') && $('infoSheet').classList.contains('on')) openLights(); };
+window.domoHomeDone = (id, why, json) => { lightsHeard(json); const f = LIGHTS.wait.get(id); LIGHTS.wait.delete(id); f?.(why); };
+function lightsLook(late = 0) { if (lightsLinked() && S && !document.hidden && Date.now() - LIGHTS.at > 6e4) { LIGHTS.at = Date.now(); setTimeout(() => { if (!document.hidden) DomoAndroid.homeRead(); }, late); } }
+document.addEventListener('visibilitychange', () => lightsLook(900));
+/** Presses one button in the other app. said: the wish was spoken or typed, so the answer is in words. */
+async function pressLamp(kind, name, want = '', said = false) {
+  const key = kind + ':' + name; if (LIGHTS.on === key) return; LIGHTS.on = key; LIGHTS.ok = ''; clearTimeout(LIGHTS.t); paintLights();
+  const id = 'h' + ++LIGHTS.n, why = await new Promise(done => { LIGHTS.wait.set(id, done); setTimeout(() => { if (LIGHTS.wait.delete(id)) done('slow'); }, 3e4); try { DomoAndroid.homePress(id, kind, name, want); } catch (e) { LIGHTS.wait.delete(id); done('press'); } });
+  if (LIGHTS.on === key) LIGHTS.on = ''; const d = kind === 'plug' && lampPlugs().find(d => d.name === name), n = d ? plugName(d) : name, app = lightsAt().apps.find(a => a.key === kind)?.name || (kind === 'light' ? 'Linus' : 'Xiaomi Home'), lit = kind === 'light' ? !isOffScene(name) : want ? want === 'on' : d?.on !== false;
+  if (!why || why === 'same') { LIGHTS.ok = key; LIGHTS.t = setTimeout(() => { LIGHTS.ok = ''; paintLights(); }, 1800); paintLights(); uiSound(lit ? 'on' : 'off'); if (kind === 'light') SCN.go?.light?.(lit);
+    if (why || said) toast(kind === 'light' ? (lit ? localLabel(`Lights: ${n}`, `Свет: ${n}`) : localLabel('Lights off', 'Свет выключен')) : why ? (lit ? localLabel(`${n} is already on`, `${n}: уже включено`) : localLabel(`${n} is already off`, `${n}: уже выключено`)) : lit ? localLabel(`${n} is on`, `${n}: включено`) : localLabel(`${n} is off`, `${n}: выключено`)); return true; }
+  paintLights(); uiSound('heavy');
+  toast({ link: localLabel(`Domo is not linked to ${app}. Menu, “Lights and plugs”.`, `Домо не связан с ${app}. Меню, «Свет и розетки».`), find: localLabel(`${app} doesn’t show “${n}” right now. Open it once and try again.`, `${app} сейчас не показывает «${n}». Откройте его и попробуйте ещё раз.`), sent: localLabel(`Pressed, but ${n} hasn’t answered yet.`, `Нажато, но ${n} пока не отвечает.`), unsure: localLabel(`${app} doesn’t say whether ${n} is on, so Domo pressed nothing.`, `${app} не показывает, включено ли ${n}, поэтому Домо ничего не нажал.`), hidden: localLabel('Domo can only do this while he is open.', 'Домо может это, только пока он открыт.') }[why] || localLabel(`${app} didn’t answer. Try again.`, `${app} не отвечает. Попробуйте ещё раз.`));
+  return false;
+}
+/** Words for the same thing, in both languages, so that "movie light", "свет для кино" and a scene called Movie find each other. */
+const LAMP_WORDS = Object.entries({
+  off: 'off выкл выключи выключить выключай выключен выключено выключите погаси погасить погасите потуши потушить отключи отключить', on: 'on вкл включи включить включай включите включено зажги зажечь start',
+  light: 'light lights lighting lamp lamps свет света свету светом лампа лампу лампы лампочки освещение mode scene режим сцена сцену', plug: 'plug socket outlet розетка розетку розетки розеткой',
+  normal: 'normal normally full bright brighter обычный обычное обычно обычном нормальный нормальное нормально полный ярче ярко яркий', middle: 'middle medium mid half dim dimmed средний среднее средне среднем средняя половина половину приглуши приглушить приглушенный', movie: 'movie movies film cinema кино фильм фильма фильму',
+  reading: 'reading read чтение чтения чтению', night: 'night ночь ночной ночник', morning: 'morning утро утренний', 2: '2 two second два второй вторая второе', 1: '1 one first один первый',
+  '': 'please domo hello hey hi ok okay now the a an my our in to for at into set turn switch put make change do it can could you us me give lets bedroom room smart умная умную домо привет эй пожалуйста сейчас теперь в во на к для мне нам сделай сделать поставь поставить переключи можешь спальня спальне спальни комнате комната'
+}).reduce((all, [k, v]) => { for (const w of v.split(' ')) all.set(w, k); return all; }, new Map());
+const lampTokens = s => String(s).toLowerCase().replace(/ё/g, 'е').replace(/['’`]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(' ').filter(Boolean).map(w => LAMP_WORDS.has(w) ? LAMP_WORDS.get(w) : '=' + w);
+/** "Movie light", "turn off the light", "plug on": what to press, or null. Every word has to fit: "buy a light bulb" and "remind me to turn off the light" are for Domo's head, not for his hand. */
+function lampWish(text) {
+  if (!lightsLinked() || String(text || '').length > 120) return null;
+  const said = lampTokens(text).filter(Boolean), plugs = lampPlugs(), scenes = lampScenes(), rest = (from, part) => { for (let i = 0; part.length && i + part.length <= from.length; i++) if (part.every((w, k) => w === from[i + k])) return from.slice(0, i).concat(from.slice(i + part.length)); return null; };
+  const only = (left, ok) => left.every(w => ok.includes(w)), on = said.includes('on'), off = said.includes('off'); if (!said.length || on && off) return null;
+  if (on || off) { const named = plugs.flatMap(d => [d.name, plugName(d)].map(n => ({ d, w: lampTokens(n).filter(Boolean) }))).sort((a, b) => b.w.length - a.w.length);
+    for (const { d, w } of named) { const left = w.some(x => !(scenes.length ? /^(?:on|off|light)$/ : /^(?:on|off)$/).test(x)) && rest(said, w); if (left && only(left, ['on', 'off', 'plug'])) return { kind: 'plug', name: d.name, want: on ? 'on' : 'off' }; }
+    if (plugs.length === 1 && said.includes('plug') && only(said, ['on', 'off', 'plug'])) return { kind: 'plug', name: plugs[0].name, want: on ? 'on' : 'off' }; }
+  const lightish = said.includes('light'), bare = L => L.filter(w => w !== 'light'), dark = scenes.find(isOffScene), scene = name => ({ kind: 'light', name, want: '' }); if (!lightish || !scenes.length) return null;
+  const best = scenes.filter(n => !isOffScene(n)).map(n => ({ n, w: bare(lampTokens(n).filter(Boolean)) })).filter(x => x.w.some(w => w !== 'on')).sort((a, b) => b.w.length - a.w.length).find(x => { const left = rest(bare(said), x.w); return left && only(left, ['on', 'off']); });
+  if (off) return dark && (best || only(said, ['off', 'light'])) ? scene(dark) : null;
+  if (best) return scene(best.n);
+  if (on && only(said, ['on', 'light'])) { const plain = scenes.find(n => lampTokens(n).includes('normal')) || scenes.find(n => said.includes('on') && bare(lampTokens(n).filter(Boolean)).join() === 'on') || scenes.find(n => !isOffScene(n)); return plain ? scene(plain) : null; }
+  return null;
+}
+$('view').addEventListener('click', e => { const b = e.target.closest('[data-lamp]'); if (!b) return; const at = b.dataset.lamp.indexOf(':'), kind = b.dataset.lamp.slice(0, at), name = b.dataset.lamp.slice(at + 1), d = kind === 'plug' && lampPlugs().find(d => d.name === name); void pressLamp(kind, name, !d || d.on == null ? '' : d.on ? 'off' : 'on'); });
+/** The server has written down what was said. If it was about the light, Domo's hand does it. True when that is all: whatever the server saved as well is still shown, with its Undo. */
+function lampHeard(result) {
+  const w = result?.heard && lampWish(result.heard); if (!w) return false;
+  void pressLamp(w.kind, w.name, w.want, true); return !result.voiceResult?.effects?.length;
+}
+/** Menu, "Lights and plugs": what is linked, and what one can say. */
+function openLights() {
+  const H = lightsAt(); if (!H) return; const here = H.apps.filter(a => a.here), open = here.filter(a => !a.linked), linked = here.filter(a => a.linked), L = lampScenes(), P = lampPlugs(), q = s => localLabel(`“${s}”`, `«${s}»`), film = L.find(n => lampTokens(n).includes('movie')) || L.find(n => !isOffScene(n) && !lampTokens(n).includes('normal')), again = $('lampSheet') && $('infoSheet').classList.contains('on');
+  const what = a => !a.linked ? localLabel('Not linked yet', 'Пока не связано') : a.key === 'light' ? (L.length ? L.join(', ') : localLabel('Linked. No scenes seen yet', 'Связано. Сцен пока не видно')) : P.length ? P.map(plugName).join(', ') : localLabel('Linked. No switch seen yet', 'Связано. Выключателей пока не видно');
+  const words = [film && localLabel(`${film} light`, `Свет ${film}`), L.some(isOffScene) && localLabel('Turn off the light', 'Выключи свет'), P.length === 1 && localLabel('Plug on', 'Включи розетку')].filter(Boolean);
+  const html = `<h3>${localLabel('Lights and plugs', 'Свет и розетки')}</h3><div id="lampSheet"><p style="margin:4px 0 14px">${linked.length ? localLabel('Domo presses these buttons for you: tap them on Today, or just say it.', 'Эти кнопки Домо нажимает за вас: коснитесь их на странице «Сегодня» или просто скажите.') : localLabel('Domo can press the buttons you already have in these apps. Android asks you once for each of them.', 'Домо может нажимать кнопки, которые у вас уже есть в этих приложениях. Android один раз спросит про каждое.')}</p>${here.map(a => `<div class="mrow"><span><b>${esc(a.name)}</b><i>${esc(what(a))}</i></span></div>`).join('')}${words.length ? `<p class="sub">${localLabel('For example: ', 'Например: ')}${words.map(w => esc(q(w))).join(', ')}.</p>` : ''}${linked.length ? `<p class="sub">${localLabel('It works while Domo is open on this phone. New scenes appear here by themselves.', 'Работает, пока Домо открыт на этом телефоне. Новые сцены появятся здесь сами.')}</p>` : ''}</div>`;
+  const acts = []; if (linked.length) acts.push({ label: localLabel('Unlink', 'Отвязать'), quiet: true, fn: async () => { if (await askSheet(localLabel('Unlink the lights?', 'Отвязать свет?'), localLabel('The buttons disappear from Today. Nothing changes in the other apps.', 'Кнопки исчезнут со страницы «Сегодня». В других приложениях ничего не изменится.'), localLabel('Unlink', 'Отвязать'), true, true)) DomoAndroid.homeUnlink(); } });
+  if (open.length) acts.push({ label: localLabel('Link', 'Связать'), main: true, fn: () => { LIGHTS.at = Date.now(); DomoAndroid.homeLink(); } });
+  openInfo(html, acts, !again); if (!again && linked.length && !LIGHTS.on) { LIGHTS.at = Date.now(); DomoAndroid.homeRead(); }
 }
 /** My turns today, and what is left for whoever has time. */
 function todayChores() { const L = myChores(), n = nowDay(); return L.length ? `<h2>${localLabel('At home', 'По дому')}<button type="button" data-go="rem" data-part="chores">${localLabel('All chores', 'Все дела')}</button></h2><ul>${L.slice(0, 5).map(x => choreRow(x, n)).join('')}</ul>` : ''; }
@@ -7164,7 +7246,7 @@ function render() {
   requestAnimationFrame(() => requestAnimationFrame(() => view.querySelectorAll('.fill').forEach(f => {
     f.style.transition = fresh ? '' : 'none'; f.style.width = f.dataset.w + '%';
   })));
-  if (tab === 'today') snapLater();
+  if (tab === 'today') { snapLater(); lightsLook(2500); }
   bigNumbers(view).forEach(now => { const was = numsBefore.find(x => x.key === now.key); if (was && was.value !== now.value) rollNumber(now.el, was.value); });
   if (before) animateDomoRefresh(before, rowsBefore, view); else if (rowsBefore) animateRows(rowsBefore, view);
   paintBadges(); paintListBar(); startWorld(); SNAP = null;
@@ -7558,6 +7640,7 @@ $('say').addEventListener('focus', () => { if (EAR.text) { EAR.text = ''; paintS
 $('ask').addEventListener('submit', e => {
   e.preventDefault();
   const text = $('say').value.trim(); if (!text) return;
+  { const w = lampWish(text); if (w) { $('say').value = ''; $('say').blur(); $('ask').classList.remove('typing'); paintSay(); return void pressLamp(w.kind, w.name, w.want, true); } } // his own hand, at once: nothing has to be asked
   if (listField() && !forDomo(text)) { const names = handNames(text); if (!names.length) return; $('say').value = ''; $('ask').classList.remove('typing'); uiSound('add'); addToList(names); return; } // the keyboard stays open for the next item
   $('say').value = ''; $('say').blur(); $('ask').classList.remove('typing'); paintSay(); uiSound('light');
   $('sendBtn').classList.remove('fly'); void $('sendBtn').offsetWidth; $('sendBtn').classList.add('fly');
@@ -8328,6 +8411,7 @@ $('mVoiceGuide').addEventListener('click', () => {
     ['Food and diary', 'Nikka and I ate lobio yesterday', 'I weigh 72 kilos', 'We have dumplings in the freezer', 'We ran out of eggs'],
     ['Notes and navigation', 'Leave Nikka a note: have a good day', 'Open Income', 'Show my shopping list, debts, or spending', 'Open my food diary or Meals']
   ];
+  if (lightsLinked()) examples.splice(1, 0, LANG === 'ru' ? ['Свет и розетки', ...lampScenes().filter(n => !isOffScene(n)).slice(0, 2).map(n => 'Свет ' + n), 'Выключи свет', ...(lampPlugs().length === 1 ? ['Включи розетку'] : [])] : ['Lights and plugs', ...lampScenes().filter(n => !isOffScene(n)).slice(0, 2).map(n => n + ' light'), 'Turn off the light', ...(lampPlugs().length === 1 ? ['Plug on'] : [])]);
   openInfo(`<h3>${t('voiceGuide')}</h3>` + examples.map(([title, ...phrases]) =>
     `<h4>${esc(title)}</h4><ul style="margin:0;padding-left:22px">${phrases.map(phrase => `<li style="margin:5px 0">${esc(phrase)}</li>`).join('')}</ul>`).join(''), []);
 });
@@ -8438,7 +8522,11 @@ const NEWS = [
   ['2026.12.25-adq', 3, ['Domo has a voice', 'У Домо есть голос'], ['He talks, giggles and hums, and everything he does can be heard. The switch is under Menu, Preferences.', 'Он говорит, хихикает и напевает, и слышно всё, что он делает. Выключатель: Меню, «Опции».']]
 ];
 const VER = APP_VERSION.replace(/^\w+ /, ''), SITE = 'https://nikolsword.github.io/Domo/', onAndroid = /Android/i.test(navigator.userAgent), appHere = () => Number(window.DomoAndroid?.nativeVersion?.() || 0);
-const APPNEWS = [19, 4, ['A new Domo for Android', 'Новый Домо для Android'], ['Cards you make with Domo go out as real pictures, and the screen stays on while you cook together or the candles burn. Updates install from here, and holding his icon shows shortcuts.', 'Открытки, которые вы делаете с Домо, отправляются настоящей картинкой, а экран не гаснет, пока вы вместе готовите или горят свечи. Обновления ставятся отсюда, а если подержать значок, появятся быстрые действия.']];
+/** What needs a newer Android app: [version, picture, title, text, where its button leads, is it of use on this phone?]. */
+const APPNEWS = [
+  [20, 7, ['Lights and plugs', 'Свет и розетки'], ['Domo can switch your lights. Your scenes from Linus and the plug from Xiaomi Home become buttons on Today, and “movie light” or “turn off the light” is enough. Android asks once whether he may.', 'Домо умеет включать свет. Ваши сцены из Linus и розетка из Xiaomi Home становятся кнопками на странице «Сегодня», а ещё достаточно сказать «свет для кино» или «выключи свет». Android один раз спросит разрешения.'], 'lamps', () => lightsHere()],
+  [19, 4, ['A new Domo for Android', 'Новый Домо для Android'], ['Cards you make with Domo go out as real pictures, and the screen stays on while you cook together or the candles burn. Updates install from here, and holding his icon shows shortcuts.', 'Открытки, которые вы делаете с Домо, отправляются настоящей картинкой, а экран не гаснет, пока вы вместе готовите или горят свечи. Обновления ставятся отсюда, а если подержать значок, появятся быстрые действия.']]
+];
 /** What needs the newer server: told as soon as it is there, whenever that is. */
 const HOMENEWS = [
   [0, 31, ['Chores, taking turns', 'Дела по дому по очереди'], ['Whose turn is the trash today? Domo keeps count and reminds whoever is next. Everything you tick off helps something grow beside him, and after the last chore of the day he wants a high five.', 'Чья сегодня очередь выносить мусор? Домо помнит и напоминает. С каждым сделанным делом рядом с ним что-то подрастает, а после последнего он просит дать пять.'], 'chores', () => choresOn()],
@@ -8448,7 +8536,7 @@ const HOMENEWS = [
 ], ofHome = all => S?.shelf && (all || !store.get('nest_news_home')) ? HOMENEWS.filter(n => n[5]()) : [];
 const newsTop = NEWS[0][0] > VER ? NEWS[0][0] : VER; let newsFrom = store.get('nest_news'); // whoever used Domo before is told what is new; on a new phone there is nothing to tell yet
 if (!newsFrom) { const known = ['nest_token', 'nest_nseen', 'nc_snap'].some(k => store.get(k)); store.set('nest_news', newsFrom = known ? '2026.12.24' : newsTop); if (!known) { store.set('nest_news_app', String(appHere())); store.set('nest_news_home', '1'); } }
-const ofApp = all => appHere() >= APPNEWS[0] && (all || Number(store.get('nest_news_app') || 0) < APPNEWS[0]) ? [APPNEWS] : [];
+const ofApp = all => APPNEWS.filter(n => appHere() >= n[0] && (all || Number(store.get('nest_news_app') || 0) < n[0]) && (!n[5] || n[5]()));
 const freshNews = () => ofApp().concat(ofHome(), NEWS.filter(n => n[0] > newsFrom)), newsRead = () => { store.set('nest_news', newsFrom = newsTop); store.set('nest_news_app', String(appHere())); if (S?.shelf) store.set('nest_news_home', '1'); };
 function newsRow() {
   const L = freshNews(), i = LANG === 'ru' ? 1 : 0; if (!L.length) return '';
@@ -8465,13 +8553,13 @@ function paintFinds() {
   $('mFinds').querySelector('b').textContent = localLabel('Domo’s album', 'Альбом Домо'); $('mFinds').querySelector('span i').textContent = f.due ? localLabel('Something new is waiting', 'Есть новая находка') : localLabel(`${f.n} of ${f.all} finds`, `Находки: ${f.n} из ${f.all}`);
 }
 function openNews(all) {
-  const L = freshNews(), i = LANG === 'ru' ? 1 : 0, can = k => /^(list|chores|jar|first|safe)$/.test(k) || k === 'food' && !tabOff('meals') || k === 'hug' && canDo('notes') && famMates().length > 0 || k === 'invite' && S?.household?.kind !== 'personal' && S?.perm?.role !== 'kid' || k && !/^(food|hug|way|invite)$/.test(k) && SCN.go && (/fridge|finds|grown|talk|paper/.test(k) || SCN.d) || k === 'way' && !!placesKey() && S.perm?.role !== 'kid';
-  openInfo(`<h3>${localLabel('New in Domo', 'Новое в Домо')}</h3><div class="news">${(all || !L.length ? ofApp(true).concat(ofHome(true), NEWS) : L).map(n => `<div class="nw"><i class="nwi" style="--n:${n[1]}"></i><span><b>${n[2][i]}</b><small>${n[3][i]}</small>${can(n[4]) ? `<button type="button" data-try="${n[4]}">${/play|cat/.test(n[4]) ? localLabel('Play now', 'Играть') : n[4] === 'feed' ? localLabel('Feed Domo', 'Угостить Домо') : n[4] === 'way' ? headerEtaRoute() ? localLabel('Show me', 'Показать') : localLabel('Set it up', 'Настроить') : n[4] === 'cake' ? localLabel('Light the candles', 'Зажечь свечи') : n[4] === 'hug' ? localLabel('Send a hug', 'Обнять') : n[4] === 'invite' ? localLabel('Invite someone', 'Пригласить') : n[4] === 'food' ? localLabel('Open Food', 'Открыть «Еду»') : localLabel('Open it', 'Открыть')}</button>` : ''}</span></div>`).join('')}</div>`, []);
+  const L = freshNews(), i = LANG === 'ru' ? 1 : 0, can = k => /^(list|chores|jar|first|safe|lamps)$/.test(k) || k === 'food' && !tabOff('meals') || k === 'hug' && canDo('notes') && famMates().length > 0 || k === 'invite' && S?.household?.kind !== 'personal' && S?.perm?.role !== 'kid' || k && !/^(food|hug|way|invite)$/.test(k) && SCN.go && (/fridge|finds|grown|talk|paper/.test(k) || SCN.d) || k === 'way' && !!placesKey() && S.perm?.role !== 'kid';
+  openInfo(`<h3>${localLabel('New in Domo', 'Новое в Домо')}</h3><div class="news">${(all || !L.length ? ofApp(true).concat(ofHome(true), NEWS) : L).map(n => `<div class="nw"><i class="nwi" style="--n:${n[1]}"></i><span><b>${n[2][i]}</b><small>${n[3][i]}</small>${can(n[4]) ? `<button type="button" data-try="${n[4]}">${/play|cat/.test(n[4]) ? localLabel('Play now', 'Играть') : n[4] === 'feed' ? localLabel('Feed Domo', 'Угостить Домо') : n[4] === 'lamps' && !lightsLinked() ? localLabel('Set it up', 'Настроить') : n[4] === 'way' ? headerEtaRoute() ? localLabel('Show me', 'Показать') : localLabel('Set it up', 'Настроить') : n[4] === 'cake' ? localLabel('Light the candles', 'Зажечь свечи') : n[4] === 'hug' ? localLabel('Send a hug', 'Обнять') : n[4] === 'invite' ? localLabel('Invite someone', 'Пригласить') : n[4] === 'food' ? localLabel('Open Food', 'Открыть «Еду»') : localLabel('Open it', 'Открыть')}</button>` : ''}</span></div>`).join('')}</div>`, []);
   if (L.length) { newsRead(); if (tab === 'today') render(); }
 }
 $('infoBody').addEventListener('click', e => {
   const b = e.target.closest('[data-try]'); if (!b) return;
-  menuParent = false; closeInfo(); { const to = { chores: () => goPart('rem', 'chores'), jar: () => goPart('debts', 'jar'), first: () => goPart('meals', 'home'), safe: () => setTimeout(openAccounts, 300), invite: () => setTimeout(openAccounts, 300) }[b.dataset.try]; if (to) { SCN.go?.leave(); to(); return window.scrollTo(0, 0); } } goTab({ list: 'list', food: 'meals' }[b.dataset.try] || 'today', true); window.scrollTo(0, 0); if (/^(list|food)$/.test(b.dataset.try)) return; if (b.dataset.try === 'hug') return newHug();
+  menuParent = false; closeInfo(); if (b.dataset.try === 'lamps') return setTimeout(openLights, 300); { const to = { chores: () => goPart('rem', 'chores'), jar: () => goPart('debts', 'jar'), first: () => goPart('meals', 'home'), safe: () => setTimeout(openAccounts, 300), invite: () => setTimeout(openAccounts, 300) }[b.dataset.try]; if (to) { SCN.go?.leave(); to(); return window.scrollTo(0, 0); } } goTab({ list: 'list', food: 'meals' }[b.dataset.try] || 'today', true); window.scrollTo(0, 0); if (/^(list|food)$/.test(b.dataset.try)) return; if (b.dataset.try === 'hug') return newHug();
   if (b.dataset.try === 'way') return void tapTodayMap();
   if (b.dataset.try === 'talk') { if (SCN.go.speaks) SCN.go.tell(); else SCN.go.finds('abc'); } else if (b.dataset.try === 'fridge') SCN.go.door(true); else if (b.dataset.try === 'grown') SCN.go.finds('grown'); else if (b.dataset.try === 'card') { if (SCN.go.card.can) SCN.go.card.open(); else SCN.go.visit(true, 'cozy'); } else if (b.dataset.try === 'paper') SCN.go.paper(); else if (b.dataset.try === 'tree') SCN.go.visit(true, 'cozy'); else if (b.dataset.try === 'finds') { if (SCN.go.found.due) SCN.go.unwrap(); else SCN.go.finds(); } else SCN.go.visit(true, b.dataset.try);
 });
@@ -9211,6 +9299,7 @@ function openMenu() {
     nutrition: ['Meals & weight','Питание и вес'], location: ['Travel & weather','Маршруты и погода'],
     prefs: ['Preferences', 'Опции'], account: ['Account & family', 'Аккаунт и семья'], app: ['App & updates', 'Приложение и обновления']
   };
+  $('mLamps').hidden = !lightsHere(); $('mLamps').querySelector('b').textContent = localLabel('Lights and plugs', 'Свет и розетки'); $('mLamps').querySelector('i').textContent = (lightsAt()?.apps || []).filter(a => a.here).map(a => a.name).join(', ');
   document.querySelectorAll('[data-menu-group]').forEach(label => {
     label.textContent = localLabel(...groups[label.dataset.menuGroup]);
   });
@@ -9229,6 +9318,7 @@ function openMenu() {
   applyLang();
   front($('menuSheet')); uiSound('open');
 }
+$('mLamps').addEventListener('click', () => openMenuChild(openLights));
 /** The live server on trial: only whoever looks after Domo sees this switch. */
 function paintLive() {
   const x = LIVE.state(), on = x.on; clearTimeout(paintLive.t);
@@ -9802,7 +9892,7 @@ function googleButton(el, link) {
 
 try { history.scrollRestoration = 'manual'; } catch (e) {} // Back closes a window; the page under it stays where it is
 // ---------- 🏠 the view with Domo: his files come once the page is usable, and nothing waits for them ----------
-const WORLD = {"three":"three-1cf3b209.js","domo-make":"domo-make-5bdda191.js","domo-shape":"domo-shape-da7b8990.js","domo-skin":"domo-skin-fc7bf85a.js","domo":"domo-0a63837a.js","domo-pace":"domo-pace-0a63837a.js","domo-arms":"domo-arms-0a63837a.js","domo-place":"domo-place-0a63837a.js","domo-light":"domo-light-0a63837a.js","domo-snow":"domo-snow-0a63837a.js","scene":"scene-0a63837a.js"}; // written by tools/build-world.mjs
+const WORLD = {"three":"three-1cf3b209.js","domo-make":"domo-make-5bdda191.js","domo-shape":"domo-shape-da7b8990.js","domo-skin":"domo-skin-fc7bf85a.js","domo":"domo-ccda0699.js","domo-pace":"domo-pace-ccda0699.js","domo-arms":"domo-arms-ccda0699.js","domo-place":"domo-place-ccda0699.js","domo-light":"domo-light-ccda0699.js","domo-snow":"domo-snow-ccda0699.js","scene":"scene-ccda0699.js"}; // written by tools/build-world.mjs
 function startWorld() {
   if (startWorld.on || !WORLD.scene) return; startWorld.on = 1;
   const go = () => {
