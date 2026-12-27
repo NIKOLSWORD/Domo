@@ -1285,6 +1285,14 @@ body.cooking .toast{bottom:calc(var(--cook) + 14px)}
 .sheet .card{background:none;box-shadow:none;border-radius:0;padding:0;margin:0}.sheet .card.shut{display:none}
 .arow{width:100%;text-align:start}.arow .txt{flex:1;min-width:0}.arow .txt b{display:block;font-size:17px;font-weight:550;overflow-wrap:anywhere}.arow .txt i{display:block;font-style:normal;font-size:14.5px;line-height:1.35;color:var(--mute);overflow-wrap:anywhere}
 .hh-head{display:flex;align-items:center;gap:12px;margin:2px 0 4px}.hh-head .txt{flex:1;min-width:0}.hh-head .txt b{font-size:19px;font-weight:600}.hh-head .txt i{display:block;font-style:normal;font-size:14.5px;color:var(--mute)}.tiny{min-height:44px;padding:0 12px;border-radius:12px;font-size:15px;font-weight:600;color:var(--orange-t);background:var(--cream-2);flex:none}
+/* the door: signing in, with or without an invitation */
+.card.connect.gate{padding:20px 18px 12px}.card.connect.gate h2{font-size:28px;line-height:1.18;font-weight:640;letter-spacing:-.02em;margin:0 auto 8px;text-wrap:balance}.gate>p{max-width:350px;margin:0 auto 20px;font-size:17px;line-height:1.42;color:var(--plum-2);text-wrap:pretty}
+.gate .tgbtn{width:300px;max-width:100%;min-height:54px;padding:8px 16px;justify-content:center;border-radius:16px;font-weight:600;font-size:17px;line-height:1.2;background:#1A74A5;box-shadow:none;gap:0}.gate .tgbtn svg{flex:none;margin-right:10px}.gate .wait{max-width:330px;margin:14px auto 0;font-size:16px;line-height:1.4;color:var(--plum-2)}.gate .or{margin:14px 0 4px;font-size:15px}.gate .gbtn{margin-top:8px}
+.gate .boxed{max-width:340px;margin:8px auto 0;font-size:16px;line-height:1.4;color:var(--plum-2)}.boxed span{display:block}.boxed .pb{margin-top:10px}
+.gate>.gsay,.gsay{max-width:340px;margin:14px auto 0;font-size:16.5px;line-height:1.4;color:var(--plum-2)}.gate>.gsay.bad,.gsay.bad{color:var(--bad)}.gsay:empty{display:none}#infoBody .gsay{max-width:none;margin:12px 0 0;color:var(--plum-2)}#infoBody .gsay.bad{color:var(--bad)}
+#acctBody .arows{margin-top:18px;border-top:1px solid var(--line)}
+.gqs{display:flex;flex-direction:column;align-items:center;margin-top:14px}.gq{min-height:46px;padding:8px 16px;border-radius:12px;font-size:17px;line-height:1.25;font-weight:600;color:var(--orange-t)}.gq:active{background:var(--orange-soft)}
+.joinf{max-width:340px;margin:0 auto;text-align:start}#infoBody .joinf{max-width:none}.joinf .fld{margin:0}.joinf .fld span{font-size:15px;font-weight:600;margin:0 2px 6px}.joinf .fld input{min-height:52px;font-size:17px;text-overflow:ellipsis}.joinf .btn{display:block;width:100%;min-height:52px;margin-top:12px;border-radius:14px;font-weight:600;font-size:17px;box-shadow:none}.joinf .btn:disabled{opacity:.5}
 .bigact{display:block;width:100%;text-align:start;border-radius:14px;padding:12px 16px;box-shadow:none;margin:14px 0 0}.bigact b{display:block;font-size:17px;font-weight:600}.bigact i{display:block;font-style:normal;font-size:14.5px;line-height:1.35;opacity:.9}
 .admin-tabs{background:var(--cream-2);box-shadow:none;border-radius:14px}.admin-tabs button{min-height:44px;font-size:16px;font-weight:550}.admin-tabs button.on{background:var(--btn);font-weight:600}
 .addr-map{color:var(--orange-t)}.addr-map svg,.trainmic svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}.trainmic{background:var(--cream-2);color:var(--orange-t);box-shadow:none}.trainmic svg{width:46px;height:46px}.trainmic span{display:block}
@@ -1564,7 +1572,7 @@ try {
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.27-aew';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.27-aex';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1589,8 +1597,8 @@ const T = {
     installHint: 'Opens instantly, full screen', install: 'Install', iosTitle: 'Add Domo to your iPhone',
     iosSub: 'Opens instantly, full screen — like a real app. Do this in <b>Safari</b>.',
     ios1: 'Tap <b>Share</b> at the bottom of Safari', ios2: 'Scroll down, tap <b>Add to Home Screen</b>', ios3: 'Tap <b>Add</b> — then open Domo from your home screen',
-    welcome: 'Welcome to Domo', welcomeHint: 'Connect once with Telegram so Domo knows your family.', connect: 'Connect with Telegram',
-    waiting: 'Waiting for Telegram… tap <b>Start</b> in Domo’s chat. If Domo asks, the code there has to end in <b>{n}</b>: then tap <b>Yes, it’s me</b> and come back here.', connected: 'Connected — hi from Domo!',
+    welcome: 'Welcome to Domo', connect: 'Sign in with Telegram',
+    waiting: 'Waiting for Telegram… tap <b>Start</b> in Domo’s chat. If Domo asks, the code there has to end in <b>{n}</b>: then tap <b>Yes, it’s me</b> and come back here.', connected: 'You’re in. Hi from Domo!',
     connectFirst: 'Connect Domo first', langSet: 'English',
     me: 'Just me', family: 'Family', needsPh: 'e.g. I have high cholesterol, no pork, I love spicy food',
     saved: 'Saved',
@@ -1613,7 +1621,7 @@ const T = {
     accessHint: 'Open: anyone with the link can create their own Domo. Invite only: new people need an invite link from you.',
     adminAccts: 'Admin accounts', googleOn: 'Google sign-in is on', googleOff: 'Google sign-in is not set up yet',
     gemini7: 'Gemini requests, last 7 days', botStatus: 'Telegram bot', allGood: 'all good',
-    joined: 'You joined a household', moveTo: 'Move {n} to which household?', groupKind: 'Telegram group',
+    moveTo: 'Move {n} to which household?', groupKind: 'Telegram group',
     privateKind: 'personal', googleKind: 'Google', members: 'Members',
     ideas: 'Ideas', diary: 'Diary', today: 'Today', yesterday: 'Yesterday', kcal: 'kcal', protein: 'Protein', carbs: 'Carbs', fat: 'Fat', fiber: 'Fiber',
     logPh: 'We had khinkali and salad', each: 'each', perPerson: 'per person', foods: 'Foods',
@@ -1657,7 +1665,7 @@ const T = {
     tg_reminders: 'Reminders list', tgh_reminders: 'Post the reminders list when it changes', tg_expenses: 'Spending', tgh_expenses: 'Post spending and receipts',
     tg_alerts: 'Reminder alerts', tgh_alerts: 'The “it’s time” message (off = only in the app)', tg_daily: 'Bills & dates', tgh_daily: 'Bills due and birthday heads-ups at 10:00',
     tg_asks: 'Kids’ requests', tgh_asks: 'Tell the group when a kid asks for something', tg_silent: 'Silent', tgh_silent: 'Post without sound or vibration',
-    inviteT: 'Invite to Domo', qrHint: 'Scan with the phone camera — or share the link', copyL: 'Copy', shareL: 'Share',
+    copyL: 'Copy', shareL: 'Share',
     nameL: 'Name', swEdit: 'Edit', swDel: 'Delete', deleted: 'Deleted', amountL: 'Amount', noteL: 'Note', renameT: 'Rename or merge',
     mergeHint: 'Type another person’s name to join them into one', merged: 'Merged', editEntry: 'Edit entry', editSpend: 'Edit spending',
     shareProg: 'Share my progress',
@@ -1675,12 +1683,12 @@ const T = {
     fcGain: 'At this pace weight goes up — fewer calories or more activity would turn it around.',
     fcNote: 'Rough estimate from your diary and a standard formula. Unlogged meals, water and muscle change the real numbers.',
     fcOnToast: 'Weight forecast is on. See Food, Weight', fcOffToast: 'Weight forecast off', accountsHint: 'Household, members, invites', roleAdmin: 'Admin', roleMember: 'Member',
-    inviteNew: 'Invite someone new', inviteNewHint: 'One-time link, works for 7 days', shareApp: 'Share the app link', shareAppHint: 'Anyone can join while sign-up is Open',
+    inviteNewHint: 'One link for one person, good for 7 days',
     myHome: 'Your household', otherHomes: 'Households', personalAccts: 'Personal accounts', personalNest: 'Just you', noMembers: 'No members',
     k2_group: 'Telegram group', k2_household: 'Household', k2_personal: 'Personal', createHome: 'Create a household', inviteTo: 'Invite to {n}',
     s_active: 'active', s_paused: 'paused', s_revoked: 'revoked', s_invited: 'invited', statusL: 'Status', lastSeenL: 'Last seen', moveTo2: 'Household',
     pause: 'Pause', resume: 'Resume', revoke: 'Revoke', revokeQ: 'Remove {n}’s access to Domo?', delHomeQ: 'Delete “{n}”?', delHomeT: 'Its lists go with it. Everybody in it then has a household of their own.',
-    homeName: 'Name your household', shareText: 'Join me on Domo', copyThis: 'Copy this link',
+    homeName: 'Name your household', copyThis: 'Copy this link',
     welcomeName: 'Welcome, {n}!', howUse: 'How will you use Domo?', justMe: 'Just me', justMeHint: 'Your own lists, money, reminders and meals',
     createHome2: 'Create a household', createHomeHint: 'Share everything with your family', homeNamePh: 'e.g. Mom’s house', create: 'Create', income: 'Income', bills: 'Bills',
     noIncome: 'No income added', noIncomeHint: 'Say “my salary is 2500 on the 5th” or add it below',
@@ -1712,8 +1720,8 @@ const T = {
     installHint: 'Открывается сразу, на весь экран', install: 'Установить', iosTitle: 'Добавьте Домо на iPhone',
     iosSub: 'Открывается сразу, на весь экран — как настоящее приложение. Сделайте это в <b>Safari</b>.',
     ios1: 'Нажмите <b>Поделиться</b> внизу Safari', ios2: 'Прокрутите и нажмите <b>На экран «Домой»</b>', ios3: 'Нажмите <b>Добавить</b> — и открывайте Домо с главного экрана',
-    welcome: 'Добро пожаловать в Домо', welcomeHint: 'Подключитесь один раз через Telegram, чтобы Домо знал вашу семью.', connect: 'Подключить через Telegram',
-    waiting: 'Ждём Telegram… нажмите <b>Start</b> в чате с Домо. Если Домо спросит, код в чате должен заканчиваться на <b>{n}</b>: тогда нажмите <b>Да, это я</b> и вернитесь сюда.', connected: 'Подключено — привет от Домо!',
+    welcome: 'Добро пожаловать в Домо', connect: 'Войти через Telegram',
+    waiting: 'Ждём Telegram… нажмите <b>Start</b> в чате с Домо. Если Домо спросит, код в чате должен заканчиваться на <b>{n}</b>: тогда нажмите <b>Да, это я</b> и вернитесь сюда.', connected: 'Готово. Привет от Домо!',
     connectFirst: 'Сначала подключите Домо', langSet: 'Русский',
     me: 'Только я', family: 'Семья', needsPh: 'например: высокий холестерин, без свинины, люблю острое',
     saved: 'Сохранено',
@@ -1736,7 +1744,7 @@ const T = {
     accessHint: 'Открыто: любой со ссылкой создаст свой Домо. По приглашению: новым людям нужна ваша ссылка-приглашение.',
     adminAccts: 'Аккаунты админа', googleOn: 'Вход через Google включён', googleOff: 'Вход через Google ещё не настроен',
     gemini7: 'Запросы к Gemini, 7 дней', botStatus: 'Бот Telegram', allGood: 'всё хорошо',
-    joined: 'Вы присоединились к семье', moveTo: 'В какую семью перенести {n}?', groupKind: 'группа Telegram',
+    moveTo: 'В какую семью перенести {n}?', groupKind: 'группа Telegram',
     privateKind: 'личная', googleKind: 'Google', members: 'Участники',
     ideas: 'Идеи', diary: 'Дневник', today: 'Сегодня', yesterday: 'Вчера', kcal: 'ккал', protein: 'Белки', carbs: 'Углеводы', fat: 'Жиры', fiber: 'Клетчатка',
     logPh: 'Мы ели хинкали и салат', each: 'на чел.', perPerson: 'на человека', foods: 'Блюда',
@@ -1780,7 +1788,7 @@ const T = {
     tg_reminders: 'Список напоминаний', tgh_reminders: 'Отправлять напоминания при изменениях', tg_expenses: 'Расходы', tgh_expenses: 'Отправлять расходы и чеки',
     tg_alerts: 'Сигналы напоминаний', tgh_alerts: 'Сообщение «пора» (выкл. — только в приложении)', tg_daily: 'Счета и даты', tgh_daily: 'Счета к оплате и дни рождения в 10:00',
     tg_asks: 'Просьбы детей', tgh_asks: 'Сообщать группе, когда ребёнок что-то просит', tg_silent: 'Без звука', tgh_silent: 'Отправлять без звука и вибрации',
-    inviteT: 'Пригласить в Домо', qrHint: 'Наведите камеру телефона — или отправьте ссылку', copyL: 'Копировать', shareL: 'Отправить',
+    copyL: 'Копировать', shareL: 'Отправить',
     nameL: 'Имя', swEdit: 'Изм.', swDel: 'Удалить', deleted: 'Удалено', amountL: 'Сумма', noteL: 'Заметка', renameT: 'Переименовать или объединить',
     mergeHint: 'Впишите имя другого человека, чтобы объединить их', merged: 'Объединено', editEntry: 'Изменить запись', editSpend: 'Изменить расход',
     shareProg: 'Делиться прогрессом',
@@ -1798,12 +1806,12 @@ const T = {
     fcGain: 'При таком темпе вес растёт — меньше калорий или больше движения это изменят.',
     fcNote: 'Примерная оценка по дневнику и стандартной формуле. Незаписанная еда, вода и мышцы меняют реальные цифры.',
     fcOnToast: 'Прогноз веса включён. Он в разделе «Еда», «Вес»', fcOffToast: 'Прогноз веса выключен', accountsHint: 'Семья, участники, приглашения', roleAdmin: 'Админ', roleMember: 'Участник',
-    inviteNew: 'Пригласить нового человека', inviteNewHint: 'Одноразовая ссылка, действует 7 дней', shareApp: 'Поделиться ссылкой', shareAppHint: 'Пока вход открыт, присоединиться может любой',
+    inviteNewHint: 'Одна ссылка на одного человека, действует 7 дней',
     myHome: 'Ваша семья', otherHomes: 'Семьи', personalAccts: 'Личные аккаунты', personalNest: 'Только вы', noMembers: 'Нет участников',
     k2_group: 'Группа Telegram', k2_household: 'Семья', k2_personal: 'Личный', createHome: 'Создать семью', inviteTo: 'Пригласить в «{n}»',
     s_active: 'активен', s_paused: 'на паузе', s_revoked: 'доступ закрыт', s_invited: 'приглашён', statusL: 'Статус', lastSeenL: 'Был(а)', moveTo2: 'Семья',
     pause: 'Пауза', resume: 'Возобновить', revoke: 'Закрыть доступ', revokeQ: 'Закрыть доступ к Домо для {n}?', delHomeQ: 'Удалить «{n}»?', delHomeT: 'Списки удалятся вместе с ней. У каждого участника останется своя семья.',
-    homeName: 'Название вашей семьи', shareText: 'Присоединяйся ко мне в Домо', copyThis: 'Скопируйте ссылку',
+    homeName: 'Название вашей семьи', copyThis: 'Скопируйте ссылку',
     welcomeName: 'Добро пожаловать, {n}!', howUse: 'Как вы будете пользоваться Домо?', justMe: 'Только я', justMeHint: 'Свои списки, деньги, напоминания и еда',
     createHome2: 'Создать семью', createHomeHint: 'Делитесь всем с семьёй', homeNamePh: 'например Мамин дом', create: 'Создать', income: 'Доход', bills: 'Платежи',
     noIncome: 'Доход не добавлен', noIncomeHint: 'Скажите «моя зарплата 2500 пятого числа» или добавьте ниже',
@@ -2443,7 +2451,14 @@ if (inTG) {
 
 /** What a browser says when nothing gets through ("Failed to fetch", "Load failed") or when a web page comes instead of the data, in words for people. */
 const errorWords = m => /^(Failed to fetch|Load failed|NetworkError|Network request failed|The network connection was lost|The Internet connection appears|A server with the specified|Could not connect to the server|The request timed out)/i.test(m) ? localLabel('No connection. Try again in a moment.', 'Нет связи. Попробуйте чуть позже.')
-  : /is not valid JSON|^JSON\.parse|^JSON Parse|^Unexpected (token|end)|^Unrecognized token/i.test(m) ? localLabel('The server isn’t answering. Try again in a moment.', 'Сервер не отвечает. Попробуйте чуть позже.') : m;
+  : /is not valid JSON|^JSON\.parse|^JSON Parse|^Unexpected (token|end)|^Unrecognized token/i.test(m) ? localLabel('The server isn’t answering. Try again in a moment.', 'Сервер не отвечает. Попробуйте чуть позже.')
+  : /invite-only/i.test(m) ? localLabel('Domo opens by invitation only.', 'В Домо можно войти только по приглашению.')
+  : /invite link is not valid/i.test(m) ? localLabel('This invitation has run out. Ask for a new one.', 'Приглашение больше не действует. Попросите новое.')
+  : /access to Domo was removed/i.test(m) ? localLabel('Your access to Domo was taken away. Only the admin can give it back.', 'Ваш доступ к Домо закрыт. Вернуть его может только администратор.')
+  : /Domo account is paused/i.test(m) ? localLabel('Your Domo is paused. The admin can switch it on again.', 'Ваш Домо приостановлен. Включить его может администратор.')
+  : /household is paused/i.test(m) ? localLabel('This family’s Domo is paused. The admin can switch it on again.', 'Домо этой семьи приостановлен. Включить его может администратор.')
+  : /^Google sign-in failed/i.test(m) ? localLabel('Google didn’t confirm who you are. Please try once more.', 'Google не подтвердил вход. Попробуйте ещё раз.')
+  : /connect (Nest|Domo) again/i.test(m) ? localLabel('Please sign in again.', 'Войдите, пожалуйста, ещё раз.') : m;
 function toast(msg) {
   const box = $('toast'); box.textContent = errorWords(msg); box.classList.add('show');
   clearTimeout(toast.h); toast.h = setTimeout(() => box.classList.remove('show'), 2600);
@@ -3214,7 +3229,7 @@ async function call(action, extra, opt) {
         if (S?.household?.id !== opt.rowWrite.household || S?.me !== opt.rowWrite.actor) return j;
       }
       // Ignore refreshes that crossed a write and older responses that finish late.
-      if (started >= latestDomoState && (action !== 'state' || epoch === domoWriteEpoch)) {
+      if (started >= latestDomoState && (action !== 'state' || epoch === domoWriteEpoch) && !(opt?.hold && j.state.needsSetup)) { // hold: somebody new comes with an invitation and is let in next, so no "How will you use Domo?" flashes by
         latestDomoState = started;
         if (action !== 'state') domoWriteEpoch++;
         cacheSet(stateKey(), j.state);
@@ -7071,12 +7086,12 @@ function piece(f, or) { try { return f(); } catch (e) { setTimeout(() => { throw
 const pageStuck = () => `<div class="pg" role="status"><p class="lead">${localLabel('Something on this page got stuck.', 'На этой странице что-то застряло.')}</p><p class="say">${localLabel('Everything you entered is safe.', 'Всё, что вы ввели, сохранено.')}</p><button type="button" class="pb main gap" onclick="location.reload()">${localLabel('Open Domo again', 'Открыть Домо заново')}</button></div>`;
 function render() {
   if (!S) { if (!document.body.classList.contains('signin')) paintHello(); return; }
+  if (!S.needsSetup && document.body.classList.contains('signin')) { document.body.classList.remove('signin'); document.querySelector('.top').style.display = ''; $('notes').style.display = ''; } // before the greeting is measured: it has to keep clear of the buttons
   syncVoiceHistoryButton();
   piece(paintToday);
   piece(paintHello);
   if (S.needsSetup) { renderNotes(); $('tabs').style.display = 'none'; $('ask').style.display = 'none'; $('dock').hidden = true; startWorld(); $('view').innerHTML = `<div class="view">${viewWelcome()}</div>`; return; }
   $('tabs').style.display = ''; $('ask').style.display = REC.ctx || $('rec').classList.contains('on') ? 'none' : ''; $('dock').hidden = false;
-  if (document.body.classList.contains('signin')) { document.body.classList.remove('signin'); document.querySelector('.top').style.display = ''; $('notes').style.display = ''; }
   const wait = holdUntil - Date.now();
   if (wait > 0) { clearTimeout(render.t); render.t = setTimeout(render, wait + 10); return; } // let animations finish
   applyAccess();
@@ -7142,6 +7157,7 @@ function setLang(L) {
   try { localStorage.setItem('nest_lang', LANG); } catch (e) {}
   uiSound('light'); applyLang(); toast(t('langSet'));
   if (S) { const c = cacheGet(stateKey()); if (c) S = LIVE.boot(c); render(); safe(call('state')); } // cached first, then fresh
+  else if (document.body.classList.contains('signin')) showConnect(/^(paste|shut|used)?$/.test(GATE.why) ? GATE.why : '');
   if ($('menuSheet').classList.contains('on')) openMenu();
 }
 $('langEn').addEventListener('click', () => setLang('en'));
@@ -7240,6 +7256,7 @@ $('view').addEventListener('click', e => {
   if (e.target.closest('[data-news]')) return openNews();
   if (e.target.closest('[data-bundle]')) return SCN.go.unwrap();
   if (e.target.closest('[data-nonews]')) { newsRead(); return render(); }
+  if (e.target.closest('[data-joinlink]')) { uiSound('light'); return linkSheet(); }
   const su = e.target.closest('[data-setup]');
   if (su) { const mode = su.dataset.setup, name = mode === 'household' ? ($('homeNameIn').value.trim() || '') : '';
     if (mode === 'household' && !name) { $('homeNameIn').focus(); return; }
@@ -8338,6 +8355,7 @@ setInterval(() => { if (!document.hidden && !busy && S) call('state', null, { si
 // ---------- what's new, versions, the Android app ----------
 /** What changed, newest first: [version, picture in news22.webp, title, text, where its button leads]. Shown once after an update and any time from the menu. */
 const NEWS = [
+  ['2026.12.27-aex', 0, ['Invitations that always work', 'Приглашения, которые срабатывают'], ['Invite somebody into your family: open the menu, then Accounts. They open the link and sign in right there, or paste it into the app. You can open it yourself to have a look, too: it isn’t used up any more.', 'Позовите близких в семью: меню, затем «Аккаунты». Человек открывает ссылку и входит прямо там или вставляет её в приложении. А если вы сами откроете её посмотреть, она больше не пропадёт.'], 'invite'],
   ['2026.12.27-aew', 19, ['How long is the way?', 'Сколько ехать?'], ['Press the small arrow under the menu and Domo drives off: his face shows the minutes, and he tells you when you would arrive. Tap what he says to open the directions.', 'Нажмите на маленькую стрелку под меню, и Домо поедет: на лице появятся минуты, и он скажет, во сколько вы будете на месте. Коснитесь его слов, чтобы открыть маршрут.'], 'way'],
   ['2026.12.27-aeu', 34, ['The bubbles play a song', 'Пузыри играют песенку'], ['Every bubble you pop rings like a little bell, and only the one you touch bursts. Pop the whole tune, and Domo sings it back to you and dances. You can hear his guitar properly now, too.', 'Каждый пузырь звенит, как колокольчик, и лопается только тот, которого вы коснулись. Доберитесь до конца мелодии, и Домо споёт её целиком и станцует. И гитару его теперь хорошо слышно.'], 'play'],
   ['2026.12.27-aeo', 30, ['The week in numbers', 'Неделя в цифрах'], ['On Sundays Domo News adds it all up: what the week has cost, day by day, what you carried home, how much the tree has grown, and what comes next. If you miss it, Monday’s paper still leads to it.', 'По воскресеньям «Вести Домо» подводят итоги: сколько потратили и в какой день, что принесли домой, насколько подросло дерево и что впереди. Пропустили? Понедельничный выпуск приведёт к ней.'], 'paper'],
@@ -8408,13 +8426,13 @@ function paintFinds() {
   $('mFinds').querySelector('b').textContent = localLabel('Domo’s album', 'Альбом Домо'); $('mFinds').querySelector('span i').textContent = f.due ? localLabel('Something new is waiting', 'Есть новая находка') : localLabel(`${f.n} of ${f.all} finds`, `Находки: ${f.n} из ${f.all}`);
 }
 function openNews(all) {
-  const L = freshNews(), i = LANG === 'ru' ? 1 : 0, can = k => /^(list|chores|jar|first|safe)$/.test(k) || k === 'food' && !tabOff('meals') || k === 'hug' && canDo('notes') && famMates().length > 0 || k && !/^(food|hug)$/.test(k) && SCN.go && (/fridge|finds|grown|talk|paper/.test(k) || SCN.d) || k === 'way' && !!placesKey() && S.perm?.role !== 'kid';
-  openInfo(`<h3>${localLabel('New in Domo', 'Новое в Домо')}</h3><div class="news">${(all || !L.length ? ofApp(true).concat(ofHome(true), NEWS) : L).map(n => `<div class="nw"><i class="nwi" style="--n:${n[1]}"></i><span><b>${n[2][i]}</b><small>${n[3][i]}</small>${can(n[4]) ? `<button type="button" data-try="${n[4]}">${/play|cat/.test(n[4]) ? localLabel('Play now', 'Играть') : n[4] === 'feed' ? localLabel('Feed Domo', 'Угостить Домо') : n[4] === 'way' ? headerEtaRoute() ? localLabel('Show me', 'Показать') : localLabel('Set it up', 'Настроить') : n[4] === 'cake' ? localLabel('Light the candles', 'Зажечь свечи') : n[4] === 'hug' ? localLabel('Send a hug', 'Обнять') : n[4] === 'food' ? localLabel('Open Food', 'Открыть «Еду»') : localLabel('Open it', 'Открыть')}</button>` : ''}</span></div>`).join('')}</div>`, []);
+  const L = freshNews(), i = LANG === 'ru' ? 1 : 0, can = k => /^(list|chores|jar|first|safe)$/.test(k) || k === 'food' && !tabOff('meals') || k === 'hug' && canDo('notes') && famMates().length > 0 || k === 'invite' && S?.household?.kind !== 'personal' && S?.perm?.role !== 'kid' || k && !/^(food|hug|way|invite)$/.test(k) && SCN.go && (/fridge|finds|grown|talk|paper/.test(k) || SCN.d) || k === 'way' && !!placesKey() && S.perm?.role !== 'kid';
+  openInfo(`<h3>${localLabel('New in Domo', 'Новое в Домо')}</h3><div class="news">${(all || !L.length ? ofApp(true).concat(ofHome(true), NEWS) : L).map(n => `<div class="nw"><i class="nwi" style="--n:${n[1]}"></i><span><b>${n[2][i]}</b><small>${n[3][i]}</small>${can(n[4]) ? `<button type="button" data-try="${n[4]}">${/play|cat/.test(n[4]) ? localLabel('Play now', 'Играть') : n[4] === 'feed' ? localLabel('Feed Domo', 'Угостить Домо') : n[4] === 'way' ? headerEtaRoute() ? localLabel('Show me', 'Показать') : localLabel('Set it up', 'Настроить') : n[4] === 'cake' ? localLabel('Light the candles', 'Зажечь свечи') : n[4] === 'hug' ? localLabel('Send a hug', 'Обнять') : n[4] === 'invite' ? localLabel('Invite someone', 'Пригласить') : n[4] === 'food' ? localLabel('Open Food', 'Открыть «Еду»') : localLabel('Open it', 'Открыть')}</button>` : ''}</span></div>`).join('')}</div>`, []);
   if (L.length) { newsRead(); if (tab === 'today') render(); }
 }
 $('infoBody').addEventListener('click', e => {
   const b = e.target.closest('[data-try]'); if (!b) return;
-  menuParent = false; closeInfo(); { const to = { chores: () => goPart('rem', 'chores'), jar: () => goPart('debts', 'jar'), first: () => goPart('meals', 'home'), safe: () => setTimeout(openAccounts, 300) }[b.dataset.try]; if (to) { SCN.go?.leave(); to(); return window.scrollTo(0, 0); } } goTab({ list: 'list', food: 'meals' }[b.dataset.try] || 'today', true); window.scrollTo(0, 0); if (/^(list|food)$/.test(b.dataset.try)) return; if (b.dataset.try === 'hug') return newHug();
+  menuParent = false; closeInfo(); { const to = { chores: () => goPart('rem', 'chores'), jar: () => goPart('debts', 'jar'), first: () => goPart('meals', 'home'), safe: () => setTimeout(openAccounts, 300), invite: () => setTimeout(openAccounts, 300) }[b.dataset.try]; if (to) { SCN.go?.leave(); to(); return window.scrollTo(0, 0); } } goTab({ list: 'list', food: 'meals' }[b.dataset.try] || 'today', true); window.scrollTo(0, 0); if (/^(list|food)$/.test(b.dataset.try)) return; if (b.dataset.try === 'hug') return newHug();
   if (b.dataset.try === 'way') return void tapTodayMap();
   if (b.dataset.try === 'talk') { if (SCN.go.speaks) SCN.go.tell(); else SCN.go.finds('abc'); } else if (b.dataset.try === 'fridge') SCN.go.door(true); else if (b.dataset.try === 'grown') SCN.go.finds('grown'); else if (b.dataset.try === 'card') { if (SCN.go.card.can) SCN.go.card.open(); else SCN.go.visit(true, 'cozy'); } else if (b.dataset.try === 'paper') SCN.go.paper(); else if (b.dataset.try === 'tree') SCN.go.visit(true, 'cozy'); else if (b.dataset.try === 'finds') { if (SCN.go.found.due) SCN.go.unwrap(); else SCN.go.finds(); } else SCN.go.visit(true, b.dataset.try);
 });
@@ -8484,20 +8502,59 @@ $('iosOk').addEventListener('click', () => { $('iosSheet').classList.remove('on'
 $('shade').addEventListener('click', () => { $('iosSheet').classList.remove('on'); uiSound('close'); });
 if (inTG) $('homeBtn').classList.add('on'); // in the browser, the Install banner does this job
 
-// ---------- connect (installed app, first launch) ----------
-function showConnect() {
+// ---------- the door: signing in, with or without an invitation (#join=CODE) ----------
+const SHUT = /invite-only/i, USED = /invite link is not valid/i, CLOSED = /access to Domo was removed|account is paused|household is paused/i; // what the server says when only invited people get in, when an invitation is used or too old, and to somebody the admin has shut out
+const GATE = { why: '', cred: '' }; // why the card stands there. cred: Google's word on somebody Domo doesn't know, kept in memory only, until they have put in their invitation
+/** The small browser inside a messenger: Google signs nobody in there, and what the page remembers there Chrome and Safari don't know. */
+const BOXED = !inTG && !window.DomoAndroid && !standalone && (/; wv\)|\bFBA[NV]\b|FB_IAB|Instagram|Viber|Telegram|WhatsApp|Snapchat|TikTok|musical_ly|VKAndroidApp|VKClient|MicroMessenger|\bLine\//i.test(navigator.userAgent) || isIOS && !/Safari\//.test(navigator.userAgent));
+const codeIn = text => (/[#&?]join=([A-Za-z0-9]+)/.exec(text) || /^\s*([A-Za-z0-9]{10,40})\s*$/.exec(text) || [])[1] || ''; // from a whole message, a link or the bare code
+const invited = () => store.get('nest_join') || '';
+/** The invitation has done its work, or is left to somebody else: this phone forgets it and it leaves the address. Until then it stays there, so that loading again or "Open in Chrome" keeps it. `known`: opening the same link again says nothing more. */
+function inviteGone(code, known) {
+  if (known) store.set('nest_joined', (store.get('nest_joined') || '').split(',').filter(c => c && c !== code).concat(code).slice(-12).join(','));
+  store.set('nest_join', null); if (codeIn(location.hash)) history.replaceState(history.state, '', location.pathname + location.search);
+}
+{ const code = codeIn(location.hash); if (code) store.set('nest_join', code); }
+addEventListener('hashchange', () => { const code = codeIn(location.hash); if (!code) return;
+  if (history.state) history.replaceState(history.state, '', location.pathname + location.search); // Back came past an old address
+  else takeInvite(code); }); // the link was opened in a tab where Domo is open already
+/** What is said on the card stays there; a passing message is gone before it is read. */
+function gateSay(text, bad = true) { const el = $('gateSay'); if (!el) return bad && toast(text); el.textContent = text; el.classList.toggle('bad', bad); if (bad) uiSound('heavy'); }
+const joinForm = go => `<form class="joinf" id="joinForm" novalidate><label class="fld"><span>${localLabel('Invitation link', 'Ссылка-приглашение')}</span><input id="joinIn" inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${SITE.slice(8)}#join=…"></label><button type="submit" class="btn main">${go}</button></form>`;
+const notALink = text => text.trim() ? localLabel('That isn’t an invitation. The link ends in #join= and 14 letters or digits.', 'Это не приглашение. Такая ссылка заканчивается на #join= и 14 букв или цифр.') : localLabel('Paste the link first.', 'Сначала вставьте ссылку.');
+/** The card for somebody who isn't in yet. `why`: '' to sign in, 'paste' to put in an invitation, 'shut' when Domo opens by invitation only, 'used' when theirs is no good any more, or the words for somebody he is closed to. */
+function showConnect(why = '') {
   resetWakeOnOpen();
   $('todayChip').hidden = true;
   todayEtaCheck = todayEtaCached = null;
   clearTodayPreview();
   $('tabs').style.display = 'none'; $('ask').style.display = 'none';
   document.querySelector('.top').style.display = 'none'; $('notes').style.display = 'none'; document.body.classList.add('signin'); // just the welcome card
-  document.body.classList.remove('peek'); startWorld();
-  $('view').innerHTML = `<div class="card connect">
-    <h2>${t('welcome')}</h2><p>${t('welcomeHint')}</p>
-    <button class="tgbtn" id="connectBtn"><svg viewBox="0 0 24 24"><path d="M21.9 4.6 18.7 19.7c-.2 1-.9 1.3-1.7.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.4 13.4l-4.7-1.5c-1-.3-1-1 .2-1.5l18.4-7.1c.9-.3 1.6.2 1.6 1.3z"/></svg>${t('connect')}</button>
+  document.body.classList.remove('peek'); startWorld(); GATE.why = why;
+  const L = localLabel, form = /^(paste|shut|used)$/.test(why), quiet = (to, words) => `<button type="button" class="gq" data-gate="${to}">${words}</button>`, web = isIOS ? 'Safari' : 'Chrome';
+  const [title, text] = why === 'paste' ? [L('Paste your invitation', 'Вставьте приглашение'), L('It’s the link somebody sent you from their Domo.', 'Это ссылка, которую вам прислали из Домо.')]
+    : why === 'shut' ? [L('Domo opens by invitation', 'Домо открывает по приглашению'), L('Paste the link your family sent you. If you don’t have one, ask them for it.', 'Вставьте ссылку, которую вам прислала семья. Если её нет, попросите прислать.')]
+    : why === 'used' ? [L('This invitation has run out', 'Приглашение больше не действует'), L('Each link lets one person in and lasts 7 days. Ask for a new one and paste it here.', 'Каждая ссылка впускает одного человека и живёт 7 дней. Попросите новую и вставьте её сюда.')]
+    : why ? [L('Domo is closed for now', 'Домо пока закрыт'), why]
+    : invited() ? [L('You’re invited', 'Вас пригласили'), L('Sign in here and Domo lets you in. Later you can sign in the same way in the app or on another phone.', 'Войдите здесь, и Домо вас впустит. Потом так же можно войти в приложении или на другом телефоне.')]
+    : [t('welcome'), L('Sign in once, so Domo knows which family is yours.', 'Войдите один раз, чтобы Домо узнал вашу семью.')];
+  $('view').innerHTML = `<div class="card connect gate">
+    <h2>${title}</h2><p>${esc(text)}</p>
+    ${form ? joinForm(why === 'paste' ? L('Next', 'Дальше') : L('Join', 'Присоединиться')) : why ? '' : `<button type="button" class="tgbtn" id="connectBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.9 4.6 18.7 19.7c-.2 1-.9 1.3-1.7.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.4 13.4l-4.7-1.5c-1-.3-1-1 .2-1.5l18.4-7.1c.9-.3 1.6.2 1.6 1.3z"/></svg>${t('connect')}</button>
     <div class="wait" id="waitTxt" role="status"></div>
-    ${GOOGLE_CLIENT_ID ? `<div class="or" style="visibility:hidden">— ${t('or')} —</div><div class="gbtn" id="gBtn"></div>` : ''}</div>`;
+    ${!GOOGLE_CLIENT_ID ? '' : BOXED ? `<div class="or">— ${t('or')} —</div><div class="boxed"><span>${L(`To sign in with Google, open this page in ${web}. Google lets nobody in from inside another app.`, `Чтобы войти через Google, откройте эту страницу в ${web}. Изнутри другого приложения Google никого не пускает.`)}</span><button type="button" class="pb" data-gate="copy">${L('Copy the link', 'Скопировать ссылку')}</button></div>`
+      : `<div class="or" style="visibility:hidden">— ${t('or')} —</div><div class="gbtn" id="gBtn"></div>`}`}
+    <p class="gsay" id="gateSay" role="alert"></p>
+    <div class="gqs">${why === 'paste' ? quiet('', L('Back', 'Назад')) : !why ? invited() ? '' : quiet('paste', L('I have an invitation', 'У меня есть приглашение')) : (form ? '' : quiet('again', L('Try again', 'Повторить'))) + (inTG ? '' : quiet('other', L('Sign in with another account', 'Войти с другим аккаунтом')))}
+      ${quiet('lang', LANG === 'ru' ? 'English' : 'Русский')}</div></div>`;
+  $('view').firstElementChild.addEventListener('click', async e => { const b = e.target.closest('[data-gate]'); if (!b) return; const to = b.dataset.gate; uiSound('light');
+    if (to === 'lang') return setLang(LANG === 'ru' ? 'en' : 'ru');
+    if (to === 'again') return location.reload();
+    if (to === 'copy') { const url = APP_URL + (invited() ? '#join=' + invited() : ''); try { await navigator.clipboard.writeText(url); gateSay(L(`Copied. Now open ${web} and paste it into the address line.`, `Скопировано. Теперь откройте ${web} и вставьте в адресную строку.`), false); } catch (_) { copyByHand(url); } return; }
+    if (to === 'other') { store.set('nest_token', null); GATE.cred = ''; cacheClear(); }
+    showConnect(to === 'paste' ? to : ''); });
+  if (form) { $('joinForm').addEventListener('submit', e => { e.preventDefault(); const text = $('joinIn').value, code = codeIn(text); if (!code) return gateSay(notALink(text)); uiSound('light'); $('joinIn').blur(); takeInvite(code); }); if (why === 'paste') $('joinIn').focus(); return; }
+  if (why) return;
   googleButton($('gBtn')); const wait = code => { $('waitTxt').innerHTML = t('waiting', code.slice(-4)); $('waitTxt').classList.add('on'); };
   $('connectBtn').addEventListener('click', () => {
     let code = store.get('nest_pair');
@@ -8517,16 +8574,87 @@ async function pollPair() {
     try {
       const r = await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'pair_check', code }) });
       const j = await r.json();
-      if (j.ok && j.token) {
-        store.set('nest_token', j.token); store.set('nest_pair', null); polling = false;
-        $('tabs').style.display = ''; $('ask').style.display = '';
-        uiSound('ok'); toast(t('connected'));
-        return safe(firstCall());
-      }
+      if (j.ok && j.token && store.get('nest_pair') === code) { polling = false; return signedIn(j.token); }
     } catch (e) {}
     await new Promise(r => setTimeout(r, document.hidden ? 4000 : 2000));
   }
   polling = false;
+}
+/** Telegram or Google has said who this is. Domo greets them once he has let them in, not before. */
+async function signedIn(token, came) {
+  store.set('nest_token', token); store.set('nest_pair', null); GATE.cred = '';
+  $('tabs').style.display = ''; $('ask').style.display = '';
+  gateSay(localLabel('Signing you in…', 'Входим…'), false); const j = await enter(); if (!S) return;
+  if (!came && j?.greeted) return;
+  uiSound('ok'); if (came) greetNew(); else toast(t('connected'));
+}
+/** Google's word goes to Domo. Whoever he knows gets in without touching the invitation: it is used up only by somebody new. */
+async function googleIn(credential) {
+  const ask = join => fetch(API, { method: 'POST', body: JSON.stringify({ action: 'google_login', credential, join }) }).then(r => r.json()), kept = GATE.cred === credential, code = invited();
+  gateSay(localLabel('Signing you in…', 'Входим…'), false);
+  try {
+    let j = await ask(''), came = false;
+    if (!j.ok && SHUT.test(j.error)) {
+      if (code) { j = await ask(code); came = j.ok; }
+      if (!came && SHUT.test(j.error)) { GATE.cred = credential; if (code) inviteGone(code); return showConnect(code ? 'used' : 'shut'); }
+    }
+    if (!j.ok) throw new Error(j.error || 'Something went wrong');
+    if (came) inviteGone(code, true);
+    await signedIn(j.token, came);
+  } catch (e) { if (kept) { GATE.cred = ''; showConnect(); } gateSay(errorWords(e.message)); }
+}
+const greetNew = () => { if (!S || S.needsSetup || !S.household) return; toast(localLabel(`Welcome to “${S.household.title}”!`, `Добро пожаловать в «${S.household.title}»!`)); SCN.go?.act('party'); };
+/** A link that was just opened or pasted: used at once by somebody who has signed in, otherwise they sign in next. */
+function takeInvite(code) {
+  store.set('nest_join', code);
+  if (!S && GATE.cred) return googleIn(GATE.cred);
+  if (inTG || store.get('nest_token')) { gateSay(localLabel('One moment…', 'Секунду…'), false); return enter(); }
+  showConnect();
+}
+/** Uses the invitation up. Somebody who had a Domo before starts afresh in the new family, so that nothing of the two is mixed. */
+async function joinWith(code) {
+  const was = S && !S.needsSetup ? S.household?.id : '', j = await call('join', { code });
+  inviteGone(code, true); ACC.data = null; cacheSet('acc', null);
+  if (was && S.household.id === was) toast(localLabel('That link was for somebody new to Domo. Nothing has changed for you.', 'Эта ссылка была для новичка. У вас ничего не изменилось.'));
+  else if (was) { cacheClear(); try { sessionStorage.setItem('nest_hello', '1'); } catch (_) {} location.reload(); }
+  else { uiSound('ok'); greetNew(); }
+  return Object.assign(j, { greeted: true });
+}
+/** The first question to the server. With an invitation Domo is asked first whether he knows this person: only somebody new uses it up. */
+async function firstCall() {
+  const code = invited(); if (!code) return call('state');
+  let j = null; try { j = await call('state', null, { hold: true }); } catch (e) { if (!SHUT.test(e.message)) throw e; }
+  if (j && !j.state?.needsSetup) { const told = (store.get('nest_joined') || '').split(',').includes(code); inviteGone(code); if (!told) setTimeout(askInvite, 700, code); return j; }
+  try { return await joinWith(code); } catch (e) {
+    if (!USED.test(e.message)) throw e;
+    inviteGone(code); if (!j) { showConnect('used'); return null; }
+    await call('state'); linkSheet(true); return null; // Domo is open to everybody: they can go on without it
+  }
+}
+/** True when it isn't the connection: Domo doesn't let this person in, and the card says why. */
+function keptOut(e) { if (S || !SHUT.test(e.message) && !CLOSED.test(e.message)) return false; showConnect(SHUT.test(e.message) ? 'shut' : errorWords(e.message)); return true; }
+const enter = () => firstCall().catch(e => { if (!keptOut(e)) gateSay(errorWords(e.message)); });
+/** Somebody Domo knows has opened an invitation: perhaps only to see whether it works. It stays good unless they say otherwise. */
+function askInvite(code) {
+  const H = S?.household, L = localLabel; if (!H || S.needsSetup) return;
+  const go = () => joinWith(code).catch(e => USED.test(e.message) ? linkSheet(true) : toast(e.message));
+  const made = (store.get('nest_made') || '').split(',').includes(code), one = !made && S.perm?.role !== 'kid' && (H.kind === 'personal' || (H.members || []).length < 2);
+  if (one) return openInfo(H.kind === 'personal' ? `<h3>${L('Join this family?', 'Присоединиться к этой семье?')}</h3><p>${shareOne()}</p>` // alone in a household: it can be for them, or the one they have just made themselves on another phone
+    : `<h3>${L('An invitation to a family', 'Приглашение в семью')}</h3><p>${esc(L(`Is it for you? Then from now on you share one Domo with them, and what is in “${H.title}” stays behind. If you are only having a look, leave it: opening it hasn’t used it up.`, `Оно для вас? Тогда дальше у вас с ними один Домо, а всё из «${H.title}» останется там. Если вы просто смотрите, оставьте его: от открытия ссылка не тратится.`))}</p>`,
+    [{ label: H.kind === 'personal' ? L('Not now', 'Не сейчас') : L('Leave it', 'Оставить'), fn: closeInfo }, { label: L('Join', 'Присоединиться'), main: true, fn: () => { closeInfo(); go(); } }]);
+  inviteGone(code, true);
+  if (made) return openInfo(`<h3>${L('This is your own invitation', 'Это ваше приглашение')}</h3><p>${L('Opening it hasn’t used it up. Send it to the person it’s for: they open it and sign in right there.', 'Вы его открыли, но не истратили. Отправьте его тому, кого зовёте: ссылку нужно открыть и войти прямо там.')}</p>`, [{ label: L('Good', 'Хорошо'), main: true, fn: closeInfo }]);
+  openInfo(`<h3>${esc(L(`You’re already in “${H.title}”`, `Вы уже в «${H.title}»`))}</h3><p>${L('This link lets one person into a family, once. Opening it hasn’t used it up, so leave it for the person it was made for.', 'Эта ссылка впускает в семью одного человека, один раз. Вы её открыли, но не истратили: оставьте её тому, кому она предназначена.')}</p>`,
+    [...(S.perm?.role === 'kid' ? [] : [{ label: L('Move to that family', 'Перейти в ту семью'), fn: async () => { if (await askSheet(L('Move to the other family?', 'Перейти в другую семью?'), L(`You leave “${H.title}” and no longer see its things. To come back you need an invitation from there.`, `Вы покинете «${H.title}» и перестанете видеть всё, что там есть. Чтобы вернуться, понадобится приглашение оттуда.`), L('Move', 'Перейти'), false)) go(); } }]), { label: L('Leave it for them', 'Оставить'), main: true, fn: closeInfo }]);
+}
+const shareOne = () => localLabel('From then on you share one Domo with them: list, notes, plans and meals. What is in your own Domo now stays behind.', 'Дальше у вас с ними один Домо: список, заметки, планы и еда. То, что сейчас в вашем отдельном Домо, останется там.');
+/** For somebody who is signed in but has no family here yet: the link, pasted in. */
+function linkSheet(used) {
+  const L = localLabel;
+  openInfo(`<h3>${used ? L('This invitation has run out', 'Приглашение больше не действует') : L('Join a family', 'Присоединиться к семье')}</h3><p>${used ? L('Each link lets one person in and lasts 7 days. Ask for a new one and paste it here.', 'Каждая ссылка впускает одного человека и живёт 7 дней. Попросите новую и вставьте её сюда.') : S && !S.needsSetup ? shareOne() : L('Paste the link they sent you from their Domo.', 'Вставьте ссылку, которую вам прислали из Домо.')}</p>${joinForm(L('Join', 'Присоединиться'))}<p class="gsay" id="joinSay" role="alert"></p>`, []);
+  const form = $('joinForm'), say = m => { const el = $('joinSay'); if (el) { el.textContent = m; el.classList.add('bad'); } uiSound('heavy'); };
+  form.addEventListener('submit', async e => { e.preventDefault(); const text = $('joinIn').value, code = codeIn(text), b = form.querySelector('button'); if (b.disabled) return; if (!code) return say(notALink(text));
+    b.disabled = true; try { await joinWith(code); if (form.isConnected) closeInfo(); if ($('acctSheet').classList.contains('on')) closeSheetEl($('acctSheet')); } catch (err) { say(errorWords(err.message)); } finally { b.disabled = false; } });
 }
 setTimeout(() => $('av').classList.add('hiwave'), 300);
 
@@ -9298,6 +9426,7 @@ if (inTG && tg.BackButton) {
   const android = /Android/i.test(navigator.userAgent);
   const handleBack = () => {
     if (navBack()) return true;
+    if (GATE.why === 'paste' && !S) { showConnect(); return true; }
     if (!android) return false;
     if (S && !S.needsSetup && tab !== 'today') { goTab('today', false, true); return true; }
     return false;
@@ -9386,17 +9515,19 @@ function qrSVG(url) {
     <path d="${q.path}" fill="#4A1D3F"/><rect x="${at - .6}" y="${at - .6}" width="${logo + 1.2}" height="${logo + 1.2}" rx="2.2" fill="#fff"/>
     <image href="domo.png" x="${at}" y="${at}" width="${logo}" height="${logo}" preserveAspectRatio="xMidYMid slice"/></svg>`;
 }
-async function shareLink(url, title) {
-  try { await loadQR(); } catch (e) { return shareLinkNow(url, title); }
-  openInfo(`<div class="hd"><div><h3>${esc(title ? t('inviteTo', title) : t('inviteT'))}</h3>
-      <i style="font-style:normal;color:var(--mute)">${t('qrHint')}</i></div></div>
+async function shareLink(url, title) { // title: the family it leads into. Without one it leads to a Domo of their own
+  const L = localLabel, words = title ? L('Come and join us in Domo! Open the link in your browser and sign in right there:', 'Присоединяйтесь к нам в Домо! Откройте ссылку в браузере и войдите прямо там:') : L('Here is a Domo of your own. Open the link in your browser and sign in right there:', 'Вот ваш собственный Домо. Откройте ссылку в браузере и войдите прямо там:');
+  const code = codeIn(url); if (code) store.set('nest_made', (store.get('nest_made') || '').split(',').filter(Boolean).concat(code).slice(-12).join(',')); // whoever tries out their own link is told so
+  try { await loadQR(); } catch (e) { return shareLinkNow(url, words); }
+  openInfo(`<div class="hd"><div><h3>${esc(title ? t('inviteTo', title) : L('A Domo for friends', 'Домо для друзей'))}</h3>
+      <i style="font-style:normal;color:var(--mute)">${!/#join=/.test(url) ? L('Whoever opens it gets a Domo of their own.', 'Кто её откроет, получит своего Домо.') : L('Let them scan it, or send the link. They sign in right there, in their browser. It lets one person in, for 7 days.', 'Пусть наведут камеру, или отправьте ссылку. Войти нужно прямо там, в браузере. Она впустит одного человека и живёт 7 дней.')}</i></div></div>
     <div class="qrbox">${qrSVG(url)}</div><div class="qrurl">${esc(url.replace(/^https?:\/\//, ''))}</div>`,
     [{ label: t('copyL'), fn: async () => { try { await navigator.clipboard.writeText(url); toast(t('copied')); uiSound('ok'); } catch (e) { copyByHand(url); } } },
-     { label: t('shareL'), main: true, fn: () => shareLinkNow(url, title) }]);
+     { label: t('shareL'), main: true, fn: () => shareLinkNow(url, words) }]);
 }
-async function shareLinkNow(url, title) {
-  try { if (navigator.share) { await navigator.share({ title: title || 'Domo', text: t('shareText'), url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(url); toast(t('copied')); } catch (e) { copyByHand(url); }
+async function shareLinkNow(url, words) {
+  try { if (navigator.share) { await navigator.share({ title: 'Domo', text: words, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(words + ' ' + url); toast(localLabel('Copied. Paste it into your messenger.', 'Скопировано. Вставьте в мессенджер.')); } catch (e) { copyByHand(url); }
 }
 function openAccounts() {
   $('accountBack').hidden = !menuParent;
@@ -9432,18 +9563,18 @@ function renderAccounts() {
   let h = `<p class="fnote">${esc(A.me.name)}, ${(A.provider || A.me.type) === 'google' ? t('viaGoogle') : t('viaTg')}, ${A.admin ? t('roleAdmin') : t('roleMember')}</p>`;
   if (A.admin && A.hasGoogle) h += `<div class="card mcard"><button type="button" class="mrow tap" style="width:100%;text-align:start" data-link-account>
     <span><b>${localLabel('Link accounts', 'Связать аккаунты')}</b><i>${A.me.linked ? 'Google, Telegram' : localLabel('Google and Telegram sign-in', 'Вход через Google и Telegram')}</i></span><span class="chev">›</span></button></div>`;
-  // the one button you need most
-  if (A.admin) h += A.signups === 'invite'
-    ? `<button class="bigact" data-newinv><b>${t('inviteNew')}</b><i>${t('inviteNewHint')}</i></button>`
-    : `<button class="bigact" data-applink><b>${t('shareApp')}</b><i>${t('shareAppHint')}</i></button>`;
-  // my household
   const H = A.home;
+  // the one button you need most: somebody new in your own family
+  if (H.kind !== 'personal' && A.me.perm?.role !== 'kid') h += `<button type="button" class="bigact" data-hinv><b>${esc(t('inviteTo', H.title))}</b><i>${t('inviteNewHint')}</i></button>`;
+  // my household
   h += `<h4 class="mh">${t('myHome')}</h4><div class="card"><div class="hh-head">
       <div class="txt"><b>${esc(H.kind === 'personal' ? t('personalNest') : H.title)}</b><i>${t('k2_' + H.kind)}</i></div></div>
     ${H.members.map(u => personRow(u, !!u.manage)).join('')}
-    ${H.kind === 'personal' ? `<button class="small-btn wide" data-mkhome>${t('createHome')}</button>` : A.me.perm?.role === 'kid' ? '' : `<button class="small-btn wide calm" data-hinv>${esc(t('inviteTo', H.title))}</button>`}</div>`;
-  if (A.can?.signOut) h += `<div class="card mcard" style="margin-top:12px"><button type="button" class="mrow tap" style="width:100%;text-align:start" data-signout>
-    <span><b>${localLabel('Sign out everywhere else', 'Выйти на других устройствах')}</b><i>${localLabel('When a phone is lost or sold', 'Если телефон потерян или продан')}</i></span><span class="chev">›</span></button></div>`;
+    ${H.kind === 'personal' ? `<button class="small-btn wide" data-mkhome>${t('createHome')}</button><button type="button" class="small-btn wide calm" data-joinlink>${localLabel('Join with an invitation', 'Присоединиться по приглашению')}</button>` : ''}</div>`;
+  const row = (data, name, hint) => `<button type="button" class="mrow tap" style="width:100%;text-align:start" ${data}><span><b>${name}</b><i>${hint}</i></span><span class="chev">›</span></button>`;
+  const rows = (A.admin ? row(A.signups === 'invite' ? 'data-newinv' : 'data-applink', localLabel('A Domo for friends', 'Домо для друзей'), localLabel('Their own, separate one: they don’t see your things', 'Свой, отдельный: ваших данных там не видно')) : '')
+    + (A.can?.signOut ? row('data-signout', localLabel('Sign out everywhere else', 'Выйти на других устройствах'), localLabel('When a phone is lost or sold', 'Если телефон потерян или продан')) : '');
+  if (rows) h += `<div class="card mcard arows">${rows}</div>`;
   if (A.admin) {
     const others = (A.households || []).filter(x => x.id !== H.id);
     if (others.length) h += `<h4 class="mh">${t('otherHomes')}</h4>` + others.map(x => `<div class="card"><div class="hh-head">
@@ -9502,10 +9633,11 @@ function homeActions(hid) {
   ]);
 }
 $('acctBody').addEventListener('click', e => {
-  const b = e.target.closest('[data-newinv],[data-applink],[data-hinv],[data-mkhome],[data-u],[data-hact],[data-link-account],[data-signout]'); if (!b) return;
+  const b = e.target.closest('[data-newinv],[data-applink],[data-hinv],[data-joinlink],[data-mkhome],[data-u],[data-hact],[data-link-account],[data-signout]'); if (!b) return;
   uiSound('light'); const d = b.dataset;
   if (d.linkAccount !== undefined) openAccountLink();
   else if (d.signout !== undefined) signOutSheet();
+  else if (d.joinlink !== undefined) linkSheet();
   else if (d.newinv !== undefined) loadAccounts('admin_invite').then(j => j && j.admin && j.admin.invite && shareLink(j.admin.invite));
   else if (d.applink !== undefined) shareLink(ACC.data.appUrl);
   else if (d.hinv !== undefined) loadAccounts('home_invite').then(j => j && j.invite && shareLink(j.invite, ACC.data.home.title));
@@ -9528,7 +9660,7 @@ function openAccountLink() {
       <a class="small-btn wide" href="https://t.me/${BOT}/nest" target="_blank" rel="noopener noreferrer">${localLabel('Open Domo in Telegram', 'Открыть Домо в Telegram')}</a>`, []);
   const paint = () => {
     const code = accountLinkCode;
-    const href = location.origin + location.pathname + '#link-google=' + code;
+    const href = APP_URL + '#link-google=' + code;
     openInfo(heading + `<p>${localLabel('Use both sign-ins for the same Domo profile.', 'Используйте оба способа входа в один профиль Домо.')}</p>
       ${code ? `<p>${localLabel('Sign in with Google in your browser, then return here and check the link.', 'Войдите в Google в браузере, затем вернитесь сюда и проверьте связь.')}</p>
         <div class="acts"><a class="small-btn" id="linkGoogleBrowser" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${localLabel('Continue in browser', 'Продолжить в браузере')}</a></div>` : ''}
@@ -9605,34 +9737,16 @@ function viewWelcome() {
     <button class="bigact" data-setup="personal"><b>${t('justMe')}</b><i>${t('justMeHint')}</i></button>
     <div class="card choose"><div class="hh-head"><div class="txt"><b>${t('createHome2')}</b><i>${t('createHomeHint')}</i></div></div>
       <label class="fld"><input id="homeNameIn" placeholder="${esc(t('homeNamePh'))}"></label>
-      <button class="small-btn wide" data-setup="household">${t('create')}</button></div>`;
-}
-
-// ---------- invites: #join=CODE ----------
-(() => { const m = location.hash.match(/join=([A-Za-z0-9]+)/); if (m) { store.set('nest_join', m[1]); history.replaceState(null, '', location.pathname + location.search); } })();
-async function useInvite() {
-  const code = store.get('nest_join'); if (!code) return;
-  store.set('nest_join', null);
-  const j = await safe(call('join', { code })); if (j) toast(t('joined'));
+      <button class="small-btn wide" data-setup="household">${t('create')}</button></div>
+    <div class="gqs"><button type="button" class="gq" data-joinlink>${localLabel('I have an invitation', 'У меня есть приглашение')}</button></div>`;
 }
 
 // ---------- Google sign-in ----------
 function googleButton(el, link) {
   if (!GOOGLE_CLIENT_ID || !el) return;
   const go = () => {
-    google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, ux_mode: 'popup', ...(link ? { nonce: link.nonce } : {}), callback: async r => {
-      if (link) return link.credential(r.credential);
-      try {
-        const res = await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'google_login', credential: r.credential, join: store.get('nest_join') || '' }) });
-        const j = await res.json();
-        if (!j.ok) throw new Error(j.error);
-        store.set('nest_token', j.token); store.set('nest_join', null);
-        $('tabs').style.display = ''; $('ask').style.display = '';
-        uiSound('ok'); toast(t('connected'));
-        safe(call('state'));
-      } catch (e) { toast(e.message); }
-    } });
-    google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', width: 260, locale: LANG }); if (el.previousElementSibling?.matches('.or')) el.previousElementSibling.style.visibility = '';
+    google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, ux_mode: 'popup', ...(link ? { nonce: link.nonce } : {}), callback: r => link ? link.credential(r.credential) : googleIn(r.credential) });
+    google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', width: 300, locale: LANG }); if (el.previousElementSibling?.matches('.or')) el.previousElementSibling.style.visibility = '';
   };
   if (window.google && google.accounts) return go();
   const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client?hl=' + LANG; sc.async = true; sc.onload = go; if (link) sc.onerror = link.failure;
@@ -9641,7 +9755,7 @@ function googleButton(el, link) {
 
 try { history.scrollRestoration = 'manual'; } catch (e) {} // Back closes a window; the page under it stays where it is
 // ---------- 🏠 the view with Domo: his files come once the page is usable, and nothing waits for them ----------
-const WORLD = {"three":"three-1cf3b209.js","domo-make":"domo-make-5bdda191.js","domo-shape":"domo-shape-da7b8990.js","domo-skin":"domo-skin-fc7bf85a.js","domo":"domo-c099c7d3.js","domo-pace":"domo-pace-c099c7d3.js","domo-arms":"domo-arms-c099c7d3.js","domo-place":"domo-place-c099c7d3.js","domo-light":"domo-light-c099c7d3.js","domo-snow":"domo-snow-c099c7d3.js","scene":"scene-c099c7d3.js"}; // written by tools/build-world.mjs
+const WORLD = {"three":"three-1cf3b209.js","domo-make":"domo-make-5bdda191.js","domo-shape":"domo-shape-da7b8990.js","domo-skin":"domo-skin-fc7bf85a.js","domo":"domo-0a63837a.js","domo-pace":"domo-pace-0a63837a.js","domo-arms":"domo-arms-0a63837a.js","domo-place":"domo-place-0a63837a.js","domo-light":"domo-light-0a63837a.js","domo-snow":"domo-snow-0a63837a.js","scene":"scene-0a63837a.js"}; // written by tools/build-world.mjs
 function startWorld() {
   if (startWorld.on || !WORLD.scene) return; startWorld.on = 1;
   const go = () => {
@@ -9659,17 +9773,12 @@ $('visitBtn').addEventListener('click', () => { uiSound('light'); if (SCN.go) SC
 { const dock = $('dock'), tell = () => document.documentElement.style.setProperty('--dock', dock.offsetHeight + 'px'), touch = matchMedia('(pointer:coarse)'); tell(); if (window.ResizeObserver) new ResizeObserver(tell).observe(dock);
   $('say').addEventListener('focus', () => { if (touch.matches) document.body.classList.add('writing'); });
   $('say').addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== $('say')) document.body.classList.remove('writing'); }, 220)); }
-function firstCall() {
-  const code = store.get('nest_join');
-  if (code) { store.set('nest_join', null); return call('join', { code }); }
-  return call('state');
-}
 function boot() {
   const c = cacheGet(stateKey());
-  if (c && !store.get('nest_join')) { S = LIVE.boot(c); render(); }        // instant: last saved data
-  const p = firstCall().then(j => { prefetch(); setTimeout(flushSayQueue, 1500); return j; });   // fresh data replaces it quietly
+  if (c && !(invited() && c.needsSetup)) { S = LIVE.boot(c); render(); }        // instant: last saved data
+  const p = firstCall().then(j => { if (!S) return j; prefetch(); setTimeout(flushSayQueue, 1500); try { if (sessionStorage.getItem('nest_hello')) { sessionStorage.removeItem('nest_hello'); greetNew(); } } catch (_) {} return j; });   // fresh data replaces it quietly
   if (!S) paintHello();
-  p.catch(e => { if (!S && !document.body.classList.contains('signin')) return bootWait(); if (c && /fetch|network|load/i.test(e.message)) toast(LANG === 'ru' ? 'Нет сети — показаны сохранённые данные' : 'Offline — showing saved data'); else { toast(e.message); } });
+  p.catch(e => { if (keptOut(e)) return; if (!S && !document.body.classList.contains('signin')) return bootWait(); if (c && /fetch|network|load/i.test(e.message)) toast(LANG === 'ru' ? 'Нет сети — показаны сохранённые данные' : 'Offline — showing saved data'); else { toast(e.message); } });
   return p.catch(() => {});
 }
 const nothingYet = () => toast(localLabel('Your family’s things are still on their way.', 'Данные семьи ещё загружаются.'));
@@ -9681,7 +9790,7 @@ function bootWait() {
 }
 const pendingGoogleLink = location.hash.match(/^#link-google=([a-f0-9]{32})$/)?.[1];
 if (pendingGoogleLink) googleLinkPage(pendingGoogleLink);
-else if (inTG || store.get('nest_token')) boot().then(useInvite);
+else if (inTG || store.get('nest_token')) boot();
 else showConnect();
 </script>
 </body>

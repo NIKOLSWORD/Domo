@@ -61,8 +61,8 @@ export function dresser(app, ask) {
     get near() { const e = tries(); return due() && e.n < 6 && Date.now() > e.at + [0, 25, 90, 400, 1200, 2400][e.n] * 1000 - 18000; }, get asks() { return !!card || ask.d()?.act?.name === 'which'; },
     /** It is New Year's Eve, and nobody goes to bed. */
     get awake() { const h = new Date().getHours(); return !!year() && (h >= 17 || h < 5); },
-    /** What he has on when the app opens: what he wore when it was closed. The rest happens before your eyes. */
-    async first(d) { d.eve = year() ? 1 : 0; const to = fits(), k = due() && tries().n < 6 ? '' : ask.calm || to === 'party' || year() && late() ? to : was(); if (!k) return; await d.sewn(k); d.put(k); wore(k); },
+    /** What he has on when the app opens: what he wore when it was closed, and on a new phone in the holidays the tree, as in the picture that stands there until he moves. The rest happens before your eyes. */
+    async first(d) { d.eve = year() ? 1 : 0; const to = fits(), k = due() && tries().n < 6 ? '' : ask.calm || to === 'party' || year() && late() ? to : !store.get('nest_worn') && SCN.yule ? 'tree' : was(); if (!k) return; await d.sewn(k); d.put(k); wore(k); },
     /** Somebody picks something for him. It stays on until the next morning, or for as long as is said. */
     choose(k, long) { const y = year(), n = (dayOf(Date.now()) + 1) * 864e5 + 36e5; paged = false; next = Date.now() + 9000; if (/^(tree|santa)$/.test(k) && y) { shut(); keep('nest_eve', { y, pick: k }); store.set('nest_own', null); } else keep('nest_own', { k, till: long ? Date.now() + long : n }); wore(k); },
     /** He came back from a page and still wears what went with it: that comes first. */
