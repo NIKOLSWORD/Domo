@@ -85,19 +85,19 @@ const haul = (p, k, d, a, { x = 0, y = .56, back, tip = 0, sway = 0 }) => {
 };
 /** Before New Year: he shakes it by his ear, thinks, says what it could be, and puts it back. Not yet! */
 MOVES.guess = {
-  d: 6.3, long: .5, far: 8, start: d => { d.idle = null; }, end: (d, a) => d.gifts?.back(a.opt.i),
+  d: 6.3, long: 1.1, far: 8, only: 0, start: d => { d.idle = null; }, end: (d, a) => d.gifts?.back(a.opt.i),
   f(p, k, d, a) {
     if (!d.gifts) return d.stop(); const ear = ss(1.5, 1.72, k) * (1 - ss(2.66, 2.92, k)), q = [1.74, 2.1, 2.42].reduce((s, t) => s + ss(t, t + .05, k) * (1 - ss(t + .2, t + .27, k)), 0), r = sin(k * 43) * q, BACK = 3.75; haul(p, k, d, a, { x: -.3 * ear + .05 * r, y: mix(.56, .73, ear), back: BACK, tip: .2 * r - .1 * ear });
     if (k < .7) face(p, 'open'); else if (k < 2.74) face(p, ear > .5 ? 'focus' : 'happy'); [1.74, 2.1, 2.42].forEach((t, j) => k > t && once(d, 'r' + j, () => d.onGift?.('rattle', a.opt.i)));
     p.hz += .2 * ear + .03 * r; p.hy -= .1 * ear; p.lx = mix(p.lx || 0, -.5, ear); p.ly = mix(p.ly || 0, -.3, ear); p.bx += .03 * ear;
     const th = ss(2.72, 2.95, k) * (1 - ss(BACK - .1, BACK + .12, k)); if (th > 0) { face(p, 'ponder', th); p.hz -= .09 * th; p.lx = mix(p.lx || 0, .5, th); p.ly = mix(p.ly || 0, .75, th); p.hx -= .06 * th; } if (k > 2.78) once(d, 'guess', () => d.onGift?.('guess', a.opt.i));
     // one finger to and fro, as far as a round hand can do that
-    a.far = k > 4.55 ? 0 : 8; const no = ss(4.62, 4.86, k) * (1 - ss(5.85, 6.2, k)), s = sin((k - 4.7) * 9.5); if (k > 4.4) { face(p, 'grin', ss(4.4, 4.6, k)); hands(p, null, [.86 + .13 * s, 1.02, .5], no); p.hz += -.05 * s * no; p.hy += .07 * s * no; } if (k > 4.74) once(d, 'no', () => d.onGift?.('no', a.opt.i));
+    a.far = k > HAD && k < BACK || k > 4.55 ? 0 : 8; /* in front of him the elbow is shut */ const no = ss(4.62, 4.86, k) * (1 - ss(5.85, 6.2, k)), s = sin((k - 4.7) * 9.5); if (k > 4.4) { face(p, 'grin', ss(4.4, 4.6, k)); hands(p, null, [.86 + .13 * s, 1.02, .5], no); p.hz += -.05 * s * no; p.hy += .07 * s * no; } if (k > 4.74) once(d, 'no', () => d.onGift?.('no', a.opt.i));
   } };
 /** From the first of January: the lid flies back to the pile, light comes out, and then what was inside. */
 const POP = 2.12, BYE = 4.5;
 MOVES.gift = {
-  d: 6.4, long: .5, far: 8, start: d => { d.idle = null; }, end: (d, a) => { const G = d.gifts; if (!G) return; if (a.mem.pop) G.all[a.opt.i].open = 1; G.back(a.opt.i); },
+  d: 6.4, long: 1.1, far: 8, only: 0, start: d => { d.idle = null; }, end: (d, a) => { const G = d.gifts; if (!G) return; if (a.mem.pop) G.all[a.opt.i].open = 1; G.back(a.opt.i); },
   f(p, k, d, a) {
     const G = d.gifts, m = a.mem, i = a.opt.i; if (!G) return d.stop(); const full = ss(1.5, POP, k) * (1 - ss(POP, POP + .1, k)), after = ss(POP, POP + .28, k), low = after * (1 - ss(BYE - .3, BYE, k)), r = sin(k * 46) * full, F = d.front, { e, here, q } = haul(p, k, d, a, { x: .02 * r, y: .56 + .05 * full - .14 * low, back: BYE, tip: .07 * r }), { w, h, d: deep } = q.is;
     const s = 1 + .07 * full + .14 * max(0, 1 - abs(k - POP - .06) / .16); if (q.out) q.o.scale.set(s, 1 + .05 * full - .16 * max(0, 1 - abs(k - POP - .05) / .14), s); else q.o.scale.setScalar(1);
@@ -108,6 +108,6 @@ MOVES.gift = {
     const P = G.pr[i], u = ss(POP + .05, POP + .6, k), back = 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2, gone = ss(BYE - .42, BYE - .02, k); if (P) { P.visible = m.pop && gone < 1; const up = i === 0 || i === 3, y = mix(.5, .84 + [0, .01, .05, .02, .01][i], back) + .014 * sin(k * 3), v = d.body.localToWorld(V(.012 * sin(k * 2), y, .9 + F)); if (up) v.y += 3.4 * gone * gone; else if (i === 1) v.z += 1.1 * gone; P.position.copy(v); const S = [1, 1, 1.12, 1, .95][i]; P.scale.setScalar(max(.001, S * min(1.06, back) * (i === 1 ? 1 + .3 * gone : up ? 1 : 1 - gone))); P.rotation.set(i === 2 ? -.04 : .02, i === 3 ? .8 * sin(k * 2.2) + 9 * gone : .16 * sin(k * 1.7), .05 * sin(k * 2.4)); if (k > BYE - .42) once(d, 'prize', () => d.onGift?.('prize', i, P.position.clone())); }
     const g = G.glow, glow = (.35 + .75 * (1 - ss(POP, POP + .8, k)) + .05 * sin(k * 7)) * (m.pop ? 1 : 0) * (1 - ss(BYE - .4, BYE, k)) + .16 * full; g.visible = glow > .01; g.position.copy(here).add(V(0, 2 * h + .06, .02)); g.scale.set(.95 + .5 * (1 - ss(POP, POP + .8, k)), .8 + .5 * (1 - ss(POP, POP + .8, k)), 1); g.material.opacity = min(1, glow);
     const joy = ss(POP + .35, POP + .55, k); face(p, k < .7 ? 'open' : k < 1.5 ? 'happy' : !joy ? k < POP - .05 ? 'focus' : 'wide' : 'grin'); if (joy) once(d, 'joy', () => { d.v.by = 2; d.v.sq -= .8; d.hearts(4, .8); }); p.blush = max(p.blush || 0, .75 * joy); if (e > .95) { p.ly = mix(-.55, -.25, joy); p.hx += .05 * (1 - joy); p.hz = .05 * sin(k * 3.1) * joy; } p.hx -= .1 * max(0, 1 - abs(k - POP - .1) / .2);
-    a.far = k > 5.35 ? 0 : 8; if (k > 5.4) { const c = up2(k, 5.35, 6.3); hands(p, [.66, .92, .42], [.66, .92, .42], c); p.by += .05 * abs(sin((k - 5.4) * 8)) * c; }
+    a.far = k > HAD && k < BYE || k > 5.35 ? 0 : 8; if (k > 5.4) { const c = up2(k, 5.35, 6.3); hands(p, [.66, .92, .42], [.66, .92, .42], c); p.by += .05 * abs(sin((k - 5.4) * 8)) * c; }
   } };
 const up2 = (k, a, b) => ss(a, a + .25, k) * (1 - ss(b - .28, b, k));

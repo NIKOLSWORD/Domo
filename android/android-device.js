@@ -74,7 +74,7 @@ function syncAndroidReminders() {
     for (const lead of item.leads || [0]) {
       const date = new Date(day);
       date.setDate(day.getDate() - Number(lead));
-      if (+date > now) alarms.push({id:'d:'+item.id+':'+(+date), at:+date, text:String(item.name || "").slice(0,160)});
+      if (+date > now) alarms.push({id:'d:'+item.id+':'+(+date), at:+date, text:dateSoon(item, Number(lead)).slice(0,160)});
     }
   }
   try { for (const t of JSON.parse(localStorage.getItem('nest_cook')).ring) if (t.at > now) alarms.push(t); } catch (_) {} // the kitchen timers: nothing is cooking, nothing to add

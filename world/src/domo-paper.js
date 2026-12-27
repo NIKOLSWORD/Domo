@@ -101,7 +101,7 @@ const LONG = 16.6, CATCH = .82;
 MOVES.paper = {
   d: LONG, long: .2, hobby: 1, start: d => { d.idle = null; }, end: d => { d.press?.hide(); },
   f(p, k, d, a) {
-    const q = d.press; if (!q) return; const S = q.mine, fresh = a.opt?.fresh ? 1 : 0, T0 = fresh ? 1.25 : .3, e = ss(0, .3, k) * (1 - ss(LONG - .4, LONG, k)), z0 = .66 + d.front;
+    const q = d.press; if (!q) return; const S = q.mine, fresh = a.opt?.fresh ? 1 : 0, T0 = fresh ? 1.25 : .3, e = ss(0, .3, k) * (1 - ss(LONG - .4, LONG, k)), z0 = .66 + max(d.front, d.cut.cuff || 0); /* thick cuffs stay behind the page */
     // it opens and folds with a flick; for a new page the hands come together and part again
     const turns = [T0 + 4.1, T0 + 9.4], turn = (t, l = .95) => k > t && k < t + l ? sin(clamp((k - t) / l) * PI) : 0, flip = turn(turns[0]) + turn(turns[1]), wide = ss(T0 + .12, T0 + .62, k) * (1 - ss(LONG - 1.35, LONG - .85, k)), o = wide * (1 - .74 * flip);
     const funny = wave(k, T0 + 5.9, T0 + 7.5, .25), peek = wave(k, T0 + 7.8, T0 + 9.3, .32), show = wave(k, T0 + 11.2, LONG - 1.3, .4), read = wide * (1 - max(funny, peek, show)) * (1 - min(1, flip * 1.4)), line = (k * .56) % 1, rd = line < .84 ? mix(.5, -.5, line / .84) : mix(-.5, .5, (line - .84) / .16);

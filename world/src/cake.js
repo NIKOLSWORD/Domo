@@ -21,11 +21,11 @@ export function feast(app, ask) {
   /** Whose day it is. On all the other days it is a rehearsal for the next birthday. */
   const guest = () => {
     const D = (app.S?.dates || []).filter(q => q && q.kind !== 'other'), today = D.filter(q => q.inDays === 0), B = today.filter(q => q.kind === 'birthday'), b = B[0] || today[0], years = q => Number.isFinite(+q?.turns) ? max(0, min(999, +q.turns)) : 0;
-    if (b) return { real: 1, kind: b.kind, name: B.length > 1 ? B.slice(0, 2).map(q => q.name).join(say(' and ', ' и ')) : b.name || '', one: B.length < 2 && b.name, n: years(b), me: B.length < 2 && (b.me || !b.member && app.isMe(b.name)) };
+    if (b) return { real: 1, kind: b.kind, name: B.length > 1 ? B.slice(0, 2).map(q => q.name).join(say(' and ', ' и ')) : b.name || '', one: B.length < 2 && b.name, n: b.kind === 'nameday' ? 0 : years(b), me: B.length < 2 && (b.me || !b.member && app.isMe(b.name)) };
     const n = D.filter(q => q.kind === 'birthday' && q.inDays > 0).sort((a, c) => a.inDays - c.inDays)[0]; return { real: 0, kind: 'birthday', name: n?.name || '', n: years(n), in: n?.inDays || 0 }; };
   const days = n => app.ru ? `${n} ${app.plural(n, 'день', 'дня', 'дней')}` : n === 1 ? '1 day' : `${n} days`, years = n => app.ru ? `${n} ${app.plural(n, 'год', 'года', 'лет')}` : n === 1 ? '1 year' : `${n} years`;
   const hello = g => !g.real ? g.name ? say(`Let’s practise! ${g.name} is next, in ${days(g.in)}.`, `Потренируемся! Следующий праздник: ${g.name}, через ${days(g.in)}.`) : say('Let’s practise! Tell me your birthdays in Plan, and I bake for each of them.', 'Потренируемся! Запишите дни рождения в «Планах», и я испеку торт на каждый.')
-    : g.kind === 'birthday' ? say(`Happy birthday, ${g.name}! I baked this cake.`, `С днём рождения, ${g.name}! Я испёк торт.`) : say('Happy anniversary! I baked this cake.', 'С годовщиной! Я испёк торт.');
+    : g.kind === 'birthday' ? say(`Happy birthday, ${g.name}! I baked this cake.`, `С днём рождения, ${g.name}! Я испёк торт.`) : app.wish({ kind: g.kind }) + say(' I baked this cake.', ' Я испёк торт.');
   const count = g => { const n = C().L.length; return !g.n ? say('Seven candles, for good luck.', 'Семь свечей, на счастье.') : g.n > 10 ? say(`${g.n}! Every year a good one.`, `${g.n}! И каждый год хороший.`) : n === 1 ? say('One candle, the very first!', 'Одна свеча, самая первая!') : say(`${n} candles, one for every year.`, `${n} ${app.plural(n, 'свеча', 'свечи', 'свечей')}, по одной за каждый год.`); };
 
   // ---------- the breath ----------
@@ -80,7 +80,7 @@ export function feast(app, ask) {
     /** Above the picture, in his handwriting. */
     title() {
       const g = who || guest(), e = app.esc, big = (a, b) => `<b class="bday">${e(a)}${b ? '<br>' + e(b) : ''}</b>`, line = t => t ? `<span>${e(t)}</span>` : '';
-      return !g.real ? big(say('Candle rehearsal', 'Репетиция со свечами')) + line(g.name ? say(`Next: ${g.name}, in ${days(g.in)}`, `Следующий праздник: ${g.name}, через ${days(g.in)}`) : '') : g.kind === 'birthday' ? big(say('Happy birthday,', 'С днём рождения,'), g.name + '!') + line(g.n && g.one ? say(`${g.n} today`, `Сегодня ${years(g.n)}`) : '') : big(say('Happy anniversary!', 'С годовщиной!')) + line([g.name, g.n ? years(g.n) : ''].filter(Boolean).join(', ')); },
+      return !g.real ? big(say('Candle rehearsal', 'Репетиция со свечами')) + line(g.name ? say(`Next: ${g.name}, in ${days(g.in)}`, `Следующий праздник: ${g.name}, через ${days(g.in)}`) : '') : g.kind === 'birthday' ? big(say('Happy birthday,', 'С днём рождения,'), g.name + '!') + line(g.n && g.one ? say(`${g.n} today`, `Сегодня ${years(g.n)}`) : '') : big(app.wish({ kind: g.kind })) + line([g.name, g.n ? years(g.n) : ''].filter(Boolean).join(', ')); },
     /** Under the picture: the candles that still burn, and what one can do now. */
     tiles() {
       const K = C(), all = K?.L || [], n = all.filter(c => c.fire).length, b = (id, t, more = '') => `<button type="button" data-v="feast" data-id="${id}"${more}>${t}</button>`, stop = b('stop', phase === 'serve' ? say('Done', 'Готово') : say('Stop', 'Хватит'), ' class="q"'), busy = K && K.mode !== 'serve' ? ' aria-disabled="true"' : '';

@@ -15,10 +15,12 @@ export function dresser(app, ask) {
   const feast = () => { const q = new Date(dayOf(Date.now()) * 864e5), m = q.getUTCMonth(), t = q.getUTCDate(), y = q.getUTCFullYear(); return !app.fx() ? {} : m === 11 && t === 31 ? { last: y } : m === 0 && t === 1 ? { first: y, last: y - 1 } : {}; };
   /** What was chosen on the last day of that year. */
   const chosen = y => { const e = read('nest_eve', {}); return e.y >= y ? e.pick || 'tree' : ''; };
+  /** The last minutes before midnight and the hours after it: too late to ask, he simply wears the tree. */
+  const late = () => { const q = new Date(), t = q.getHours() * 60 + q.getMinutes(); return t >= 1436 || t < 300; };
   /** His own clothes for this moment, as long as nobody has picked something else. */
   const rule = () => {
     const h = new Date().getHours(), { last, first } = feast(), sky = SCN.sky || '';
-    if (last && !first) return chosen(last) || (tries().n > 5 ? 'tree' : was()); if (app.party()) return 'party';
+    if (last && !first) return chosen(last) || (tries().n > 5 || late() ? 'tree' : was()); if (app.party()) return 'party';
     if (!ask.home() && PAGE[ask.page()]) return PAGE[ask.page()]; if (h >= 21 || h < 7) return 'night';
     if (first) return chosen(last) === 'santa' ? 'tree' : 'santa'; if (SCN.yule && !SCN.feast?.trial) return 'tree';
     if (/rain|storm/.test(sky)) return 'rain'; const t = app.warmth?.(); if (t == null) return ''; if (t >= 27 && SCN.season !== 'snow' && SCN.time !== 'night') return 'summer';
@@ -31,7 +33,7 @@ export function dresser(app, ask) {
   const quietly = async (d, to) => { if (soon) return; soon = 1; try { await d.sewn(to); if (fits() === to && !d.act) { d.put(to); wore(to); ask.room(); } } finally { soon = 0; } };
 
   // ---------- the last day of the year ----------
-  const year = () => { const f = feast(); return f.first ? 0 : f.last || 0; }, due = () => { const y = year(); return !!y && !chosen(y); };
+  const year = () => { const f = feast(); return f.first ? 0 : f.last || 0; }, due = () => { const y = year(); return !!y && !chosen(y) && !late(); };
   /** How often he has asked without an answer, and when he may ask again: soon at first, later only now and then. */
   const tries = () => { const e = read('nest_try', {}); return e.y === year() ? e : { n: 0, at: 0 }; }, may = () => { const e = tries(); return e.n < 6 && Date.now() > e.at + [0, 25, 90, 400, 1200, 2400][e.n] * 1000; };
   const shut = () => { clearInterval(waits); hello.classList.remove('hush'); const c = card; card = null; if (c) { c.classList.remove('on'); setTimeout(() => c.remove(), 320); } };
@@ -56,7 +58,7 @@ export function dresser(app, ask) {
     /** It is New Year's Eve, and nobody goes to bed. */
     get awake() { const h = new Date().getHours(); return !!year() && (h >= 17 || h < 5); },
     /** What he has on when the app opens: what he wore when it was closed. The rest happens before your eyes. */
-    async first(d) { d.eve = year() ? 1 : 0; const to = fits(), k = due() && tries().n < 6 ? '' : ask.calm || to === 'party' ? to : was(); if (!k) return; await d.sewn(k); d.put(k); wore(k); },
+    async first(d) { d.eve = year() ? 1 : 0; const to = fits(), k = due() && tries().n < 6 ? '' : ask.calm || to === 'party' || year() && late() ? to : was(); if (!k) return; await d.sewn(k); d.put(k); wore(k); },
     /** Somebody picks something for him. It stays on until the next morning, or for as long as is said. */
     choose(k, long) { const y = year(), n = (dayOf(Date.now()) + 1) * 864e5 + 36e5; paged = false; next = Date.now() + 9000; if (/^(tree|santa)$/.test(k) && y) { shut(); keep('nest_eve', { y, pick: k }); store.set('nest_own', null); } else keep('nest_own', { k, till: long ? Date.now() + long : n }); wore(k); },
     /** He came back from a page and still wears what went with it: that comes first. */
@@ -72,8 +74,8 @@ export function dresser(app, ask) {
     /** Every moment: does he still wear what fits? True when he is about to change: then he starts nothing else. */
     look() {
       const d = ask.d(); if (!d) return false; const e = year() ? 1 : 0; if (d.eve !== e) { d.eve = e; } const now = Date.now(), home = ask.home(), place = home ? 'home' : ask.page(); if (place !== at) { at = place; since = now; if (paged || !home) next = Math.min(next, now + 1800); }
-      if (card && !d.act) { if (!ask.calm) shut(); return true; } if (due() && tries().n < 6) { if (!home || ask.visiting() || !may() || ask.idle() < 2200 || !ask.quiet() || new Date(now).getHours() * 60 + new Date(now).getMinutes() > 1436) return false; wonder(); return true; }
-      const to = fits(), has = on(); if (to === has) return false; if (soon) return true; if (/^(change|twirl|which)$/.test(d.act?.name || '')) return false; const page = !home && to === PAGE[ask.page()];
+      if (card && !d.act) { if (!ask.calm) shut(); return true; } if (due() && tries().n < 6) { if (!home || ask.visiting() || !may() || ask.idle() < 2200 || !ask.quiet()) return false; wonder(); return true; }
+      const to = fits(), has = on(); if (to === has || e && new Date(now).getHours() === 23 && new Date(now).getMinutes() === 59) return false; /* nobody changes during the countdown */ if (soon) return true; if (/^(change|twirl|which)$/.test(d.act?.name || '')) return false; const page = !home && to === PAGE[ask.page()];
       if (ask.calm || !ask.seen()) { if (!d.act && now - since > 700 && (ask.calm || !home)) { paged = page; quietly(d, to); } return false; }
       if (paged || !home) { if (now < next || now - since < 1800 || !ask.free()) return home && now - since < 6000; next = now + 5000; soon = 1; d.sewn(to).then(() => { soon = 0; if (fits() !== to || !ask.free()) return; paged = page; wore(to); d.do('twirl', { to }); }, () => { soon = 0; }); return true; }
       if (d.fridge?.on || !ask.quiet() || next - now > 12000) return false; if (now < next || ask.idle() < 5000) return true; next = now + 45000; soon = 1; d.sewn(to).then(() => { soon = 0; if (fits() !== to || !ask.quiet()) return void (next = Date.now() + 4000); wore(to); d.do('change', { to }); ask.room(); }, () => { soon = 0; }); return true; } };
