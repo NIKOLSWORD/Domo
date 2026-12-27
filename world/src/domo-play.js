@@ -6,7 +6,7 @@ const G = 15, HOLD = .55, MID = 1.25; // how fast things fall; how far in front 
 const some = L => L[random() * L.length | 0];
 
 export class Toys {
-  constructor(d) { this.d = d; this.game = ''; this.t = 0; this.sparks = []; this.tails = []; this.shots = []; this.pats = []; this.foam = []; this.fires = []; this.plan = []; this.glow = { k: 0, c: V() }; }
+  constructor(d) { this.d = d; this.game = ''; this.t = 0; this.sparks = []; this.tails = []; this.shots = []; this.pats = []; this.foam = []; this.tips = {}; this.line = []; this.popAt = 0; this.fires = []; this.plan = []; this.glow = { k: 0, c: V() }; }
   /** The place under a finger, on a plane that stands z in front of his usual place. */
   under(px, py, z = 0) { const d = this.d, c = d.cam, o = c.position, D = V(px / d.w * 2 - 1, 1 - py / d.h * 2, .5).unproject(c).sub(o), q = (z - o.z) / D.z; return V(o.x + D.x * q, o.y + D.y * q, z); }
   /** A place in the world, in CSS pixels of the drawing, and how many of them one unit takes there. */
@@ -43,10 +43,10 @@ export class Toys {
   slap() { const a = this.d.act; if (a?.name !== 'five' || !/up|low/.test(a.mem.ph)) return false; a.mem.slap = 1; return true; }
 
   // ---------- starting and ending a game ----------
-  start(n) { const d = this.d; this.end(); this.game = n; if (n === 'snow') { this.me = this.his = 0; this.next = this.t + 2.6; this.dodge = null; this.over = 0; d.mood = 'snow'; d.at = { x: 0, z: 0 }; d.stop(); d.frame('ball'); this.makeSnow(); } if (n === 'bubbles') { this.popped = 0; this.note = 0; this.next = this.t + .2; } }
+  start(n) { const d = this.d; this.end(); this.game = n; if (n === 'snow') { this.me = this.his = 0; this.next = this.t + 2.6; this.dodge = null; this.over = 0; d.mood = 'snow'; d.at = { x: 0, z: 0 }; d.stop(); d.frame('ball'); this.makeSnow(); } if (n === 'bubbles') { this.popped = 0; this.next = this.t + .2; this.line.length = 0; } }
   end() { const d = this.d; if (this.game === 'snow') { if (d.mood === 'snow') d.mood = 'idle'; if (d.framed === 'ball') d.frame('play'); for (const s of this.shots) s.m.visible = false; this.shots.length = 0; if (d.act?.name === 'throw') d.stop(); } if (d.act?.name === 'blow') d.stop(); this.game = ''; }
   /** A finger on the picture while a game is on. True: it belonged to the game. */
-  tap(px, py) { return this.game === 'snow' ? this.toss(px, py) : this.game === 'bubbles' ? this.prick(px, py) : this.game === 'fire' ? (this.rocket(px, py), true) : false; }
+  tap(px, py, id) { return this.game === 'snow' ? this.toss(px, py) : this.game === 'bubbles' ? this.prick(px, py, id) : this.game === 'fire' ? (this.rocket(px, py), true) : false; }
 
   // ---------- snowballs ----------
   /** A few lumpy balls, and the flat patches of snow that stay on him. */
@@ -100,7 +100,15 @@ void main() { vec3 n = normalize(vN); float f = 1. - max(0., dot(n, normalize(vE
  float arc = smoothstep(.17, .11, abs(length(n.xy) - .74)) * smoothstep(.45, .95, dot(normalize(n.xy + 1e-4), vec2(-.64, .77))) * .85, dot2 = smoothstep(.1, .04, length(n.xy - vec2(.42, -.5))) * .7, rim = smoothstep(.7, .93, f) * (1. - smoothstep(.965, 1., f)), hi = min(1., arc + dot2); float a = (.13 + .5 * k + rim * .34) * mix(1., .8, uN); a = a + hi * (1. - a); gl_FragColor = vec4(mix(c, vec3(1.), max(hi, rim * .45)), a * uA); }` })); m.renderOrder = 7; this.d.scene.add(m); b = { m, v: V() }; this.foam.push(b); }
     b.m.visible = true; b.m.position.copy(at); b.v.copy(v); b.r = r; b.t = 0; b.max = 9 + random() * 6; b.s = random() * 9; b.m.material.uniforms.uS.value = b.s; if (b.in) { b.in.visible = false; b.in = null; } if (r > .2 && random() < .3) { const h = this.d.love.find(q => !q.visible && !this.foam.some(z => z.in === q)); if (h) { b.in = h; h.visible = false; } } return b;
   }
-  prick(px, py) { let best = null, q0 = 9e9; for (const b of this.foam) if (b.m.visible && b.t > .15) { const q = this.page(b.m.position), l = hypot(q.x - px, q.y - py) / max(30, q.k * b.r * 1.3); if (l < 1 && l < q0) { q0 = l; best = b; } } if (!best) return false; this.pop(best, true); return true; }
+  /** The bubbles under a finger, the nearest first. */
+  near(px, py) { const L = []; for (const b of this.foam) if (b.m.visible && b.t > .15) { const q = this.page(b.m.position), l = hypot(q.x - px, q.y - py) / max(30, q.k * b.r * 1.3); if (l < 1) L.push([l, b]); } return L.sort((a, b) => a[0] - b[0]).map(q => q[1]); }
+  /** One touch bursts one bubble, the nearest, however many of them lie on top of each other there. */
+  prick(px, py, id = 0) { const L = this.near(px, py), b = L.shift(); this.tips[id] = { x: px, y: py, on: L, go: false }; if (!b) return false; this.pop(b, true); this.popAt = this.t + .13; return true; }
+  drop(id = 0) { delete this.tips[id]; }
+  /** The finger is drawn across the picture: whatever it newly runs into bursts too, one after the other, so that each has its note. The trembling of a finger that only rests there does nothing. */
+  drag(px, py, id = 0) {
+    const F = this.tips[id]; if (!F || !F.go && hypot(px - F.x, py - F.y) < 26) return; F.go = true; const n = Math.ceil(hypot(px - F.x, py - F.y) / 16) || 1;
+    for (let i = 1; i <= n; i++) { const L = this.near(mix(F.x, px, i / n), mix(F.y, py, i / n)); F.on = F.on.filter(b => L.includes(b)); for (const b of L) if (!F.on.includes(b) && !this.line.includes(b)) this.line.push(b); } F.x = px; F.y = py; }
   pop(b, mine) { const d = this.d; b.m.visible = false; this.spark(b.m.position, '#FFFFFF', 8, .55 + b.r, .35 + b.r * 1.6); if (b.in) { b.in = null; if (mine) { const n = d.love.filter(q => !q.visible).slice(0, 3); n.forEach((m, i) => { m.visible = true; m.life = -i * .1; m.max = 1.5; m.size = .16 + random() * .1; m.x0 = b.m.position.x + (i - 1) * .16; m.y0 = b.m.position.y; m.position.set(m.x0, m.y0, b.m.position.z + .1); m.w = random() * 6; m.material.opacity = 0; m.material.rotation = 0; }); } } if (mine) { this.popped++; d.onPop?.(this.popped, b.r, b.m.position.x); if (!d.act) d.v.sq += .7; } }
 
   // ---------- fireworks ----------
@@ -146,6 +154,9 @@ void main() { float u = uT / uLife, lag = max(0., aL) * uTail * smoothstep(0., .
     for (const s of [...this.shots]) { s.t += dt; const u = min(1, s.t / s.time); s.m.position.lerpVectors(s.from, s.to, u); s.m.position.y += s.high * 4 * u * (1 - u); s.m.rotation.set(s.spin + s.t * 9, s.t * 7, 0); if (u >= 1) this.land(s); }
     if (this.game === 'snow') { if (t > this.next) { if (this.over) { this.me = this.his = this.over = 0; this.next = t + 1.4; d.onDuel?.('again', 0, 0); } else if (!d.act && d.mood === 'snow') { this.next = t + 3 + random() * 1.6; d.do('throw'); } } }
     if (this.game === 'bubbles' && t > this.next && !d.act) { this.next = t + 5.5 + random() * 2; d.do('blow'); }
+    while (this.line.length && t >= this.popAt) { const b = this.line.shift(); if (b.m.visible && this.game === 'bubbles') { this.pop(b, true); this.popAt = t + .13; } }
+    // two that touch push each other gently aside
+    for (let i = 1; i < this.foam.length; i++) for (let j = 0; j < i; j++) { const a = this.foam[i], b = this.foam[j]; if (!a.m.visible || !b.m.visible || a.t < .4 || b.t < .4) continue; const x = a.m.position.x - b.m.position.x, y = a.m.position.y - b.m.position.y, l = hypot(x, y) || .01, o = (a.r + b.r) * 1.08 - l; if (o > 0) { const f = min(.5, o * 2) * 2.4 * dt / l; a.v.x += x * f; a.v.y += y * f; b.v.x -= x * f; b.v.y -= y * f; } }
     for (const b of this.foam) if (b.m.visible) { b.t += dt; const m = b.m, g = d.gust || 0, k = 1 - exp(-dt * 1.3), top = d.sky ? d.sky.ceiling(m.position.z) : 6; b.v.x = mix(b.v.x, .1 * sin(t * .8 + b.s) + g * 2.4, k); b.v.y = mix(b.v.y, .34 + .1 * sin(t * 1.1 + b.s * 2), k); b.v.z = mix(b.v.z, 0, k); m.position.addScaledVector(b.v, dt); m.scale.setScalar(b.r * (ss(0, .35, b.t) * .7 + .3)); const u = m.material.uniforms; u.uT.value = t; u.uN.value = d.night ? 1 : 0; u.uA.value = ss(0, .2, b.t); if (b.in) { b.in.visible = true; b.in.life = b.in.max * .4; b.in.x0 = m.position.x; b.in.y0 = m.position.y - .34; b.in.size = b.r * .62; b.in.position.z = m.position.z; b.in.w = 0; } if (b.t > b.max || m.position.y > top + .5) { if (m.position.y > top + b.r) { m.visible = false; if (b.in) { b.in.visible = false; b.in = null; } } else this.pop(b); } }
     for (const q of this.plan.filter(q => q.t <= t)) { this.plan.splice(this.plan.indexOf(q), 1); this.rocket(d.w * (.12 + random() * .76), d.h * (.1 + random() * .34), { kind: q.kind }); }
     for (const f of [...this.fires]) { f.t += dt; const u = min(1, f.t / f.rise), e = 1 - (1 - u) ** 2, P = f.from.clone().lerp(f.to, e); f.tail = (f.tail || 0) - dt; if (f.tail < 0 && u < .92) { f.tail = .02; this.trail(P); } if (u >= 1) { this.fires.splice(this.fires.indexOf(f), 1); this.burst(f); } }

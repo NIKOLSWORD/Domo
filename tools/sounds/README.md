@@ -19,6 +19,7 @@ measure where a phone's decoder really starts. The three `voice-*.wav` files are
 | `hug` (`s12`) | a hug from the family: a heart that floats down, is caught and glows, felt that is squeezed, a heart that flies off, and what Domo hums while he holds you | before he brings a hug or sends one |
 | `cake` (`s13`) | the birthday cake: a waltz of our own with music box and "la la la", a match, a candle that catches, one that goes out, Domo's long breath | when somebody lights the cake |
 | `jar` (`s14`) | the savings jar: glass set down, coins on glass, coins on coins, a shake of the full jar, a handful taken out | when somebody opens the savings |
+| `song` (`s15`) | the bubble game: one glockenspiel bar, moved up to every note of the tune, and the tunes of day, night and birthday played whole, with bells, a soft bass and Domo's "la la la" (in the holidays he takes `jingle` from the pack `party`) | when the bubble game starts |
 | `cat` (`s7`) | the cat's purr, two stretches that lie over each other as long as it lasts, and its four trills | with the 3D Domo |
 | `abc-en`, `abc-ru` (`s5`) | the letters, one after the other, in Domo's speaking voice | when a letter is near |
 | `say-en`, `say-ru` (`s5`) | the words of the word game | with the word game |
@@ -62,7 +63,8 @@ are not in this repository. Timer, splash, spoon, lid and fingers are computed. 
 
 `SND=<folder> python3 cake.py` writes `world/s13/cake.mp3` and the times for `MAP.cake`. The waltz (eight bars, melody and basses in `SONG` and `BASS`) and the candle's note are computed; match, puff and breath start from three ElevenLabs sound effects (`match-c`, `breath-b`, `breath-c` in `<folder>/cake`), made for Domo.
 `SND=<folder> python3 jar.py` writes `world/s14/jar.mp3` and the times for `MAP.jar`. Everything in it is computed.
-A changed sound after a release goes into a new folder (next: `world/s15/`): phones keep the files of a folder for good.
+`SND=<folder> python3 song.py` writes `world/s15/song.mp3` and the times for `MAP.song`. Everything in it is computed; the tunes are old ones that belong to nobody (Twinkle, Ode to Joy, Happy Birthday), the same notes as `TUNES` in `world/src/scene.js`. The bar rings high on purpose: a phone's loudspeaker hardly plays anything below 600 Hz.
+A changed sound after a release goes into a new folder (next: `world/s16/`): phones keep the files of a folder for good.
 Every sound needs a name of its own across all packs: `node tools/build-world.mjs` stops when two packs use the same one.
 
 ## Where the sounds come from

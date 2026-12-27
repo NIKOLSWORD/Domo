@@ -79,7 +79,7 @@ export function fridge(app, ask) {
   const notes = () => (app.S?.notes || []).filter(n => !app.hugs.is(n)).sort((a, b) => b.ts - a.ts);
   { const s = document.createElement('style'); s.textContent = LOOK; document.head.append(s); window.rowGaps?.(s.sheet); }
   /** The pictures come while nobody waits: first the doors, then what is behind them. */
-  const warm = all => (all ? ['cooler-up', 'cooler-low', 'cooler-open', 'cooler-up-in', 'cooler-low-in', 'food'] : ['cooler-up', 'cooler-low']).map(n => { const i = new Image(); i.src = AT + n + '.webp'; return i.decode?.().catch(() => 0); });
+  const warm = all => (all ? ['cooler-up', 'cooler-low', 'cooler-open', 'cooler-up-in', 'cooler-low-in'] : ['cooler-up', 'cooler-low']).map(n => { const i = new Image(); i.src = AT + n + '.webp'; return i.decode?.().catch(() => 0); });
 
   // ---------- the notes on the door ----------
   const paper = (n, i) => `<div class="dnote" data-id="${esc(n.id)}" style="--c:${PAPER[hue(n)]};--r:${((i * 37) % 7 - 3) * .7}deg;--m:${MAGNET[i % 5]}"><p>${esc(n.text)}</p><small>${esc(n.by || '')}${n.to ? ' → ' + esc(n.to) : ''}, ${esc(app.when(n.ts))}</small>${can('notes') ? `<button type="button" data-off="${esc(n.id)}" aria-label="${say('Take down: ', 'Снять: ')}${esc(n.text)}">${X}</button>` : ''}${ask.reads?.(n) ? `<button type="button" class="drd" data-read="${esc(n.id)}" aria-label="${say('Read aloud: ', 'Прочитать вслух: ')}${esc(n.text)}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.8v4.4h3.2L11.5 18V6L7.2 9.8zM15 9.3a4 4 0 0 1 0 5.4M17.6 6.8a7.5 7.5 0 0 1 0 10.4"/></svg></button>` : ''}</div>`;

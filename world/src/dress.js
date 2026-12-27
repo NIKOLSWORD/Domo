@@ -49,7 +49,7 @@ export function dresser(app, ask) {
   /** He goes, tries things on and asks. Interrupted, he comes back to it later and then asks at once. */
   async function wonder() {
     const d = ask.d(), y = year(), { n } = tries(); if (soon || !y) return; soon = 1;
-    try { ask.touch(); await Promise.race([Promise.all([d.eves(), ask.load('yule')]), new Promise(ok => setTimeout(ok, 4000))]); await d.eves(); new Image().src = 'world/v1/wear2.webp'; if (!ask.quiet()) return; keep('nest_try', { y, n: n + 1, at: Date.now() }); if (ask.calm) return open(); d.do('which', {}); if (n) d.hurry(); } catch (e) { console.warn('No question today:', e.message); keep('nest_try', { y, n, at: Date.now() + 60000 }); } finally { soon = 0; } }
+    try { ask.touch(); await Promise.race([Promise.all([d.eves(), ask.load('yule')]), new Promise(ok => setTimeout(ok, 4000))]); await d.eves(); new Image().src = 'world/v1/wear3.webp'; if (!ask.quiet()) return; keep('nest_try', { y, n: n + 1, at: Date.now() }); if (ask.calm) return open(); d.do('which', {}); if (n) d.hurry(); } catch (e) { console.warn('No question today:', e.message); keep('nest_try', { y, n, at: Date.now() + 60000 }); } finally { soon = 0; } }
 
   return {
     get on() { return on(); }, get due() { return due(); },
@@ -82,5 +82,5 @@ export function dresser(app, ask) {
       const to = fits(), has = on(); if (to === has || e && new Date(now).getHours() === 23 && new Date(now).getMinutes() === 59) return false; /* nobody changes during the countdown */ if (soon) { still(d); return true; } if (/^(change|twirl|which)$/.test(d.act?.name || '')) return false; const page = !home && to === PAGE[ask.page()];
       if (ask.calm || !ask.seen()) { if (!d.act && now - since > 700 && (ask.calm || !home)) { paged = page; quietly(d, to); } return false; }
       if (paged || !home) { if (now < next || now - since < 1800 || !ask.free()) return home && now - since < 6000; next = now + 5000; soon = 1; d.sewn(to).then(() => { soon = 0; if (fits() !== to || !ask.free()) return; paged = page; wore(to); d.do('twirl', { to }); }, () => { soon = 0; }); return true; }
-      if (d.fridge?.on || !ask.quiet() || next - now > 12000) return false; if (now < next || ask.idle() < (has === 'night' ? 2200 : 5000)) { still(d); if (has === 'night') d.sewn(to); /* it is ready by the time he goes */ return true; } next = now + 45000; soon = 1; d.sewn(to).then(() => { soon = 0; if (fits() !== to || !ask.quiet()) return void (next = Date.now() + 4000); wore(to); d.do('change', { to }); ask.room(); }, () => { soon = 0; }); return true; } };
+      if (d.fridge?.on || !ask.quiet() || next - now > 12000) return false; if (now < next || ask.idle() < (has === 'night' ? 2200 : 5000)) { still(d); if (has === 'night') d.sewn(to).catch(() => {}); /* it is ready by the time he goes */ return true; } next = now + 45000; soon = 1; d.sewn(to).then(() => { soon = 0; if (fits() !== to || !ask.quiet()) return void (next = Date.now() + 4000); wore(to); d.do('change', { to }); ask.room(); }, () => { soon = 0; }); return true; } };
 }
