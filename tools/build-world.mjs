@@ -31,6 +31,7 @@ const keep = new Set(Object.values(name));
 // The files of the version that is live now stay on the site one more release: a page that is still open may ask for one of them later.
 const live = ['origin/main', 'HEAD'].map(v => spawnSync('git', ['show', v + ':sw.js'], { encoding: 'utf8' })).map(r => r.status ? '' : r.stdout).join('\n');
 for (const f of readdirSync(out)) if (/-[0-9a-f]{8}\.js$/.test(f) && !keep.has(f) && live.trim() && !live.includes(JSON.stringify(f))) unlinkSync(out + f);
+for (const v of ['origin/main', 'HEAD']) for (const [, f] of live.matchAll(/"([\w-]+-[0-9a-f]{8}\.js)"/g)) if (!existsSync(out + f)) { const r = spawnSync('git', ['show', `${v}:world/${f}`], { maxBuffer: 1e8 }); if (!r.status) writeFileSync(out + f, r.stdout); } // one that got lost on the way comes back
 for (const n in name) { const t = SOLO.includes(n) ? text[n] : link(text[n]); if (!existsSync(out + name[n]) || readFileSync(out + name[n], 'utf8') !== t) writeFileSync(out + name[n], t); }
 const mark = (file, re, line) => { const t = readFileSync(file, 'utf8'); if (!re.test(t)) throw Error(`${file}: no place for the names of the world files`); writeFileSync(file, t.replace(re, () => line)); };
 const short = Object.fromEntries(Object.entries(name).filter(([n]) => ['scene', 'three', 'domo', 'domo-pace', 'domo-arms', 'domo-shape', 'domo-skin', 'domo-make', 'domo-place', 'domo-light', 'domo-snow'].includes(n)).map(([n, f]) => [n, f]));

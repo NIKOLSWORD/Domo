@@ -41,7 +41,7 @@ const LOOK = `
 .frim{display:none}.ajar .frim{display:block}.frim i{position:absolute;height:calc(64*var(--u));transform-origin:0 0;background:linear-gradient(180deg,#9DB69D,#B9D0B6 18%,#AFC7AD 74%,#8DA58E 80%,#F1E7D6 86%,#DCCFBA)}
 .away .ff{visibility:hidden}
 .fgrip{position:absolute;left:calc(96*var(--u));width:calc(500*var(--u));height:calc(170*var(--u));border-radius:16px}.up .fgrip{top:calc(1030*var(--u))}.low .fgrip{top:calc(70*var(--u));width:calc(800*var(--u))}
-.dnotes{position:absolute;left:calc(24*var(--u));right:calc(24*var(--u));top:calc(40*var(--u));bottom:calc(206*var(--u));padding:24px 14px 14px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:max-content;gap:24px 14px;align-content:start;align-items:start;scrollbar-width:none}.dnotes::-webkit-scrollbar{display:none}
+.dnotes{position:absolute;left:calc(24*var(--u));right:calc(24*var(--u));top:calc(40*var(--u));bottom:calc(206*var(--u));padding:var(--clear,24px) 14px 14px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:max-content;gap:24px 14px;align-content:start;align-items:start;scrollbar-width:none}.dnotes::-webkit-scrollbar{display:none}
 .dnotes.one{grid-template-columns:minmax(0,280px);justify-content:center;padding-top:56px}
 .dnote{position:relative;min-height:100px;padding:20px 14px 12px;background:linear-gradient(172deg,color-mix(in srgb,var(--c) 88%,#fff),var(--c));color:#3A2533;border-radius:2px 2px 14px 2px;transform:rotate(var(--r));box-shadow:0 1px 1px rgb(40 60 46/.25),0 9px 14px rgb(40 66 50/.24)}
 .dnote::before{content:"";position:absolute;left:50%;top:-9px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:radial-gradient(circle at 36% 30%,rgb(255 255 255/.75),rgb(255 255 255/0) 42%),var(--m);box-shadow:0 4px 5px rgb(40 50 40/.35)}
@@ -85,7 +85,14 @@ export function fridge(app, ask) {
   const paper = (n, i) => `<div class="dnote" data-id="${esc(n.id)}" style="--c:${PAPER[hue(n)]};--r:${((i * 37) % 7 - 3) * .7}deg;--m:${MAGNET[i % 5]}"><p>${esc(n.text)}</p><small>${esc(n.by || '')}${n.to ? ' → ' + esc(n.to) : ''}, ${esc(app.when(n.ts))}</small>${can('notes') ? `<button type="button" data-off="${esc(n.id)}" aria-label="${say('Take down: ', 'Снять: ')}${esc(n.text)}">${X}</button>` : ''}${ask.reads?.(n) ? `<button type="button" class="drd" data-read="${esc(n.id)}" aria-label="${say('Read aloud: ', 'Прочитать вслух: ')}${esc(n.text)}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.8v4.4h3.2L11.5 18V6L7.2 9.8zM15 9.3a4 4 0 0 1 0 5.4M17.6 6.8a7.5 7.5 0 0 1 0 10.4"/></svg></button>` : ''}</div>`;
   function pin(slap) {
     const N = notes(), b = R && q('.dnotes'); if (!b) return; b.innerHTML = N.map(paper).join('') || `<p class="dnone">${say('No notes yet. Leave the first one.', 'Записок пока нет. Оставьте первую.')}</p>`; b.classList.toggle('one', N.length === 1);
-    if (slap && !calm) b.querySelector('.dnote')?.classList.add('slap'); pill();
+    if (slap && !calm) b.querySelector('.dnote')?.classList.add('slap'); pill(); fit(); veil();
+  }
+  /** Where the notes go on, they fade out at the edge of the door. */
+  /** A long word makes the writing of its note a little smaller; nobody's word breaks at the edge of the paper. */
+  function fit() { R.querySelectorAll('.dnote p').forEach(p => { p.style.fontSize = ''; p.style.width = p.clientWidth - 2 + 'px'; p.style.overflowWrap = 'normal'; let s = parseFloat(getComputedStyle(p).fontSize); const low = s * .66; while (p.scrollWidth > p.clientWidth && s > low) p.style.fontSize = (s -= 1) + 'px'; p.style.overflowWrap = p.style.width = ''; }); }
+  function veil() {
+    const b = R && q('.dnotes'); if (!b) return; const t = b.scrollTop > 3 ? 24 : 0, e = b.scrollHeight - b.clientHeight - b.scrollTop > 3 ? 36 : 0, m = t || e ? `linear-gradient(transparent,#000 ${t}px,#000 calc(100% - ${e}px),transparent)` : 'none';
+    if (b.dataset.m !== m) { b.dataset.m = m; b.style.webkitMaskImage = b.style.maskImage = m; }
   }
 
   const pill = () => { const n = notes().length; q('.fback').textContent = leaf.up?.to > 0 || !(leaf.low?.to > 0) ? n ? say('Notes ', 'Записки ') + n : say('Shut the door', 'Закрыть дверцу') : say('Shut the freezer', 'Закрыть морозилку'); };
@@ -196,7 +203,8 @@ export function fridge(app, ask) {
   }
 
   // ---------- coming close and stepping back ----------
-  const measure = () => { const s = getComputedStyle(q('.dwrap')), h = innerHeight - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom), w = innerWidth, u = Math.min((w - 12) / W, 470 / W, Math.max(h / H, 330 / W)); R.style.setProperty('--u', u.toFixed(4) + 'px'); box.style.setProperty('--side', -clip(36 - (w - W * u) / 2, 0, 34).toFixed(1) + 'px'); };
+  const measure = () => { const s = getComputedStyle(q('.dwrap')), h = innerHeight - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom), w = innerWidth, u = Math.min((w - 12) / W, 470 / W, Math.max(h / H, 330 / W)); R.style.setProperty('--u', u.toFixed(4) + 'px'); box.style.setProperty('--side', -clip(36 - (w - W * u) / 2, 0, 34).toFixed(1) + 'px');
+    R.style.setProperty('--clear', Math.max(24, 64 - Math.max(0, (h - H * u) / 2) - 40 * u).toFixed(1) + 'px'); fit(); veil(); }; /* the cross on a note never lies under the button that closes the door */
   const grow = (b, out) => { const a = ask.small(), t = b.getBoundingClientRect(), far = { transform: `translate(${a.x - t.left}px,${a.y - t.top}px) scale(${a.w / t.width},${a.h / t.height})` }, K = a.real ? [{ ...far, opacity: 0 }, { ...far, opacity: 1, offset: .08 }, { transform: 'none', opacity: 1 }] : [{ ...far, opacity: 0 }, { transform: 'none', opacity: 1 }]; return b.animate(out ? K.reverse().map(({ offset, ...k }) => offset ? { ...k, offset: .92 } : k) : K, { duration: out ? 330 : a.real ? 520 : 420, easing: out ? 'cubic-bezier(.4,0,.8,.5)' : 'cubic-bezier(.25,.9,.3,1)', fill: out ? 'forwards' : 'none' }); };
   function open(slap, inside) {
     if (R) { pin(slap); if (inside) swing('up', true); return; } back = document.activeElement; key = ''; L = []; sel = null;
@@ -212,7 +220,7 @@ export function fridge(app, ask) {
     // a finger that starts beside him and moves belongs to the door behind him
     let miss = null; R.addEventListener('pointerdown', e => { miss = e.target.matches('.fdomo canvas') && !on(e) ? e : null; }, true);
     R.addEventListener('pointermove', e => { const m = miss; if (!m || m.pointerId !== e.pointerId || Math.hypot(e.clientX - m.clientX, e.clientY - m.clientY) < 8) return; miss = null; const f = under(m)?.closest('.ff,.fb,.fin'); if (!f) return; f.dispatchEvent(new PointerEvent('pointerdown', { pointerId: m.pointerId, clientX: m.clientX, clientY: m.clientY })); try { f.setPointerCapture(m.pointerId); } catch (_) {} }, true);
-    measure(); pin(slap); stock(true); requestAnimationFrame(() => R?.classList.add('on')); if (!calm) grow(box); q('.fclose').focus({ preventScroll: true }); app.markSeen(); warm(false); app.nav(); poll = setInterval(() => stock(), 900);
+    q('.dnotes').addEventListener('scroll', veil, { passive: true }); measure(); pin(slap); stock(true); setTimeout(veil, 700); requestAnimationFrame(() => R?.classList.add('on')); if (!calm) grow(box); q('.fclose').focus({ preventScroll: true }); app.markSeen(); warm(false); app.nav(); poll = setInterval(() => stock(), 900);
     setTimeout(invite, calm ? 0 : 560); if (inside) setTimeout(() => R && swing('up', true), calm ? 0 : 480); else if (allowed() && !calm && (+store.get('nest_fopen') || 0) < 2) setTimeout(() => { if (R && !leaf.up.to && !leaf.up.p && !leaf.up.a) { leaf.up.v = 95; run(); talk(say('Pull the door! What have we got?', 'Потяните дверцу! Что там у нас?'), 3400); } }, 2300);
   }
   let poll = 0; addEventListener('resize', () => { if (R) { measure(); level(); } });

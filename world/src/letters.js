@@ -9,7 +9,7 @@ const WORDS_A_DAY = 3, CATCH = 3;
 /** Where letters hide, and what he says when nobody has seen one yet. */
 const WHERE = {
   front: ['Look, something is lying at my feet.', 'Смотрите, у моих ног что-то лежит.'], behind: ['I think there is something behind me.', 'Кажется, у меня за спиной что-то есть.'],
-  post: ['There is something on my lamp post.', 'На моём фонаре что-то висит.'], roof: ['Is there something on my roof?', 'У меня на крыше что-то лежит?'], sky: ['A balloon! What is hanging from it?', 'Воздушный шарик! А что на нём висит?'] };
+  post: ['There is something on my lamp post.', 'На моём фонаре что-то висит.'], fir: ['There is something on my Christmas tree.', 'На моей ёлке что-то висит.'], roof: ['Is there something on my roof?', 'У меня на крыше что-то лежит?'], sky: ['A balloon! What is hanging from it?', 'Воздушный шарик! А что на нём висит?'] };
 /** The words: his riddle, and what he does when he can say it (deed in scene.js). */
 const WORDS = {
   en: [['MAMA', 'She hugs you first and asks later.', 'love'], ['PAPA', 'He opens every jar and says it was easy.', 'love'],
@@ -40,6 +40,7 @@ export function letters(app, ask) {
   const { store, say } = app, KEY = 'nest_abc', since = Date.now(); let all = null, coming = 0, game = null, now = null, prev = '', asked = null;
   const lang = () => app.ru ? 'ru' : 'en', order = () => ORDER[lang()], today = () => dayOf(Date.now()), save = () => store.set(KEY, JSON.stringify(all));
   const read = () => { if (!all) { try { all = JSON.parse(store.get(KEY)); } catch (e) {} if (!all || typeof all !== 'object') all = {}; } const k = lang(), v = all[k]; return v && typeof v.got === 'string' && Array.isArray(v.hid) && v.words ? v : (all[k] = { on: 0, got: '', hid: [], win: '', words: {} }); };
+  const lies = h => WHERE[h.where === 'post' && ask.d().yule ? 'fir' : h.where]; // in the holidays the tree stands where the lamp post stood
   /** The next one in the row that is neither known nor waiting somewhere. */
   const next = v => [...order()].find(c => !v.got.includes(c) && v.win !== c && !v.hid.some(h => h[0] === c)) || '';
   /** A new day fills up what has been found. What nobody found stays where it is, and days without a visit cost nothing. */
@@ -72,11 +73,11 @@ export function letters(app, ask) {
       if (game && !d.act && Date.now() - game.at > 11000) show();
     },
     /** Once a day, when nobody has seen the letters yet. */
-    tell() { const d = ask.d(), v = read(); if (v.told === v.on || !d?.abc) return false; const h = d.abc.hid.find(q => q.vis > .95); if (!h) return false; v.told = v.on; save(); d.abc.stir(h); tell(v.got ? say(...WHERE[h.where]) : say('I would love to learn to speak. Can you find a letter?', 'Я так хочу научиться говорить! Найдёте букву?'), 6500); return true; },
+    tell() { const d = ask.d(), v = read(); if (v.told === v.on || !d?.abc) return false; const h = d.abc.hid.find(q => q.vis > .95); if (!h) return false; v.told = v.on; save(); d.abc.stir(h); tell(v.got ? say(...lies(h)) : say('I would love to learn to speak. Can you find a letter?', 'Я так хочу научиться говорить! Найдёте букву?'), 6500); return true; },
     /** The one under the finger. It counts at once, whatever comes in between. */
     tap() { const d = ask.d(), h = d?.abc?.over; if (!h || h.held || d.act?.name === 'learn' || d.later?.name === 'learn') return; learnt(read(), h.ch); ask.feel('light'); ask.load('abc-' + lang()); ask.bub('', 0); ask.act('learn', { ch: h.ch, h }); },
     /** Everything is won today, but something still hides: he says where, and asked once more he fetches it himself. Otherwise nothing. */
-    hint() { const v = fill(), A = ask.d()?.abc, L = A && !v.win ? A.hid.filter(h => h.vis > .6 && !h.held) : [], h = L.includes(asked) ? asked : L[Math.random() * L.length | 0]; if (!h) return ''; if (h === asked) { asked = null; A.over = h; this.tap(); return true; } asked = h; A.stir(h); return say(...WHERE[h.where]); },
+    hint() { const v = fill(), A = ask.d()?.abc, L = A && !v.win ? A.hid.filter(h => h.vis > .6 && !h.held) : [], h = L.includes(asked) ? asked : L[Math.random() * L.length | 0]; if (!h) return ''; if (h === asked) { asked = null; A.over = h; this.tap(); return true; } asked = h; A.stir(h); return say(...lies(h)); },
     /** The balloons: he looks for one letter, three times. */
     async play() {
       const v = fill(), d = ask.d(), want = v.win || !d && v.hid[0]?.[0] /* no view, nothing to find there */ || v.got[Math.random() * v.got.length | 0] || ''; if (!want) return ask.over(); const isNew = !v.got.includes(want); ask.load('abc-' + lang());
