@@ -85,6 +85,7 @@ function takeEarly(auth, action, extra, since) {
   --clay:0 0 0 0 transparent; --clay-s:0 0 0 0 transparent; --press:0 0 0 0 transparent; --btn:#B14A07; --puff:0 0 0 0 transparent;
   --spring:cubic-bezier(.32,.72,0,1);
   --seg:var(--btn);
+  --down:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236F5F69' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.500l6 6 6-6'/%3E%3C/svg%3E");
 }
 @media (prefers-color-scheme:dark){:root{
   --cream:#1E1720; --cream-2:#2B222E; --cream-3:#372C39;
@@ -95,6 +96,7 @@ function takeEarly(auth, action, extra, since) {
   --tile:#2B222E; --line:#372C39; --line-2:#43364A; --ink-rgb:246 237 230; --sh:0 0 0;
   --owe:#46242B; --owed:#243A2E;
   --btn:#FFA45C;
+  --down:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B5A6AE' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.500l6 6 6-6'/%3E%3C/svg%3E");
 }}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
 html,body{height:100%}
@@ -338,7 +340,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .sheet{position:fixed;left:50%;bottom:0;width:min(560px,100%);transform:translate(-50%,105%);background:var(--cream);border-radius:24px 24px 0 0;
   --under:calc(20px + var(--sab));padding:10px 18px var(--under); /* --under: the room below the buttons, in the app and on iPhones also for the system's own bar */box-shadow:0 -10px 30px rgb(var(--sh)/.25),inset 0 -2px 0 var(--cream);
   transition:transform .36s var(--spring);z-index:41} /* the inner line: moved to its end, a window otherwise ends a hair above the edge of the screen */
-.sheet.on{transform:translate(-50%,0)}
+.sheet.on{transform:translate(-50%,var(--dip,0px))} /* --dip: how far a window sinks behind the one in front of it */
 .sheet:not(.on){visibility:hidden;transition:transform .36s var(--spring),visibility 0s .35s}
 .grab{width:44px;height:5px;border-radius:9px;background:var(--cream-3);margin:0 auto 14px;position:relative}
 .grab::before{content:'';position:absolute;top:-14px;right:-60px;bottom:-14px;left:-60px}  /* bigger area to grab */
@@ -385,7 +387,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .st.ok{background:var(--ok-bg);color:var(--ok)}.st.wait{background:var(--cream-2);color:var(--plum-2)}.st.soon{background:var(--warn-bg);color:var(--orange-t)}.st.late{background:var(--bad-bg);color:var(--bad)}
 .fld{display:block;margin:10px 0}.fld span{display:block;font-size:12px;font-weight:900;color:var(--plum-2);margin:0 4px 5px}
 .fld input{width:100%;border:0;border-radius:14px;padding:12px 14px;font:inherit;font-size:16px;background:var(--cream-2);color:var(--plum);box-shadow:none;outline:none}
-.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}.frow .fld{margin:6px 0}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end;margin:14px 0}.frow .fld{margin:0}
 .pick button.on{color:var(--on-orange);background:var(--orange)}
 .days{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 14px;padding:2px 16px 6px;scrollbar-width:none}
 .days::-webkit-scrollbar{display:none}
@@ -519,7 +521,7 @@ body.working #workBar{opacity:1}#workBar::before{content:'';position:absolute;to
 .ubars i{display:block;width:100%;border-radius:8px 8px 4px 4px;background:var(--orange);min-height:4px}
 .gbtn{display:flex;justify-content:center;margin-top:12px;min-height:44px}
 .or{font-size:12px;color:var(--mute);margin:14px 0 2px}
-#acctSheet{max-height:92vh;overflow-y:auto;overscroll-behavior:contain}#acctSheet.below{filter:brightness(.56)}
+#acctSheet{max-height:92vh;overflow-y:auto;overscroll-behavior:contain}.sheet.below{filter:brightness(.56)}.sheet.below>*{transition:opacity .2s}.sheet.strip>*{opacity:0}
 .bigact{display:grid;grid-template-columns:48px 1fr;grid-template-rows:auto auto;column-gap:14px;align-items:center;width:100%;text-align:left;
   border-radius:20px;padding:12px 16px;margin-bottom:12px;color:#fff;background:var(--violet)}
 .arow.tap{cursor:pointer}.arow .st{margin-left:0}
@@ -670,7 +672,7 @@ button:active,.row.tap:active,.rem.tap:active{transform:scale(.97);transition-du
 .today-eta-live{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.today-holding .today-hold-progress,.today-holding .today-hold-neck{animation:none}}
 #mPlaces{width:100%;text-align:start}
-.diary-clock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.diary-clock{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);gap:8px;align-items:end}
 #newRemTimeBox[hidden],#newRemPlaceBox[hidden]{display:none}
 .place-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
 .place-extra{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:10px 0;padding:4px 12px 2px;border-radius:18px;background:rgb(var(--ink-rgb)/.04)}
@@ -1159,7 +1161,7 @@ body.cooking .toast{bottom:calc(var(--cook) + 14px)}
 .pg{font-size:17px;line-height:1.42}.pg>:first-child,.pg>:first-child>h2:first-child{margin-top:0!important}.pg ul{list-style:none}
 .lead .tell{display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;min-height:0;margin:-4px 0 -4px 2px;vertical-align:-7px;border-radius:50%;background:var(--orange-soft);color:var(--orange-t)}.lead .tell::after{content:"";position:absolute;top:-6px;right:-6px;bottom:-6px;left:-6px}.lead .tell svg{width:19px;height:19px}
 .pg .lead{font-size:22px;line-height:1.42;letter-spacing:-.012em;font-weight:450;text-wrap:pretty;overflow-wrap:anywhere}
-.lk{cursor:pointer;font-weight:620;color:var(--orange-t);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;text-decoration-color:var(--line)}@supports(color:color-mix(in srgb,red,blue)){.lk{text-decoration-color:color-mix(in srgb,var(--orange-t) 35%,transparent)}}.lk:active{opacity:.6}
+.lk{cursor:pointer;padding:6px 0;font-weight:620;color:var(--orange-t);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;text-decoration-color:var(--line)}@supports(color:color-mix(in srgb,red,blue)){.lk{text-decoration-color:color-mix(in srgb,var(--orange-t) 35%,transparent)}}.lk:active{opacity:.6}
 .pg h2{font-size:15px;font-weight:600;letter-spacing:0;color:var(--mute);margin:34px 0 4px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}.pg h2 span{font-weight:450;font-variant-numeric:tabular-nums;text-align:end}
 .pg h2 button{position:relative;font-size:15px;font-weight:600;color:var(--orange-t);background:var(--orange-soft);min-height:36px;margin:-8px 0;padding:0 14px;border-radius:18px}.pg h2 button::after{content:"";position:absolute;top:-5px;right:0;bottom:-5px;left:0}.pg h2 span{margin-left:auto}
 .pg ul,.pg .rows{overflow:hidden;overflow:clip;margin-left:-12px;padding-left:12px}
@@ -1188,7 +1190,7 @@ body.cooking .toast{bottom:calc(var(--cook) + 14px)}
 .pl{display:flex;align-items:center;gap:13px;width:100%;min-height:56px;padding:7px 0;text-align:start;color:var(--plum);border-top:1px solid var(--line)}.pl>b{flex:0 1 auto;min-width:0;font-weight:550}.pl>span{flex:1;min-width:0;min-width:min-content;color:var(--mute);font-weight:450;font-size:15px;text-align:end;font-variant-numeric:tabular-nums}.pl>.chev{margin-left:-3px}
 .pl.do{display:inline-flex;width:auto;min-height:46px;margin:6px 8px 6px 0;padding:8px 18px;line-height:1.25;text-align:start;gap:8px;border:0;border-radius:23px;background:var(--orange-soft);color:var(--orange-t);font-weight:600}.pl.do svg{width:20px;height:20px;margin-left:-5px;flex:none;stroke-width:2.200}.pl.do:active,.pb:active,.small-btn:active,.pl:active>.mi{background:var(--orange-dip)}.pg h2+.pl,.pg .pls>.pl:first-child{border-top-color:transparent}.pg .pls{margin-top:22px}
 .pg .sum{font-size:clamp(36px,11.8vw,46px);line-height:1.05;font-weight:640;letter-spacing:-.035em;font-variant-numeric:tabular-nums;display:block;text-align:start}.pg .sum small{font-size:.52em;font-weight:500;letter-spacing:0;color:var(--mute)}.pg .sum+.sum{font-size:26px;margin-top:8px}
-.pg .say{color:var(--mute);margin-top:5px;text-wrap:pretty;overflow-wrap:anywhere}.pg .say.big{color:var(--plum);font-size:19px}
+.pg .say{color:var(--mute);margin-top:5px;text-wrap:pretty;overflow-wrap:anywhere}.pg .say.big{color:var(--plum);font-size:19px}.pg .say .lk{padding:11px 0}
 .meter{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.meter .fill{display:block;height:100%;width:0;transition:width .7s cubic-bezier(.2,.8,.3,1);border-radius:3px;background:var(--fill)}.meter .fill.over{background:var(--bad-fill)}.meter.big{height:10px;border-radius:5px;margin-top:18px}.meter.big .fill{border-radius:5px}
 .pg .cat{display:grid;grid-template-columns:1fr auto;gap:7px 12px;padding:11px 0;border-top:1px solid var(--line);width:100%;text-align:start}.pg .cat .meter{grid-column:1/-1}.pg .rows>.cat:first-child{border-top-color:transparent}.pg .cat span{color:var(--mute);font-variant-numeric:tabular-nums;text-align:end}
 .week{display:flex;margin:0 -8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}.week::-webkit-scrollbar{display:none}
@@ -1242,7 +1244,7 @@ body.cooking .toast{bottom:calc(var(--cook) + 14px)}
 .ro-money [data-incadd],.ro-money [data-billadd],.ro-money [data-debtadd],.ro-money [data-repay]{display:none!important}
 .pg .gap{margin-top:22px}.pg .say+ul{margin-top:12px}.pg .scope+.say{margin-top:12px}.pg .scope{margin:14px 0 4px;gap:8px}.pg .scope button{min-height:44px;padding:0 18px;border-radius:12px;font-size:16px;font-weight:550;background:var(--cream-2);color:var(--plum);box-shadow:none}.pg .scope button::after{content:none}.pg .scope button.on{background:var(--btn);color:var(--on-orange);font-weight:600;box-shadow:none}.pg>.scope:first-child{margin-top:0}
 .pg .tight .row{min-height:46px}.pg .tight .t{padding:6px 0}.pg .plainul .row{min-height:0}.pg .plainul .t{font-size:16px}.pg .quiet{margin-top:14px}.pg select.sel option,.pg select.sel optgroup{color:initial;background:initial}
-.pg .diet{padding:0;margin:14px 0 0;background:none;box-shadow:none}.pg .diet textarea{font:inherit;width:100%;min-height:120px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--cream-2);color:var(--plum)}.pg .diet .sublbl{display:block;font-size:15px;font-weight:550;margin-bottom:8px;color:var(--plum)}
+.pg .diet{padding:0;margin:14px 0 0;background:none;box-shadow:none}.pg .diet textarea{font:inherit;width:100%;min-height:120px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--cream-2);color:var(--plum)}.sheet .sublbl{font-size:16px;font-weight:600;color:var(--plum);margin:18px 0 -4px}.pg .diet .sublbl{display:block;font-size:15px;font-weight:550;margin-bottom:8px;color:var(--plum)}
 .pg .spark{height:72px;margin:16px 0 2px;overflow:visible}.pg .bpalert{font-weight:500;font-size:16px}
 .pg .fasting-hero{background:none;box-shadow:none;padding:0}.pg .fast-ring{margin:0 auto 4px}.pg .fast-center{background:none}.pg .fast-center small{font-size:15px;font-weight:550;letter-spacing:0;text-transform:none}.pg .fast-center strong{font-weight:640;letter-spacing:-.03em}.pg .fast-center strong.long{font-size:clamp(26px,9vw,37px)}.pg .fast-center span{font-size:15px;font-weight:450;color:var(--mute);max-width:80%}
 .pg .fast-plans{margin:18px 0 6px}.pg .fast-plans button{min-height:50px;border-radius:12px;box-shadow:none}.pg .fast-plans button b{font-weight:600;font-size:16px}.pg .fast-plans button small{font-weight:450;font-size:13px}.pg .fast-plans button.on{background:var(--btn)}
@@ -1254,12 +1256,13 @@ body.cooking .toast{bottom:calc(var(--cook) + 14px)}
 /* ====== pop-ups speak the same language as the pages: a name, plain lines, one filled button ====== */
 .sheet{padding-left:22px;padding-right:22px}.sheet h3{font-size:24px;font-weight:640;letter-spacing:-.02em;line-height:1.2;overflow-wrap:anywhere;text-wrap:balance}.sheet h4,.sheet h4.mh{font-size:15px;font-weight:600;color:var(--mute);margin:24px 0 4px}#infoBody>.mrow,.tgcard .mrow{padding-top:9px;padding-bottom:9px}#infoBody>h3+.mrow{border-top:0;margin-top:6px}
 #infoSheet .hd,#mealSheet .hd{margin-bottom:12px}#infoSheet .hd i,#infoSheet .hd+.fnote{font-size:15px;line-height:1.4}
-.kv{min-height:52px;align-items:center;font-size:17px;padding:8px 0}.kv b{font-weight:550;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kv{min-height:52px;align-items:center;font-size:17px;padding:8px 0}.kv b{font-weight:550;font-variant-numeric:tabular-nums;overflow-wrap:break-word}.kv>b{max-width:72%}
 .hrow,.arow{min-height:58px;padding:8px 0;gap:12px}.hrow .txt b{font-size:17px;font-weight:550}.hrow .txt i{font-size:14.5px;line-height:1.35}.hrow .amt{font-size:17px;font-weight:550;font-variant-numeric:tabular-nums;white-space:nowrap}
 .total{font-size:40px;font-weight:640;letter-spacing:-.035em;line-height:1.1;font-variant-numeric:tabular-nums;margin:2px 0 14px}
 .st,.st.ok,.st.wait,.st.soon,.st.late{background:none;padding:0;border-radius:0;font-size:15px;font-weight:450;color:var(--mute)}.st.late{color:var(--bad)}.st.ok{color:var(--ok)}
 .sheet .btn{border-radius:14px;font-weight:600;font-size:16px;box-shadow:none}.sheet .btn:not(.main):not(.del):not(.item-delete-confirm):not(.menu-sign-out){background:var(--orange-soft);color:var(--orange-t)}.sheet .btn.del{color:var(--bad);background:none;flex:0 1 auto;padding-left:14px;padding-right:14px}#infoActs,.sheet .acts{flex-wrap:wrap}@supports not (inset:0){#infoActs .btn{padding-left:8px;padding-right:8px}}
 .fld{margin:14px 0}.fld span{font-size:15px;font-weight:550;margin:0 0 6px;color:var(--mute)}.fld input,.fld select,.fld textarea{min-height:50px;font-size:17px;font-weight:450}.fld textarea{width:100%;border:0;border-radius:14px;padding:12px 14px;background:var(--cream-2);color:var(--plum);resize:none;outline:none;font-family:inherit;line-height:1.4}
+.frow .fld input,.frow .fld select,.diary-clock input,.diary-clock select{height:max(52px,2.45em);padding-top:0!important;padding-bottom:0!important}.frow input[type=date],.frow input[type=time],.diary-clock input[type=time]{padding-left:11px;padding-right:7px;line-height:max(52px,2.45em)}.frow input::-webkit-calendar-picker-indicator,.diary-clock input::-webkit-calendar-picker-indicator{margin:0;padding:0}.lost{margin:18px 0 8px}.lost p{margin:0 0 12px;font-size:17px;line-height:1.4;color:var(--mute)}.sheet .fine{text-align:start;margin-left:0;margin-right:0}.deal .txt a{display:block;padding:9px 0;margin:-9px 0}.frow.dmy{grid-template-columns:minmax(0,.58fr) minmax(0,1.32fr) minmax(0,.7fr)}.fld select{background-image:var(--down);background-repeat:no-repeat;background-position:right 9px center;background-size:16px 16px;padding-right:28px;text-overflow:ellipsis;cursor:pointer}.dmy .fld select,.diary-clock .fld select{padding-left:12px;padding-right:23px;background-position:right 5px center}@media(max-width:350px){.frow{gap:8px}.frow input,.frow select,.diary-clock input,.diary-clock select{padding-left:11px!important}.frow input{padding-right:8px}.frow select,.diary-clock select{padding-right:21px!important;background-position:right 4px center!important}}
 .fld input:focus,.fld select:focus,.fld textarea:focus,.ntext:focus{outline:2px solid var(--fill);outline-offset:0}.fld ::placeholder{color:var(--mute);opacity:.75}
 .pick button,.quick button{min-height:44px;border-radius:12px;padding:8px 14px;font-size:16px;font-weight:550;box-shadow:none;color:var(--plum)}.pick button.on,.quick button.on{background:var(--btn);color:var(--on-orange);font-weight:600}
 .chip{background:none;padding:0;font-size:15px;color:var(--mute);margin:0 14px 0 0}.chip.o,.chip.ok,.chip.good{background:none;color:var(--plum)}.chip.bad{background:none;color:var(--bad)}button.chip{min-height:44px;padding:0 14px;border-radius:12px;background:var(--orange-soft);color:var(--orange-t);font-weight:600;margin:4px 8px 0 0}button.chip.bad{color:var(--bad)}
@@ -1294,7 +1297,7 @@ body.cooking .toast{bottom:calc(var(--cook) + 14px)}
 .gate>.gsay,.gsay{max-width:340px;margin:14px auto 0;font-size:16.5px;line-height:1.4;color:var(--plum-2)}.gate>.gsay.bad,.gsay.bad{color:var(--bad)}.gsay:empty{display:none}#infoBody .gsay{max-width:none;margin:12px 0 0;color:var(--plum-2)}#infoBody .gsay.bad{color:var(--bad)}
 #acctBody .arows{margin-top:18px;border-top:1px solid var(--line)}
 .gqs{display:flex;flex-direction:column;align-items:center;margin-top:14px}.gq{min-height:46px;padding:8px 16px;border-radius:12px;font-size:17px;line-height:1.25;font-weight:600;color:var(--orange-t)}.gq:active{background:var(--orange-soft)}
-.joinf{max-width:340px;margin:0 auto;text-align:start}#infoBody .joinf{max-width:none}.joinf .fld{margin:0}.joinf .fld span{font-size:15px;font-weight:600;margin:0 2px 6px}.joinf .fld input{min-height:52px;font-size:17px;text-overflow:ellipsis}.joinf .btn{display:block;width:100%;min-height:52px;margin-top:12px;border-radius:14px;font-weight:600;font-size:17px;box-shadow:none}.joinf .btn:disabled{opacity:.5}
+.joinf{max-width:340px;margin:0 auto;text-align:start}#infoBody .joinf{max-width:none}.joinf .fld{margin:0}.joinf .fld span{font-size:15px;font-weight:600;margin:0 0 6px}.joinf .fld input{min-height:52px;font-size:17px;text-overflow:ellipsis}.joinf .btn{display:block;width:100%;min-height:52px;margin-top:12px;border-radius:14px;font-weight:600;font-size:17px;box-shadow:none}.joinf .btn:disabled{opacity:.5}
 .bigact{display:block;width:100%;text-align:start;border-radius:14px;padding:12px 16px;box-shadow:none;margin:14px 0 0}.bigact b{display:block;font-size:17px;font-weight:600}.bigact i{display:block;font-style:normal;font-size:14.5px;line-height:1.35;opacity:.9}
 .admin-tabs{background:var(--cream-2);box-shadow:none;border-radius:14px}.admin-tabs button{min-height:44px;font-size:16px;font-weight:550}.admin-tabs button.on{background:var(--btn);font-weight:600}
 .addr-map{color:var(--orange-t)}.addr-map svg,.trainmic svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}.trainmic{background:var(--cream-2);color:var(--orange-t);box-shadow:none}.trainmic svg{width:46px;height:46px}.trainmic span{display:block}
@@ -1575,7 +1578,7 @@ try {
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = 'https://nikolsword.github.io/Domo/'; // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'android 2026.12.27-aex';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'android 2026.12.27-aey';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------
@@ -1636,7 +1639,7 @@ const T = {
     dealsHint: 'from your receipts', usually: 'usually',
     noDates: 'No dates yet', noDatesHint: 'Say “Nikka’s birthday is March 14” or add one here',
     addDate: 'Add a date', dateT: 'Important date', kind_birthday: 'Birthday', kind_anniversary: 'Anniversary', kind_nameday: 'Name day', kind_other: 'Other',
-    dayL: 'Day', monthL: 'Month', yearL: 'Year (optional)', whoSees: 'Who sees it', seeFamily: 'Family', seeMe: 'Only me', remindL: 'Remind',
+    dayL: 'Day', monthL: 'Month', whoSees: 'Who sees it', seeFamily: 'Family', seeMe: 'Only me', remindL: 'Remind',
     lead0: 'On the day', lead1: '1 day before', lead3: '3 days before', lead7: '1 week before', lead14: '2 weeks before',
     todayL: 'today', tomorrowL: 'tomorrow', turnsN: 'turns {n}',
     hbd: 'Happy birthday, {n}!', hbdMe: 'Happy birthday, {n}! 🎉 The whole family is celebrating you', hny: 'Happy New Year!',
@@ -1644,7 +1647,7 @@ const T = {
     fxSeason: 'Festive season', fxSeasonHint: 'Snow, lights and a Christmas tree with presents for the whole household. By day Domo wears his tree costume', fromL: 'From', toL: 'Until', fxPreview: 'Preview now', fxPreviewing: 'Preview for 25 seconds', off: 'Off',
     wxT: 'Weather', wxHint: 'Domo and his cat act out the weather when you open the app', wxOnL: 'Weather animations', wxForAll: 'For the whole household', fullRecipe: 'Full recipe on {n}', updReady: 'New version ready — pull down to update', updGetting: 'Getting the newest version…', askGrown: 'Ask a grown-up to change this', wxCity: 'Our city', wxTry: 'Try one', wxNone: 'Nothing found',
     wx_sun: 'Sunny', wx_partly: 'Partly sunny', wx_clouds: 'Cloudy', wx_rain: 'Rain', wx_snow: 'Snow', wx_storm: 'Storm', wx_fog: 'Fog', wx_wind: 'Windy', wx_night: 'Clear night',
-    bdayL: 'Birthday', bdayHint: 'Domo puts on his party hat on this day and the family gets reminded', noYear: 'Year (optional)', dayNone: '—',
+    bdayL: 'Birthday', bdayHint: 'Domo puts on his party hat on this day and the family gets reminded. The year is optional', noYear: 'Year', dayNone: '—',
     scanT: 'Scan what you have', stockHint: 'Start with the fridge, then add the freezer or cupboard — up to 5 photos',
     addPhoto: 'Add photo', scanN: 'Scan {n} photos', scan1: 'Scan photo', scanning: 'Domo is looking at your photos…', foundN: 'Found {n} items', place_fridge: 'Fridge',
     place_freezer: 'Freezer', place_pantry: 'Cupboard', whereL: 'Where', haveAdd: 'Add what you have',
@@ -1759,7 +1762,7 @@ const T = {
     dealsHint: 'по вашим чекам', usually: 'обычно',
     noDates: 'Дат пока нет', noDatesHint: 'Скажите «день рождения Никки 14 марта» или добавьте здесь',
     addDate: 'Добавить дату', dateT: 'Важная дата', kind_birthday: 'День рождения', kind_anniversary: 'Годовщина', kind_nameday: 'Именины', kind_other: 'Другое',
-    dayL: 'День', monthL: 'Месяц', yearL: 'Год (необяз.)', whoSees: 'Кто видит', seeFamily: 'Семья', seeMe: 'Только я', remindL: 'Напомнить',
+    dayL: 'День', monthL: 'Месяц', whoSees: 'Кто видит', seeFamily: 'Семья', seeMe: 'Только я', remindL: 'Напомнить',
     lead0: 'В этот день', lead1: 'За 1 день', lead3: 'За 3 дня', lead7: 'За неделю', lead14: 'За 2 недели',
     todayL: 'сегодня', tomorrowL: 'завтра', turnsN: 'исполнится {n}',
     hbd: 'С днём рождения, {n}!', hbdMe: 'С днём рождения, {n}! 🎉 Вся семья празднует', hny: 'С Новым годом!',
@@ -1767,7 +1770,7 @@ const T = {
     fxSeason: 'Праздничный сезон', fxSeasonHint: 'Снег, огоньки и ёлка с подарками для всей семьи. Днём Домо ходит в костюме ёлки', fromL: 'С', toL: 'По', fxPreview: 'Посмотреть сейчас', fxPreviewing: 'Показ на 25 секунд', off: 'Выкл',
     wxT: 'Погода', wxHint: 'Домо и кот показывают погоду, когда вы открываете приложение', wxOnL: 'Анимация погоды', wxForAll: 'Для всей семьи', fullRecipe: 'Полный рецепт на {n}', updReady: 'Новая версия готова — потяните вниз', updGetting: 'Загружаю новую версию…', askGrown: 'Попросите взрослого', wxCity: 'Наш город', wxTry: 'Попробовать', wxNone: 'Ничего не найдено',
     wx_sun: 'Солнечно', wx_partly: 'Переменная облачность', wx_clouds: 'Облачно', wx_rain: 'Дождь', wx_snow: 'Снег', wx_storm: 'Гроза', wx_fog: 'Туман', wx_wind: 'Ветрено', wx_night: 'Ясная ночь',
-    bdayL: 'День рождения', bdayHint: 'В этот день Домо надевает праздничный колпак, а семье придёт напоминание', noYear: 'Год (необяз.)', dayNone: '—',
+    bdayL: 'День рождения', bdayHint: 'В этот день Домо надевает праздничный колпак, а семье придёт напоминание. Год можно не указывать', noYear: 'Год', dayNone: '—',
     scanT: 'Что есть дома', stockHint: 'Сначала холодильник, потом морозилка или шкаф — до 5 фото',
     addPhoto: 'Фото', scanN: 'Распознать {n} фото', scan1: 'Распознать фото', scanning: 'Домо смотрит фото…', foundN: 'Нашёл {n} продуктов', place_fridge: 'Холо­дильник',
     place_freezer: 'Морозилка', place_pantry: 'Шкаф', whereL: 'Где', haveAdd: 'Добавить продукт',
@@ -3283,6 +3286,22 @@ function prefetch() {
   });
 }
 const safe = p => p.catch(e => { toast(e.message); uiSound('heavy'); });
+/** An answer that never came: the grey bars give way to a sentence and a button. Domo also asks again by himself, after four seconds, then less often, and at once when the phone is back online. */
+const LOST = { what: {}, n: 0, t: 0 }, LOADS = { meals: () => loadMeals(true), diet: () => loadDiet(), food: () => loadDiary(true), body: () => loadBody(), acc: () => loadAccounts('', null, true), usage: () => adminLoad('', null, true) };
+const bars = (n, what) => LOST.what[what] ? `<div class="lost" role="status"><p>${localLabel('This didn’t load. Domo keeps trying.', 'Не загрузилось. Домо пробует ещё.')}</p><button type="button" class="pl do" data-again>${localLabel('Try now', 'Попробовать сейчас')}</button></div>` : '<div class="skel"></div>'.repeat(n);
+const lostSeen = what => what === 'acc' || what === 'usage' ? $('acctSheet').classList.contains('on') : tab === (what === 'meals' || what === 'diet' ? 'meals' : 'diary');
+const lostPaint = what => { if (lostSeen(what)) what === 'acc' ? renderAccounts() : what === 'usage' ? adminRender() : render(); };
+const signIn = () => document.body.classList.contains('signin') && !clearTimeout(LOST.t) && (LOST.what = {}, LOST.n = 0, true); // the welcome card is there: nothing asks, nothing draws over it
+function came(what, have) { // have: there is something to show, new or kept
+  if (signIn()) return;
+  const was = LOST.what[what]; clearTimeout(LOST.t); if (have) delete LOST.what[what]; else { LOST.what[what] = 1; if (!was) lostPaint(what); }
+  if (!Object.keys(LOST.what).length) { LOST.n = 0; return; } if (LOST.n < 10) LOST.t = setTimeout(askAgain, Math.min(60000, 4000 * 2 ** LOST.n++)); // after six minutes he waits for a tap or for the connection
+}
+function askAgain(tapped) {
+  if (signIn()) return; clearTimeout(LOST.t); const L = Object.keys(LOST.what); if (!L.length) return; if (document.hidden) { LOST.t = setTimeout(askAgain, 15000); return; }
+  for (const w of L) { if (!lostSeen(w)) { delete LOST.what[w]; continue; } if (tapped === true) { LOST.n = 0; delete LOST.what[w]; lostPaint(w); } LOADS[w](); }
+}
+addEventListener('online', () => { LOST.n = 0; askAgain(); }); document.addEventListener('click', e => { if (e.target.closest?.('[data-again]')) { uiSound('light'); askAgain(true); } });
 
 // ---------- motion helpers ----------
 // Rolls a hero number to its value: from 0 when a tab opens, or from the old value when it changes (from = old value).
@@ -3431,7 +3450,7 @@ function itemClaim(id, on) {
 }
 async function openBestStore() {
   loadingInfo(localLabel('Best store', 'Лучший магазин'));
-  const j = await safe(call('best_store', {}, { quiet: true }));
+  const j = await safe(call('best_store', {}, { quiet: true })); if (!j) return notLoaded(localLabel('Best store', 'Лучший магазин'), openBestStore);
   if (!j || !$('infoSheet').classList.contains('on')) return;
   if (!j.stores.length) return openInfo(`<div class="hd"><h3>${localLabel('Best store', 'Лучший магазин')}</h3></div>
     <p style="color:var(--mute)">${localLabel('No prices found for the groceries on your list yet.', 'Для продуктов из списка пока нет цен.')}</p>`);
@@ -3479,7 +3498,7 @@ async function dietWeekSheet(make) {
   if (make || !w || !w.days.some(d => d.day === today)) {
     loadingInfo(localLabel('Planning the week…', 'Планирую неделю…'));
     const j = await safe(call('diet_week', { make: !!make }, { quiet: true }));
-    if (!j?.diet) return; dietSet(j.diet); w = j.diet.week;
+    if (!j?.diet) return notLoaded(localLabel('Planning the week…', 'Планирую неделю…'), () => dietWeekSheet(make)); dietSet(j.diet); w = j.diet.week;
     if (!$('infoSheet').classList.contains('on')) return;
   }
   const day = d => { const n = isoDay(d), w = dayParts(n).w; return up1(localLabel(DAYS.en[w], DAYS.ru[w])) + ', ' + longDate(n); };
@@ -3491,7 +3510,7 @@ async function dietWeekSheet(make) {
 }
 async function healthReport() {
   loadingInfo(localLabel('Health summary', 'Сводка здоровья'));
-  const j = await safe(call('health_report', {}, { quiet: true }));
+  const j = await safe(call('health_report', {}, { quiet: true })); if (!j) return notLoaded(localLabel('Health summary', 'Сводка здоровья'), healthReport);
   if (!j || !$('infoSheet').classList.contains('on')) return;
   const W = j.week, ru = LANG === 'ru', d = x => new Date(x).toLocaleString(ru ? 'ru' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const avg = j.bp.length ? [Math.round(j.bp.reduce((a, r) => a + r.sys, 0) / j.bp.length), Math.round(j.bp.reduce((a, r) => a + r.dia, 0) / j.bp.length)] : null;
@@ -4496,7 +4515,7 @@ function mealDayLabel(day) {
     .format(new Date(day + 'T12:00:00Z'));
 }
 function viewWeek() {
-  const M = familyMeals(); if (!M) return '<div class="skel"></div><div class="skel"></div>'; if (!M.plan) return `<p class="say">${localLabel('No plan yet.', 'Плана пока нет.')}</p>`;
+  const M = familyMeals(); if (!M) return bars(2, 'meals'); if (!M.plan) return `<p class="say">${localLabel('No plan yet.', 'Плана пока нет.')}</p>`;
   const days = Object.entries(M.plan), can = canDo('meals'), fav = (M.favorites || []).map(id => mealIn(M, id)).filter(Boolean), ideas = M.list.filter(m => !fav.some(f => f.id === m.id)), opts = (label, L) => L.length ? `<optgroup label="${label}">${L.map(m => `<option value="${esc(m.id)}">${esc(m.title)}</option>`).join('')}</optgroup>` : '';
   return `<ul>${days.map(([day, id]) => { const m = mealIn(M, id), name = `<span class="tc">${shortDay(isoDay(day))}</span>`;
     return `<li class="row">${name}${m ? `<button type="button" class="t" data-meal="${esc(id)}"><b>${esc(m.title)}</b><small>${mins(m.minutes)}, ${mealNote(m)}</small></button>${can ? `<button type="button" class="xx" data-meal-unpin="${esc(day)}" data-meal-id="${esc(id)}" aria-label="${localLabel('Remove: ', 'Убрать: ')}${esc(m.title)}">${CROSS}</button>` : ''}`
@@ -4514,7 +4533,7 @@ async function saveMealPlan(op, id, day, button) {
 }
 $('view').addEventListener('input', e => { if (e.target.id === 'dietIn') MEALS.draft = e.target.value; }); // words not saved yet are still there after a look at another page
 function viewNeeds() {
-  const M = familyMeals(); if (!M) return '<div class="skel"></div>';
+  const M = familyMeals(); if (!M) return bars(1, 'meals');
   const others = (M.family || []).filter(p => !p.me).sort((a, b) => String(a.name).localeCompare(String(b.name)));
   return `<p class="say">${localLabel('Domo keeps to these when suggesting meals.', 'Домо учитывает это, когда предлагает блюда.')}</p>` + (MEALS.editDiet
     ? `<div class="diet"><label class="sublbl" for="dietIn">${localLabel('What should Domo know about your food?', 'Что Домо стоит знать о вашей еде?')}</label><textarea id="dietIn" placeholder="${esc(t('needsPh'))}">${esc(MEALS.draft ?? M.myNotes ?? '')}</textarea><div class="two"><button type="button" class="pb main" data-dietsave>${t('save')}</button><button type="button" class="pb" data-dietcancel>${t('cancel')}</button></div></div>`
@@ -4526,7 +4545,7 @@ const DIET = { data: null, busy: '' };
 const dietKey = () => 'diet_' + (S?.deviceAccountKey || '');
 function loadDiet() {
   const c = cacheGet(dietKey()); if (c && !DIET.data) DIET.data = c;
-  return call('diet_get', {}, { quiet: true }).then(j => { if (j?.diet) { DIET.data = j.diet; cacheSet(dietKey(), j.diet); if (tab === 'meals') render(); } }).catch(() => {});
+  return loadDiet.now = loadDiet.now || call('diet_get', {}, { quiet: true }).then(j => { loadDiet.now = null; if (j?.diet) { DIET.data = j.diet; cacheSet(dietKey(), j.diet); } came('diet', true); if (tab === 'meals') render(); }).catch(() => { loadDiet.now = null; came('diet', !!DIET.data); });
 }
 function dietSet(d) { DIET.data = d; cacheSet(dietKey(), d); render(); }
 const SLOT_NAME = () => LANG === 'ru' ? { breakfast: 'Завтрак', lunch: 'Обед', snack: 'Перекус', snack2: 'Перекус', dinner: 'Ужин' } :
@@ -4562,7 +4581,7 @@ function dietDay() {
     <div class="pls">${canDo('list') ? pl('data-diet-shop', localLabel('Put what is missing on the list', 'Недостающее в список')) : ''}${pl('data-diet-week', localLabel('Menu for the whole week', 'Меню на всю неделю'))}</div>`;
 }
 function viewDiet() {
-  const D = DIET.data, T = D?.targets, on = !!D?.on, li = text => `<li class="row"><span class="t">${text}</span></li>`;
+  const D = DIET.data, T = D?.targets, on = !!D?.on, li = text => `<li class="row"><span class="t">${text}</span></li>`; if (!D && (LOST.what.diet || loadDiet.now)) return bars(2, 'diet');
   if (!on) return `<p class="lead">${localLabel('Tasty home food that helps you lose weight and brings blood pressure and sugar down.', 'Вкусная домашняя еда, которая помогает похудеть и снизить давление и сахар.')}</p><p class="say">${localLabel('Domo makes a menu for every day, counts calories and keeps your blood pressure readings.', 'Домо составляет меню на каждый день, считает калории и хранит измерения давления.')}</p><div class="two"><button type="button" class="pb main" data-diet-toggle>${localLabel('Turn on', 'Включить')}</button></div>`;
   let h = '';
   if (T) {
@@ -4602,7 +4621,7 @@ function dietSetup(turnOn) {
       <label class="fld"><span>${localLabel('I go to bed', 'Ложусь')}</span><input type="time" id="dSleep" value="${esc(p.sleep || '23:00')}"></label></div>
     <div class="pick" id="dMeals">${[3, 4, 5].map(n => `<button data-v="${n}" class="${(p.meals || 4) === n ? 'on' : ''}">${n} ${localLabel('meals', 'приёма пищи')}</button>`).join('')}</div>
     <h4>${localLabel('Your food', 'Ваша еда')}</h4>
-    ${field('dLikes', localLabel('Dishes we love', 'Любимые блюда'), p.likes || '', localLabel('e.g. lobio, chakhokhbili, borscht, spicy', 'например, лобио, чахохбили, борщ, остренькое'))}
+    ${field('dLikes', localLabel('Dishes we love', 'Любимые блюда'), p.likes || '', localLabel('e.g. lobio, borscht, spicy', 'лобио, борщ, острое'))}
     ${field('dAvoid', localLabel('Foods I don’t eat', 'Что я не ем'), p.avoid || '', localLabel('e.g. fish, mushrooms', 'например, рыба, грибы'))}
     <p class="fine" style="text-align:left;margin:2px 0 6px">${localLabel('Lunch and dinner are cooked for:', 'Обед и ужин готовим на:')}</p>
     <div class="pick" id="dFam">${[['1', localLabel('The whole family', 'Всю семью')], ['0', localLabel('Just me', 'Только меня')]].map(([v, l]) => `<button data-v="${v}" class="${(p.family !== false) === (v === '1') ? 'on' : ''}">${l}</button>`).join('')}</div>
@@ -4670,7 +4689,7 @@ function bpForm() {
   setTimeout(() => $('bpSys')?.focus(), 350);
 }
 function bpHistory() {
-  const L = DIET.data?.bp || [];
+  const L = DIET.data?.bp || []; if (!L.length) return closeInfo(); // the last one has just been deleted
   openInfo(`<div class="hd"><h3>${localLabel('Blood pressure', 'Давление')}</h3></div><div id="bpList">${L.map(r => `<div class="kv bpr"><span><b>${r.sys}/${r.dia}</b> <span class="bplvl ${r.level}">${bpWord(r.level)}</span><small>${esc(when(r.ts))}${r.pulse ? localLabel(', pulse\u00a0', ', пульс\u00a0') + r.pulse : ''}</small></span><b><button type="button" class="lk" data-bpdel="${r.ts}" aria-label="${localLabel('Delete', 'Удалить')}">${CROSS}</button></b></div>`).join('')}</div>`);
   $('bpList').addEventListener('click', e => { const b = e.target.closest('[data-bpdel]'); if (!b) return; uiSound('medium');
     safe(call('bp_del', { ts: +b.dataset.bpdel }, { quiet: true }).then(j => { if (j?.diet) { dietSet(j.diet); bpHistory(); } })); });
@@ -4720,7 +4739,7 @@ function foodFirst() {
   const M = familyMeals(), D = DIET.data, on = !!D?.on, m = tonight(), today = dayKey(), can = canDo('meals');
   let h = '';
   if (on) h = dietDay();
-  else if (!M) h = '<div class="skel"></div><div class="skel"></div>';
+  else if (!M) h = bars(2, 'meals');
   else if (m) h = heads(localLabel('Tonight', 'Сегодня на ужин')) + `<button type="button" class="dish" data-meal="${esc(m.id)}">${esc(m.title)}</button><p class="say">${mealNote(m, true)}</p>
     <div class="two"><button type="button" class="pb main" data-meal="${esc(m.id)}">${localLabel('Open recipe', 'Открыть рецепт')}</button>${can ? `<button type="button" class="pb" data-food-sec="ideas">${localLabel('Something else', 'Другое блюдо')}</button>` : ''}</div>`;
   else h = `<p class="lead">${localLabel('Dinner is not chosen yet.', 'Ужин ещё не выбран.')}</p>${can ? `<div class="two"><button type="button" class="pb main" data-gen>${localLabel('Suggest meals', 'Предложить блюда')}</button>${(M.favorites || []).length || M.list.length ? `<button type="button" class="pb" data-food-sec="week">${localLabel('Choose for the week', 'Выбрать на неделю')}</button>` : ''}</div>` : ''}`;
@@ -4749,7 +4768,7 @@ const scopeSeg = (on, lock) => `<div class="scope" role="group" aria-label="${lo
 function viewIdeas() {
   const M = MEALS.data, busy = !!MEALS.gen, lock = busy ? ' disabled' : '', first = eatFirst().slice(0, 4).map(q => q.x);
   let h = scopeSeg(MEALS.scope, lock) + `<p class="say">${MEALS.scope === 'family' ? localLabel('From what you have at home and what everyone likes.', 'Из того, что есть дома, с учётом пожеланий каждого.') : localLabel('From what you have at home and what you like.', 'Из того, что есть дома, с учётом ваших пожеланий.')}${first.length ? ' ' + esc(localLabel(`First of all ${foodWords(first)}.`.replace(/all (\p{L})/u, (_, c) => 'all ' + c.toLowerCase()), `В первую очередь ${foodWords(first)}.`)) : ''}</p><div class="two"><button type="button" class="pb main" data-gen${lock}>${busy ? localLabel('Thinking…', 'Думаю…') : M?.list?.length ? localLabel('Suggest others', 'Предложить другие') : localLabel('Suggest meals', 'Предложить блюда')}</button></div>`;
-  if (!M || busy) return h + (busy ? `<p class="say" role="status">${esc(t('cooking'))}</p>` : '') + '<div class="skel"></div><div class="skel"></div>';
+  if (!M || busy) return h + (busy ? `<p class="say" role="status">${esc(t('cooking'))}</p>` : '') + bars(2, busy ? '' : 'meals');
   if (!M.list.length) return h + `<p class="say">${localLabel('No ideas yet.', 'Идей пока нет.')}</p>`;
   return h + `<ul class="gap">${M.list.map(mealRow).join('')}</ul><p class="quiet">${t('disclaimer')}</p>`;
 }
@@ -4758,7 +4777,7 @@ const BODY = { data: null };
 const fcOn = () => store.get('nest_forecast') === '1';
 function loadBody() {
   const c = cacheGet('body'); if (c && !BODY.data) BODY.data = c;
-  return call('body_get', {}, { quiet: true }).then(j => { if (j && j.body) { BODY.data = j.body; if (tab === 'diary') render(); } }).catch(() => {});
+  return loadBody.now = loadBody.now || call('body_get', {}, { quiet: true }).then(j => { if (j && j.body) { BODY.data = j.body; came('body', true); if (tab === 'diary') render(); } }).catch(() => { came('body', !!BODY.data); }).then(() => { loadBody.now = null; });
 }
 const bmiCat = b => b < 18.5 ? 'under' : b < 25 ? 'normal' : b < 30 ? 'over' : 'obese';
 function spark(log) {
@@ -4815,7 +4834,7 @@ function bodyForm() {
     document.querySelectorAll('#' + id + ' button').forEach(x => x.classList.toggle('on', x === b)); }));
 }
 function weightHistory() {
-  const B = BODY.data; if (!B || !B.log.length) return;
+  const B = BODY.data; if (!B || !B.log.length) return closeInfo(); // the last one has just been deleted
   openInfo(`<div class="hd"><h3>${t('weight')}</h3></div>${spark(B.log)}
     <div id="wList">${B.log.slice().reverse().map(e => `<div class="kv"><span>${esc(when(e.ts))}</span><b>${num(e.kg)} ${localLabel('kg', 'кг')} <button type="button" class="lk" data-wdel="${e.ts}" aria-label="${localLabel('Delete', 'Удалить')}">${CROSS}</button></b></div>`).join('')}</div>`);
   $('wList').addEventListener('click', e => { const b = e.target.closest('[data-wdel]'); if (!b) return; uiSound('medium');
@@ -4825,7 +4844,7 @@ function weightHistory() {
 // ---------- ⚖️ weight page (hold the Diary tab 1 s) ----------
 const DIARY = { mode: 'food', scope: (() => { try { return localStorage.getItem('nest_mealscope') || 'family'; } catch (e) { return 'family'; } })() };
 function viewWeight() {
-  if (!BODY.data) { loadBody(); return '<div class="skel"></div><div class="skel"></div>'; }
+  if (!BODY.data) { if (!LOST.what.body) loadBody(); return bars(2, 'body'); }
   const B = BODY.data, P = S?.progress || [], kg = localLabel('kg', 'кг');
   return viewBody() + `<div class="rows" style="margin-top:22px"><button type="button" class="row" data-share role="switch" aria-checked="${!!B.share}"><span class="t"><b>${t('shareProg')}</b><small>${localLabel('The family sees your change and how close the goal is, never your weight', 'Семья видит изменение и процент до цели, но не ваш вес')}</small></span><span class="switch${B.share ? ' on' : ''}" aria-hidden="true"><i></i></span></button></div>`
     + (P.length ? heads(localLabel('The family', 'Семья')) + `<div class="rows">${P.map(p => `<div class="cat"><b>${esc(p.name)}</b><span>${sgn(p.diff)} ${kg}${p.week ? `, ${sgn(p.week)} ${t('thisWeek')}` : ''}</span>${p.pct != null ? `<span class="meter" role="img" aria-label="${esc(t('toGoalPct', p.pct))}"><span class="fill" data-w="${p.pct}"></span></span>` : ''}</div>`).join('')}</div>` : '');
@@ -5261,7 +5280,7 @@ function dateForm(d) {
   openInfo(`<div class="hd"><h3>${t('dateT')}</h3></div>
     ${field('dName', t('nameL'), d.name || '')}
     <div class="pick" id="dKind">${['birthday', 'anniversary', 'nameday', 'other'].map(k => `<button data-v="${k}" class="${kind === k ? 'on' : ''}">${t('kind_' + k)}</button>`).join('')}</div>
-    <div class="frow" style="grid-template-columns:.8fr 1.4fr 1fr">${field('dDay', t('dayL'), d.d || '', '14', 'numeric')}
+    <div class="frow dmy">${field('dDay', t('dayL'), d.d || '', '14', 'numeric')}
       <label class="fld"><span>${t('monthL')}</span><select id="dMon">${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}"${(d.m || new Date().getMonth() + 1) === i + 1 ? ' selected' : ''}>${esc(monthName(i + 1))}</option>`).join('')}</select></label>
       ${field('dYear', localLabel('Year', 'Год'), d.y || '', '—', 'numeric')}</div>
     <h4>${t('whoSees')}</h4><div class="pick" id="dScope"><button data-v="family" class="${scope === 'family' ? 'on' : ''}">${t('seeFamily')}</button><button data-v="me" class="${scope === 'me' ? 'on' : ''}">${t('seeMe')}</button></div>
@@ -5399,7 +5418,7 @@ function openWx() {
   const loc = wxLoc(), w = cacheGet('wx');
   openInfo(`<div class="hd"><div><h3>${t('wxT')}</h3><i style="font-style:normal;color:var(--mute)">${t('wxHint')}</i></div></div>
     <div class="mrow"><span><b>${t('wxOnL')}</b><i>${t('wxForAll')}</i></span><button class="switch${wxOn() ? ' on' : ''}" id="wxSw"><i></i></button></div>
-    <h4>${t('wxCity')}</h4><div class="rpamt" style="padding:4px 12px"><input id="wxQ" placeholder="Tbilisi" value="${esc(loc.name)}" style="font-size:18px"></div><div id="wxRes" class="rplist"></div>
+    ${field('wxQ', t('wxCity'), loc.name, 'Tbilisi')}<div id="wxRes" class="rplist"></div>
     <h4>${t('wxTry')}</h4><div class="quick" id="wxDemo">${Object.keys(WX_IC).map(k => `<button data-k="${k}">${t('wx_' + k)}</button>`).join('')}</div>`, []);
   $('wxSw').addEventListener('click', () => { if (!homeFxSave({ wx: !wxOn() })) return; $('wxSw').classList.toggle('on', wxOn()); uiSound(wxOn() ? 'on' : 'off'); wxSub(); });
   let tm = 0;
@@ -5622,7 +5641,7 @@ $('av').addEventListener('click', () => { if (fxOn() && (myBirthdayToday() || fe
 // ---------- 🧊 what we have at home (fridge photos, voice) ----------
 const STOCK = { open: false, photos: [] };
 function viewHome() {
-  const M = MEALS.data || familyMeals(); if (!M) return '<div class="skel"></div><div class="skel"></div>'; const L = M.stock || [], can = canDo('meals'), first = eatFirst().slice(0, 6).map(q => q.x);
+  const M = MEALS.data || familyMeals(); if (!M) return bars(2, 'meals'); const L = M.stock || [], can = canDo('meals'), first = eatFirst().slice(0, 6).map(q => q.x);
   return (L.length ? `<p class="say">${localLabel('Checked ', 'Проверено ')}${dayIn(geoDay(Math.max(...L.map(x => x.ts))))}.</p>` : `<p class="say big">${localLabel('Take a photo of the fridge and the shelves. Domo writes down what you have and plans meals around it.', 'Сфотографируйте холодильник и полки. Домо запишет, что у вас есть, и подберёт блюда.')}</p>`)
     + (SCN.go && L.length ? `<button type="button" class="pb main wide" data-fridge>${localLabel('Open the fridge', 'Открыть холодильник')}</button>` : '')
     + (can ? `<div class="two eq"><button type="button" class="pb${L.length ? '' : ' main'}" data-stockscan>${localLabel('Take photos', 'Снять фото')}</button><button type="button" class="pb" data-stockadd>${localLabel('Type it', 'Написать')}</button></div>` : '')
@@ -6026,8 +6045,8 @@ function memberForm(u) {
   const bdStr = () => bd.d && bd.m ? (bd.y ? bd.y + '-' : '') + String(bd.m).padStart(2, '0') + '-' + String(bd.d).padStart(2, '0') : '';
   const draw = () => {
     openInfo(`<div class="hd">
-        <div><h3>${esc(u.name)}</h3><i style="font-style:normal;color:var(--mute)">${u.admin ? t('roleAdmin') : t('role_' + role)}</i></div></div>
-      <h4>${t('bdayL')}</h4><div class="frow" style="grid-template-columns:.8fr 1.4fr 1fr">
+        <div><h3 data-k="form ${esc(u.id)}">${esc(u.name)}</h3><i style="font-style:normal;color:var(--mute)">${u.admin ? t('roleAdmin') : t('role_' + role)}</i></div></div>
+      <h4>${t('bdayL')}</h4><div class="frow dmy">
         <label class="fld"><span>${t('dayL')}</span><select id="mBdD"><option value="0">${t('dayNone')}</option>${Array.from({ length: 31 }, (_, i) => `<option${bd.d === i + 1 ? ' selected' : ''}>${i + 1}</option>`).join('')}</select></label>
         <label class="fld"><span>${t('monthL')}</span><select id="mBdM"><option value="0">${t('dayNone')}</option>${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}"${bd.m === i + 1 ? ' selected' : ''}>${esc(monthName(i + 1))}</option>`).join('')}</select></label>
         ${field('mBdY', t('noYear'), bd.y, '1990', 'numeric')}</div><i class="fnote" style="margin-top:4px">${t('bdayHint')}</i>
@@ -6323,7 +6342,7 @@ function viewDiary() {
   if (DIARY.mode === 'weight') return `<div class="pg">${viewWeight()}</div>`;
   if (DIARY.mode === 'fasting' && canFast()) return `<div class="pg">${viewFasting()}</div>`;
   const F = FOOD.data, sc = DIARY.scope, zero = { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 };
-  if (!F?.days?.length) return `<div class="pg">${scopeSeg(sc)}<div class="skel"></div><div class="skel"></div></div>`;
+  if (!F?.days?.length) return `<div class="pg">${scopeSeg(sc)}${bars(2, 'food')}</div>`;
   const D = F.days[FOOD.day] || F.days[0], entries = sc === 'me' ? D.entries.filter(x => x.eaters.some(isMe)) : D.entries, has = d => (sc === 'me' ? d.entries.some(x => x.eaters.some(isMe)) : d.entries.length);
   const picker = pick('data-fday-select', localLabel('Day', 'День'), dayName(isoDay(D.day)), F.days.map((d, i) => `<option value="${i}"${d === D ? ' selected' : ''}>${esc(dayName(isoDay(d.day)))}${has(d) ? '' : localLabel(', empty', ', пусто')}</option>`).join(''));
   let h = '';
@@ -6524,9 +6543,9 @@ function openMeal(id) {
   $('mealClose').textContent = t('close');
   $('mealAdd').textContent = miss.length === 1 ? localLabel(`Add ${dishIn(miss[0].name)} to the list`, `В список: ${dishIn(miss[0].name)}`) : t('addMissing', miss.length); $('mealAdd').style.display = miss.length && (planned || MEALS.data.list.some(x => x.id === id)) ? '' : 'none';
   $('mealSheet').scrollTop = 0;
-  $('shade').classList.add('on'); $('mealSheet').classList.add('on'); uiSound('open');
+  front($('mealSheet')); uiSound('open');
 }
-function closeMeal() { $('mealSheet').classList.remove('on'); $('shade').classList.remove('on'); MEALS.openId = null; }
+function closeMeal() { $('mealSheet').classList.remove('on'); dim(); MEALS.openId = null; }
 $('mealClose').addEventListener('click', closeMeal);
 $('shade').addEventListener('click', closeMeal);
 $('mealAdd').addEventListener('click', () => {
@@ -6547,28 +6566,41 @@ function backToMenu() {
   openMenu();
 }
 // Any pop-up opened from another pop-up goes back to it, not to nothing. The earlier pop-up's own
-// elements are kept (with their handlers) and put back; a pop-up with the same title replaces instead of stacking.
+// elements are kept (with their handlers) and put back; a pop-up with the same title (or data-k, where two have the same words) replaces instead of stacking.
 const sheetStack = [];
-const sheetTitle = () => ($('infoBody').querySelector('h3')?.textContent || '').trim();
+const sheetTitle = () => { const h = $('infoBody').querySelector('h3'); return h ? h.dataset.k || h.textContent.trim() : ''; };
+/** Windows lie in the order in which they were opened, the newest on top, and the page stays dark for as long as one of them is open. */
+const layer = e => +e.style.zIndex || 41, openSheets = () => [...document.querySelectorAll('.sheet.on')].sort((a, b) => layer(b) - layer(a)), topSheet = () => openSheets()[0] || null;
+const dim = () => $('shade').classList.toggle('on', !!document.querySelector('.sheet.on'));
+function front(e) { e.style.zIndex = Math.max(40, ...openSheets().filter(x => x !== e).map(layer)) + 1; e.classList.add('on'); dim(); }
+const overAccounts = () => $('acctSheet').classList.contains('on');
+/** A window with another one in front. Behind a tall one it sinks until only its edge shows, a card under a card, never half a button. Behind a small question it stays, only darker. While the front window is pulled down it comes up again. */
+function behind(pulled) {
+  const i = $('infoSheet'), on = i.classList.contains('on');
+  for (const a of document.querySelectorAll('.sheet')) { if (a === i) continue; const below = on && a.classList.contains('on') && layer(a) < layer(i), edge = below && !pulled && i.offsetHeight > a.offsetHeight * .5; a.classList.toggle('below', below); a.classList.toggle('strip', edge); a.style.setProperty('--dip', (edge ? Math.max(0, a.offsetHeight - i.offsetHeight - 12) : 0) + 'px'); }
+}
+let stepping = null; // the front window is just growing or shrinking: the edge behind it already knows where to go
+if (window.ResizeObserver) { const o = new ResizeObserver(() => { if (document.querySelector('.sheet.below') && !$('infoSheet').classList.contains('dragging') && stepping?.playState !== 'running') behind(); }); document.querySelectorAll('.sheet').forEach(e => o.observe(e)); }
 function paintInfoBack() {
-  $('infoBack').hidden = !menuParent && !sheetStack.length;
-  $('infoBack').textContent = sheetStack.length ? localLabel('‹ Back', '‹ Назад') : localLabel('‹ Back to menu', '‹ Назад в меню');
+  const step = sheetStack.length || overAccounts();
+  $('infoBack').hidden = !menuParent && !step;
+  $('infoBack').textContent = step ? localLabel('‹ Back', '‹ Назад') : localLabel('‹ Back to menu', '‹ Назад в меню');
 }
 function sheetStep(way, h0) {
   const s = $('infoSheet'), h1 = s.offsetHeight, easing = 'cubic-bezier(.22,1,.36,1)'; if (!s.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   for (const id of ['infoBody', 'infoActs']) $(id).animate([{ transform: `translateX(${way * 28}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 280, easing });
-  if (Math.abs(h1 - h0) > 2) s.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 300, easing });
+  if (Math.abs(h1 - h0) > 2) stepping = s.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 300, easing });
 }
 function sheetBack() {
   const h0 = $('infoSheet').offsetHeight, prev = sheetStack.pop(); if (!prev) return false;
   stopTrain(); uiSound('light'); $('infoBody').classList.remove('wait');
   $('infoBody').replaceChildren(...prev.body); $('infoActs').replaceChildren(...prev.acts);
   $('infoActs').style.display = prev.acts.length ? '' : 'none';
-  paintInfoBack(); sheetStep(-1, h0); $('infoSheet').scrollTop = prev.top;
+  paintInfoBack(); behind(); sheetStep(-1, h0); $('infoSheet').scrollTop = prev.top;
   return true;
 }
 $('accountBack').onclick = backToMenu;
-$('infoBack').onclick = () => sheetStack.length ? sheetBack() : backToMenu();
+$('infoBack').onclick = () => { if (sheetStack.length) return sheetBack(); if (!overAccounts()) return backToMenu(); uiSound('close'); closeInfo(); };
 function openInfo(html, acts, feedback = true) {
   stopTrain();
   const nested = $('infoSheet').classList.contains('on');
@@ -6590,13 +6622,13 @@ function openInfo(html, acts, feedback = true) {
     const b = document.createElement('button'); b.className = 'btn' + (a.main ? ' main' : '') + (a.danger ? ' item-delete-confirm' : '') + (a.quiet ? ' del' : ''); b.innerHTML = a.label;
     b.addEventListener('click', a.fn === closeInfo ? () => { sheetStack.length ? sheetBack() : closeInfo(); } : a.fn); $('infoActs').appendChild(b); // Cancel = one step back
   });
-  $('infoSheet').scrollTop = 0; $('shade').classList.add('on'); $('infoSheet').classList.add('on'); $('acctSheet').classList.toggle('below', $('acctSheet').classList.contains('on')); if (way) sheetStep(way, h0); if (feedback) uiSound('open');
+  $('infoSheet').scrollTop = 0; front($('infoSheet')); behind(); if (way) sheetStep(way, h0); if (feedback) uiSound('open');
 }
 function closeInfo() {
   if (!$('infoSheet').classList.contains('on')) return;
   stopTrain(); SCN.go?.hush(); $('infoBody').classList.remove('wait');
-  menuParent = false; sheetStack.length = 0;
-  $('infoSheet').classList.remove('on'); $('acctSheet').classList.remove('below'); $('shade').classList.toggle('on', $('acctSheet').classList.contains('on')); // "Accounts" may still be open behind it
+  if (!overAccounts()) menuParent = false; sheetStack.length = 0;
+  $('infoSheet').classList.remove('on'); behind(); dim();
 }
 $('shade').addEventListener('click', closeInfo);
 // Something in the view opens a sheet while the finger is still on the glass: the end of that tap belongs to the view, not to the sheet or the shade that now lies under the finger.
@@ -6606,6 +6638,11 @@ $('shade').addEventListener('click', closeInfo);
 const when = ts => { if (!ts) return '—'; const p = fmtParts(ts); return p.wd + ' ' + p.day + ' ' + p.mon + ', ' + p.time; };
 const kv = (k, v) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`;
 const loadingInfo = title => { openInfo(`<h3>${title}</h3><div class="skel" style="margin-top:14px"></div><div class="skel"></div>`, []); $('infoBody').classList.add('wait'); };
+/** The window still waits, but no answer came: words and a button instead of grey bars forever. */
+function notLoaded(title, again) {
+  if (!$('infoSheet').classList.contains('on') || !$('infoBody').classList.contains('wait') || sheetTitle() !== title) return;
+  openInfo(`<h3>${esc(title)}</h3><p>${localLabel('This didn’t load. Check the connection.', 'Не загрузилось. Проверьте интернет.')}</p>`, [{ label: localLabel('Try again', 'Попробовать ещё раз'), main: true, fn: again }], false);
+}
 
 const groceryOffers = new Map();
 let groceryOfferQueue = Promise.resolve();
@@ -6744,7 +6781,7 @@ async function openPerson(key) {
   const d0 = S.debts.find(d => d.key === key); if (!d0) return;
   const c = cacheGet('p_' + key + '_' + LANG);
   if (c) showPerson(c); else loadingInfo(esc(d0.person));
-  const j = await safe(call('person', { key }, { quiet: !!c }));
+  const j = await safe(call('person', { key }, { quiet: !!c })); if (!j?.person) return notLoaded(d0.person, () => openPerson(key));
   if (j && j.person && $('infoSheet').classList.contains('on') && (!c || JSON.stringify(c) !== JSON.stringify(j.person))) showPerson(j.person);
 }
 function showPerson(p) {
@@ -6874,7 +6911,7 @@ async function openReceipt(id) {
   const c = cacheGet('r_' + id);
   if (c) showReceipt(c); else loadingInfo(t('receipt'));
   const content = $('infoBody').firstElementChild;
-  const j = await safe(call('receipt_get', { id }, { quiet: !!c }));
+  const j = await safe(call('receipt_get', { id }, { quiet: !!c })); if (!j?.receipt) return notLoaded(t('receipt'), () => openReceipt(id));
   if (j && j.receipt && $('infoBody').firstElementChild === content &&
       !$('payPick')?.hasAttribute('aria-busy') && $('payPick')?.style.display !== '' &&
       $('infoSheet').classList.contains('on') && (!c || JSON.stringify(c) !== JSON.stringify(j.receipt))) showReceipt(j.receipt);
@@ -6940,9 +6977,9 @@ async function openCategory(cat) {
   if (!cat) return;
   const month = visibleSpending()?.ym, context = spentMonthContext();
   const c = SPENT_MONTH.month ? null : cacheGet(categoryCacheKey(cat, month));
-  if (c) showCategory(c); else loadingInfo('…');
+  const title = localLabel('Spending', 'Расходы'); if (c) showCategory(c); else loadingInfo(title);
   const content = $('infoBody').firstElementChild;
-  const j = await safe(call('expenses', { cat, month }, { quiet: true }));
+  const j = await safe(call('expenses', { cat, month }, { quiet: true })); if (!j?.expenses) return notLoaded(title, () => openCategory(cat));
   if (j?.expenses && context === spentMonthContext() && month === visibleSpending()?.ym &&
       $('infoBody').firstElementChild === content && $('infoSheet').classList.contains('on') &&
       (!c || JSON.stringify(c) !== JSON.stringify(j.expenses))) showCategory(j.expenses);
@@ -6961,20 +6998,22 @@ function showCategory(x) {
   $('catList').addEventListener('click', e => { const r = e.target.closest('[data-rc]'); if (r) openReceipt(+r.dataset.rc); });
 }
 
-function loadDiary() {
-  loadBody();
+function loadDiary(alone) { // alone: he asks again by himself, without a message
+  if (!alone) loadBody();
   const c = cacheGet('food');
   if (c && !FOOD.data) { FOOD.data = c; render(); }
-  return safe(call('food_get', {}, { quiet: !!c }).then(j => { if (j && j.food) { FOOD.data = j.food; if (tab === 'diary') { render.network = true; render(); } } }));
+  const got = call('food_get', {}, { quiet: !!c || !!alone }).then(j => { if (j && j.food) { FOOD.data = j.food; came('food', true); if (tab === 'diary') { render.network = true; render(); } } }).catch(e => { came('food', !!FOOD.data); throw e; });
+  return alone ? got.catch(() => {}) : safe(got);
 }
-function loadMeals() {
+function loadMeals(alone) {
   const scope = MEALS.scope, c = cacheGet(mealsKey());
   if (c) { MEALS.data = c; render(); }
-  return safe(call('meals_get', { scope }, { quiet: true }).then(j => {
+  const got = call('meals_get', { scope }, { quiet: true }).then(j => {
     if (!j?.meals || MEALS.scope !== scope) return;
-    MEALS.data = j.meals;
+    MEALS.data = j.meals; came('meals', true);
     if (tab === 'meals') { render.network = true; render(); }
-  }));
+  }).catch(e => { if (MEALS.scope === scope) came('meals', !!MEALS.data); throw e; });
+  return alone ? got.catch(() => {}) : safe(got);
 }
 
 function domoLayout(root) {
@@ -7577,11 +7616,11 @@ function openSheet(id) {
   const p = fmtParts(r.ts);
   $('shSub').textContent = p.wd + ' ' + p.day + ' ' + p.mon + ', ' + p.time + (r.repeat ? ', ' + r.repeat : '');
   $('opts').innerHTML = LEAD_MINS.map(m => `<button class="opt${picked.has(m) ? ' on' : ''}" data-m="${m}">${leadText(m)}</button>`).join('');
-  $('shade').classList.add('on'); $('sheet').classList.add('on'); uiSound('open');
+  front($('sheet')); uiSound('open');
 }
 function closeSheet() {
   if ($('remTranscriptDialog').open) $('remTranscriptDialog').close();
-  $('shade').classList.remove('on'); $('sheet').classList.remove('on'); sheetId = null;
+  $('sheet').classList.remove('on'); dim(); sheetId = null;
 }
 function openMediaDialog(title, photo = false) {
   const dialog = $('remTranscriptDialog');
@@ -8512,10 +8551,10 @@ async function doInstall() {
     return;
   }
   if (installEvt) { installEvt.prompt(); const c = await installEvt.userChoice.catch(() => ({})); if (c.outcome === 'accepted') uiSound('ok'); installEvt = null; return; }
-  if (isIOS) { $('shade').classList.add('on'); $('iosSheet').classList.add('on'); uiSound('open'); }
+  if (isIOS) { front($('iosSheet')); uiSound('open'); }
 }
 $('homeBtn').addEventListener('click', doInstall);
-$('iosOk').addEventListener('click', () => { $('iosSheet').classList.remove('on'); $('shade').classList.remove('on'); });
+$('iosOk').addEventListener('click', () => { $('iosSheet').classList.remove('on'); dim(); });
 $('shade').addEventListener('click', () => { $('iosSheet').classList.remove('on'); uiSound('close'); });
 if (inTG) $('homeBtn').classList.add('on'); // in the browser, the Install banner does this job
 
@@ -8807,7 +8846,7 @@ function placesSettings(feedback = true) {
   [...$('placeExtra').children].forEach((row, i) => wireAddress(row.querySelectorAll('input')[1], saved.extra[i]?.at));
   const syncDestinations = preferred => {
     const select = $('placeDestination');
-    select.replaceChildren(new Option(localLabel('Automatic, Home / Work', 'Автоматически, Дом / Работа'), ''));
+    select.replaceChildren(new Option(localLabel('Automatic, home or work', 'Авто, дом или работа'), ''));
     if ($('placeHome').value.trim()) select.add(new Option(home, 'home'));
     if ($('placeWork').value.trim()) select.add(new Option(work, 'work'));
     for (const row of $('placeExtra').children) {
@@ -9209,7 +9248,7 @@ function openMenu() {
   $('mLive').hidden = !LIVE_URL || (!S.admin && !liveOn()) || (LIVE_ALL && liveOn()); paintLive();
   $('mSignOut').style.display = inTG ? 'none' : '';
   applyLang();
-  $('shade').classList.add('on'); $('menuSheet').classList.add('on'); uiSound('open');
+  front($('menuSheet')); uiSound('open');
 }
 /** The live server on trial: only whoever looks after Domo sees this switch. */
 function paintLive() {
@@ -9246,7 +9285,7 @@ $('uiSoundToggle').addEventListener('click', event => {
   paintUiSounds();
   if (on) { SND.load('ui'); unlockUiAudio(event); uiSound('on'); }
 });
-function closeMenu() { $('menuSheet').classList.remove('on'); $('shade').classList.remove('on'); }
+function closeMenu() { $('menuSheet').classList.remove('on'); dim(); }
 bindHeaderHold($('menuBtn'), () => {
   if (!wakeAllowed()) return null;
   const enable = !wakeWanted() || !localWake.session;
@@ -9278,8 +9317,8 @@ $('mSignOut').addEventListener('click', async () => {
   LIVE.stop(); clearSkySalaryLink(); skySalaryReady = false; skySalaryOffered = false; store.set('nest_token', null); cacheClear(); closeMenu(); S = null; domoRowWrites.clear(); domoWriteEpoch++; spentMonthContext(); showConnect(); });
 
 const ADM = { tab: null, data: null }; // nothing open until you tap Access or Usage
-async function adminLoad(action, extra) {
-  const j = await safe(call(action || 'admin_overview', extra || {}));
+async function adminLoad(action, extra, alone) {
+  const got = call(action || 'admin_overview', extra || {}, alone ? { quiet: true } : undefined), j = await (alone ? got.catch(() => 0) : safe(got)); if (!action) came('usage', !!(j?.admin || ADM.data));
   if (j && j.admin) { ADM.data = j.admin; adminRender();
     if (j.admin.invite) { try { await navigator.clipboard.writeText(j.admin.invite); toast(t('copied')); } catch (e) {}
       try { navigator.share && navigator.share({ title: 'Domo', url: j.admin.invite }); } catch (e) {} } }
@@ -9290,7 +9329,7 @@ function adminRender() {
   v.classList.toggle('shut', !ADM.tab);
   if (!ADM.tab) { v.innerHTML = ''; return; } // tapped again → folded away
   if (ADM.tab === 'backup') { copyRender(v); return; }
-  const A = ADM.data; if (!A) { v.innerHTML = '<div class="skel"></div>'; return; }
+  const A = ADM.data; if (!A) { v.innerHTML = bars(1, 'usage'); return; }
   if (ADM.reveal) { ADM.reveal = false; setTimeout(() => { const sh = $('acctSheet'), top = $('adminBox').offsetTop - 10; sh.scrollTo({ top, behavior: 'smooth' }); }, 60); }
   const hhName = id => (A.households.find(h => h.id === id) || {}).title || id;
   if (ADM.tab === 'households') v.innerHTML = `<div class="card">` + A.households.map(h => `<div class="arow">
@@ -9417,25 +9456,26 @@ $('adminBox').addEventListener('click', e => {
 
 // ---------- swipe down to close any pop-up ----------
 function closeSheetEl(sh) {
-  ({ acctSheet: () => { menuParent = false; $('acctSheet').classList.remove('on'); $('shade').classList.remove('on'); }, menuSheet: closeMenu, infoSheet: closeInfo, mealSheet: closeMeal, sheet: closeSheet,
-     iosSheet: () => { $('iosSheet').classList.remove('on'); $('shade').classList.remove('on'); } }[sh.id] || (() => {}))();
+  ({ acctSheet: () => { menuParent = false; $('acctSheet').classList.remove('on'); dim(); }, menuSheet: closeMenu, infoSheet: closeInfo, mealSheet: closeMeal, sheet: closeSheet,
+     iosSheet: () => { $('iosSheet').classList.remove('on'); dim(); } }[sh.id] || (() => {}))();
 }
 // ---------- Phone Back: dismiss a panel or return to the previous view ----------
 var NAV = { tabs: [] }; // var: goTab may run before this line
-const SHEET_ORDER = ['infoSheet', 'mealSheet', 'sheet', 'iosSheet', 'acctSheet', 'menuSheet']; // top-most first
 function closeTop() {
   if (WXP.open) { closeWxPop(); return true; }
   if (SWX.open) { swClose(); return true; }
-  for (const id of SHEET_ORDER) { const el = $(id); if (el && el.classList.contains('on')) { closeSheetEl(el); return true; } }
+  { const el = topSheet(); if (el) { closeSheetEl(el); return true; } }
   if (SCN.go?.open) { SCN.go.open === 'door' ? SCN.go.shut() : SCN.go.visit(false); return true; }
   return closePart();
 }
-function canGoBack() { return !!(localWake.mode === 'recording' || REC.ctx || REC.starting || $('remTranscriptDialog').open || WXP.open || SWX.open || SCN.go?.open || SHEET_ORDER.some(id => $(id) && $(id).classList.contains('on')) || S && !S.needsSetup && openPart() || NAV.tabs.length); }
+function canGoBack() { return !!(localWake.mode === 'recording' || REC.ctx || REC.starting || $('remTranscriptDialog').open || WXP.open || SWX.open || SCN.go?.open || topSheet() || S && !S.needsSetup && openPart() || NAV.tabs.length); }
 function navBack() {
   if ($('remTranscriptDialog').open) { $('remTranscriptDialog').close(); return true; }
   if (localWake.mode === 'recording' || REC.ctx || REC.starting) { finishRec(false); return true; }
-  if (sheetStack.length && $('infoSheet').classList.contains('on')) { sheetBack(); return true; }
-  if (menuParent && ($('infoSheet').classList.contains('on') || $('acctSheet').classList.contains('on'))) { backToMenu(); return true; }
+  const top = topSheet(), info = top === $('infoSheet');
+  if (info && sheetStack.length) { sheetBack(); return true; }
+  if (info && overAccounts()) { closeInfo(); uiSound('close'); return true; }
+  if (menuParent && (info || top === $('acctSheet'))) { backToMenu(); return true; }
   if (closeTop()) { uiSound('close'); return true; }
   while (NAV.tabs.length) { const prev = NAV.tabs.pop(); if (!tabOff(tabTarget(prev))) { goTab(tabTarget(prev), false, true); navSync(); return true; } }
   return false;
@@ -9497,7 +9537,7 @@ if (inTG && tg.BackButton) {
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || e.defaultPrevented || $('remTranscriptDialog').open) return; const at = document.activeElement;
   if (at?.matches('input,textarea,select') && !at.closest('.sheet')) { e.preventDefault(); return at.blur(); }
-  if (WXP.open || SWX.open || SCN.go?.open || SHEET_ORDER.some(id => $(id)?.classList.contains('on'))) { e.preventDefault(); navBack(); }
+  if (WXP.open || SWX.open || SCN.go?.open || topSheet()) { e.preventDefault(); navBack(); }
 });
 document.querySelectorAll('.sheet').forEach(sh => {
   let y0 = null, dy = 0, t0 = 0, drag = false;
@@ -9510,7 +9550,7 @@ document.querySelectorAll('.sheet').forEach(sh => {
     if (y0 === null || e.defaultPrevented) return;
     dy = e.touches[0].clientY - y0;
     if (dy > 0 && (sh.scrollTop <= 2 || e.target.closest('.grab'))) e.preventDefault(); // keep the phone's own pull-to-refresh out of it
-    if (!drag && dy > 8 && (sh.scrollTop <= 2 || e.target.closest('.grab'))) { drag = true; sh.classList.add('dragging'); }
+    if (!drag && dy > 8 && (sh.scrollTop <= 2 || e.target.closest('.grab'))) { drag = true; sh.classList.add('dragging'); if (sh.id === 'infoSheet') behind(true); }
     if (!drag) { if (dy < 0) y0 = null; return; }
     e.preventDefault();
     const pull = Math.max(0, dy);
@@ -9522,7 +9562,7 @@ document.querySelectorAll('.sheet').forEach(sh => {
     const fast = dy / Math.max(1, Date.now() - t0) > 0.55;
     sh.classList.remove('dragging'); $('shade').style.opacity = '';
     if (drag && (dy > 110 || (fast && dy > 30))) { uiSound('close'); sh.style.transform = ''; closeSheetEl(sh); }
-    else sh.style.transform = '';                                   // spring back
+    else { sh.style.transform = ''; if (sh.id === 'infoSheet') behind(); } // spring back
     y0 = null; drag = false;
   };
   sh.addEventListener('touchend', end);
@@ -9562,20 +9602,21 @@ function openAccounts() {
   $('adminBox').innerHTML = S && S.admin ? `<h4 class="mh">${t('admin')}</h4><div class="admin-tabs"></div>
       <div id="adminView" class="shut"></div>` : ''; COPY.data = null; adminTabs();
   if (S && S.admin) adminLoad();
-  $('shade').classList.add('on'); $('acctSheet').classList.add('on'); uiSound('open');
+  front($('acctSheet')); uiSound('open');
   loadAccounts();
 }
 function adminTabs() {
   const box = document.querySelector('#adminBox .admin-tabs'); if (!box) return; const L = ACC.data?.can?.backup ? ['access', 'usage', 'backup'] : ['access', 'usage']; if (box.children.length === L.length) return;
   box.style.gridTemplateColumns = `repeat(${L.length},1fr)`; box.innerHTML = L.map(k => `<button data-at="${k}" class="${ADM.tab === k ? 'on' : ''}">${t(k)}</button>`).join('');
 }
-function loadAccounts(action, extra) {
-  return safe(call(action || 'accounts', extra || {}, { quiet: true }).then(j => {
+function loadAccounts(action, extra, alone) {
+  const got = call(action || 'accounts', extra || {}, { quiet: true }).then(j => {
     if (!j) return j;
-    if (j.accounts) { ACC.data = j.accounts; cacheSet('acc', j.accounts); }
+    if (j.accounts) { ACC.data = j.accounts; cacheSet('acc', j.accounts); came('acc', true); }
     if (j.state) { S = projectDomoState(LIVE.take(j.state, j.began)); render(); }
     renderAccounts(); return j;
-  }));
+  }).catch(e => { if (!action) came('acc', !!ACC.data); throw e; });
+  return alone ? got.catch(() => {}) : safe(got);
 }
 const statusChip = s => s === 'active' ? '' : `<span class="st ${s === 'paused' ? 'soon' : s === 'revoked' ? 'late' : 'wait'}">${t('s_' + s)}</span>`;
 const personRow = (u, tap) => { const facts = [u.me && t('you'), u.admin && t('roleAdmin'), u.perm?.role === 'kid' && t('role_kid'), u.linked ? 'Google, Telegram' : u.type === 'google' ? 'Google' : 'Telegram', u.email, t('lastSeen', ago(u.seen))].filter(Boolean).join(', ');
@@ -9583,7 +9624,7 @@ const personRow = (u, tap) => { const facts = [u.me && t('you'), u.admin && t('r
 const headCount = n => localLabel(n + (n === 1 ? ' member' : ' members'), n + ' ' + ruN(n, 'участник', 'участника', 'участников'));
 function renderAccounts() {
   const A = ACC.data, box = $('acctBody'); if (!box) return;
-  if (!A) { box.innerHTML = '<div class="skel"></div><div class="skel"></div>'; return; }
+  if (!A) { box.innerHTML = bars(2, 'acc'); return; }
   let h = `<p class="fnote">${esc(A.me.name)}, ${(A.provider || A.me.type) === 'google' ? t('viaGoogle') : t('viaTg')}, ${A.admin ? t('roleAdmin') : t('roleMember')}</p>`;
   if (A.admin && A.hasGoogle) h += `<div class="card mcard"><button type="button" class="mrow tap" style="width:100%;text-align:start" data-link-account>
     <span><b>${localLabel('Link accounts', 'Связать аккаунты')}</b><i>${A.me.linked ? 'Google, Telegram' : localLabel('Google and Telegram sign-in', 'Вход через Google и Telegram')}</i></span><span class="chev">›</span></button></div>`;
@@ -9670,7 +9711,7 @@ $('acctBody').addEventListener('click', e => {
   else if (d.hact) homeActions(d.hact);
 });
 $('acctClose').addEventListener('click', () => closeSheetEl($('acctSheet')));
-$('shade').addEventListener('click', () => { $('acctSheet').classList.remove('on'); $('shade').classList.remove('on'); });
+$('shade').addEventListener('click', () => { $('acctSheet').classList.remove('on'); dim(); });
 $('mAccounts').addEventListener('click', () => openMenuChild(openAccounts));
 $('mLinkAccounts').addEventListener('click', () => openMenuChild(openAccountLink));
 

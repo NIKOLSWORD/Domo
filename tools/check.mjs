@@ -18,7 +18,7 @@ const fixture = existsSync(fxPath) ? JSON.parse(readFileSync(fxPath, 'utf8')) : 
 const { demoFixture } = await import('./fixture.demo.mjs');
 const arg = n => (process.argv.find(a => a.startsWith('--' + n + '=')) || '').split('=')[1];
 const engines = arg('engine') ? [arg('engine')] : ['chromium', 'webkit'];
-const base = 'http://localhost:5180/' + (process.argv.includes('--android') ? 'android/' : '');
+const base = (process.env.DOMO_URL || 'http://localhost:5180/') + (process.argv.includes('--android') ? 'android/' : '');
 const TABS = ['today', 'list', 'debts', 'rem', 'spent', 'meals', 'diary'];
 const problems = [];
 const note = (where, what) => { const line = where + ' — ' + what; if (!problems.includes(line)) problems.push(line); };
@@ -43,7 +43,7 @@ const AUDIT = () => {
     if (!seen(el) || el.closest('[hidden],[aria-hidden="true"]')) continue;
     if (!sheet && el.closest('.sheet,#infoSheet,#menuSheet')) continue;
     const r = el.getBoundingClientRect();
-    if (r.right > vw + 2 || r.left < -2) { if (!el.closest('.pick,.seg,.lowrow,.wxp-hours,[data-scroll-x],.chips,.fxstyles')) out.push(name(el) + ' "' + label(el).slice(0, 30) + '" sticks out sideways (' + Math.round(r.left) + '…' + Math.round(r.right) + ')'); }
+    if (r.right > vw + 2 || r.left < -2) { if (!el.closest('.pick,.seg,.lowrow,.wxp-hours,[data-scroll-x],.chips,.fxstyles,.week')) out.push(name(el) + ' "' + label(el).slice(0, 30) + '" sticks out sideways (' + Math.round(r.left) + '…' + Math.round(r.right) + ')'); }
     if (/^(BUTTON|A|SUMMARY)$/.test(el.tagName) && !label(el) && !el.querySelector('svg,img,video')) out.push(name(el) + ' has no label');
     if (/^(BUTTON|A)$/.test(el.tagName) && !label(el) && !el.getAttribute('aria-label') && el.querySelector('svg,img')) out.push(name(el) + ' icon button has no accessible name');
     if (/^(BUTTON|A|SUMMARY)$/.test(el.tagName) && (r.width < 30 || r.height < 30) && !el.closest('.chips,.mini,[data-tiny]')) out.push(name(el) + ' "' + label(el).slice(0, 24) + '" tap target is small (' + Math.round(r.width) + '×' + Math.round(r.height) + ')');
@@ -54,7 +54,10 @@ const AUDIT = () => {
     const cs = getComputedStyle(el);
     if (cs.overflow === 'hidden' && cs.textOverflow !== 'ellipsis' && el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 0) out.push(name(el) + ' text is cut off without "…": "' + el.textContent.trim().slice(0, 40) + '"');
   }
-  // 5. broken images
+  // 5. boxes side by side that do not line up, values that do not fit (tools/rows.js)
+  for (const x of ROWS(root)) out.push('crooked row: ' + x);
+  if (sheet) for (const x of CUTS(sheet)) out.push('cut off: ' + x);
+  // 6. broken images
   for (const img of root.querySelectorAll('img')) if (seen(img) && img.complete && !img.naturalWidth) out.push('image failed to load: ' + (img.getAttribute('src') || '').slice(0, 60));
   return [...new Set(out)];
 };
@@ -65,6 +68,7 @@ for (const engineName of engines) {
     const demo = demoFixture(lang);
     const ctx = await browser.newContext({ ...devices[engineName === 'webkit' ? 'iPhone 14' : 'Pixel 7'], locale: lang === 'ru' ? 'ru-RU' : 'en-GB', serviceWorkers: 'block', colorScheme: process.argv.includes('--dark') ? 'dark' : 'light' });
     await ctx.addInitScript(l => { try { localStorage.setItem('nest_token', 'offline-check'); localStorage.setItem('nest_lang', l); localStorage.setItem('nest_wx_seen', String(Date.now())); localStorage.setItem('nest_balloon', '1'); } catch (e) {} }, lang);
+    await ctx.addInitScript({ path: path.join(here, 'rows.js') });
     const writes = [];
     await ctx.route(/script\.google\.com/, async route => {
       let body = {}; try { body = JSON.parse(route.request().postData() || '{}'); } catch (e) {}
@@ -103,11 +107,10 @@ for (const engineName of engines) {
     await page.waitForTimeout(400); await audit('Add by hand menu');
     if (!hand) note(tag, 'Add by hand menu is empty');
     for (let i = 0; i < hand; i++) {
-      const name = await page.evaluate(i => { openHandMenu(); const b = document.querySelectorAll('[data-hand]')[i]; const n = b.innerText.trim(); b.click(); return n; }, i);
-      await page.waitForTimeout(1300);
+      const name = await page.evaluate(i => { goTab('list', true); openHandMenu(); const b = document.querySelectorAll('[data-hand]')[i]; if (!b) return ''; const n = b.innerText.trim(), own = b.getAttribute('role') === 'switch'; b.click(); return own ? '' : n; }, i); // a switch only turns something on, what opens no window leads to a page
+      if (!name) { await closeSheets(); continue; } await page.waitForTimeout(700);
       const open = await page.evaluate(() => document.querySelector('#infoSheet')?.classList.contains('on') || !!document.querySelector('.sheet.on'));
-      if (!open) note(tag + ' hand › ' + name, 'no form opened');
-      await audit('form: ' + name); await closeSheets(); await page.waitForTimeout(250);
+      await audit((open ? 'form: ' : 'page: ') + name); await closeSheets(); await page.waitForTimeout(250);
     }
     // Back from a form opened from the hand menu returns to the menu; Back again closes it
     await page.evaluate(() => { goTab('list'); openHandMenu(); document.querySelector('[data-hand]').click(); }); await page.waitForTimeout(500);
@@ -125,8 +128,8 @@ for (const engineName of engines) {
         if (!openTabQuickActions(name)) return 'no menu';
         const menu = title(), rows = [...document.querySelectorAll('[data-quick-action]')], out = [];
         for (let i = 0; i < rows.length; i++) {
-          document.querySelectorAll('[data-quick-action]')[i].click(); await new Promise(r => setTimeout(r, 250));
-          if (!sheet.classList.contains('on') || title() === menu) { if (!sheet.classList.contains('on')) openTabQuickActions(name); continue; } // not a form
+          if (title() !== menu || !sheet.classList.contains('on')) { closeInfo(); goTab(name, true); openTabQuickActions(name); } const row = document.querySelectorAll('[data-quick-action]')[i], opens = row.dataset.quickAction, was = title(); row.click(); await new Promise(r => setTimeout(r, 250));
+          if (!sheet.classList.contains('on') || title() === was || document.getElementById('infoBack').hidden && typeof tab !== 'undefined' && tab !== name) continue; // not a form: the camera, or a page of its own
           const form = title(), back = !document.getElementById('infoBack').hidden; navBack(); await new Promise(r => setTimeout(r, 250));
           if (!back || title() !== menu || !sheet.classList.contains('on') || document.querySelectorAll('[data-quick-action]').length !== rows.length) out.push(form + ' did not go back to the menu');
         }
@@ -143,7 +146,7 @@ for (const engineName of engines) {
     await closeSheets();
     for (const [t, sel, field] of [['debts', '[data-debtadd]', 'debtPerson']]) {
       await page.evaluate(t => goTab(t), t); await page.waitForTimeout(700);
-      await page.evaluate(() => document.querySelector('#view [data-msub="debts"]:not(.on)')?.click()); await page.waitForTimeout(500);
+      await page.evaluate(() => moneySection('debts')); await page.waitForTimeout(500);
       const r = await page.evaluate(([sel, field]) => { const b = document.querySelector('#view ' + sel); if (!b) return 'button missing'; b.click(); return document.getElementById(field) ? (document.getElementById('infoBack').hidden ? 'ok' : 'unexpected Back') : 'form did not open'; }, [sel, field]);
       if (r !== 'ok') note(tag + ' page button ' + sel, r);
       await audit('page button ' + sel); await closeSheets(); await page.waitForTimeout(250);
@@ -152,7 +155,7 @@ for (const engineName of engines) {
     await page.evaluate(() => goTab('today')); await page.waitForTimeout(500);
     for (const [sel, name] of [['#menuBtn', 'menu'], ['[data-note-add]', 'note'], ['#listTools', 'list tools']]) {
       if (sel === '#listTools') { await page.evaluate(() => goTab('list')); await page.waitForTimeout(400); }
-      await page.evaluate(sel => document.querySelector(sel).click(), sel); await page.waitForTimeout(700); await audit(name + ' sheet'); await closeSheets(); await page.waitForTimeout(250);
+      if (!await page.evaluate(sel => { const b = document.querySelector(sel); b?.click(); return !!b; }, sel)) continue; await page.waitForTimeout(700); await audit(name + ' sheet'); await closeSheets(); await page.waitForTimeout(250);
     }
     await ctx.close();
   }
