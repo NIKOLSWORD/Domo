@@ -548,6 +548,19 @@ const tests = {
     await page.evaluate(() => SCN.go.visit(true, 'play')); await page.waitForTimeout(500); await page.locator('#dShelf [data-id="hide"]').click(); await page.waitForTimeout(1600); const q = await low(); is('hide and seek: three buttons and everything below them', q.tabs <= 0 && await page.locator('#dShelf .hsb button').count() === 3, q);
     is('no script errors', !errors.length, errors); await ctx.close();
   },
+  async 'the view: closed hats'() { // seen from below, as on the page, and from the side: no sky shows between a hat and his roof
+    const { ctx, page, errors } = await holidays('2026-07-10T13:00:00+04:00', { viewport: { width: 412, height: 860 } });
+    const seen = await page.evaluate(async () => {
+      for (let i = 1; i < 9999; i++) clearInterval(i); const d = SCN.d, out = {}, c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }); d.onFrame = () => 0; d.stop(); d.later = null; d.sharp = { v: 1.5, add: () => false }; d.stale = 1; d.size();
+      for (const hat of ['shop', 'art', 'frost', 'party', 'chef', 'bell', 'rain']) {
+        if (hat !== 'party') await d.sewn(hat); d.put(hat); for (let i = 0; i < 30; i++) { if (d.act) d.stop(); d.step(1 / 60); } d.s.ry = 0; d.draw(); const away = []; d.scene.traverse(o => { if (!o.visible || !(o.isMesh || o.isSprite || o.isPoints)) return; let p = o; while (p && p !== d.head) p = p.parent; if (!p) { away.push(o); o.visible = false; } });
+        for (const [up, side] of [[-.9, -.7], [-.9, -.35], [-.9, 0], [-.9, .35], [-.9, .7], [0, 1.1], [.9, -.7]]) { const cam = d.cam, P = cam.position.clone(), Q = cam.quaternion.clone(), at = d.head.getWorldPosition(P.clone()); at.y += .35; cam.position.set(at.x + Math.sin(side) * 6.4, at.y + up, at.z + Math.cos(side) * 6.4); cam.lookAt(at); cam.updateMatrixWorld(); d.r.render(d.scene, cam);
+          const W = c.width = d.canvas.width, H = c.height = d.canvas.height; x.drawImage(d.canvas, 0, 0); const a = x.getImageData(0, 0, W, H).data, met = new Uint8Array(W * H), todo = []; const flood = i => { let n = 0; met[i] = 1; todo.push(i); while (todo.length) { const j = todo.pop(), X = j % W; n++; for (const k of [X ? j - 1 : -1, X < W - 1 ? j + 1 : -1, j - W, j + W]) if (k >= 0 && k < W * H && !met[k] && a[k * 4 + 3] < 128) { met[k] = 1; todo.push(k); } } return n; };
+          for (const i of [0, W - 1, W * H - W, W * H - 1]) if (!met[i] && a[i * 4 + 3] < 128) flood(i); let most = 0; for (let i = 0; i < W * H; i++) if (!met[i] && a[i * 4 + 3] < 128) most = Math.max(most, flood(i)); if (most > 6) (out[hat] || (out[hat] = [])).push([up, side, most]); cam.position.copy(P); cam.quaternion.copy(Q); }
+        away.forEach(o => o.visible = true); d.draw(); }
+      return out; });
+    is('no hat shows the sky between itself and his roof', !Object.keys(seen).length, seen); is('no script errors', !errors.length, errors); await ctx.close();
+  },
   async 'the view: tall hats'() { // the star on his roof, Santa's hat, the bobble: on Today none of them stands in the greeting, in a button or in the travel time
     const at = '2026-12-28T08:40:00+04:00', places = JSON.stringify({ home: 'Home street 1', work: 'Work street 2', homeAt: [41.71, 44.78], workAt: [41.73, 44.75], extra: [], gps: false, eta: true, etaOnOpen: true, etaDestination: '' });
     for (const [width, height, eta] of [[412, 860], [384, 824], [360, 740, 1], [360, 640]]) {

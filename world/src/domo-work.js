@@ -2,14 +2,14 @@
 // Cut like his costumes in domo-wear.js, to the same measures, and sewn on the spot the first time he needs them.
 import { clamp, mix, ss, smin, smax, stick } from './domo-make.js';
 import { SEW, WEAR, cuts } from './domo-wear.js';
-const { form, sheet, around, infront, band, patch, round, square, cut, puff, onArm, sleeve, cuff, chin, tickOn, coat, drape, rim, roll, cord, hem, slope, cubic, unit, sub, along, FUR } = cuts, { sin, cos, abs, max, min, PI, hypot, exp } = Math, TAU = 2 * PI;
+const { form, sheet, around, infront, band, patch, round, square, cut, puff, onArm, sleeve, cuff, chin, tickOn, coat, drape, rim, roll, lining, cord, hem, slope, cubic, unit, sub, along, FUR } = cuts, { sin, cos, abs, max, min, PI, hypot, exp } = Math, TAU = 2 * PI;
 
 /** The upright of a hat that sits on one side of his roof: across, up, forward. It leans to the right if `a` is positive. */
 const stand = ([x, y, z], a) => { const S = sin(a), K = cos(a); return (u, v, t) => [x + u * K + v * S, y - u * S + v * K, z + t]; };
 /** Something turned on a wheel: rings of [half width, half depth, height, how far aside], smoothly joined. */
 const turned = (at, L, { nu = 96, nv = 44, k = () => 1, uv, A } = {}) => { const n = L.length - 1, g = (q, e) => { const i = min(n - 1, q | 0); return cubic((L[i - 1] || L[i])[e] || 0, L[i][e] || 0, L[i + 1][e] || 0, (L[i + 2] || L[i + 1])[e] || 0, q - i); }, mid = at(0, (L[0][2] + L[n][2]) / 2, 0); return sheet(nu, nv, (u, v) => { const a = u * TAU, q = v * n, m = k(a, v); return at(sin(a) * g(q, 0) * m + g(q, 3), g(q, 2), cos(a) * g(q, 1) * m); }, { out: p => sub(p, mid), uv, A }); };
 /** The peak of a cap: it leaves the rim along `at(a)` = [place, outward], `far(a)` long, and falls by `drop`. Two sides and a soft edge. */
-const peak = (at, wide, far, drop, th = .014, { nu = 56, A } = {}) => sheet(nu, 20, (u, v) => { const a = (2 * u - 1) * wide, [p, n] = at(a), q = v < .46 ? v / .46 : v > .54 ? (1 - v) / .46 : 1, up = v < .46 ? 1 : v > .54 ? -1 : 1 - (v - .46) / .04, l = far(2 * u - 1) * q; return [p[0] + n[0] * l, p[1] - drop(q, a) + up * th * (1 - .35 * q), p[2] + n[2] * l]; }, { loop: 0, out: (p, u, v) => v < .5 ? [0, 1, .15] : [0, -1, -.15], A });
+const peak = (at, wide, far, drop, th = .014, { nu = 56, A } = {}) => sheet(nu, 20, (u, v) => { const a = (2 * u - 1) * wide, [p, n] = at(a), q = v < .46 ? v / .46 : v > .54 ? (1 - v) / .46 : 1, up = v < .46 ? 1 : v > .54 ? -1 : 1 - (v - .46) / .04, l = far(2 * u - 1) * q; return [p[0] + n[0] * l, p[1] - drop(q, a) + up * th * (1 - .35 * q) * max(0, 1 - abs(2 * u - 1) ** 14) ** .5, p[2] + n[2] * l]; }, { loop: 0, out: (p, u, v) => v < .5 ? [0, 1, .15] : [0, -1, -.15], A });
 /** A strip of cloth lying on him, from top to bottom, with rounded edges: a tie, a braid, the end of a scarf. */
 const strip = (D, x, w, y0, y1, h, { nu = 14, nv = 30, up = 0, rib = 0, uv, A } = {}) => sheet(nu, nv, (u, v) => { const t = 2 * u - 1, y = mix(y0, y1, v), p = infront(D, (x.call ? x(v) : x) + t * (w.call ? w(v) : w), y), e = max(0, 1 - abs(t) ** 6) ** .5 * max(0, 1 - (2 * v - 1) ** 24) ** .5; return along(p, slope(D, p, .04), up + h * e * (1 + rib * cos(t * 3 * PI)) - .004); }, { loop: 0, out: () => [0, 0, 1], uv, A });
 const metal = '#C79A3E', shine = { gloss: .5 };
@@ -24,7 +24,7 @@ const WORK = {
     const crown = [[.745, .575, .665], [.81, .645, .705], [.885, .725, .79, -.012], [.885, .725, .89, -.03], [.79, .645, .99, -.045], [.6, .49, 1.065, -.055], [.33, .27, 1.105, -.06], [.1, .08, 1.115, -.06], [.002, .002, 1.116, -.06]];
     yield { on: 'head', m: turned(at, crown, { nu: 160, nv: 50, k: (a, v) => 1 - .026 * exp(-((sin(a * 4) / .15) ** 2)) * ss(.06, .3, v) * ss(1, .82, v) + .012 * sin(a * 3 + 5 * v) * ss(.1, .4, v), A: (p, u, v) => mix(.55, 1, ss(.03, .27, v)) * (1 - .22 * exp(-((sin(u * TAU * 4) / .19) ** 2)) * ss(.12, .32, v) * ss(1, .86, v)) }), c: green, o: wool };
     yield { on: 'head', m: puff(at(-.06, 1.125, 0), .05, 0, 12), c: green, o: wool };
-    yield { on: 'head', m: roll(R, .026, .064, { sq: 4, nu: 140, nv: 12 }), c: dark, o: wool };
+    yield { on: 'head', m: roll(R, .026, .064, { sq: 4, nu: 140, nv: 12 }), c: dark, o: wool }; yield { on: 'head', m: lining(C, .77, .6, .638, .13), c: dark, o: wool };
     const edge = a => { const [o, n] = R(a), k = max(0, .045 - M.headS(...o)); return [[o[0] + n[0] * k, o[1] - .012, o[2] + n[2] * k], unit([n[0] * .5, 0, n[2] + .3])]; }, arc = t => max(0, 1 - t * t) ** .8;
     yield { on: 'head', m: peak(edge, 1.05, t => .34 * arc(t), (q, a) => (.075 * q + .115 * q * q) * arc(a / 1.05), .019, { nu: 80, A: (p, u, v) => v < .5 ? mix(.72, 1, ss(0, .16, v)) : .7 }), c: green, o: wool };
     // the apron: narrow on the chest, wide from the waist down, open at the back
@@ -80,7 +80,7 @@ const WORK = {
     // the band goes round his roof; the wide top hangs down on one side
     const at = (x, y, z) => [x, y + .13 * z * ss(1.02, .7, y) + .19 * x * max(ss(.7, .92, y), ss(.77, .93, abs(x))), -.12 + z];
     yield { brim: [.6 + .13 * .12, .13, .3, .045] }; yield { on: 'head', m: turned(at, [[.735, .567, .645], [.77, .605, .68], [.87, .705, .702, -.02], [.94, .775, .77, -.05], [.945, .78, .86, -.08], [.86, .7, .95, -.1], [.66, .54, 1.015, -.105], [.36, .3, 1.045, -.1], [.05, .04, 1.054, -.1], [.002, .002, 1.054, -.1]], { nu: 150, nv: 56, k: (a, v) => 1 + (.022 * sin(a * 3 + 1) + .014 * sin(a * 5 + 2) + .01 * sin(a * 8 + v * 9)) * ss(.16, .45, v) * ss(1, .72, v), A: (p, u, v) => mix(.5, 1, ss(.06, .34, v)) }), c: wine, o: wool };
-    yield { on: 'head', m: cord([[0, 1.04, 0], [-.006, 1.08, 0], [.006, 1.12, .004], [.028, 1.145, .008]].map(([x, y, z]) => at(-.1 + x, y, z)), u => .02 * (1 - .25 * u), () => [0, 0, 1], { loop: 0, nv: 10 }), c: wine, o: wool }; yield { on: 'head', m: roll(R, .022, .042, { sq: 3, nu: 140, nv: 10 }), c: '#4F1424', o: wool };
+    yield { on: 'head', m: cord([[0, 1.04, 0], [-.006, 1.08, 0], [.006, 1.12, .004], [.028, 1.145, .008]].map(([x, y, z]) => at(-.1 + x, y, z)), u => .02 * (1 - .25 * u), () => [0, 0, 1], { loop: 0, nv: 10 }), c: wine, o: wool }; yield { on: 'head', m: roll(R, .022, .042, { sq: 3, nu: 140, nv: 10 }), c: '#4F1424', o: wool }; yield { on: 'head', m: lining(C, .76, .59, .638, .13), c: '#4F1424', o: wool };
     const linen = '#D8D0C2', navy = '#36456B', str = (n, k = 0) => ({ stripe: [navy, n, k, .06], felt: 1 }), lines = (u, v, p) => [0, p[1]]; { const m = drape(D, -1.335, { nu: 112, nv: 26 }); m.U = m.P.map(p => [0, p[1] + .02]); yield { on: 'body', m, c: linen, o: str(8.2) }; } yield { on: 'body', m: hem(D, -1.327, .013), c: linen, o: wool };
     { const m = sleeve(.03, .245, .245); m.U = m.P.map((p, i) => [0, Math.floor(i / (form().arm.nu + 1)) / 18 * .44]); yield { on: 'arm', m, c: linen, o: str(8.2) }; } yield { on: 'arm', m: cuff(.036, .262, .225, 0, 5, 8), c: linen, o: wool };
     yield* scarf(D, '#C98A2B', '#E3C27A', { long: -1.2, x: -.25 }); yield* tickOn(D, .2, -1.03, .82);
@@ -89,7 +89,7 @@ const WORK = {
   *frost() {
     const M = form(), teal = '#2E6A70', cream = '#DAD2C4', C = [0, -.12], R = rim(C, .765, .6, .69, .13), rib = a => abs(sin(a * 23)), at = (u, v, t) => [u, v + .13 * t * ss(1.15, .7, v), -.12 + t];
     yield { brim: [.6 + .13 * .12, .13, .3, .045] }; const nu = 46 * 6; yield { on: 'head', m: turned(at, [[.69, .585, .64], [.7, .59, .74], [.655, .56, .87], [.55, .475, 1.0], [.385, .335, 1.11], [.18, .16, 1.17], [.002, .002, 1.185]], { nu, nv: 34, k: (a, v) => 1 + .03 * rib(a) * ss(1.02, .7, v), A: (p, u, v) => (.8 + .2 * rib(u * TAU)) * mix(.6, 1, ss(.0, .2, v)) }), c: teal, o: { felt: 1 } };
-    yield { on: 'head', m: roll(R, .052, .118, { nu, nv: 14, sq: 3, A: (p, u) => .78 + .22 * rib(u * TAU) }), c: cream, o: { felt: 1 } }; yield { on: 'head', m: puff([0, 1.27, -.12], .15), c: '#E6E0D6', o: FUR };
+    yield { on: 'head', m: roll(R, .052, .118, { nu, nv: 14, sq: 3, A: (p, u) => .78 + .22 * rib(u * TAU) }), c: cream, o: { felt: 1 } }; yield { on: 'head', m: lining(C, .755, .59, .634, .13), c: teal, o: { felt: 1 } }; yield { on: 'head', m: puff([0, 1.27, -.12], .15), c: '#E6E0D6', o: FUR };
     yield* scarf(M.bodyS, teal, cream, { long: -1.2, x: -.3, bands: 1, up: .038, thin: .024 });
     const { arm, arm2 } = M, mit = [.44, .43, .415, .395, .37, .345, .32, .295, .27, .245, .225]; /* mittens go where the hand goes, also when the elbow opens */ yield { on: 'arm', hand: 1, m: onArm(mit, () => .02), c: teal, o: { felt: 1 } }; yield { on: 'arm', hand: 1, m: cuff(.038, .26, .16, 0, 5), c: cream, o: { felt: 1 } };
   },
