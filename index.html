@@ -1032,7 +1032,7 @@ body.peek:not(.live) #sky{-webkit-mask-image:linear-gradient(#000 80%,transparen
 .dock>*{max-width:620px;margin-left:auto;margin-right:auto}
 .signin .dock{display:none}
 .dock .ask{height:52px;padding:0 3px;margin-bottom:0;border-radius:15px;background:var(--cream-2);box-shadow:none;gap:0}.ask:focus-within{box-shadow:0 0 0 2px var(--orange-d)}
-.ask input{font-size:17px;height:100%;padding:0 4px}
+.ask input{font-size:17px;height:100%;padding:0 4px;text-overflow:ellipsis}
 .ask .hand{background:none;width:46px;height:48px;color:var(--mute)}.ask .hand svg{width:23px;height:23px;stroke-width:1.9}
 .mic,.send{width:48px;height:46px;border-radius:12px;background:none;box-shadow:none;color:var(--orange-d)}.mic svg,.send svg{width:26px;height:26px;stroke-width:1.8;color:inherit}
 .send{background:var(--btn);color:var(--on-orange)}
@@ -1087,7 +1087,9 @@ body.peek:not(.live) #sky{-webkit-mask-image:linear-gradient(#000 80%,transparen
 @media(max-width:359px){.vis{padding:0!important;width:44px}.vis span{display:none}.vis svg{display:block!important;width:22px;height:22px}}.vis svg{display:none}
 @media(max-height:500px) and (min-width:600px){/* a phone held sideways: a lower view, and one row at the bottom */
   :root{--h:176px}.peek{--h:112px}.dock{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px;align-items:center;padding-top:6px}.dock>*{max-width:none;margin-left:0;margin-right:0}.dock .pending{grid-column:1/-1}.dock .ask,.dock .rec{grid-column:1;margin:0}.dock .tabs{grid-column:2}.writing .dock .ask,.writing .dock .rec{grid-column:1/-1}
-  .scene::before{display:none}.hello{left:14px;right:auto;padding:4px 18px 10px;border-radius:24px;background:rgb(16 20 38/.5);transition:background .25s}.hello.hush{background:rgb(16 20 38/0)}}
+  .hello{right:auto;top:12px}.peek .hello{top:6px}.hello small{margin-top:3px;max-width:min(24em,38vw)}}
+@media(max-height:500px) and (min-width:600px) and (max-width:899px){/* white words on a soft shade that comes out of the corner */
+  .scene::before,.pale .scene::before,[data-sky=rain] .scene::before,[data-sky=storm] .scene::before{right:auto;width:min(68vw,560px);background:radial-gradient(100% 96% at 0 calc(110px + var(--v)*.36),rgb(10 16 36/.7),rgb(10 16 36/.58) 34%,rgb(10 16 36/.28) 66%,rgb(10 16 36/0))}.visiting .scene::before,.cooking .scene::before{display:none}.peek .hello h1{font-size:calc(24px*var(--fit,1))}}
 @media(min-width:900px){
   .app{display:grid;grid-template-columns:minmax(400px,46vw) minmax(0,1fr);align-items:start}#sky,.visiting #sky{right:auto;width:46vw;min-width:400px;height:100vh;transform:none}.scene,.peek .scene{position:sticky;top:0;height:100vh;overflow:hidden;transition:none}#stage,.peek #stage{--lip:0px;height:100%}
   #stage img:not(.own),.peek #stage img:not(.own){left:calc(50% - 1vw);bottom:-3.5vw;height:min(100vh,max(39.7vw,345px))}.hello #brand{display:block}.paper{min-height:100vh;border-radius:0!important;padding:56px 48px calc(var(--dock) + 40px)}.dock{left:max(46vw,400px)}.toast,#undoBar{left:calc(max(46vw,400px) + (100vw - max(46vw,400px))/2)}.hello,.peek .hello{left:36px;top:32px}.hello h1,.peek .hello h1{font-size:42px;max-width:9em}.top .btns{top:32px;right:22px}
@@ -1100,7 +1102,7 @@ body.peek:not(.live) #sky{-webkit-mask-image:linear-gradient(#000 80%,transparen
   .vacts{margin:4px -8px 0}.vacts button{height:54px;font-size:calc(12.5px*var(--ff,1));letter-spacing:-.01em}.vback{right:calc(var(--care) + 12px)}.lampTx{left:calc(18px + env(safe-area-inset-left,0px));top:calc(14px + var(--sat));right:calc(var(--care) + 100px)}.dayrow{margin-top:13px;max-width:calc(100vw - var(--care) - 88px)}
 }
 @media(max-height:500px) and (min-width:780px){.visiting .vbook{top:calc(66px + var(--sat));right:calc(var(--care) + 62px)}}
-@media(max-height:500px) and (min-width:900px){.hello #brand{display:none}.hello,.peek .hello{left:22px;top:16px}.hello h1,.peek .hello h1{max-width:calc(46vw - 196px)}.top .btns{top:18px}}
+@media(max-height:500px) and (min-width:900px){.hello #brand{display:none}.hello,.peek .hello{left:22px;top:14px}.hello h1,.peek .hello h1{max-width:calc(46vw - 150px)}.peek .hello h1{font-size:34px}.top .btns{top:18px}.scene::before{--v:calc(210px + var(--sat))}.dock .ask input{font-size:16px;padding:0}.dock .ask .hand{width:42px}}
 /* cooking with Domo: he has the upper half, the step in big letters the lower one */
 .cooking .care,.cooking .vbook,.cooking .lampTx{display:none!important}
 :root{--cook:max(56vh - var(--sat)*.6,min(440px,100vh - 214px - var(--sat)));--cookw:max(46vw,420px)}@supports(height:1dvh){:root{--cook:max(56dvh - var(--sat)*.6,min(440px,100dvh - 214px - var(--sat)))}}
@@ -1375,7 +1377,7 @@ const SCN = (() => {
     season: '', yule: false, time: '', sky: '', dim: '', low: '', slow: false, d: null, go: null, ask: null, bar: null, color: '#8FA9BF',
     // How light the sky behind the greeting is decides whether the letters are dark or white. The phone's own bar gets the colour of the picture's top edge.
     letters() {
-      const night = me.time === 'night', f = night ? .4 : FADE[me.sky] * (me.sky === 'fog' ? 1.05 : 1), L = me.sky === 'fog' && !night ? Math.max(.6, bright) : bright * f, wet = /rain|storm/.test(me.sky), low = innerHeight < 500 && innerWidth >= 600;
+      const night = me.time === 'night', f = night ? .4 : FADE[me.sky] * (me.sky === 'fog' ? 1.05 : 1), L = me.sky === 'fog' && !night ? Math.max(.6, bright) : bright * f, wet = /rain|storm/.test(me.sky), low = innerHeight < 500 && innerWidth >= 600 && innerWidth < 900;
       B.classList.toggle('pale', L > .26 && !wet && !low); const k = wet ? [24, 31, 46, .58] : B.classList.contains('pale') ? [255, 251, 246, .23] : [8, 14, 34, .4];
       me.color = '#' + tint(rim, f).map((v, i) => Math.round(low ? v : v + (k[i] - v) * k[3]).toString(16).padStart(2, '0')).join(''); document.querySelector('meta[name=theme-color]').content = me.color; if (me.bar) me.bar(me.color);
       let c = tint(rim, f); const lum = () => c.reduce((n, v, i) => n + Math.pow(v / 255, 2.2) * [.2126, .7152, .0722][i], 0); while (lum() > .19) c = c.map((v, i) => v + ([16, 30, 54][i] - v) * .1); document.documentElement.style.setProperty('--bar', `rgb(${c.map(Math.round)})`); // white letters stay readable on it
@@ -1560,7 +1562,7 @@ try {
 const BOT = 'Shoppinglisterfromvoice_bot';            // your bot's @username (without @)
 const APP_URL = location.origin + location.pathname.replace(/[^/]*$/, ''); // where this app lives (works at /Nest/ or /Domo/)
 const GOOGLE_CLIENT_ID = '572313906731-vanstqg2k9ts5ntndm1tj68qcegcjei7.apps.googleusercontent.com';
-const APP_VERSION = 'app 2026.12.27-aes';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
+const APP_VERSION = 'app 2026.12.27-aet';                 // shown in ☰ → Admin                            // same value as GOOGLE_CLIENT_ID in Code.gs ('' = no Google button)
 // ==================================================================================
 
 // ---------- language (per phone) ----------

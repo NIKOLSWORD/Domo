@@ -827,6 +827,15 @@ const tests = {
     }
     is('no errors', !errors.length, errors);
   },
+  async 'held sideways'() { // no box behind the words; they stand clear of the snow, the page and the buttons, and a hint in the text field never ends in half a letter
+    for (const [width, height] of [[667, 375], [740, 360], [844, 390], [915, 412]]) {
+      const { ctx, page, errors } = await app({ viewport: { width, height } }), out = [];
+      for (const [to, part] of [['today'], ['list'], ['debts', 'income'], ['rem', 'dates'], ['diary']]) { await page.evaluate(([t, p]) => { goTab(t, true); if (p) goPart(t, p); scrollTo(0, 0); }, [to, part]); await page.waitForTimeout(450);
+        const m = await page.evaluate(() => { const h = document.querySelector('.hello'), up = document.querySelector('.top .btns').getBoundingClientRect(), W = [...h.querySelectorAll('#when, #up, h1, #brand, #todayChip')].filter(e => e.offsetHeight > 2).flatMap(e => { const R = document.createRange(); R.selectNodeContents(e); return [...R.getClientRects()].filter(r => r.width > 2); }), e = document.getElementById('say'), c = getComputedStyle(e), x = document.createElement('canvas').getContext('2d'); x.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
+          return { box: getComputedStyle(h).backgroundColor, low: Math.max(...W.map(r => r.bottom)), top: Math.min(...W.map(r => r.top)), page: innerWidth < 900 ? document.querySelector('.paper').getBoundingClientRect().top : innerHeight * .4, under: W.some(r => r.right > up.left - 2 && r.bottom > up.top + 3 && r.top < up.bottom - 3), whole: c.textOverflow === 'ellipsis' || x.measureText(e.placeholder).width <= e.clientWidth }; });
+        if (m.box !== 'rgba(0, 0, 0, 0)' || m.low > m.page - 14 || m.top < 0 || m.under || !m.whole) out.push([to, part, m]); }
+      is(`${width} × ${height}: the words stand free`, !out.length, out); is(`${width} × ${height}: no errors`, !errors.length, errors); await ctx.close(); }
+  },
   async 'questions and undo'() { // Domo asks in his own window, one step back returns to the form with everything typed; what a form deletes comes back with Undo
     const sent = [], { page, errors } = await app({ shelf: true, when: '2026-12-27T13:00:00+04:00', read: true, timezoneId: 'Asia/Tbilisi', fx: (q, a) => { if (/^(fin|date_del|other_income_del|income_other_del)$/.test(q.action)) sent.push(q.op || q.action); return a; } }), boxes = []; page.on('dialog', d => { boxes.push(d.message()); d.dismiss(); });
     const act = async i => { await page.evaluate(i => document.querySelectorAll('#infoActs .btn')[i].click(), i); await page.waitForTimeout(500); }, title = () => page.evaluate(() => sheetTitle()), n = s => page.evaluate(s => document.querySelectorAll('#view ' + s).length, s);
