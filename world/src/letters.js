@@ -8,8 +8,8 @@ const ORDER = { en: 'MAPBELNOWCHTKRSDFUIJQGXZVY', ru: 'МАПДКОЛТУБИН�
 const WORDS_A_DAY = 3, CATCH = 3;
 /** Where letters hide, and what he says when nobody has seen one yet. */
 const WHERE = {
-  front: ['Look, something is lying at my feet.', 'Смотрите, у моих ног что-то лежит.'], behind: ['I think there is something behind me.', 'Кажется, у меня за спиной что-то есть.'],
-  post: ['There is something on my lamp post.', 'На моём фонаре что-то висит.'], fir: ['There is something on my Christmas tree.', 'На моей ёлке что-то висит.'], roof: ['Is there something on my roof?', 'У меня на крыше что-то лежит?'], sky: ['A balloon! What is hanging from it?', 'Воздушный шарик! А что на нём висит?'] };
+  front: ['Look, something is lying at my feet.', 'Смотрите, у моих ног что-\u2060то лежит.'], behind: ['I think there is something behind me.', 'Кажется, у меня за спиной что-\u2060то есть.'],
+  post: ['There is something on my lamp post.', 'На моём фонаре что-\u2060то висит.'], fir: ['There is something on my Christmas tree.', 'На моей ёлке что-\u2060то висит.'], roof: ['Is there something on my roof?', 'У меня на крыше что-\u2060то лежит?'], sky: ['A balloon! What is hanging from it?', 'Воздушный шарик! А что на нём висит?'] };
 /** The words: his riddle, and what he does when he can say it (deed in scene.js). */
 const WORDS = {
   en: [['MAMA', 'She hugs you first and asks later.', 'love'], ['PAPA', 'He opens every jar and says it was easy.', 'love'],
@@ -37,21 +37,32 @@ export const BOOK = { ORDER, SHEET, WORDS, WHERE };
 
 /** `ask`: d() Domo or null, visiting(), quiet() nobody needs him, act, words(text) what he says to somebody who is with him, bub(text, ms) the same on Today, voice(name, o) his recorded voice, fx, load(sound pack), feel, room() the shelf is painted again, on(game) is it still being played, over() a game has ended, edge() where the buttons over the sky begin (css px), deed(what) what a word makes him do, cheer(). */
 export function letters(app, ask) {
-  const { store, say } = app, KEY = 'nest_abc', since = Date.now(); let all = null, coming = 0, game = null, now = null, prev = '', asked = null;
+  const { store, say } = app, KEY = 'nest_abc', since = Date.now(); let all = null, coming = 0, game = null, now = null, prev = '', asked = null, panel = false;
   const lang = () => app.ru ? 'ru' : 'en', order = () => ORDER[lang()], today = () => dayOf(Date.now()), save = () => store.set(KEY, JSON.stringify(all));
   const read = () => { if (!all) { try { all = JSON.parse(store.get(KEY)); } catch (e) {} if (!all || typeof all !== 'object') all = {}; } const k = lang(), v = all[k]; return v && typeof v.got === 'string' && Array.isArray(v.hid) && v.words ? v : (all[k] = { on: 0, got: '', hid: [], win: '', words: {} }); };
   const lies = h => WHERE[h.where === 'post' && ask.d().yule ? 'fir' : h.where]; // in the holidays the tree stands where the lamp post stood
   /** The next one in the row that is neither known nor waiting somewhere. */
   const next = v => [...order()].find(c => !v.got.includes(c) && v.win !== c && !v.hid.some(h => h[0] === c)) || '';
   /** A new day fills up what has been found. What nobody found stays where it is, and days without a visit cost nothing. */
-  const fill = () => { const v = read(), on = today(); if (v.on === on) return v; const L = v.on ? shuffle(Object.keys(WHERE), lang() + on) : ['front', 'behind']; v.on = on; while (v.hid.length < 2) { const c = next(v), w = L.find(q => !v.hid.some(h => h[1] === q)); if (!c || !w) break; v.hid.push([c, w]); } v.win = v.win || next(v); save(); return v; };
+  const fill = () => { const v = read(), on = today(), note = () => { v.of = on; v.trio = v.hid.map(h => h[0]).join('') + v.win; save(); return v; }; if (v.on === on) return v.of === on ? v : note(); const L = v.on ? shuffle(Object.keys(WHERE), lang() + on) : ['front', 'behind']; v.on = on; while (v.hid.length < 2) { const c = next(v), w = L.find(q => !v.hid.some(h => h[1] === q)); if (!c || !w) break; v.hid.push([c, w]); } v.win = v.win || next(v); return note(); };
+  /** The letters of today: found already, hidden near him, or on a balloon. */
+  const trio = () => { const v = fill(); return [...v.trio || ''].map(c => ({ c, how: v.got.includes(c) ? 'got' : v.win === c ? 'win' : 'hid' })); };
   const learnt = (v, ch) => { if (!v.got.includes(ch)) v.got += ch; v.hid = v.hid.filter(h => h[0] !== ch); if (v.win === ch) v.win = ''; save(); };
   const can = v => WORDS[lang()].filter(([w]) => !v.words[w] && [...w].every(c => v.got.includes(c))), done = v => Object.values(v.words).filter(t => t === v.on).length, fresh = v => Math.max(0, Math.min(WORDS_A_DAY - done(v), can(v).length));
-  const tell = (t, ms) => ask.visiting() ? ask.words(t) : ask.bub(t, ms), glyph = (c, k = lang()) => `<i class="ltr ltr-${k}" style="--n:${SHEET[k].indexOf(c)}"></i>`;
+  const tell = (t, ms, go) => ask.visiting() ? ask.words(t) : ask.bub(t, ms, go), glyph = (c, k = lang()) => `<i class="ltr ltr-${k}" style="--n:${SHEET[k].indexOf(c)}"></i>`;
   const many = n => say(`${n} letter${n > 1 ? 's' : ''}`, `${n} ${app.plural(n, 'букву', 'буквы', 'букв')}`);
   /** What he says about a new letter. */
-  const count = (v, ch) => v.got.length === 1 ? say(`${ch}! My very first letter!`, `${ch}! Моя самая первая буква!`) : v.got.length === order().length ? say('Every single letter! Thank you for teaching me.', 'Все буквы до единой! Спасибо, что научили меня!') : fresh(v) ? ask.visiting() ? say(`${ch}! I know ${many(v.got.length)} now. Shall we make a word?`, `${ch}! Я знаю уже ${many(v.got.length)}. Сложим слово?`) : say(`${ch}! That is enough for a word. Come and visit me!`, `${ch}! Уже хватит на слово. Загляните ко мне!`) : say(`${ch}! I know ${many(v.got.length)} now.`, `${ch}! Я знаю уже ${many(v.got.length)}.`);
-  const said = (ch, isNew) => { const v = { ...read() }; v.got = [...v.got].filter(c => !row.some(h => h.ch === c)).join(''); /* those that still wait are not in the number yet */ tell(isNew ? count(v, ch) : say(`Right! That is ${ch}.`, `Верно! Это ${ch}.`), 5200); if (isNew && v.got.length === order().length) { ask.cheer(); ask.whole(); } if (ask.visiting()) ask.room(); };
+  const count = (v, ch) => v.got.length === 1 ? say(`${ch}! My very first letter!`, `${ch}! Моя самая первая буква!`) : v.got.length === order().length ? say('Every single letter! Thank you for teaching me.', 'Все буквы до единой! Спасибо, что научили меня!') : say(`${ch}! I know ${many(v.got.length)} now.`, `${ch}! Я знаю уже ${many(v.got.length)}.`);
+  /** What is still to be found today, so that nobody has to guess. */
+  const rest = v => { const n = v.hid.length, here = ask.visiting(); return row.length ? '' : ' ' + (n > 1 ? say('Two more hide near me.', 'Рядом спрятались ещё две.') : n ? say('One more hides near me.', 'Рядом спряталась ещё одна.') : v.win ? here ? say('The last one hangs on a balloon.', 'Последняя висит на шарике.') : say('The last one hangs on a balloon. Shall we catch it?', 'Последняя висит на шарике. Поймаем?') : fresh(v) ? here ? say('That is enough for a word!', 'Этого хватит на слово!') : say('That is enough for a word. Shall we make one?', 'Этого хватит на слово. Сложим?') : say('Those were all for today!', 'На сегодня это все!')); };
+  /** What waits today, in one sentence. */
+  const brief = () => { const v = fill(), n = v.hid.length; return n && v.win ? n > 1 ? say('Two letters hide near me, and one hangs on a balloon.', 'Две буквы спрятались рядом со мной, а одна висит на шарике.') : say('One letter hides near me, and one hangs on a balloon.', 'Одна буква спряталась рядом со мной, а одна висит на шарике.') : n > 1 ? say('Two letters hide near me. Can you find them?', 'Рядом со мной спрятались две буквы. Найдёте?') : n ? say('One letter hides near me. Can you find it?', 'Рядом со мной спряталась одна буква. Найдёте?') : v.win ? say('One letter is left. It hangs on a balloon!', 'Осталась одна буква. Она висит на шарике!') : v.got.length >= order().length ? say('I know the whole alphabet!', 'Я знаю весь алфавит!') : say('All found for today! New letters hide tomorrow morning.', 'На сегодня все найдены! Новые буквы спрячутся завтра утром.'); };
+  /** A ring around a hidden letter: "here it is". It goes with it, and stays until the letter is found. */
+  let sign = null, stay = 0; const unmark = () => { clearInterval(stay); sign?.remove(); sign = null; };
+  const mark = (h, ms) => { unmark(); const A = ask.d()?.abc, by = ms ? Date.now() + ms : 0; if (!A) return; sign = document.createElement('i'); sign.className = 'abcm'; sign.setAttribute('aria-hidden', 'true'); document.querySelector('.scene').append(sign); const put = () => { if (!sign) return; if (!A.hid.includes(h) || h.held || row.includes(h) || by && Date.now() > by || !ask.here()) return unmark(); const q = A.spot(h), s = ask.stage(); sign.style.cssText = `left:${(q.x + s.x).toFixed(1)}px;top:${(Math.min(q.y, s.h - q.r - 4) + s.y).toFixed(1)}px;width:${(q.r * 2).toFixed(1)}px;height:${(q.r * 2).toFixed(1)}px`; sign.classList.toggle('on', h.vis > .5); }; put(); stay = setInterval(put, 60); };
+  /** Shows where a letter is; asked for the same one again, he fetches it himself. */
+  const point = c => { const d = ask.d(), v = read(), h = d?.abc?.hid.find(q => q.ch === c); if (!d) { learnt(v, c); return said(c, true); } if (!h) return ask.words(brief()); if (h === asked && sign) { asked = null; return api.tap(h); } asked = h; if (d.astray) d.home(true); if (learns()) return; d.abc.stir(h); mark(h); ask.fx('plink', { v: .4, rate: 1.1 }); ask.words(say(...lies(h)) + say(' Tap on it!', ' Коснитесь буквы!')); };
+  const said = (ch, isNew) => { const v = { ...read() }; v.got = [...v.got].filter(c => !row.some(h => h.ch === c)).join(''); /* those that still wait are not in the number yet */ const more = isNew && v.got.length < order().length ? rest(v) : ''; tell(isNew ? count(v, ch) + more : say(`Right! That is ${ch}.`, `Верно! Это ${ch}.`), more ? 7500 : 5200, more && !v.hid.length && !row.length && (v.win || fresh(v)) ? () => ask.visit() : undefined); if (isNew && v.got.length === order().length) { ask.cheer(); ask.whole(); } if (ask.visiting()) ask.room(); };
   /** The letter he is looking for, on his glass and aloud. */
   const show = () => { if (!game) return; game.at = Date.now(); ask.act('utter', { text: game.want }); };
   const end = () => { const q = now; if (!q) return; now = null; const n = Object.keys(read().words).length; ask.over(); ask.words(!q.isNew ? say('I still know it!', 'Помню, помню!') : n === 1 ? say('My very first word!', 'Моё самое первое слово!') : say(`I can say ${n} words now.`, `Я умею говорить уже ${n} ${app.plural(n, 'слово', 'слова', 'слов')}.`)); setTimeout(() => ask.visiting() && ask.deed(q.deed), 1900); };
@@ -66,7 +77,7 @@ export function letters(app, ask) {
   const row = [], learns = () => { const d = ask.d(); return d?.act?.name === 'learn' || d?.later?.name === 'learn'; };
   const up = () => { const d = ask.d(); if (!row.length || !d?.abc) return; if (learns()) return void setTimeout(up, 220); if (!ask.here()) return void (row.length = 0); /* he is not to be seen any more; it has counted long ago */ const h = row.shift(); if (h.held || !d.abc.hid.includes(h)) return up(); ask.load('abc-' + lang()); ask.bub('', 0); ask.act('learn', { ch: h.ch, h }); if (row.length) setTimeout(up, 220); };
 
-  return {
+  const api = {
     /** Does he know every letter of this text? Is this one of his words, and has he any? Does he know the whole alphabet? */
     knows(t) { const got = read().got; return [...t.toUpperCase()].every(c => got.includes(c) || !SHEET[lang()].includes(c)); }, word: w => !!read().words[w], get wordy() { return Object.keys(read().words).length > 0; }, get all() { return read().got.length >= order().length; },
     /** Looks after the letters around him: those of today, in the language of the page; a hat pushes the one on his roof elsewhere. */
@@ -74,19 +85,22 @@ export function letters(app, ask) {
       const d = ask.d(); if (!d?.letters) return; const v = fill(); if (!d.abc) { if (coming || !v.hid.length || Date.now() - since < 3500 || document.hidden) return; coming = 1; d.letters().catch(e => console.warn('No letters:', e.message)).then(() => { coming = 0; }); return; }
       if (/^learn$/.test(d.act?.name) || d.later?.name === 'learn') return; const hat = d.wear.suit || d.wear.party, spare = Object.keys(WHERE).find(w => w !== 'roof' && !v.hid.some(h => h[1] === w)); d.abc.hide([...v.hid.map(([c, w]) => [c, w === 'roof' && hat ? spare : w]), ...row.map(h => [h.ch, h.where])]);
       if (v.hid.length && ask.near() && !navigator.connection?.saveData) ask.load('abc-' + lang()); /* somebody is here and a letter waits: his first word must not come late */
-      if (game && !d.act && Date.now() - game.at > 11000) show();
+      if (d.abc) d.abc.lure = game && Date.now() - game.at > 6500 ? 1 : 0; /* nobody has caught one for a while: the right balloon waves */ if (game && !d.act && Date.now() - game.at > 11000) show();
     },
     /** Once a day, when nobody has seen the letters yet. */
-    tell() { const d = ask.d(), v = read(); if (v.told === v.on || !d?.abc) return false; const h = d.abc.hid.find(q => q.vis > .95); if (!h) return false; v.told = v.on; save(); d.abc.stir(h); tell(v.got ? say(...lies(h)) : say('I would love to learn to speak. Can you find a letter?', 'Я так хочу научиться говорить! Найдёте букву?'), 6500); return true; },
+    tell() { const d = ask.d(), v = read(); if (v.told === v.on || !d?.abc) return false; const h = d.abc.hid.find(q => q.vis > .95); if (!h) return false; v.told = v.on; save(); d.abc.stir(h); mark(h, 7000); tell(v.got ? say(...lies(h)) + say(' Tap on it!', ' Коснитесь буквы!') : say('I would love to learn to speak. A letter is hiding here. Tap on it!', 'Я так хочу научиться говорить! Здесь прячется буква. Коснитесь её!'), 7000); return true; },
     /** The one under the finger. It counts at once, whatever comes in between. */
-    tap(h) { const d = ask.d(); if (!d?.abc || !h || h.held || row.includes(h)) return; ask.feel('light'); learnt(read(), h.ch); row.push(h); if (row.length > 1 || learns()) { d.abc.stir(h); ask.fx('plink', { v: .4, rate: 1.2 }); } up(); },
-    /** Everything is won today, but something still hides: he says where, and asked once more he fetches it himself. Otherwise nothing. */
-    hint() { const v = fill(), A = ask.d()?.abc, L = A && !v.win ? A.hid.filter(h => h.vis > .6 && !h.held) : [], h = L.includes(asked) ? asked : L[Math.random() * L.length | 0]; if (!h) return ''; if (h === asked) { asked = null; this.tap(h); return true; } asked = h; A.stir(h); return say(...lies(h)); },
+    tap(h) { const d = ask.d(); if (!d?.abc || !h || h.held || row.includes(h)) return; ask.feel('light'); learnt(read(), h.ch); row.push(h); unmark(); if (ask.visiting()) ask.room(); if (row.length > 1 || learns()) { d.abc.stir(h); ask.fx('plink', { v: .4, rate: 1.2 }); } up(); },
+    /** The page with today's letters: what is found, what hides, what hangs on a balloon, and one button for the next step. */
+    open() { panel = true; game = null; ask.sky(false); ask.words(brief()); ask.room(); }, brief,
+    do(k) {
+      if (k === 'stop') { if (!game) { ask.over(); return ask.words(say('What shall we play?', 'Во что сыграем?'), false); } game = null; ask.d()?.abc?.finish(); if (ask.d()?.act?.name === 'utter') ask.d().stop(); return api.open(); }
+      if (k === 'fly') return void api.play(); const q = trio().find(t => t.c === k); if (!q) return; if (q.how === 'got') { ask.load('abc-' + lang()); return void ask.voice(k, { v: 1 }); } if (q.how === 'win') return void api.play(); point(k); },
     /** The balloons: he looks for one letter, three times. */
     async play() {
       const v = fill(), d = ask.d(), want = v.win || !d && v.hid[0]?.[0] /* no view, nothing to find there */ || v.got[Math.random() * v.got.length | 0] || ''; if (!want) return ask.over(); const isNew = !v.got.includes(want); ask.load('abc-' + lang());
-      if (!d) { learnt(v, want); ask.over(); return said(want, isNew); } const known = shuffle([...v.got].filter(c => c !== want), 'k' + Date.now()).slice(0, 3), pool = [...new Set([...known, ...shuffle([...order()].filter(c => c !== want), 'o' + Date.now())])].slice(0, 5);
-      ask.words(say(`Catch the ${want}, three times!`, `Поймайте букву ${want}, три раза!`)); const A = await d.letters(); if (!ask.on('abc')) return; game = { want, isNew, at: Date.now() }; for (const c of [want, ...pool]) A.shape(c); A.start({ want, pool, need: CATCH }); show();
+      if (!d) { learnt(v, want); said(want, isNew); return ask.room(); } const known = shuffle([...v.got].filter(c => c !== want), 'k' + Date.now()).slice(0, 3), pool = [...new Set([...known, ...shuffle([...order()].filter(c => c !== want), 'o' + Date.now())])].slice(0, 5);
+      unmark(); game = { want, isNew, n: 0, at: Date.now() }; const mine = game; ask.sky(true); ask.words(say(`Tap the balloon with the ${want}, three times!`, `Лопните шарик с буквой ${want}, три раза!`)); ask.room(); const A = await d.letters(); if (!ask.on('abc') || game !== mine) return; for (const c of [want, ...pool]) A.shape(c); A.start({ want, pool, need: CATCH }); show();
     },
     /** A word: he asks a riddle, the letters are put in order. New ones first; then one that he knows already. */
     async spell() {
@@ -101,17 +115,23 @@ export function letters(app, ask) {
       if (now.at < now.w.length) return; const v = read(), mine = now; if (now.isNew && !v.words[now.w]) { v.words[now.w] = v.on; save(); } /* it counts from here on */ ask.feel('ok'); setTimeout(() => { if (now !== mine) return; if (d) ask.act('speak', { text: mine.w }); if (!d || d.act?.name !== 'speak') end(); }, d ? 1250 : 500);
     },
     /** Whatever was going on is over. */
-    stop() { const A = ask.d()?.abc; game = now = null; A?.finish(); A?.clear(1); if (ask.d()?.act?.name === 'utter') ask.d().stop(); },
+    stop() { const A = ask.d()?.abc; game = now = asked = null; panel = false; unmark(); ask.sky(false); A?.finish(); A?.clear(1); if (ask.d()?.act?.name === 'utter') ask.d().stop(); },
     /** What happens to the letters (d.onLetter) and what is heard of it. */
     heard(what, ch, x = 0, i = 0) {
       const pan = Math.max(-.7, Math.min(.7, x / 4)), v = read();
       if (what === 'try') ask.voice(ch, { v: .55, rate: .93 }); else if (what === 'say' || what === 'word') ask.voice(ch, { v: 1 }); else if (what === 'land') { ask.fx('plink', { v: .5, rate: Math.pow(2, [0, 2, 4, 7, 9, 12, 14][i % 7] / 12), pan }); ask.voice(ch, { v: .7, wait: .04 }); }
-      else if (what === 'take') { ask.fx('pop1', { v: .5, rate: 1.15, pan }); ask.feel('light'); } else if (what === 'pop') { ask.fx('pop1|pop2', { v: .8, rate: 1.1, pan }); ask.feel('light'); if (game) game.at = Date.now(); } else if (what === 'dive') ask.fx('pop2', { v: .35, rate: 1.1 + i * .1, pan });
+      else if (what === 'take') { ask.fx('pop1', { v: .5, rate: 1.15, pan }); ask.feel('light'); } else if (what === 'pop') { ask.fx('pop1|pop2', { v: .8, rate: 1.1, pan }); ask.feel('light'); if (game) { game.at = Date.now(); game.n++; ask.room(); } } else if (what === 'dive') ask.fx('pop2', { v: .35, rate: 1.1 + i * .1, pan });
       else if (what === 'wrong') { ask.fx('pop2', { v: .4, rate: .7, pan }); ask.voice(ch, { v: .7 }); if (game) { game.at = Date.now(); ask.words(say(`That is ${ch}. I am looking for ${game.want}.`, `Это ${ch}. А я ищу ${game.want}.`), false); } }
-      else if (what === 'learnt') { if (!game) return said(ch, true); const g = game; game = null; if (g.isNew) learnt(v, ch); ask.over(); said(ch, g.isNew); } else if (what === 'spoken') end();
+      else if (what === 'learnt') { if (!game) return said(ch, true); const g = game; game = null; if (g.isNew) learnt(v, ch); ask.d()?.abc?.finish(); ask.sky(false); said(ch, g.isNew); ask.room(); } else if (what === 'spoken') end();
     },
     /** On the shelf: the letters of the word that is being made. */
-    tiles() { return now ? now.tiles.map((t, i) => `<button type="button" data-v="put" data-id="${i}" aria-label="${t.c}"${t.used ? ' class="used" disabled' : ''}>${glyph(t.c)}</button>`).join('') : ''; },
+    tiles() {
+      if (!now && (panel || ask.on('abc'))) {
+        const b = (id, t, c = '') => `<button type="button" data-v="abc" data-id="${id}"${c ? ` class="${c}"` : ''}>${t}</button>`, KITE = '<svg viewBox="0 0 24 34" aria-hidden="true"><path d="M12 1.500c5.500 0 9.500 4.300 9.500 9.700 0 5.600-4.600 10.300-9.500 12.300-4.900-2-9.500-6.700-9.500-12.300C2.500 5.800 6.500 1.500 12 1.500z"/><path class="t" d="M12 23.500v9"/></svg>';
+        if (game) return `<div class="ltp">${glyph(game.want)}<div role="img" aria-label="${say(`${game.n} of ${CATCH} caught`, `Поймано ${game.n} из ${CATCH}`)}">${Array.from({ length: CATCH }, (_, i) => `<span${i < game.n ? ' class="got"' : ''}>${KITE}</span>`).join('')}</div>${b('stop', say('Stop', 'Хватит'), 'q')}</div>`;
+        const T = trio(), NAME = { got: say('Found', 'Есть!'), hid: say('Hidden', 'Рядом'), win: say('On a balloon', 'На шарике') }, H = T.find(t => t.how === 'hid'), W = T.find(t => t.how === 'win'), v = read();
+        return `<div class="lts">${T.map(t => `<button type="button" data-v="abc" data-id="${t.c}" class="lt ${t.how}${t === (H || W) ? ' nxt' : ''}" aria-label="${t.c}, ${NAME[t.how]}">${glyph(t.c)}<b>${NAME[t.how]}</b></button>`).join('')}</div><div class="hsb">${H ? b(H.c, say(`Where is the ${H.c}?`, `Где буква ${H.c}?`), 'go') : W ? b('fly', say('Let the balloons fly', 'Запустить шарики'), 'go') : `${fresh(v) ? '<button type="button" data-v="game" data-id="word" class="go">' + say('Make a word', 'Сложить слово') + '</button>' : ''}${b('fly', say('Balloons for fun', 'Просто шарики'))}`}${b('stop', say('Back', 'Назад'), 'q')}</div>`; }
+      return now ? now.tiles.map((t, i) => `<button type="button" data-v="put" data-id="${i}" aria-label="${t.c}"${t.used ? ' class="used" disabled' : ''}>${glyph(t.c)}</button>`).join('') : ''; },
     /** What the two games have in store: 1 for a letter to win, the number of new words. */
     /** How many letters today still has, or null when he knows them all; and how many words, null while he cannot make any or when none is left. */
     get left() { const v = fill(); return v.got.length >= order().length ? null : v.hid.length + (v.win ? 1 : 0); }, get more() { const v = fill(), n = Object.keys(v.words).length; return n >= WORDS[lang()].length && !done(v) || !n && !fresh(v) ? null : fresh(v); },
@@ -123,5 +143,6 @@ export function letters(app, ask) {
         ${W.length ? `<h4>${say('My words', 'Мои слова')}</h4><div class="abcw">${W.map(w => `<button type="button" data-say="${w}">${w.charAt(0) + w.slice(1).toLowerCase()}</button>`).join('')}</div>` : ''}<div class="abcl"></div><p class="grt">${n < N ? say('Every morning two letters hide around Domo, and one more can be won with the balloons under Play. As soon as he knows enough of them, you can teach him words.', 'Каждое утро рядом с Домо прячутся две буквы, а ещё одну можно выиграть с шариками в разделе «Играть». Когда букв хватит, научите его словам.') : say('He knows the whole alphabet. New words are waiting under Play.', 'Он знает весь алфавит. Новые слова ждут в разделе «Играть».')}</p>`, paint: lines, tap: b => { const t = b.dataset.say; if (/[^А-ЯЁA-Z]/.test(t)) return ask.sample(t); ask.load((t.length > 1 ? 'say-' : 'abc-') + k); ask.voice(t, { v: 1 }); } };
     },
     /** For tests. */
-    get state() { return { v: read(), now, game }; } };
+    get state() { return { v: read(), now, game, panel, trio: trio(), sign: !!sign }; } };
+  return api;
 }
