@@ -8,7 +8,7 @@ import { piece } from './domo-pal.js';
 import { clamp, mix, ss, smin, smax, hex, blend, stick, dots } from './domo-make.js';
 const { sin, cos, abs, max, min, PI, hypot, atan2, exp, random, sqrt, sign } = Math, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 const { face, hands, once, long, MOVES, UP } = Domo.kit;
-const WHO = /^(wx|change|which|slide|fish|cuddle|oof|pat|kitchen|hug|sendhug)$/, R = .15, far = (a, b) => hypot(a.x - b.x, a.z - b.z), toward = (a, b) => atan2(b.x - a.x, b.z - a.z), hop = u => 4 * u * (1 - u);
+const WHO = /^(wx|change|which|slide|fish|cuddle|oof|pat|kitchen|hug|sendhug|bringbox|sendbox)$/, R = .15, far = (a, b) => hypot(a.x - b.x, a.z - b.z), toward = (a, b) => atan2(b.x - a.x, b.z - a.z), hop = u => 4 * u * (1 - u);
 /** How much more room his costume takes. */
 export const girth = d => .9 * (d.cut.wide || 0) + .5 * (d.cut.front || 0);
 /** How far out the cat's face lies at a point. */

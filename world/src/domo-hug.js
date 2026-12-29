@@ -39,7 +39,7 @@ export class Hug {
 }
 
 /** Somewhere on a curve with two handles. The heart never crosses his face: it comes down beside his head, and leaves on the same side. */
-const curve = (out, A, B, C, D, t) => { const r = 1 - t; return out.set(0, 0, 0).addScaledVector(A, r * r * r).addScaledVector(B, 3 * r * r * t).addScaledVector(C, 3 * r * t * t).addScaledVector(D, t * t * t); };
+export const curve = (out, A, B, C, D, t) => { const r = 1 - t; return out.set(0, 0, 0).addScaledVector(A, r * r * r).addScaledVector(B, 3 * r * r * t).addScaledVector(C, 3 * r * t * t).addScaledVector(D, t * t * t); };
 
 /** When the heart has reached him and is part of him, in seconds. */
 const IN = 3.15;

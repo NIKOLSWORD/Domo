@@ -3,7 +3,7 @@
 import { dayOf } from './finds.js';
 
 /** Its picture, its name for those who listen to the page, the name of its own sheet of pictures, and the word that stands under it. */
-const KINDS = { cake: [0, 'The cake', 'Праздничный торт', 'cke', 'Cake', 'Торт'], gift: [0, 'Presents under the tree', 'Подарки под ёлкой', 'gft', 'Presents', 'Подарки'], find: [0, 'The find of the day', 'Находка дня', '', 'Bundle', 'Узелок'], abc: [1, 'Letters', 'Буквы', '', 'Letters', 'Буквы'], word: [2, 'Words', 'Слова', '', 'Words', 'Слова'], treat: [3, 'A treat for Domo', 'Угощение для Домо', '', 'Treat', 'Угощение'], tree: [4, 'Our tree', 'Наше дерево', '', 'Tree', 'Дерево'], talk: [0, 'Our day', 'Наш день', 'tlk', 'Our day', 'Наш день'] };
+const KINDS = { party: [0, 'A birthday in the family', 'Праздник в семье', 'gft', 'Party', 'Праздник'], cake: [0, 'The cake', 'Праздничный торт', 'cke', 'Cake', 'Торт'], gift: [0, 'Presents under the tree', 'Подарки под ёлкой', 'gft', 'Presents', 'Подарки'], find: [0, 'The find of the day', 'Находка дня', '', 'Bundle', 'Узелок'], abc: [1, 'Letters', 'Буквы', '', 'Letters', 'Буквы'], word: [2, 'Words', 'Слова', '', 'Words', 'Слова'], treat: [3, 'A treat for Domo', 'Угощение для Домо', '', 'Treat', 'Угощение'], tree: [4, 'Our tree', 'Наше дерево', '', 'Tree', 'Дерево'], talk: [0, 'Our day', 'Наш день', 'tlk', 'Our day', 'Наш день'] };
 
 /** `ask.state()`: how much waits of each kind, 0 when it is done, null when it is not part of the day. */
 export function daily(app, ask) {

@@ -20,12 +20,12 @@ export function feast(app, ask) {
 
   /** Whose day it is. On all the other days it is a rehearsal for the next birthday. */
   const guest = () => {
-    const D = (app.S?.dates || []).filter(q => q && q.kind !== 'other'), today = D.filter(q => q.inDays === 0), B = today.filter(q => q.kind === 'birthday'), b = B[0] || today[0], years = q => Number.isFinite(+q?.turns) ? max(0, min(999, +q.turns)) : 0;
-    if (b) return { real: 1, kind: b.kind, name: B.length > 1 ? B.slice(0, 2).map(q => q.name).join(say(' and ', ' и ')) : b.name || '', one: B.length < 2 && b.name, n: b.kind === 'nameday' ? 0 : years(b), me: B.length < 2 && (b.me || !b.member && app.isMe(b.name)) };
+    const F = app.feasts(), mine = F[0]?.role === 'mine', D = (app.S?.dates || []).filter(q => q && q.kind !== 'other'), today = F.length ? F.map(q => q.d) : D.filter(q => q.inDays === 0), B = mine ? [today[0]] : today.filter(q => q.kind === 'birthday'), b = B[0] || today[0], years = q => Number.isFinite(+q?.turns) ? max(0, min(999, +q.turns)) : 0;
+    if (b) return { real: 1, kind: b.kind, name: B.length > 1 ? B.slice(0, 2).map(q => q.name).join(say(' and ', ' и ')) : b.name || '', one: B.length < 2 && b.name, n: b.kind === 'nameday' ? 0 : years(b), me: mine };
     const n = D.filter(q => q.kind === 'birthday' && q.inDays > 0).sort((a, c) => a.inDays - c.inDays)[0]; return { real: 0, kind: 'birthday', name: n?.name || '', n: years(n), in: n?.inDays || 0 }; };
   const days = n => app.ru ? `${n} ${app.plural(n, 'день', 'дня', 'дней')}` : n === 1 ? '1 day' : `${n} days`, years = n => app.ru ? `${n} ${app.plural(n, 'год', 'года', 'лет')}` : n === 1 ? '1 year' : `${n} years`;
   const hello = g => !g.real ? g.name ? say(`Let’s practise! ${g.name} is next, in ${days(g.in)}.`, `Потренируемся! Следующий праздник: ${g.name}, через ${days(g.in)}.`) : say('Let’s practise! Tell me your birthdays in Plan, and I bake for each of them.', 'Потренируемся! Запишите дни рождения в «Планах», и я испеку торт на каждый.')
-    : g.kind === 'birthday' ? say(`Happy birthday, ${g.name}! I baked this cake.`, `С днём рождения, ${g.name}! Я испёк торт.`) : app.wish({ kind: g.kind }) + say(' I baked this cake.', ' Я испёк торт.');
+    : g.kind === 'birthday' ? say(`Happy birthday, ${g.name}! I baked this cake${g.me ? ' for you' : ''}.`, `С днём рождения, ${g.name}! Я испёк ${g.me ? 'вам ' : ''}торт.`) : app.wish({ kind: g.kind }) + say(' I baked this cake.', ' Я испёк торт.');
   const count = g => { const n = C().L.length; return !g.n ? say('Seven candles, for good luck.', 'Семь свечей, на счастье.') : g.n > 10 ? say(`${g.n}! Every year a good one.`, `${g.n}! И каждый год хороший.`) : n === 1 ? say('One candle, the very first!', 'Одна свеча, самая первая!') : say(`${n} candles, one for every year.`, `${n} ${app.plural(n, 'свеча', 'свечи', 'свечей')}, по одной за каждый год.`); };
 
   // ---------- the breath ----------
@@ -76,7 +76,7 @@ export function feast(app, ask) {
       if (k === 'stop') return quit(TX.bye); if (!on || !C()) return; last = now(); const K = C(), free = phase === 'serve' && K.mode === 'serve';
       if (k === 'ready' && phase === 'wish') return ready(); if (k === 'ear' && phase === 'blow') { if (ear) { hush(); ask.words(L(TX.finger), false); return ask.room(); } return void listen(true); }
       if (k === 'domo' && free && !ate.domo) { ate.domo = 1; K.go('eat'); ask.room(); } else if (k === 'cat' && free && !ate.cat) { ate.cat = 1; K.go('cat'); ask.words(L(TX.give)); ask.room(); }
-      else if (k === 'again' && free) { ate = {}; K.years(who.n); K.again(); d().ready().catch(() => 0); to('come'); done.lay = true; ask.words(say('Fresh candles!', 'Новые свечи!')); } else if (k === 'hug' && who.one) app.hugs.make(who.one); },
+      else if (k === 'again' && free) { ate = {}; K.years(who.n); K.again(); d().ready().catch(() => 0); to('come'); done.lay = true; ask.words(say('Fresh candles!', 'Новые свечи!')); } },
     /** Above the picture, in his handwriting. */
     title() {
       const g = who || guest(), e = app.esc, big = (a, b) => `<b class="bday">${e(a)}${b ? '<br>' + e(b) : ''}</b>`, line = t => t ? `<span>${e(t)}</span>` : '';
@@ -84,10 +84,10 @@ export function feast(app, ask) {
     /** Under the picture: the candles that still burn, and what one can do now. */
     tiles() {
       const K = C(), all = K?.L || [], n = all.filter(c => c.fire).length, b = (id, t, more = '') => `<button type="button" data-v="feast" data-id="${id}"${more}>${t}</button>`, stop = b('stop', phase === 'serve' ? say('Done', 'Готово') : say('Stop', 'Хватит'), ' class="q"'), busy = K && K.mode !== 'serve' ? ' aria-disabled="true"' : '';
-      if (phase === 'serve') return `<div class="hs"><div class="hsb">${b('domo', say('Domo', 'Домо'), ate.domo ? ' aria-disabled="true"' : busy)}${b('cat', say('The cat', 'Котик'), ate.cat ? ' aria-disabled="true"' : busy)}${b('again', say('Light again', 'Зажечь снова'), busy)}${who?.real && who.one && !who.me && app.hugs.can() ? b('hug', say(`Hug ${app.esc(who.one)}`, `Обнять: ${app.esc(who.one)}`)) : ''}${stop}</div></div>`;
+      if (phase === 'serve') return `<div class="hs"><div class="hsb">${b('domo', say('Domo', 'Домо'), ate.domo ? ' aria-disabled="true"' : busy)}${b('cat', say('The cat', 'Котик'), ate.cat ? ' aria-disabled="true"' : busy)}${b('again', say('Light again', 'Зажечь снова'), busy)}${stop}</div></div>`;
       return `<div class="hs"><div class="hsr ckl" role="img" aria-label="${say(`Candles burning: ${n} of ${all.length}`, `Горит свечей: ${n} из ${all.length}`)}">${all.map(c => `<i${c.fire ? ' class="got"' : ''}>${CANDLE}</i>`).join('')}</div><div class="hsb">${phase === 'wish' ? b('ready', say('I have my wish', 'Загадано')) : ''}${phase === 'blow' && app.breath.can && !deaf && !helped ? b('ear', MIC + (ear ? say('Blow now!', 'Дуйте!') : say('Blow into the phone', 'Дуть в телефон')), ` class="ear${ear ? ' on' : ''}" aria-pressed="${!!ear}"`) : ''}${stop}</div></div>`; },
     /** Once on the day itself he brings it up. */
-    look() { if (asked === day() || !app.party() || read().on === day()) return false; asked = day(); const g = guest(); keep({ on: day() }); ask.bub(!g.real ? '' : g.kind === 'birthday' ? say(`There is a cake for ${g.name}! Shall we light the candles?`, `${g.name}: сегодня праздник! Зажжём свечи на торте?`) : say('There is a cake! Shall we light the candles?', 'У нас сегодня торт! Зажжём свечи?'), 9500, () => ask.open()); return true; },
+    look() { if (asked === day() || app.feasts()[0]?.role !== 'mine' || read().on === day()) return false; asked = day(); const g = guest(); keep({ on: day() }); ask.bub(!g.real ? '' : g.kind === 'birthday' ? say('Happy birthday! I baked you a cake. Shall we light the candles?', 'С днём рождения! Я испёк вам торт. Зажжём свечи?') : say('There is a cake! Shall we light the candles?', 'У нас сегодня торт! Зажжём свечи?'), 9500, () => ask.open()); return true; },
     /** What the cake tells (domo-cake.js). Called away in the middle: it is over. */
     heard(what, x = 0, n = 0) { if (what === 'off') return void (on && ask.over()); if (on) SOUND[what]?.(x, n); } };
   return api;
