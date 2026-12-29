@@ -19,7 +19,7 @@ const LUCK = [
 
 /** `ask`: d(), calm, here() can he do it now, act(name, options), tell(text, ms), fx, voice, load(pack), feel, cheer(seconds), toy(place) the wool goes to the cat, snack(food, n) goes on his shelf, name() who is looking, facts() what he has done so far, room() the shelf is drawn again. */
 export function presents(app, ask) {
-  const { store, say, SCN } = app, KEY = 'nest_gifts', ru = () => app.ru ? 1 : 0, today = () => dayOf(Date.now()), ALL = GUESS.length; let busy = 0, seen = null, turn = 0;
+  const { store, say, SCN } = app, KEY = 'nest_gifts', ru = () => app.ru ? 1 : 0, today = () => dayOf(Date.now()), ALL = GUESS.length; let busy = 0, wish = -1, seen = null, turn = 0;
   /** The winter a day belongs to: the year of its New Year. */
   const winter = () => new Date(Date.now() + 183 * 864e5).getFullYear();
   const read = () => { let v = null; try { v = JSON.parse(store.get(KEY)); } catch (e) {} return v && v.y === winter() && Array.isArray(v.o) ? v : { y: winter(), o: [], h: 0 }; }, keep = v => store.set(KEY, JSON.stringify(v));
@@ -68,7 +68,7 @@ export function presents(app, ask) {
   return {
     /** How many wait, or null as long as they stay shut. */ get left() { return may() ? closed().length : null; },
     get busy() { return !!busy; },
-    tap(i) { if (busy) return; ask.feel('light'); const v = read(); v.h = today(); keep(v); /* whoever has found them needs no hint */ if (read().o.includes(i)) again(i); else if (may()) open(i); else shake(i); },
+    tap(i) { ask.feel('light'); if (busy) { /* his hands are full: this one is next */ if (wish < 0) { const w = setInterval(() => { if (busy) return; clearInterval(w); const n = wish; wish = -1; if (n >= 0 && ask.here()) this.tap(n); }, 250); } wish = i; return void ask.d()?.gifts?.rattle(i, .6); } const v = read(); v.h = today(); keep(v); /* whoever has found them needs no hint */ if (read().o.includes(i)) again(i); else if (may()) open(i); else shake(i); },
     /** From the list of the day: the next one that is still shut. */
     next() { const c = closed(); this.tap(c.length ? c[0] : 1); },
     /** What his moves report. */

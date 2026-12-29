@@ -127,8 +127,8 @@ export class Abc {
     if (q.on) return !d.wear.suit && !d.wear.party && !d.slip && !(d.over > .05) && a !== 'lift' && a !== 'tumble' && d.mood !== 'sleep'; if (q.fly) return !(d.gust > .3) && !d.house?.g?.is?.air; const near = (x, z, r) => hypot(x - h.p.x, z - h.p.z) < r + q.far; if (!q.far) return true;
     if (a !== 'learn' && near(d.s.px || 0, d.s.pz || 0, .66 + .8 * (d.cut.wide || 0)) || d.astray && near(d.at.x, d.at.z, .7)) return false; const C = d.sky?.cat, G = d.house?.g; if (C?.g.visible && near(C.at.x, C.at.z, .24) || G?.g?.visible && near(G.at.x, G.at.z, .2)) return false; const S = d.sky?.mind; return !(S?.toy && h.where === 'front') && !(d.fridge?.mode && d.fridge.mode !== 'gone' && d.fridge.mode !== 'stand' && h.where === 'behind');
   }
-  /** The one under the finger, if any. */
-  hit(px, py) { let best = null, q0 = 1; const d = this.d; if (d.act?.name === 'learn') return null; for (const h of this.hid) if (h.vis > .6 && h.L.ok) { const q = d.playbox.page(h.L.g.getWorldPosition(V())), r = max(27, q.k * h.is.size * .62), l = hypot(q.x - px, q.y - py) / r; if (l < q0) { q0 = l; best = h; } } return this.over = best; }
+  /** The one under the finger, if any, and how near it is. Also while he is still learning another. */
+  hit(px, py) { let best = null, q0 = 1; const d = this.d; for (const h of this.hid) if (h.vis > .3 && h.L.ok && !h.held) { const q = d.playbox.page(h.L.g.getWorldPosition(V())), r = max(30, q.k * h.is.size * .66), l = hypot(q.x - px, q.y - py) / r; if (l < q0) { q0 = l; best = h; } } return best && { h: best, q: q0 }; }
   /** "I am here": the letter twinkles and hops. */
   stir(h) { h.next = this.t; }
 

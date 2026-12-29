@@ -57,7 +57,7 @@ export class Gifts {
     if (!/2|4/.test(i)) done(B, d, g, { gloss: i === 3 ? .35 : .15, bump: .06 }); return g;
   }
   /** Which present is under the finger. */
-  hit(px, py) { const d = this.d; if (!this.L.g.visible || d.away > .1) return -1; let best = -1, near = 1; for (const q of this.all) { const p = q.o.localToWorld(V(0, q.is.h * 1.25, 0)).project(d.cam), k = d.h / 2 / Math.tan(12 * PI / 180) / max(.2, d.cam.position.z - AT[2] - q.is.at[1]), rx = max(17, k * (q.is.w + .035)), ry = max(18, k * (q.is.h + .06)), e = hypot(((p.x + 1) / 2 * d.w - px) / rx, ((1 - p.y) / 2 * d.h - py) / ry); if (e < near) { near = e; best = q.i; } } return best; }
+  hit(px, py) { const d = this.d; if (!this.L.g.visible || d.away > .1) return -1; let best = -1, near = 1, top = -9; for (const q of this.all) { const p = q.o.localToWorld(V(0, q.is.h * 1.25, 0)).project(d.cam), k = d.h / 2 / Math.tan(12 * PI / 180) / max(.2, d.cam.position.z - AT[2] - q.is.at[1]), X = (p.x + 1) / 2 * d.w - px, Y = (1 - p.y) / 2 * d.h - py, rx = max(24, k * (q.is.w + .035)), ry = max(24, k * (q.is.h + .06)), e = hypot(X / rx, Y / ry); if (abs(X) < k * q.is.w && abs(Y) < k * q.is.h) { /* right on it: the one in front */ if (q.is.at[1] > top) { top = q.is.at[1]; best = q.i; } } else if (top < -8 && e < near) { near = e; best = q.i; } } return best; }
   /** It rattles: something inside knocks against its walls. */
   rattle(i, k = 1) { const q = this.all[i]; if (!q) return; q.u = .001; q.k = k; q.v += (random() < .5 ? -1 : 1) * 2.6 * k; q.w += 1.6 * k; this.d.onGift?.('rattle', i); }
   /** The middle of a present in the world, `y` above its lid. */

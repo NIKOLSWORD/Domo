@@ -153,7 +153,7 @@ export class Tree {
   /** The middle of the head, or the soil while there is only a seed, in the world. */
   mark() { const c = this.c || crown(this.n, this.free); return V(this.x, this.g.position.y + this.base + (this.n < 7 ? c.h * .6 : c.y), this.z); }
   get high() { return this.base + (this.bell ? .8 : tall(this.n, this.free)); }
-  hit(px, py) { const d = this.d; if (this.vis < .5) return false; const w = max(this.c?.rx || 0, .3), lo = this.free ? 0 : STAND, hi = max(this.high, lo + .4), p = V(this.x, this.g.position.y + (lo + hi) / 2, this.z).project(d.cam), k = d.h / 2 / Math.tan(12 * PI / 180) / max(.2, d.cam.position.z - this.z), x = (p.x + 1) / 2 * d.w - px, y = (1 - p.y) / 2 * d.h - py; return abs(x) < max(24, k * w * 1.05) && abs(y) < max(24, k * (hi - lo) * .56); }
+  hit(px, py) { const d = this.d; if (this.vis < .5) return false; const w = max(this.c?.rx || 0, .36), lo = 0 /* what it stands on belongs to it */, hi = max(this.high, lo + .4), p = V(this.x, this.g.position.y + (lo + hi) / 2, this.z).project(d.cam), k = d.h / 2 / Math.tan(12 * PI / 180) / max(.2, d.cam.position.z - this.z), x = (p.x + 1) / 2 * d.w - px, y = (1 - p.y) / 2 * d.h - py; return abs(x) < max(24, k * w * 1.05) && abs(y) < max(24, k * (hi - lo) * .56); }
   tap() { this.lv += 1.5; this.v += .9; }
   /** The chores have watered it: up to `k` (0 to 1). `now`: it was like that already. */
   sips(k, now) { if (now) { this.drunk = k; this.drink = null; BIG = 1 + .16 * k; } else if (k !== this.drunk) this.drink = k; }

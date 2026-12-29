@@ -44,8 +44,8 @@ export class Finds {
   get ground() { return this.d.kind === 'snow' ? .06 : 0; }
   get acting() { return this.d.act?.name === 'unwrap'; }
   get busy() { return this.acting || this.sparks.some(m => m.visible) || abs(this.v) > .05 || this.wait && !this.d.calm && this.t - this.next > -.1; }
-  /** Is there something to tap, and is it under the finger? */
-  hit(px, py) { const d = this.d; if (this.acting || this.vis < .5 || !(this.wait || this.pic)) return false; const p = V(this.at.x, this.ground + (this.wait ? .24 : SIZE * .5), this.at.z).project(d.cam), k = d.h / 2 / Math.tan(12 * PI / 180) / max(.2, d.cam.position.z - this.at.z), r = max(30, k * .36); return hypot((p.x + 1) / 2 * d.w - px, (1 - p.y) / 2 * d.h - py) < r; }
+  /** Is there something to tap, and how near is the finger? Below 1 it is on it. */
+  near(px, py) { const d = this.d; if (this.acting || this.vis < .35 || !(this.wait || this.pic)) return 9; const p = V(this.at.x, this.ground + (this.wait ? .24 : SIZE * .5), this.at.z).project(d.cam), k = d.h / 2 / Math.tan(12 * PI / 180) / max(.2, d.cam.position.z - this.at.z), r = max(30, k * .36); return hypot((p.x + 1) / 2 * d.w - px, (1 - p.y) / 2 * d.h - py) / r; }
   /** A picture, ready to be shown. */
   make(im) { const t = new T.Texture(im); t.premultiplyAlpha = true; t.colorSpace = T.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = T.LinearFilter; t.needsUpdate = true; return t; }
   /** `n` things wait in the bundle; without any the find of today stands there. */
