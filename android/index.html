@@ -5509,7 +5509,11 @@ function feastOf(d) {
   if (d.me || !d.member && (said === '=me' || is(S.me))) return { d, role: 'mine', to: [] };
   const mates = famMates(), to = mates.includes(said) ? [said] : mates.filter(is); return { d, role: to.length ? 'kin' : 'guest', to };
 }
-const feasts = () => fxOn() ? partyToday().map(feastOf).sort((a, b) => 'mkg'.indexOf(a.role[0]) - 'mkg'.indexOf(b.role[0])) : [];
+const feasts = () => {
+  if (!fxOn()) return []; const one = new Map(), who = q => q.d.kind + ' ' + (q.role === 'mine' ? '' : q.to[0] || bareName(q.d.name)); // written down twice (in Plan and by the person): still one day
+  for (const q of partyToday().map(feastOf)) { const k = who(q), old = one.get(k); if (!old || !old.d.turns && q.d.turns) one.set(k, q); }
+  return [...one.values()].sort((a, b) => 'mkg'.indexOf(a.role[0]) - 'mkg'.indexOf(b.role[0]));
+};
 /** "Lena has a birthday today" */
 const feastName = d => DATE_SAYS[d.kind] && !DATE_SAYS[d.kind][0].test(d.name) ? localLabel(`It’s ${dateName(d)}!`, `Сегодня ${DATE_SAYS[d.kind][2]}: ${d.name}!`) : dateWish(d);
 const feastYears = d => d.kind === 'birthday' && d.turns > 0 ? localLabel(`${d.turns} today`, `${d.turns} ${ruN(d.turns, 'год', 'года', 'лет')}`) : up1(dateYears(d));
